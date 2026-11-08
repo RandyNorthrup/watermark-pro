@@ -2,6 +2,16 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setOfflineUser } from './offline-context'
+import {
+  clearOfflineDatabase,
+  commitOfflineChange,
+  offlineOperations,
+  pendingOperations,
+} from './offline-database'
+import { refreshOfflineStatus } from './offline-pending'
+import { offlineStatus } from './offline-status'
+import { installOfflineSync, synchronizeOfflineWork } from './offline-sync'
 import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 import {
   OFFLINE_USER,
@@ -10,15 +20,6 @@ import {
   offlinePhoto,
   offlinePreset,
 } from '../test-support/offline-fixtures'
-import { setOfflineUser } from './offline-context'
-import {
-  clearOfflineDatabase,
-  commitOfflineChange,
-  offlineOperations,
-  pendingOperations,
-} from './offline-database'
-import { offlineStatus } from './offline-status'
-import { installOfflineSync, refreshOfflineStatus, synchronizeOfflineWork } from './offline-sync'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
 
