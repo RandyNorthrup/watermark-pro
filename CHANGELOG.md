@@ -222,6 +222,22 @@ what was planned; superseded entries stay.
   library previews) paid it inside the tool chunk's evaluation task: 61 ms of
   one 281 ms task in a local mobile trace of `/app/bulk`. UI audit 46569844035
   (`befbd94`) left mobile at 23/36 pages; desktop 36/36.
+- **Bulk and the editor's preset panel mount from a deferred preset list
+  (2026-12-01).** A CPU-sampled CI trace showed Bulk's largest blocking task
+  (105 ms): TanStack Query delivers the loaded presets through an external
+  store, whose updates React always renders synchronously, and `PresetGate`
+  mounted the whole tool on that update. It now renders from
+  `useDeferredValue(query)`, so the store update re-renders only the gate and
+  the tool mounts in React's interruptible background pass.
+- **Lazy imports link fewer modules (2026-12-01).** Vite's preload helper
+  appends a `<link rel=modulepreload>` for every file in a lazy import's static
+  closure that it has not linked yet; each append is synchronous main-thread
+  work, 70–130 ms on a tool page in a local mobile trace (`appendChild` under
+  the helper). `scripts/lib/lazy-preloads.ts` records the client chunk graph
+  and drops dependencies already loaded by the entry or the importing chunk,
+  and lazily used `lucide-react` icons share one `icons` chunk instead of one
+  chunk per icon: the Bulk tool import goes from 97 hinted files to 80, the
+  others similarly, for 15 kB more in the shared icon chunk.
 - **Scene routes paint the sample scene from the static skeleton (2026-12-01).**
   The Editor and New Watermark pages' largest paint is the sample scene, but its
   `<img>` only existed after the application bundle downloaded, ran and

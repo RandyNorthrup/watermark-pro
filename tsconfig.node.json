@@ -18,6 +18,7 @@
     "e2e",
     "scripts/fixtures/audit-accounts.d.mts",
     "scripts/lib/bundle-inventory.ts",
+    "scripts/lib/lazy-preloads.ts",
     "scripts/lib/route-preloads.ts",
     "scripts/lib/test-site-owner.ts",
     "scripts/lib/offline-proxy.d.mts",

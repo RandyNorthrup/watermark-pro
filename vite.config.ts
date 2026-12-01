@@ -9,6 +9,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 import { bundleInventoryPlugin } from './scripts/lib/bundle-inventory'
+import { lazyPreloads } from './scripts/lib/lazy-preloads'
 import { pdfjsAssetsPlugin } from './scripts/lib/pdfjs-assets'
 import { routePreloadPlugin } from './scripts/lib/route-preloads'
 import { completeSoftwareNotices } from './scripts/lib/software-notices'
@@ -147,6 +148,8 @@ function inlineScriptCspHashPlugin(): Plugin {
 }
 
 /** Libraries split at their actual feature boundaries; eager grouping would load unused tools at boot. */
+const lazyPreloadHints = lazyPreloads()
+
 export default defineConfig({
   build: {
     // The client build emits `.vite/manifest.json` so the bundle report and the
@@ -170,6 +173,8 @@ export default defineConfig({
   environments: {
     client: {
       build: {
+        // Lazy imports hint only chunks the entry and importer have not loaded.
+        modulePreload: { resolveDependencies: lazyPreloadHints.resolveDependencies },
         rolldownOptions: {
           preserveEntrySignatures: 'allow-extension',
           output: {
@@ -189,6 +194,11 @@ export default defineConfig({
                       !normalized.endsWith('/src/shared/validation.ts')
                     )
                   },
+                },
+                {
+                  name: 'icons',
+                  includeDependenciesRecursively: false,
+                  test: /node_modules[\\/]lucide-react[\\/]/,
                 },
               ],
             },
@@ -223,6 +233,7 @@ export default defineConfig({
     cloudflare(),
     // After the client build writes index.html and _headers, allow-list the
     // inline theme script's hash in the CSP.
+    lazyPreloadHints.plugin,
     routePreloadPlugin(),
     inlineScriptCspHashPlugin(),
     pdfjsAssetsPlugin(),
