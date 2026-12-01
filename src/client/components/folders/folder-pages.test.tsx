@@ -50,7 +50,7 @@ it('creates nested folders, renames in place, excludes descendant move destinati
   const user = userEvent.setup()
   const { router } = renderApp('/app/library')
   await user.click(await screen.findByRole('button', { name: 'New Folder' }))
-  let dialog = screen.getByRole('dialog', { name: 'New Folder' })
+  let dialog = await screen.findByRole('dialog', { name: 'New Folder' })
   await user.type(within(dialog).getByRole('textbox', { name: 'Folder Name' }), 'Clients')
   await user.click(within(dialog).getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(state.folders).toHaveLength(1))
@@ -58,13 +58,13 @@ it('creates nested folders, renames in place, excludes descendant move destinati
   if (parent === undefined) throw new Error('Expected parent folder')
   await waitFor(() => expect(router.state.location.search).toMatchObject({ folderId: parent.id }))
   await user.click(screen.getByRole('button', { name: 'New Folder' }))
-  dialog = screen.getByRole('dialog', { name: 'New Folder' })
+  dialog = await screen.findByRole('dialog', { name: 'New Folder' })
   await user.type(within(dialog).getByRole('textbox', { name: 'Folder Name' }), 'Drafts')
   await user.click(within(dialog).getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(state.folders).toHaveLength(2))
   expect(state.folders[1]?.parentId).toBe(parent.id)
   await user.click(await screen.findByRole('button', { name: 'Rename Folder' }))
-  dialog = screen.getByRole('dialog', { name: 'Rename Folder' })
+  dialog = await screen.findByRole('dialog', { name: 'Rename Folder' })
   fireEvent.change(within(dialog).getByRole('textbox', { name: 'Folder Name' }), {
     target: { value: 'Finals' },
   })
@@ -77,7 +77,7 @@ it('creates nested folders, renames in place, excludes descendant move destinati
   )
   expect(await screen.findByRole('button', { name: 'Delete Folder' })).toBeDisabled()
   await user.click(screen.getByRole('button', { name: 'Move Folder' }))
-  dialog = screen.getByRole('dialog', { name: 'Move Folder' })
+  dialog = await screen.findByRole('dialog', { name: 'Move Folder' })
   await user.click(within(dialog).getByRole('button', { name: 'Destination Folder' }))
   expect(within(dialog).getByRole('button', { name: 'Clients' })).toBeDisabled()
   await user.click(within(dialog).getByRole('button', { name: 'Expand Clients' }))
@@ -87,7 +87,7 @@ it('creates nested folders, renames in place, excludes descendant move destinati
   await user.click(screen.getByRole('button', { name: 'Open Finals' }))
   await user.click(screen.getByRole('button', { name: 'Delete Folder' }))
   await user.click(
-    within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete Folder' }),
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete Folder' }),
   )
   await waitFor(() => expect(state.folders).toHaveLength(1))
   expect(state.folders[0]?.id).toBe(parent.id)
@@ -101,7 +101,7 @@ it('moves a Library preset through the actual modal and keeps new saves in the c
   const user = userEvent.setup()
   const { router } = renderApp('/app/library')
   await user.click(await screen.findByRole('button', { name: 'Move Signature' }))
-  const dialog = screen.getByRole('dialog', { name: 'Move Items' })
+  const dialog = await screen.findByRole('dialog', { name: 'Move Items' })
   await user.click(within(dialog).getByRole('button', { name: 'Destination Folder' }))
   await user.click(within(dialog).getByRole('button', { name: 'Deliveries' }))
   await user.click(within(dialog).getByRole('button', { name: 'Move Here' }))

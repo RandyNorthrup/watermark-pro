@@ -194,6 +194,11 @@ what was planned; superseded entries stay.
   Those pages' critical path fell from 250–290 kB to 78–92 kB gzip; their
   largest paint (the heading text, or the editor's sample scene) had waited for
   the whole tool.
+- **Closed folder dialogs load on first intent.** Creating, renaming, moving,
+  deleting and batch-moving folders now render plain triggers via
+  `ui/deferred-dialog.tsx` (`folders/folder-dialogs.tsx`,
+  `folders/new-folder-dialog-body.tsx`) and load Radix Dialog / AlertDialog
+  only when opened.
 - **The auth client loads with the first request that needs it.** Signed-in
   pages start from the bootstrap snapshot, so `lib/queries.ts` imports Better
   Auth inside its query functions (`lib/load-auth-client.ts`, also used by the
