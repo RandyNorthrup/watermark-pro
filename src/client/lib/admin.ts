@@ -5,6 +5,8 @@
 import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
 
+import { ApiRequestError, fetchJson } from './api'
+import { loadAuthClient } from './load-auth-client'
 import {
   adminClientErrorListSchema,
   adminHealthListSchema,
@@ -49,6 +51,7 @@ export function adminUsersQueryOptions(search: string) {
   return queryOptions({
     queryKey: [...ADMIN_QUERY_KEY, 'users', search],
     queryFn: async () => {
+      const authClient = await loadAuthClient()
       const data = unwrap(
         '/api/auth/admin/list-users',
         await authClient.admin.listUsers({
@@ -102,19 +105,23 @@ export const adminHealthQueryOptions = queryOptions({
 })
 
 export async function banUser(userId: string, reason: string): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap('/api/auth/admin/ban-user', await authClient.admin.banUser({ userId, banReason: reason }))
 }
 
 export async function unbanUser(userId: string): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap('/api/auth/admin/unban-user', await authClient.admin.unbanUser({ userId }))
 }
 
 /** Site ownership is never an assignable role. The server also protects the owner target. */
 export async function setUserRole(userId: string, role: AssignableSiteRole): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap('/api/auth/admin/set-role', await authClient.admin.setRole({ userId, role }))
 }
 
 export async function revokeUserSessions(userId: string): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap(
     '/api/auth/admin/revoke-user-sessions',
     await authClient.admin.revokeUserSessions({ userId }),

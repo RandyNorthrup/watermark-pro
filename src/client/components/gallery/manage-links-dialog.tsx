@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Copy, Share2, XCircle } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { ShareDto } from '../../../shared/api'
@@ -40,9 +40,17 @@ function statusOf(share: ShareDto, now: number): ShareStatus {
 }
 
 /** Manage existing image links from the image collection without a separate page. */
-export function ManageLinksDialog({ organizationId }: { organizationId: string }) {
+export function ManageLinksDialog({
+  organizationId,
+  initialOpen = false,
+  trigger,
+}: {
+  organizationId: string
+  initialOpen?: boolean
+  trigger?: ReactElement
+}) {
   const { t } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(initialOpen)
   const [now, setNow] = useState(() => Date.now())
   const shares = useQuery({ ...sharesQueryOptions(organizationId), enabled: isOpen })
   return (
@@ -54,10 +62,12 @@ export function ManageLinksDialog({ organizationId }: { organizationId: string }
       }}
     >
       <Dialog.Trigger asChild>
-        <Button type="button" variant="secondary">
-          <Share2 aria-hidden="true" className="size-4" />
-          {t('shares.heading')}
-        </Button>
+        {trigger ?? (
+          <Button type="button" variant="secondary">
+            <Share2 aria-hidden="true" className="size-4" />
+            {t('shares.heading')}
+          </Button>
+        )}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />

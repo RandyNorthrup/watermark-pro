@@ -45,7 +45,7 @@ import { Spinner } from '../ui/spinner'
 import { RecentThumbnail } from './recent-thumbnail'
 
 const Viewer = lazy(async () => {
-  const module = await import('../gallery/gallery')
+  const module = await import('../gallery/gallery-dialogs')
   return { default: module.GalleryLightbox }
 })
 const VIEW_ICONS = { thumbnails: LayoutGrid, list: List, details: Table2 }

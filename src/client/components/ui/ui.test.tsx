@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -40,6 +40,18 @@ describe('Avatar', () => {
   it('falls back to initials without an image', async () => {
     render(<Avatar name="Ada Lovelace" image={null} />)
     expect(await screen.findByText('AL')).toBeInTheDocument()
+  })
+
+  it('renders a provided image and falls back to initials when loading fails', () => {
+    const { container, rerender } = render(
+      <Avatar name="Ada Lovelace" image="https://example.test/ada.png" />,
+    )
+    const img = container.querySelector('img')
+    expect(img).toHaveAttribute('src', 'https://example.test/ada.png')
+    if (img !== null) fireEvent.error(img)
+    expect(screen.getByText('AL')).toBeInTheDocument()
+    rerender(<Avatar name="Ada Lovelace" image="https://example.test/ada-2.png" />)
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.test/ada-2.png')
   })
 })
 

@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { Ban, UserCheck, UserX } from 'lucide-react'
-import { AlertDialog } from 'radix-ui'
 import { useDeferredValue, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -14,6 +13,7 @@ import { Alert } from '../../components/ui/alert'
 import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import { Card } from '../../components/ui/card'
+import { DeferredDialog } from '../../components/ui/deferred-dialog'
 import { Input } from '../../components/ui/input'
 import { Spinner } from '../../components/ui/spinner'
 import {
@@ -29,6 +29,7 @@ import {
   setUserRole,
   unbanUser,
 } from '../../lib/admin'
+import { deferredComponent } from '../../lib/deferred-component'
 import { describeError } from '../../lib/errors'
 import { formatBytes } from '../../lib/format-bytes'
 import { formatDateTime } from '../../lib/format-date'
@@ -283,6 +284,11 @@ function UserRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
   )
 }
 
+const adminBanDialog = deferredComponent(async () => {
+  const { AdminBanDialogBody } = await import('../../components/admin-ban-dialog')
+  return AdminBanDialogBody
+})
+
 function BanDialog({
   email,
   isPending,
@@ -293,69 +299,24 @@ function BanDialog({
   onConfirm: (reason: string) => void
 }) {
   const { t } = useTranslation()
-  const reasonId = useId()
-  const [reason, setReason] = useState('')
   return (
-    <AlertDialog.Root>
-      <AlertDialog.Trigger asChild>
+    <DeferredDialog
+      dialog={adminBanDialog}
+      props={{ email, onConfirm }}
+      trigger={(triggerProps) => (
         <Button
           type="button"
           variant="danger"
           size="sm"
           isPending={isPending}
           aria-label={t('admin.banUser', { email })}
+          {...triggerProps}
         >
           <Ban aria-hidden="true" className="size-4" />
           {t('admin.ban')}
         </Button>
-      </AlertDialog.Trigger>
-      <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <AlertDialog.Content
-          // physical: geometry: the ban-confirm dialog is centred — left-1/2 pairs with -translate-x-1/2
-          className="fixed top-1/2 left-1/2 z-50 flex w-[min(90vw,26rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border border-line bg-surface-raised p-6 shadow-card"
-        >
-          <AlertDialog.Title className="text-lg font-semibold">
-            {t('admin.banConfirmTitle', { email })}
-          </AlertDialog.Title>
-          <AlertDialog.Description className="text-sm text-ink-muted">
-            {t('admin.banConfirmBody')}
-          </AlertDialog.Description>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={reasonId} className="text-sm font-medium">
-              {t('admin.reasonLabel')}
-            </label>
-            <Input
-              id={reasonId}
-              value={reason}
-              maxLength={200}
-              onChange={(event) => {
-                setReason(event.currentTarget.value)
-              }}
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <AlertDialog.Cancel asChild>
-              <Button type="button" variant="secondary">
-                {t('admin.cancel')}
-              </Button>
-            </AlertDialog.Cancel>
-            <AlertDialog.Action asChild>
-              <Button
-                type="button"
-                variant="danger"
-                disabled={reason.trim() === ''}
-                onClick={() => {
-                  onConfirm(reason.trim())
-                }}
-              >
-                {t('admin.banConfirm')}
-              </Button>
-            </AlertDialog.Action>
-          </div>
-        </AlertDialog.Content>
-      </AlertDialog.Portal>
-    </AlertDialog.Root>
+      )}
+    />
   )
 }
 

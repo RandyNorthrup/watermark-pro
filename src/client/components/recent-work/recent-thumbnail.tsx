@@ -7,6 +7,7 @@ import { photoThumbnailUrl } from '../../lib/gallery'
 import { assetFileUrl } from '../../lib/library'
 import { captureOfflineOwner } from '../../lib/offline-context'
 import { loadWorkspaceMedia } from '../../lib/offline-media'
+import { useHasPainted } from '../../lib/use-after-paint'
 import { useWorkspaceMedia } from '../../lib/use-workspace-media'
 
 /** A preview uses the real saved content, never a fabricated project image. */
@@ -55,7 +56,9 @@ function PhotoThumbnail({
 
 function PresetThumbnail({ preset, isPriority }: { preset: WatermarkDto; isPriority: boolean }) {
   const [url, setUrl] = useState<string | null>(null)
+  const isPainted = useHasPainted()
   useEffect(() => {
+    if (!isPainted) return
     const owner = captureOfflineOwner()
     let wasCancelled = false
     const isCancelled = () => wasCancelled
@@ -98,7 +101,7 @@ function PresetThumbnail({ preset, isPriority }: { preset: WatermarkDto; isPrior
       release?.()
       if (imageUrl !== undefined) URL.revokeObjectURL(imageUrl)
     }
-  }, [preset])
+  }, [isPainted, preset])
   return url === null ? (
     <Stamp aria-hidden="true" className="size-8 text-ink-muted" />
   ) : (

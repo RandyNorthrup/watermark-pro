@@ -27,6 +27,17 @@ vi.mock('../../lib/download', () => ({ downloadBlob: vi.fn() }))
 
 const client = fakeAuth
 
+async function openNewLogoTab(user: ReturnType<typeof userEvent.setup>) {
+  seedOwnerWorkspace(client())
+  const api = installLibraryApi({ assets: [] })
+  renderApp('/app/library/new')
+  await screen.findByRole('heading', { level: 1 })
+  // The designer loads after the page heading paints.
+  await screen.findByLabelText('Watermark name')
+  await user.click(screen.getByRole('tab', { name: 'Logo' }))
+  return api
+}
+
 beforeEach(() => {
   installFakeAuth()
   resetFakePreview()
@@ -394,13 +405,7 @@ describe('preset designer', () => {
       vi.fn(() => Promise.resolve({ width: 96, height: 48, close: vi.fn() })),
     )
     const user = userEvent.setup({ applyAccept: false })
-    seedOwnerWorkspace(client())
-    const api = installLibraryApi({ assets: [] })
-    renderApp('/app/library/new')
-    await screen.findByRole('heading', { level: 1 })
-    // The designer loads after the page heading paints.
-    await screen.findByLabelText('Watermark name')
-    await user.click(screen.getByRole('tab', { name: 'Logo' }))
+    const api = await openNewLogoTab(user)
 
     await user.upload(
       screen.getByLabelText('Upload a logo file'),
@@ -424,13 +429,7 @@ describe('preset designer', () => {
 
   it('saves a drawn signature as a logo and selects it', async () => {
     const user = userEvent.setup()
-    seedOwnerWorkspace(client())
-    const api = installLibraryApi({ assets: [] })
-    renderApp('/app/library/new')
-    await screen.findByRole('heading', { level: 1 })
-    // The designer loads after the page heading paints.
-    await screen.findByLabelText('Watermark name')
-    await user.click(screen.getByRole('tab', { name: 'Logo' }))
+    const api = await openNewLogoTab(user)
     await user.click(screen.getByRole('button', { name: 'Draw a signature' }))
     const dialog = await screen.findByRole('dialog', { name: 'Draw a signature' })
     // jsdom has no layout: give the pad its drawn size so pointer positions map onto it.

@@ -17,7 +17,14 @@ import {
   Users,
   UserPlus,
 } from 'lucide-react'
-import { type ComponentProps, lazy, type ReactNode, Suspense, useSyncExternalStore } from 'react'
+import {
+  type ComponentProps,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BrandMark } from './brand-mark'
@@ -39,6 +46,7 @@ import { deferredComponent } from '../lib/deferred-component'
 import { hasOfflineDatabase } from '../lib/offline-context'
 import { offlineStatus, subscribeOfflineStatus } from '../lib/offline-status'
 import { isPlatformAdmin } from '../lib/platform-admin'
+import { useIsIdle } from '../lib/use-after-paint'
 
 const OfflinePanel = lazy(async () => {
   const module = await import('./offline-panel')
@@ -160,6 +168,8 @@ export function AppShell({ session, organization, organizations, children }: App
   const isAdminArea = pathname.startsWith(ADMIN_NAV_ITEM.to) && isPlatformAdmin(session.user)
   const adminSection = currentAdminSection(search)
   const syncStatus = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
+  const isIdle = useIsIdle()
+  const [isSyncOpened, setSyncOpened] = useState(false)
   const syncMessage =
     syncStatus.pending > 0
       ? t('offline.pending', { count: syncStatus.pending })
@@ -254,6 +264,9 @@ export function AppShell({ session, organization, organizations, children }: App
             <details
               key={`sync:${session.user.id}:${organization?.id ?? ''}`}
               className="workspace-sync hidden md:block"
+              onToggle={(event) => {
+                if (event.currentTarget.open) setSyncOpened(true)
+              }}
             >
               <summary
                 aria-label={t('offline.label')}
@@ -270,7 +283,9 @@ export function AppShell({ session, organization, organizations, children }: App
                 </span>
               </summary>
               <div className="glass-popover absolute end-4 top-full mt-2 max-h-[70svh] w-72 overflow-y-auto rounded-xl border border-line p-3">
-                <WorkspaceSync userId={session.user.id} organizationId={organization?.id} />
+                {isIdle || isSyncOpened ? (
+                  <WorkspaceSync userId={session.user.id} organizationId={organization?.id} />
+                ) : null}
               </div>
             </details>
             <LanguageMenu />
@@ -290,14 +305,16 @@ export function AppShell({ session, organization, organizations, children }: App
           <div className="w-full">{children}</div>
         </main>
         <TabBar items={TAB_BAR_ITEMS} />
-        <Suspense fallback={null}>
-          <FirstUseGuidance
-            key={session.user.id}
-            userId={session.user.id}
-            pathname={pathname}
-            workspaceId={organization?.id ?? null}
-          />
-        </Suspense>
+        {isIdle ? (
+          <Suspense fallback={null}>
+            <FirstUseGuidance
+              key={session.user.id}
+              userId={session.user.id}
+              pathname={pathname}
+              workspaceId={organization?.id ?? null}
+            />
+          </Suspense>
+        ) : null}
       </div>
     </div>
   )

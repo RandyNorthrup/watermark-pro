@@ -199,6 +199,22 @@ what was planned; superseded entries stay.
   `ui/deferred-dialog.tsx` (`folders/folder-dialogs.tsx`,
   `folders/new-folder-dialog-body.tsx`) and load Radix Dialog / AlertDialog
   only when opened.
+- **Shell background work and remaining closed dialogs stay off initial paint (2026-11-30).**
+  `Avatar` renders a native image/initials badge instead of Radix Avatar;
+  `AppShell` waits for an idle window (`lib/use-after-paint.ts`) before mounting
+  background offline sync/preparation (or immediately when the sync popover is
+  opened) and `FirstUseGuidance`, which now lazy-loads its Radix popover card
+  and coalesces `MutationObserver` checks on `requestAnimationFrame`;
+  `prepareWorkspaceOffline` yields between steps (`yieldToMain`); `ToolSuspense`
+  mounts deferred tools inside a React transition; `PresetThumbnail` waits for
+  first paint before spawning preview workers; closed dialogs on Library
+  (`ImportDialog` + lazy export bundle builder), Gallery (`ManageLinksDialog`,
+  `ShareDialog`, `GalleryDeleteDialogBody`, `GalleryLightbox`) and Admin
+  (`AdminBanDialogBody`) load on first use; Account, SocialAuth and Admin load
+  Better Auth via `loadAuthClient()`; `/app/library/new` paints its
+  `<SampleScene />` preview before loading `WatermarkDesigner`, and the Editor
+  placeholder matches the fitted preview container height so the rendered frame
+  does not supersede it as LCP.
 - **The auth client loads with the first request that needs it.** Signed-in
   pages start from the bootstrap snapshot, so `lib/queries.ts` imports Better
   Auth inside its query functions (`lib/load-auth-client.ts`, also used by the

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { newPresetSearchSchema } from '../../../../shared/client-search'
 import { SAMPLE_SCENE_PATH } from '../../../../shared/constants'
 import { watermarkTemplate } from '../../../../shared/watermark-templates'
+import { SampleScene } from '../../../components/sample-scene'
 import { watermarkDesigner } from '../../../components/tool-modules'
 import { ToolSuspense } from '../../../components/tool-suspense'
 import { Alert } from '../../../components/ui/alert'
@@ -43,7 +44,13 @@ function NewPresetPage() {
         </h1>
         <p className="mt-1 text-sm text-ink-muted">{t('library.newPresetSubtitle')}</p>
       </header>
-      <ToolSuspense>
+      <ToolSuspense
+        pending={
+          <div className="flex min-h-64 w-full items-center justify-center overflow-hidden rounded-card border border-line bg-[repeating-conic-gradient(var(--color-line)_0%_25%,transparent_0%_50%)] bg-[length:20px_20px]">
+            <SampleScene className="max-h-[70vh] w-full object-contain" />
+          </div>
+        }
+      >
         <watermarkDesigner.Component
           key={template?.id ?? kind ?? 'text'}
           organizationId={organization.id}

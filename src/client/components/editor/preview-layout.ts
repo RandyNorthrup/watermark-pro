@@ -7,4 +7,5 @@ export const PREVIEW_REGION_CLASS =
 
 export const PREVIEW_GRID_CLASS = 'grid h-max min-h-full w-max min-w-full place-items-center p-3'
 
-export const SAMPLE_PREVIEW_CLASS = 'max-h-[42svh] lg:max-h-[70vh] lg:max-w-none'
+export const SAMPLE_PREVIEW_CLASS =
+  'max-h-[calc(50svh-1.5rem)] w-auto max-w-full object-contain lg:max-h-[70vh] lg:max-w-none'

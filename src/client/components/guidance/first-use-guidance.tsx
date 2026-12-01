@@ -1,12 +1,25 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
-import { guidanceClaimResponseSchema } from '../../../shared/guidance'
-import { fetchJson } from '../../lib/api'
-import { captureOfflineGeneration, currentOfflineUser } from '../../lib/offline-context'
 import { GuidanceCard } from './guidance-card'
 import { GuidanceQueue } from './guidance-queue'
 import { PRODUCT_TOUR_STEPS, subscribeProductTour } from './product-tour'
+import { guidanceClaimResponseSchema } from '../../../shared/guidance'
+import { fetchJson } from '../../lib/api'
+import { captureOfflineGeneration, currentOfflineUser } from '../../lib/offline-context'
+
+const GuidanceCard = lazy(async () => {
+  const module = await import('./guidance-card')
+  return { default: module.GuidanceCard }
+})
 
 const CONFLICTING_SURFACES =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
@@ -102,7 +115,15 @@ function AccountProductTour({ pathname, userId, workspaceId }: FirstUseGuidanceP
     queue.activate()
     const syncBlocking = () => queue.setBlocked(hasConflictingSurface())
     const syncConnection = () => queue.setOnline(navigator.onLine)
-    const observer = new MutationObserver(syncBlocking)
+    let checkFrame: number | undefined
+    const scheduleBlocking = () => {
+      if (checkFrame !== undefined) return
+      checkFrame = requestAnimationFrame(() => {
+        checkFrame = undefined
+        syncBlocking()
+      })
+    }
+    const observer = new MutationObserver(scheduleBlocking)
     observer.observe(document.body, {
       subtree: true,
       childList: true,
@@ -116,6 +137,7 @@ function AccountProductTour({ pathname, userId, workspaceId }: FirstUseGuidanceP
     queue.enqueue('tour')
     return () => {
       epoch.current += 1
+      if (checkFrame !== undefined) cancelAnimationFrame(checkFrame)
       observer.disconnect()
       window.removeEventListener('online', syncConnection)
       window.removeEventListener('offline', syncConnection)
@@ -144,19 +166,21 @@ function AccountProductTour({ pathname, userId, workspaceId }: FirstUseGuidanceP
   )
     return null
   return (
-    <GuidanceCard
-      key={step ?? 'invitation'}
-      step={step}
-      isMoving={isMoving}
-      hasError={hasError}
-      onStart={start}
-      onBack={() => {
-        if (step !== null) void go(step - 1)
-      }}
-      onNext={() => {
-        if (step !== null) void go(step + 1)
-      }}
-      onExit={exit}
-    />
+    <Suspense fallback={null}>
+      <GuidanceCard
+        key={step ?? 'invitation'}
+        step={step}
+        isMoving={isMoving}
+        hasError={hasError}
+        onStart={start}
+        onBack={() => {
+          if (step !== null) void go(step - 1)
+        }}
+        onNext={() => {
+          if (step !== null) void go(step + 1)
+        }}
+        onExit={exit}
+      />
+    </Suspense>
   )
 }

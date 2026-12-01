@@ -17,8 +17,8 @@ import { Button } from '../../components/ui/button'
 import { Card } from '../../components/ui/card'
 import { useActiveOrganization } from '../../lib/active-organization'
 import { ApiRequestError } from '../../lib/api'
-import { authClient } from '../../lib/auth-client'
 import { describeError } from '../../lib/errors'
+import { loadAuthClient } from '../../lib/load-auth-client'
 
 export const Route = createFileRoute('/app/account')({
   validateSearch: accountSearchSchema,
@@ -46,6 +46,7 @@ function AccountPage() {
   const accounts = useQuery({
     queryKey: ['linked-accounts', session.user.id],
     queryFn: async () => {
+      const authClient = await loadAuthClient()
       const result = await authClient.listAccounts()
       if (result.error !== null)
         throw new ApiRequestError(
