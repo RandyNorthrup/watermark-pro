@@ -215,6 +215,13 @@ what was planned; superseded entries stay.
   `<SampleScene />` preview before loading `WatermarkDesigner`, and the Editor
   placeholder matches the fitted preview container height so the rendered frame
   does not supersede it as LCP.
+- **The text layout's grapheme segmenter is built on first use (2026-12-01).**
+  `engine/text-layout.ts` constructed `Intl.Segmenter` while its module
+  evaluated; the first Segmenter loads ICU break data, so every page that
+  imports the render pipeline (bulk, documents, video, editor, designer,
+  library previews) paid it inside the tool chunk's evaluation task: 61 ms of
+  one 281 ms task in a local mobile trace of `/app/bulk`. UI audit 46569844035
+  (`befbd94`) left mobile at 23/36 pages; desktop 36/36.
 - **The auth client loads with the first request that needs it.** Signed-in
   pages start from the bootstrap snapshot, so `lib/queries.ts` imports Better
   Auth inside its query functions (`lib/load-auth-client.ts`, also used by the
