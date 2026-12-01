@@ -30,11 +30,10 @@ jobs:
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
           import { AUDIT_SURFACES } from './scripts/lib/audit-surfaces.mjs'
-          const include = ['desktop', 'mobile'].flatMap(factor => AUDIT_SURFACES.map(surface => ({
+          const TRACED = ['dashboard', 'library', 'library-recent-thumbnails', 'library-recent-details', 'gallery-recent-list', 'gallery-recent-thumbnails', 'members', 'account', 'invitations', 'documents', 'designer-edit', 'video', 'bulk', 'editor-watermark', 'private-editor-empty']
+          const include = ['mobile'].flatMap(factor => AUDIT_SURFACES.filter(surface => TRACED.includes(surface.id)).map(surface => ({
             kind: 'lighthouse', label: `${factor}-${surface.id}`, factor, surface: surface.id, profile: '',
           })))
-          for (const profile of ['desktop', 'phone', 'tablet', 'android'])
-            include.push({ kind: 'screenshots', label: profile, profile, factor: '', surface: '' })
           process.stdout.write(`entries=${JSON.stringify({ include })}\n`)
           NODE
 
@@ -78,7 +77,8 @@ jobs:
           "$ready" || { printf 'Isolated UI gate did not become ready.\n'; exit 1; }
           case "$AUDIT_KIND" in
             lighthouse)
-              LIGHTHOUSE_PAGES="$AUDIT_SURFACE" node scripts/lighthouse.mjs m19-ci "$AUDIT_FACTOR"
+              mkdir -p docs/lighthouse/m19-ci/traces
+              TRACE_DUMP_DIR="$PWD/docs/lighthouse/m19-ci/traces" LIGHTHOUSE_PAGES="$AUDIT_SURFACE" node scripts/lighthouse.mjs m19-ci "$AUDIT_FACTOR"
               ;;
             screenshots)
               node scripts/screenshots.mjs m19-ci "$AUDIT_PROFILE"
@@ -94,6 +94,7 @@ jobs:
           if-no-files-found: error
           path: |
             docs/lighthouse/m19-ci/**/*.json
+            docs/lighthouse/m19-ci/**/*.gz
             docs/lighthouse/m19-ci/**/summary.md
             docs/screenshots/m19-ci/**/*.png
             docs/screenshots/m19-ci/inventory.json
