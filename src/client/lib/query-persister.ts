@@ -1,10 +1,10 @@
 /** Validated display snapshots accelerate repeat visits; session credentials are never persisted. */
 import type { QueryClient } from '@tanstack/react-query'
 
-import { setOfflineUser } from './offline-context'
-import { clearPersistedQueries, SHELL_STORAGE_KEY } from './persisted-shell-storage'
 import { MILLISECONDS_PER_SECOND } from '../../shared/constants'
 import { shellCacheSchema } from '../../shared/shell-cache'
+import { setOfflineUser } from './offline-context'
+import { clearPersistedQueries, SHELL_STORAGE_KEY } from './persisted-shell-storage'
 
 const PERSIST_DEBOUNCE_MS = MILLISECONDS_PER_SECOND
 const SESSION_KEY = ['session'] as const

@@ -5,13 +5,6 @@ import { type DragEvent, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { useTranslation } from 'react-i18next'
 import { ZodError } from 'zod'
 
-import { ProjectInspector } from './project-inspector'
-import { ProjectMediaPool } from './project-media-pool'
-import type { ProjectPlaybackHandle } from './project-preview'
-import { ProjectTimeline } from './project-timeline'
-import { VideoOutputSettings } from './video-output-settings'
-import { VideoTimeline } from './video-timeline'
-import { VideoViewer } from './video-viewer'
 import { MAX_VIDEO_BYTES, VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
 import {
   appendProjectClip,
@@ -77,6 +70,13 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Spinner } from '../ui/spinner'
+import { ProjectInspector } from './project-inspector'
+import { ProjectMediaPool } from './project-media-pool'
+import type { ProjectPlaybackHandle } from './project-preview'
+import { ProjectTimeline } from './project-timeline'
+import { VideoOutputSettings } from './video-output-settings'
+import { VideoTimeline } from './video-timeline'
+import { VideoViewer } from './video-viewer'
 
 interface VideoToolProps {
   organizationId: string

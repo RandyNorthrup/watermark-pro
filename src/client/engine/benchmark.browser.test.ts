@@ -6,8 +6,8 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { WatermarkWorker } from './worker-client'
 import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
+import { WatermarkWorker } from './worker-client'
 
 const WIDTH = 4000
 const HEIGHT = 3000

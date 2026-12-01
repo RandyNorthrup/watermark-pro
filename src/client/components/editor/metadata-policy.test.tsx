@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { MetadataPolicyField } from './metadata-policy'
 import { effectivePolicy, type MetadataPolicy } from '../../engine/encode'
+import { MetadataPolicyField } from './metadata-policy'
 
 describe('effectivePolicy', () => {
   it('keeps the choice for capable formats and strips for WebP', () => {

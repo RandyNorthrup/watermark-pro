@@ -251,7 +251,7 @@ const textSchema = z
   .string()
   .min(1)
   .max(MAX_TEXT_LENGTH)
-  .refine(hasAllowedLineCount, { message: `at most ${String(MAX_TEXT_LINES)} lines` })
+  .refine(hasAllowedLineCount, { error: `at most ${String(MAX_TEXT_LINES)} lines` })
 
 const baseMarkSchema = z.object({
   placement: placementSchema,

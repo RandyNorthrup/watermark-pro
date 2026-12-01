@@ -3,9 +3,9 @@
  * that are at their identity so a plain photo renders with no transform at
  * all. Shared by the live preview, export and gallery save.
  */
-import type { EditorDocument } from './state'
 import { isIdentityAdjustments, isIdentityOrientation } from '../../shared/adjustments'
 import type { Transform } from '../engine/pipeline'
+import type { EditorDocument } from './state'
 
 export function documentTransform(document: EditorDocument): Transform | undefined {
   const transform: Transform = {}

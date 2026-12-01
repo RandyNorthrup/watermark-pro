@@ -3,13 +3,13 @@ import { userEvent } from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { VideoTimeline } from './video-timeline'
 import {
   createVideoMotion,
   VIDEO_MOTION_LIMITS,
   videoMotionSchema,
   type VideoMotion,
 } from '../../video/motion'
+import { VideoTimeline } from './video-timeline'
 
 const POSE = { x: 0.4, y: 0.6, scale: 0.2, rotation: 0, opacity: 1 }
 

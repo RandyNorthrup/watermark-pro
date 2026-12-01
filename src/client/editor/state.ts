@@ -4,7 +4,6 @@
  * sweeps) call `checkpoint` once at the start so one undo reverts the whole
  * gesture rather than every intermediate frame.
  */
-import type { CropRect } from './geometry'
 import {
   type Adjustments,
   IDENTITY_ADJUSTMENTS,
@@ -15,6 +14,7 @@ import type { WatermarkSpec } from '../../shared/watermark'
 import type { Size } from '../engine/layout'
 import { orientedFrame } from '../engine/orient'
 import type { Border } from '../engine/pipeline'
+import type { CropRect } from './geometry'
 
 /** One mark on the photo: a library preset and this photo's adjustments to it. */
 export interface Layer {

@@ -6,16 +6,16 @@
 import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 
+import { IDENTITY_ADJUSTMENTS } from '../../shared/adjustments'
+import { EMPTY_PHOTO_METADATA } from '../../shared/metadata'
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
+import { MarkResources } from '../lib/mark-resources'
 import { DEFAULT_NAME_PATTERN } from './names'
 import { type BatchPosition, type BulkJobInput, BulkProcessor } from './processor'
 import { CancelledError, JobQueue } from './queue'
 import { createBulkRuntime } from './runtime'
 import { defaultPoolSize, MAX_POOL_SIZE, WorkerPool } from './worker-pool'
 import { uniqueNames, zipEntries } from './zip'
-import { IDENTITY_ADJUSTMENTS } from '../../shared/adjustments'
-import { EMPTY_PHOTO_METADATA } from '../../shared/metadata'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
-import { MarkResources } from '../lib/mark-resources'
 
 /** Orientation, adjustments, frame and naming every basic case leaves at the default. */
 const BULK_EXTRA = {

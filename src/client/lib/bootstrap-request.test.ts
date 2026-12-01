@@ -2,6 +2,9 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
+import { BOOTSTRAP_PATH } from '../../shared/bootstrap'
+import { bootstrapFixture } from '../../shared/test-support/bootstrap-fixture'
 import { loadAppContext, loadAppOrganization } from './app-bootstrap'
 import { fetchBootstrapSnapshot } from './bootstrap-request'
 import {
@@ -17,9 +20,6 @@ import {
   sessionQueryOptions,
 } from './queries'
 import { createQueryClient } from './query-client'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
-import { BOOTSTRAP_PATH } from '../../shared/bootstrap'
-import { bootstrapFixture } from '../../shared/test-support/bootstrap-fixture'
 
 const clients: QueryClient[] = []
 beforeEach(() => {

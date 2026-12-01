@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { readPhotoMetadata } from './photo-metadata'
 import { buildExifTiff, jpegContainer } from '../test-support/exif-fixtures'
+import { readPhotoMetadata } from './photo-metadata'
 
 /**
  * A full camera fixture: make/model, lens, the exposure triangle, a capture

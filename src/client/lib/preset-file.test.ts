@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { AssetDto } from '../../shared/api'
+import type { WatermarkDto } from '../../shared/api-watermark'
+import { MAX_LOGO_BYTES, MAX_PRESET_FILE_BYTES } from '../../shared/constants'
+import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 import { createWatermark, uploadLogo } from './library'
 import {
   buildPresetFile,
@@ -9,10 +13,6 @@ import {
   parsePresetFile,
   PresetFileError,
 } from './preset-file'
-import type { AssetDto } from '../../shared/api'
-import type { WatermarkDto } from '../../shared/api-watermark'
-import { MAX_LOGO_BYTES, MAX_PRESET_FILE_BYTES } from '../../shared/constants'
-import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 
 vi.mock('./library', () => ({
   uploadLogo: vi.fn(),

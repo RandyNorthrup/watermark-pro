@@ -1,8 +1,6 @@
 import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CanvasViewControls } from './canvas-view-controls'
-import { useCanvasGestures } from './use-canvas-gestures'
 import {
   CANVAS_FIT_PADDING_PX,
   DEFAULT_CANVAS_GRID_SPACING_PX,
@@ -10,6 +8,8 @@ import {
 } from '../../../shared/constants'
 import type { Size } from '../../engine/layout'
 import { useElementSize } from '../../lib/use-element-size'
+import { CanvasViewControls } from './canvas-view-controls'
+import { useCanvasGestures } from './use-canvas-gestures'
 
 interface ViewGeometry {
   displaySize: Size

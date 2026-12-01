@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { blankSpec, defaultSpecFor, withContrast, withPlacement, withStyle } from './spec-edit'
 import { DEFAULT_STYLE } from '../../shared/watermark'
+import { blankSpec, defaultSpecFor, withContrast, withPlacement, withStyle } from './spec-edit'
 
 describe('spec editing helpers', () => {
   it('keeps placement, contrast and style when the mark kind changes', () => {

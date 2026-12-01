@@ -1,5 +1,3 @@
-import { makeMember } from './fake-auth-client'
-import { fakeAuth } from './fake-auth-module'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import {
   workspaceGrantRequestSchema,
@@ -7,6 +5,8 @@ import {
   workspaceRoleRequestSchema,
   type WorkspaceLinkDto,
 } from '../../shared/workspace-access'
+import { makeMember } from './fake-auth-client'
+import { fakeAuth } from './fake-auth-module'
 
 export interface FakeWorkspaceAccessState {
   links: Map<string, WorkspaceLinkDto[]>

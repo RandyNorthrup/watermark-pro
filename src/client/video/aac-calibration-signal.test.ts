@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { aacCalibrationSignal, measureAacDelay } from './aac-calibration-signal'
 import { AAC_TIMING_POLICY } from '../../shared/constants'
+import { aacCalibrationSignal, measureAacDelay } from './aac-calibration-signal'
 
 function delayed(frames: number): Float32Array {
   const original = aacCalibrationSignal()

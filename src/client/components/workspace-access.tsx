@@ -3,14 +3,6 @@ import { Copy, Link2, LockKeyhole, Mail, UserPlus, X } from 'lucide-react'
 import { type SubmitEvent, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Alert } from './ui/alert'
-import { Avatar } from './ui/avatar'
-import { Badge } from './ui/badge'
-import { Button } from './ui/button'
-import { Field } from './ui/field'
-import { Input } from './ui/input'
-import { Select } from './ui/select'
-import { Switch } from './ui/switch'
 import type { ShellOrganization } from '../../shared/shell-cache'
 import {
   workspaceAccessSchema,
@@ -27,6 +19,14 @@ import { describeAuthError, describeError } from '../lib/errors'
 import { dateTimeFormatter } from '../lib/format-date'
 import { captureOfflineOwner } from '../lib/offline-context'
 import { ORGANIZATION_QUERY_KEY } from '../lib/queries'
+import { Alert } from './ui/alert'
+import { Avatar } from './ui/avatar'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
+import { Field } from './ui/field'
+import { Input } from './ui/input'
+import { Select } from './ui/select'
+import { Switch } from './ui/switch'
 
 const ROLE_LABEL_KEYS = {
   owner: 'workspaceAccess.owner',

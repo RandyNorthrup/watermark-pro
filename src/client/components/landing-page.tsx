@@ -2,12 +2,12 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { APP_SOURCE_URL } from '../../shared/constants'
 import { BrandMark } from './brand-mark'
 import { LandingFeatures } from './landing-features'
 import { LanguageMenu } from './language-menu'
 import { ProviderLogo } from './provider-logo'
 import { ThemeToggle } from './theme-toggle'
-import { APP_SOURCE_URL } from '../../shared/constants'
 
 const STEPS = [
   { title: 'landing.steps.openTitle', body: 'landing.steps.openBody' },

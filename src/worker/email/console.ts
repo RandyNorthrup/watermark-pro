@@ -1,5 +1,5 @@
-import type { EmailMessage, EmailSender } from './sender'
 import { DEV_MAILBOX_CAPACITY } from '../../shared/constants'
+import type { EmailMessage, EmailSender } from './sender'
 
 /**
  * Development and test provider. Logs each message and keeps the most recent

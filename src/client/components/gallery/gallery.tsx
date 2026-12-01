@@ -15,8 +15,6 @@ import { AlertDialog, Dialog } from 'radix-ui'
 import { useDeferredValue, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ManageLinksDialog } from './manage-links-dialog'
-import { ShareDialog } from './share-dialog'
 import type { PhotoDto } from '../../../shared/api'
 import { describeError } from '../../lib/errors'
 import { movePhotos } from '../../lib/folders'
@@ -41,6 +39,8 @@ import { buttonVariants } from '../ui/button-variants'
 import { Card } from '../ui/card'
 import { Input } from '../ui/input'
 import { Spinner } from '../ui/spinner'
+import { ManageLinksDialog } from './manage-links-dialog'
+import { ShareDialog } from './share-dialog'
 
 interface GalleryProps {
   organizationId: string

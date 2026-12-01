@@ -5,11 +5,11 @@
  */
 import { z } from 'zod'
 
-import { ApiRequestError, fetchJson, type RequestAccount } from './api'
-import { authClient } from './auth-client'
 import { HTTP_STATUS } from '../../shared/constants'
 import { type Locale, LOCALE_CODES } from '../../shared/locales'
 import { shellSessionSchema } from '../../shared/shell-cache'
+import { ApiRequestError, fetchJson, type RequestAccount } from './api'
+import { authClient } from './auth-client'
 
 const JSON_HEADERS = { 'content-type': 'application/json' }
 const SESSION_PATH = '/api/auth/get-session'

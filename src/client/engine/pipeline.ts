@@ -5,6 +5,14 @@
  * on the main thread via `local-engine.ts`; the caller supplies the canvas
  * backend for its context.
  */
+import {
+  type Adjustments,
+  IDENTITY_ORIENTATION,
+  isIdentityAdjustments,
+  type Orientation,
+} from '../../shared/adjustments'
+import { artworkLicenseNotice } from '../../shared/asset-licenses'
+import type { Anchor } from '../../shared/watermark'
 import { adjustPixels } from './adjust'
 import {
   LUMA_BLUE,
@@ -32,14 +40,6 @@ import {
   translate,
 } from './orient'
 import { drawMark, measureAspect, type RenderableMark } from './render'
-import {
-  type Adjustments,
-  IDENTITY_ORIENTATION,
-  isIdentityAdjustments,
-  type Orientation,
-} from '../../shared/adjustments'
-import { artworkLicenseNotice } from '../../shared/asset-licenses'
-import type { Anchor } from '../../shared/watermark'
 
 /** Longest side of the analysis map; small enough to be instant, large enough to see composition. */
 export const ANALYSIS_MAX_SIDE = 256

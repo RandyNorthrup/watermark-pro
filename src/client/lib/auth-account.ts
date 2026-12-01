@@ -1,14 +1,14 @@
 /** Better Auth's organization and account actions obey the same rendered-account boundary as custom APIs. */
 import type { FetchHooks } from 'better-auth/client'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
+import { AUTH_RECENT_AUTHENTICATION_REQUIRED } from '../../shared/constants'
 import {
   captureOfflineGeneration,
   captureOfflineOwner,
   currentOfflineUser,
 } from './offline-context'
 import { requestRecentAuthentication } from './recent-authentication'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
-import { AUTH_RECENT_AUTHENTICATION_REQUIRED } from '../../shared/constants'
 
 const AUTH_ACCOUNT_PATHS = new Set([
   '/account-info',

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { uploadResumableGoogleFile } from './google-drive-upload'
 import { setOfflineUser } from '../offline-context'
+import { uploadResumableGoogleFile } from './google-drive-upload'
 
 const LOCATION =
   'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=opaque'

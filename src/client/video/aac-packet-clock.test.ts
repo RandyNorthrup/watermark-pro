@@ -1,8 +1,8 @@
 import { EncodedPacket } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
 
-import { createAacPacketClock } from './aac-packet-clock'
 import { AAC_TIMING_POLICY, MAX_VIDEO_SECONDS, VIDEO_PROJECT_LIMITS } from '../../shared/constants'
+import { createAacPacketClock } from './aac-packet-clock'
 
 const RATE = VIDEO_PROJECT_LIMITS.sampleRate
 const FRAME = AAC_TIMING_POLICY.packetFrames

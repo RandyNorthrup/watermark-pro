@@ -3,10 +3,10 @@
  * sample scene), for the editor's Adjust tab. Rendered through the same pixel
  * code the engine uses, on the main thread; the caller revokes the URLs.
  */
-import { createSamplePhoto } from './sample-photo'
 import { FILTERS, type FilterId } from '../../shared/adjustments'
 import { adjustPixels } from '../engine/adjust'
 import type { CanvasBackend } from '../engine/canvas'
+import { createSamplePhoto } from './sample-photo'
 
 export const FILTER_THUMBNAIL_SIDE = 96
 const THUMBNAIL_OUTPUT = { format: 'image/jpeg', quality: 0.7 } as const

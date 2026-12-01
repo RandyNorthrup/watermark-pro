@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { apiRequest, fetchJson } from './api'
 import { captureOfflineGeneration, setOfflineUser } from './offline-context'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 
 const OWNER = 'rendered-account'
 beforeEach(() => setOfflineUser(OWNER))

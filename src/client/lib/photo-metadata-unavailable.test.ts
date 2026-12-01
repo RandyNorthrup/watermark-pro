@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 
-import { readPhotoMetadata } from './photo-metadata'
 import { buildExifTiff, jpegContainer } from '../test-support/exif-fixtures'
+import { readPhotoMetadata } from './photo-metadata'
 
 vi.mock('exifr', () => {
   throw new Error('EXIF parser download unavailable')

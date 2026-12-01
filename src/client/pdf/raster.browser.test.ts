@@ -7,9 +7,9 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 import { DocumentRasteriser } from './raster'
 import { type PageSize, pixelDimensions } from './raster-layout'
-import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 
 /** US Letter, in points. */
 const LETTER: PageSize = { width: 612, height: 792 }

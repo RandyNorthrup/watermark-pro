@@ -1,5 +1,10 @@
 import { vi } from 'vitest'
 
+import type { AssetDto, PublicConfig } from '../../shared/api'
+import { saveWatermarkRequestSchema, type WatermarkDto } from '../../shared/api-watermark'
+import { API_ERROR_CODE, HTTP_STATUS } from '../../shared/constants'
+import type { FolderDto, FolderWriteResult } from '../../shared/folders'
+import { guidanceClaimSchema } from '../../shared/guidance'
 import { NO_CLOUD_CONFIG } from './cloud-config'
 import { handleFolders } from './fake-folder-api'
 import { type FakeGalleryState, handleGallery } from './fake-gallery-api'
@@ -7,11 +12,6 @@ import { emptyRecentState, handleRecent, type FakeRecentState } from './fake-rec
 import { type FakeShareState, handleShares } from './fake-share-api'
 import { handleWorkspaceAccess, type FakeWorkspaceAccessState } from './fake-workspace-access-api'
 import { requestUrl } from './request-url'
-import type { AssetDto, PublicConfig } from '../../shared/api'
-import { saveWatermarkRequestSchema, type WatermarkDto } from '../../shared/api-watermark'
-import { API_ERROR_CODE, HTTP_STATUS } from '../../shared/constants'
-import type { FolderDto, FolderWriteResult } from '../../shared/folders'
-import { guidanceClaimSchema } from '../../shared/guidance'
 
 /**
  * In-memory stand-in for the library routes, installed as `fetch`. It

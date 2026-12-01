@@ -1,3 +1,7 @@
+import { CLOUD_OAUTH, type CloudProvider } from '../../shared/cloud-connections'
+import type { CloudConnectionRecord, CloudCredentialUpdate, CloudStore } from '../cloud-store'
+import type { ValidatedEnv } from '../env'
+import { apiErrors } from '../errors'
 import { cloudDigest, cloudNonce, decryptCloudValue, encryptCloudValue } from './crypto'
 import {
   cloudAuthorizationUrl,
@@ -10,10 +14,6 @@ import {
   exchangeCloudTokens,
   type CloudTokens,
 } from './provider-tokens'
-import { CLOUD_OAUTH, type CloudProvider } from '../../shared/cloud-connections'
-import type { CloudConnectionRecord, CloudCredentialUpdate, CloudStore } from '../cloud-store'
-import type { ValidatedEnv } from '../env'
-import { apiErrors } from '../errors'
 
 interface CloudServices {
   config: ValidatedEnv

@@ -1,7 +1,7 @@
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 
-import { workspacePlan } from './schema'
 import { PRIVATE_PLAN_CAPACITY, PUBLIC_PLANS, type WorkspaceCapacity } from '../../shared/plans'
+import { workspacePlan } from './schema'
 
 /** Resolve live capacity inside the same D1 statement that admits a write; missing authority returns NULL. */
 export function workspaceCapacitySql(

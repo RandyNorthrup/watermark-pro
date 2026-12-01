@@ -9,8 +9,8 @@ import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { PDFDocument, rgb } from 'pdf-lib'
 import imageBuffer from 'sharp'
 
-import { createAuditAccount, fixtureJson } from './audit-accounts.mjs'
 import { GUIDANCE_TOPICS } from '../../src/shared/guidance.ts'
+import { createAuditAccount, fixtureJson } from './audit-accounts.mjs'
 
 const ORIGIN = 'http://localhost:5273'
 const OUTPUT = 'temp/media-browser-qa'

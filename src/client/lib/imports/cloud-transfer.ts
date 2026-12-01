@@ -1,9 +1,9 @@
 /** Shared cloud-transfer boundaries: account ownership, safe names, and honest partial saves. */
 import { z } from 'zod'
 
-import type { CloudProviderId, CloudUpload } from './source'
 import { captureCloudOwner, CLOUD_CONNECTION_CHANGED_EVENT } from '../cloud-connection-context'
 import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
+import type { CloudProviderId, CloudUpload } from './source'
 
 const MAX_CLOUD_NAME = 255
 const MAX_CLOUD_ID = 1024

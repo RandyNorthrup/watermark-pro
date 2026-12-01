@@ -1,4 +1,3 @@
-import type { FakeLibraryState } from './fake-library-api'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import {
   DEFAULT_RECENT_VIEW,
@@ -9,6 +8,7 @@ import {
   type RecentView,
   type RecentWorkItem,
 } from '../../shared/recent-work'
+import type { FakeLibraryState } from './fake-library-api'
 
 export interface FakeRecentState {
   activity: Map<string, RecentActivity[]>

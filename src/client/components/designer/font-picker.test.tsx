@@ -3,9 +3,9 @@ import { userEvent } from '@testing-library/user-event'
 import { Dialog } from 'radix-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { FontPicker } from './font-picker'
 import { previewFont } from '../../fonts/preview'
 import { setOfflineUser } from '../../lib/offline-context'
+import { FontPicker } from './font-picker'
 
 vi.mock('../../fonts/preview', () => ({ previewFont: vi.fn().mockResolvedValue(true) }))
 

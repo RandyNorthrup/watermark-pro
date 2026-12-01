@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import type { WorkerRequest, WorkerResponse } from './protocol'
 import { WatermarkWorker, WatermarkWorkerError } from './worker-client'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 
 /** Stand-in for a Worker: records posted messages and lets tests answer. */
 class FakeWorker extends EventTarget {

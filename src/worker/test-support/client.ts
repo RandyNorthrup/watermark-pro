@@ -2,8 +2,8 @@ import type { Hono } from 'hono'
 
 import { HTTP_STATUS } from '../../shared/constants'
 import type { AppContext } from '../app-context'
-import { TEST_APP_URL } from './test-app'
 import type { DevMailbox } from '../email/console'
+import { TEST_APP_URL } from './test-app'
 
 /**
  * Minimal browser stand-in for API tests: keeps a cookie jar and sends the

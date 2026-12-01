@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { Alert } from './ui/alert'
-import { Spinner } from './ui/spinner'
 import { accountStatsQueryOptions } from '../lib/accounts'
 import { describeError } from '../lib/errors'
+import { Alert } from './ui/alert'
+import { Spinner } from './ui/spinner'
 
 const METRICS = ['users', 'verifiedUsers', 'pendingInvitations', 'acceptedInvitations'] as const
 const METRIC_LABELS = {

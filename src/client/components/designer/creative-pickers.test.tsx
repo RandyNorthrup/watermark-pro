@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setOfflineUser } from '../../lib/offline-context'
 import { FontPicker } from './font-picker'
 import { StickerPicker } from './sticker-picker'
-import { setOfflineUser } from '../../lib/offline-context'
 
 beforeEach(() => setOfflineUser('creative-picker-owner'))
 afterEach(() => setOfflineUser(null))

@@ -6,7 +6,6 @@ import { createElement } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ShareDialog } from './share-dialog'
 import { setOfflineUser } from '../../lib/offline-context'
 import * as database from '../../lib/offline-database'
 import type { PendingOperation } from '../../lib/offline-model'
@@ -22,6 +21,7 @@ import {
   offlinePreset,
 } from '../../test-support/offline-fixtures'
 import { requestUrl } from '../../test-support/request-url'
+import { ShareDialog } from './share-dialog'
 
 vi.mock('../../lib/offline-database', { spy: true })
 

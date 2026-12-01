@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { AccountStatistics } from './account-statistics'
 import { setOfflineUser } from '../lib/offline-context'
+import { AccountStatistics } from './account-statistics'
 
 beforeEach(() => setOfflineUser('statistics-admin'))
 afterEach(() => {

@@ -2,8 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AdjustPanel } from './adjust-panel'
 import { FILTER_BY_ID, FILTER_IDS, IDENTITY_ADJUSTMENTS } from '../../../shared/adjustments'
+import { AdjustPanel } from './adjust-panel'
 
 const renderFilterThumbnails = vi.fn((_source: unknown, _backend: unknown) =>
   Promise.resolve(new Map(FILTER_IDS.map((id) => [id, `blob:${id}`]))),

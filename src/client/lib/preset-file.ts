@@ -6,7 +6,6 @@
  * and the pure helpers live in `src/shared/preset-file.ts`; this module owns
  * the DOM-facing plumbing (base64, `File`, size gates).
  */
-import { createWatermark, type LogoUpload, uploadLogo } from './library'
 import type { WatermarkDto } from '../../shared/api-watermark'
 import {
   type LOGO_CONTENT_TYPES,
@@ -22,6 +21,7 @@ import {
   presetFileSchema,
 } from '../../shared/preset-file'
 import type { WatermarkSpec } from '../../shared/watermark'
+import { createWatermark, type LogoUpload, uploadLogo } from './library'
 
 /** Bytes per `btoa` call; a bounded spread keeps large logos off the argument-count limit. */
 const BASE64_ENCODE_CHUNK = 32_768

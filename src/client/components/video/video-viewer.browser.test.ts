@@ -5,7 +5,6 @@ import { I18nextProvider } from 'react-i18next'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { VideoViewer } from './video-viewer'
 import { appendProjectClip, emptyVideoProject } from '../../../shared/video-project'
 import { DEFAULT_SHAPE_SPEC, type WatermarkSpec } from '../../../shared/watermark'
 import type { MarkOutcome } from '../../engine/pipeline'
@@ -16,6 +15,7 @@ import { createVideoMotion } from '../../video/motion'
 import { probeVideo, type VideoProbe } from '../../video/probe'
 import { encodeTestClip } from '../../video/test-support/clip'
 import { useMediaScene, type MediaScene } from '../editor/use-media-scene'
+import { VideoViewer } from './video-viewer'
 
 const i18n = createInstance()
 const placements = vi.fn<(values: MarkOutcome[]) => void>()

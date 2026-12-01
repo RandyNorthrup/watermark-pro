@@ -1,7 +1,7 @@
 /** Personal workspace provisioning is shared by explicit preparation and authenticated bootstrap. */
-import type { AuthSession } from './auth'
 import { apiErrors } from '../errors'
 import type { Services } from '../services'
+import type { AuthSession } from './auth'
 
 /** Ownership comes from the verified server session, including invitation-first collaboration flows. */
 export async function ensurePrivateWorkspace(

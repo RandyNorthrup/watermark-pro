@@ -1,6 +1,9 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { shellCacheSchema } from '../../shared/shell-cache'
+import { OWNER, seedOwnerWorkspace } from '../test-support/fake-auth-client'
+import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 import { ApiRequestError } from './api'
 import { loadAppContext, loadAppOrganization } from './app-bootstrap'
 import { currentOfflineUser, setOfflineUser } from './offline-context'
@@ -12,9 +15,6 @@ import {
   sessionQueryOptions,
 } from './queries'
 import { loadPersistedQueries, persistQueries } from './query-persister'
-import { shellCacheSchema } from '../../shared/shell-cache'
-import { OWNER, seedOwnerWorkspace } from '../test-support/fake-auth-client'
-import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
 vi.mock('./bootstrap-request', () => import('../test-support/fake-bootstrap'))

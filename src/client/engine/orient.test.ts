@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { apply, orientedSize, sourceToOriented, straightenedSize } from './orient'
 import { IDENTITY_ORIENTATION, type Orientation } from '../../shared/adjustments'
+import { apply, orientedSize, sourceToOriented, straightenedSize } from './orient'
 
 const EPSILON = 1e-9
 

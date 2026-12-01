@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { saveToGoogleDrive } from './google-drive-save'
 import { ALL_CLOUD_CONFIG } from '../../test-support/cloud-config'
 import { cloudToken } from '../cloud-connections'
 import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
 import { setOfflineUser } from '../offline-context'
+import { saveToGoogleDrive } from './google-drive-save'
 
 vi.mock('../cloud-connections', () => ({ cloudToken: vi.fn() }))
 const TOKEN = {

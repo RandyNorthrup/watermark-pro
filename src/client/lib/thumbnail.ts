@@ -1,5 +1,5 @@
-import { mainThreadBackend } from './canvas-backend'
 import type { Size } from '../engine/layout'
+import { mainThreadBackend } from './canvas-backend'
 
 /** Longest side of gallery thumbnails; small enough for a grid, big enough to recognise. */
 export const THUMBNAIL_MAX_SIDE = 400

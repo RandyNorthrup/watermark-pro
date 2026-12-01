@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ExportPanel } from './export-panel'
 import type { Size } from '../../engine/layout'
 import { saveToGoogleDrive } from '../../lib/imports/google-drive-save'
 import type { CloudUpload, CloudUploadSource } from '../../lib/imports/source'
@@ -13,6 +12,7 @@ import {
   FAKE_CLOUD_TARGET,
   chooseCloudSaveDestination,
 } from '../../test-support/fake-cloud-selection'
+import { ExportPanel } from './export-panel'
 
 vi.mock(
   '../import/cloud-browser-dialog',

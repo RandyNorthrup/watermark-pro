@@ -12,7 +12,6 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { RecentThumbnail } from './recent-thumbnail'
 import type { PhotoDto } from '../../../shared/api'
 import {
   DEFAULT_RECENT_VIEW,
@@ -43,6 +42,7 @@ import { buttonVariants } from '../ui/button-variants'
 import { Card } from '../ui/card'
 import { Input } from '../ui/input'
 import { Spinner } from '../ui/spinner'
+import { RecentThumbnail } from './recent-thumbnail'
 
 const Viewer = lazy(async () => {
   const module = await import('../gallery/gallery')

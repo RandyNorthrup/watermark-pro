@@ -3,8 +3,8 @@ import { Popover } from 'radix-ui'
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PRODUCT_TOUR_STEPS } from './product-tour'
 import { Button } from '../ui/button'
+import { PRODUCT_TOUR_STEPS } from './product-tour'
 
 const SWIPE_DISTANCE_PX = 40
 const VIEWPORT_INSET_PX = 12

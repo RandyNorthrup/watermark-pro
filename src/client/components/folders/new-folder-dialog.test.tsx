@@ -3,12 +3,12 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { NewFolderDialog } from './new-folder-dialog'
 import { setOfflineUser } from '../../lib/offline-context'
 import { createQueryClient } from '../../lib/query-client'
 import { seedOwnerWorkspace } from '../../test-support/fake-auth-client'
 import { fakeAuth, installFakeAuth } from '../../test-support/fake-auth-module'
 import { installLibraryApi } from '../../test-support/fake-library-api'
+import { NewFolderDialog } from './new-folder-dialog'
 
 vi.mock('../../lib/auth-client', () => import('../../test-support/fake-auth-module'))
 afterEach(() => {

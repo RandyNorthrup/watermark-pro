@@ -14,9 +14,24 @@ what was planned; superseded entries stay.
   the same release fixes `mount()` prefix middleware bypass, `validator('form')`
   skipping multipart requests, RegExpRouter skipping wildcard middleware and
   `css` helper escaping. `smol-toml` moves to 1.9.1 inside knip's range.
-  `minimatch` stays on 10.2.6 (alert 49): the fix exists only in 11.x, which
-  eslint, typescript-eslint and dpdm's glob do not accept, and it parses only
-  this repository's own patterns (PLAN.md §3.1).
+- **Lint stack on minimatch 11 (alert 49, GHSA-g3hv-75wg-m249; glob
+  GHSA-qxr8-q827-836c).** eslint 10.15.0, typescript-eslint 8.74.0 and
+  eslint-plugin-import-x 4.18.1 accept minimatch 11 (11.0.9); dpdm and
+  Lighthouse's Sentry bundler plugins take glob 14.0.6 through scoped
+  overrides. import-x 4.18 fixed its `order` comparator so parent imports
+  consistently sort before sibling imports; the autofix reorders those imports
+  across the tree with no other change. typescript-eslint 8.74 reports newly
+  typed deprecations: Zod refinements use `error` instead of `message`, the
+  AAC timing check asks for `quality`, the jsdom media-query double drops
+  `addListener`/`removeListener`, and Better Auth's
+  `requireLocalEmailVerified: true` (its default, and unconditional from the
+  next minor) is no longer set explicitly.
+- **cross-spawn GHSA-ghv9-86vm-4v8m stays open until 2026-12-06.** The critical
+  advisory (published 2026-12-01) is Windows-only command injection through
+  batch-file arguments; here cross-spawn is only eslint's development
+  dependency. Every fixed release (7.1.0–7.1.2, 6.0.7–6.0.10) is younger than
+  the repository's seven-day `min-release-age`, which is kept: 7.1.2 becomes
+  eligible on 2026-12-06 and `npm audit --audit-level=high` fails until then.
 - **Audit proxies cannot be pointed at another host (CodeQL 1, 2).** Both
   already refused a request target whose origin differed from the configured
   gate. Requests are now built from the configured upstream's host, port and

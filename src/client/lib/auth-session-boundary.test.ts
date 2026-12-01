@@ -3,9 +3,9 @@ import { createAuthClient } from 'better-auth/client'
 import { adminClient, organizationClient } from 'better-auth/client/plugins'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { createAuthAccountHooks, withAuthAccountBoundary } from './auth-account'
 import { setOfflineUser } from './offline-context'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 
 afterEach(() => {
   setOfflineUser(null)

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { API_BODY_LIMITS, requestBodyLimit } from './body-limit'
 import { MAX_LOGO_BYTES, MAX_PHOTO_BYTES, MAX_THUMBNAIL_BYTES } from '../../shared/constants'
 import { signUpOwner, TestClient } from '../test-support/client'
 import { createTestHarness } from '../test-support/test-app'
+import { API_BODY_LIMITS, requestBodyLimit } from './body-limit'
 
 const OWNER = {
   name: 'Bounded Owner',

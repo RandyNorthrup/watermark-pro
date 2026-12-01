@@ -6,8 +6,8 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { chromium, devices, expect } from '@playwright/test'
 import rasterize from 'sharp'
 
-import { auditOrigin, createAuditAccount, fixtureJson } from './audit-accounts.mjs'
 import { GUIDANCE_TOPICS } from '../../src/shared/guidance.ts'
+import { auditOrigin, createAuditAccount, fixtureJson } from './audit-accounts.mjs'
 
 const ORIGIN = auditOrigin(process.env.APP_URL ?? 'http://localhost:5273')
 const OUTPUT = 'temp/ui-layout-qa'

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { emptyVideoProject } from '../../shared/video-project'
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import { CancelledError } from './errors'
 import type { VideoWorkerRequest, VideoWorkerResponse } from './protocol'
 import { VideoTranscoder, VideoTranscodeError, type VideoTranscodeInput } from './worker-client'
-import { emptyVideoProject } from '../../shared/video-project'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 
 class WorkerBoundary extends EventTarget {
   readonly messages: { message: VideoWorkerRequest; transfer: Transferable[] }[] = []

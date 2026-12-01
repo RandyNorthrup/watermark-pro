@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { IDENTITY_ADJUSTMENTS, IDENTITY_ORIENTATION } from '../../shared/adjustments'
 import { type EditorDocument, EMPTY_DOCUMENT } from './state'
 import { documentTransform, previewTransform } from './transform'
-import { IDENTITY_ADJUSTMENTS, IDENTITY_ORIENTATION } from '../../shared/adjustments'
 
 describe('documentTransform', () => {
   it('is undefined for an untouched document', () => {

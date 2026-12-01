@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises'
 
 import type { Page } from '@playwright/test'
 
-import { expect, expectAccessible, test } from './support'
 import { publicConfigSchema } from '../src/shared/api'
+import { expect, expectAccessible, test } from './support'
 
 /** Named provider fixture uses documented dimensions; it never claims live human verification. */
 async function installWidgetFixture(page: Page) {

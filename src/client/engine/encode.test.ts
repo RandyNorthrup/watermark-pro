@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { encodeCanvas } from './encode'
 import { domBackend } from '../test-support/fake-canvas-backend'
+import { encodeCanvas } from './encode'
 
 const canvas = () => domBackend.createCanvas(4, 4)
 

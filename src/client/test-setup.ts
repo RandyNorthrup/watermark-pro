@@ -45,12 +45,10 @@ function noop(): void {
 Object.defineProperty(window, 'matchMedia', {
   configurable: true,
   writable: true,
-  value: (media: string): MediaQueryList => ({
+  value: (media: string): Omit<MediaQueryList, 'addListener' | 'removeListener'> => ({
     media,
     matches: false,
     onchange: null,
-    addListener: noop,
-    removeListener: noop,
     addEventListener: noop,
     removeEventListener: noop,
     dispatchEvent: () => false,

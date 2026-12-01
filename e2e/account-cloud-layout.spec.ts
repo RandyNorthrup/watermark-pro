@@ -1,8 +1,8 @@
-import { PREVIEW_ORIGIN } from './preview'
-import { expect, expectAccessible, prepareReturningUser, test } from './support'
 import { createAuditAccount } from '../scripts/fixtures/audit-accounts.mjs'
 import en from '../src/client/locales/en/common.json' with { type: 'json' }
 import { cloudConnectionsSchema } from '../src/shared/cloud-connections'
+import { PREVIEW_ORIGIN } from './preview'
+import { expect, expectAccessible, prepareReturningUser, test } from './support'
 
 test('account cloud status keeps layout stable without revealing pending identities or actions', async ({
   page,

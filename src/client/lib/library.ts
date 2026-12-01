@@ -5,6 +5,13 @@
  */
 import { queryOptions } from '@tanstack/react-query'
 
+import { type AssetDto, assetDtoSchema, assetListResponseSchema } from '../../shared/api'
+import {
+  type SaveWatermarkRequest,
+  type WatermarkDto,
+  watermarkDtoSchema,
+  watermarkListResponseSchema,
+} from '../../shared/api-watermark'
 import { fetchJson, sendNoContent } from './api'
 import { cachedWorkspaceJson } from './offline-cache'
 import { captureOfflineOwner, hasOfflineDatabase, offlineUserId } from './offline-context'
@@ -17,13 +24,6 @@ import {
   saveLogoLocally,
 } from './offline-workspace'
 import { noteRecentWork } from './recent-work-events'
-import { type AssetDto, assetDtoSchema, assetListResponseSchema } from '../../shared/api'
-import {
-  type SaveWatermarkRequest,
-  type WatermarkDto,
-  watermarkDtoSchema,
-  watermarkListResponseSchema,
-} from '../../shared/api-watermark'
 
 const JSON_HEADERS = { 'content-type': 'application/json' }
 

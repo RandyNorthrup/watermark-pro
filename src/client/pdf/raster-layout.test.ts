@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { PDF_POINTS_PER_INCH, PDF_RASTER_DPI } from '../../shared/constants'
+import { DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 import {
   distinctPageSizes,
   documentSpec,
@@ -8,8 +10,6 @@ import {
   pixelDimensions,
   sizeKey,
 } from './raster-layout'
-import { PDF_POINTS_PER_INCH, PDF_RASTER_DPI } from '../../shared/constants'
-import { DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 
 /** US Letter, in points. */
 const LETTER: PageSize = { width: 612, height: 792 }

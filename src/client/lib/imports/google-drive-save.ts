@@ -24,6 +24,13 @@
  */
 import { z } from 'zod'
 
+import type { PublicConfig } from '../../../shared/api'
+import {
+  CLOUD_SAVE_FOLDER,
+  GOOGLE_DRIVE_FILES_ENDPOINT,
+  GOOGLE_DRIVE_UPLOAD_ENDPOINT,
+} from '../../../shared/constants'
+import { captureCloudOwner } from '../cloud-connection-context'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import {
   cloudFileIdSchema,
@@ -34,13 +41,6 @@ import {
 } from './cloud-transfer'
 import { GOOGLE_SIMPLE_UPLOAD_BYTES, uploadResumableGoogleFile } from './google-drive-upload'
 import type { CloudUpload, CloudUploadSource } from './source'
-import type { PublicConfig } from '../../../shared/api'
-import {
-  CLOUD_SAVE_FOLDER,
-  GOOGLE_DRIVE_FILES_ENDPOINT,
-  GOOGLE_DRIVE_UPLOAD_ENDPOINT,
-} from '../../../shared/constants'
-import { captureCloudOwner } from '../cloud-connection-context'
 
 /** Drive's own MIME type for a folder; matching it in a query finds folders only. */
 const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder'

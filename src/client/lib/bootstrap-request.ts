@@ -1,12 +1,12 @@
 /** Initial account discovery needs an epoch fence even before a local account is admitted. */
-import { toRequestError } from './api'
-import { captureOfflineGeneration, currentOfflineUser } from './offline-context'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import {
   BOOTSTRAP_PATH,
   bootstrapSnapshotSchema,
   type BootstrapSnapshot,
 } from '../../shared/bootstrap'
+import { toRequestError } from './api'
+import { captureOfflineGeneration, currentOfflineUser } from './offline-context'
 
 /** Read one verified shell snapshot; old successes and failures cannot cross an account transition. */
 export async function fetchBootstrapSnapshot(): Promise<BootstrapSnapshot> {

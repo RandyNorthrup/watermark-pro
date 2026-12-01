@@ -2,6 +2,9 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 
+import type { BootstrapSnapshot } from '../../shared/bootstrap'
+import { HTTP_STATUS } from '../../shared/constants'
+import type { ShellSession } from '../../shared/shell-cache'
 import { ApiRequestError, isTransportFailure } from './api'
 import { fetchBootstrapSnapshot } from './bootstrap-request'
 import { describeError } from './errors'
@@ -20,9 +23,6 @@ import {
   seedBootstrapQueries,
   sessionQueryOptions,
 } from './queries'
-import type { BootstrapSnapshot } from '../../shared/bootstrap'
-import { HTTP_STATUS } from '../../shared/constants'
-import type { ShellSession } from '../../shared/shell-cache'
 
 function reportRefreshError(error: unknown): void {
   updateOfflineStatus({ problem: describeError(error) })

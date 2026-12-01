@@ -9,15 +9,16 @@ import {
   Input,
   Mp4OutputFormat,
   Output,
+  Quality,
 } from 'mediabunny'
 import type { AudioSample } from 'mediabunny'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { AAC_TIMING_POLICY } from '../../shared/constants'
 import { calibrateAacEncoder } from './aac-calibration'
 import { finalizeAacMp4 } from './aac-mp4-timing'
 import { createTimedAacSource } from './aac-source'
 import { CancelledError } from './errors'
-import { AAC_TIMING_POLICY } from '../../shared/constants'
 
 const NATIVE_TIMEOUT = 30_000
 const RATE = 48_000
@@ -54,7 +55,11 @@ function alignment(decoded: Float32Array, reference: Float32Array, start: number
   return best
 }
 async function isSupported() {
-  return await canEncodeAudio('aac', { sampleRate: RATE, numberOfChannels: 2, bitrate: 128_000 })
+  return await canEncodeAudio('aac', {
+    sampleRate: RATE,
+    numberOfChannels: 2,
+    quality: new Quality({ bitrate: 128_000 }),
+  })
 }
 const hasNativeAac = await isSupported()
 let timingStage = 'idle'

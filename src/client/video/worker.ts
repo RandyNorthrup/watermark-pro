@@ -9,11 +9,11 @@
  * library lacks. The dedicated-worker globals are therefore reached through a
  * single asserted scope, the way `main.tsx` reaches the launch-queue globals.
  */
+import { FontLoader } from '../engine/fonts'
 import { CancelledError } from './errors'
 import { transcodeProject } from './project-transcode'
 import type { TranscodeStartMessage, VideoWorkerRequest, VideoWorkerResponse } from './protocol'
 import { transcodeVideo } from './transcode'
-import { FontLoader } from '../engine/fonts'
 
 /** The dedicated-worker globals this file uses, typed for the DOM-library build. */
 interface VideoWorkerScope {

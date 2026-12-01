@@ -1,9 +1,9 @@
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_SHAPE_SPEC } from '../../shared/watermark'
 import { processDocument } from './process-document'
 import { PdfReader } from './reader'
-import { DEFAULT_SHAPE_SPEC } from '../../shared/watermark'
 
 async function fixture(): Promise<File> {
   const pdf = await PDFDocument.create()

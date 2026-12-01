@@ -8,8 +8,6 @@ import { env } from 'cloudflare:workers'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { createApp } from './index'
-import { getServices } from './services'
 import {
   assetDtoSchema,
   photoDtoSchema,
@@ -20,6 +18,8 @@ import {
 import { watermarkDtoSchema, watermarkListResponseSchema } from '../shared/api-watermark'
 import { HTTP_STATUS, SHARE_PATH_PREFIX } from '../shared/constants'
 import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC } from '../shared/watermark'
+import { createApp } from './index'
+import { getServices } from './services'
 import { TestClient } from './test-support/client'
 
 async function statusOf(client: TestClient, path: string): Promise<number> {

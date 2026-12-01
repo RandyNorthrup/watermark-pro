@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
+import { FLUENT_STICKER_NOTICE } from '../../../shared/asset-licenses'
+import { minimalPng } from '../../test-support/exif-fixtures'
 import { withAssetNotice } from './asset-notice'
 import { insertPngChunks, pngChunks, xmpItxtData } from './segments'
 import { webpWithArtworkNotice } from './webp-notice'
-import { FLUENT_STICKER_NOTICE } from '../../../shared/asset-licenses'
-import { minimalPng } from '../../test-support/exif-fixtures'
 
 /** Minimal container fixtures test structure; browser tests independently prove real decoding. */
 function riff(chunks: { type: string; data: Uint8Array }[]): Uint8Array {

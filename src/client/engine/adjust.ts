@@ -4,7 +4,6 @@
  * tests. Brightness and contrast fold into one lookup table; saturation,
  * warmth and sepia fold into one 3×3 matrix and offset; vignette is spatial.
  */
-import { LUMA_BLUE, LUMA_GREEN, LUMA_RED, MAX_CHANNEL, read } from './analysis'
 import {
   type Adjustments,
   BRIGHTNESS_RANGE,
@@ -13,6 +12,7 @@ import {
   VIGNETTE_INNER,
   WARMTH_RANGE,
 } from '../../shared/adjustments'
+import { LUMA_BLUE, LUMA_GREEN, LUMA_RED, MAX_CHANNEL, read } from './analysis'
 
 const CHANNELS = 4
 const MIDPOINT = 128

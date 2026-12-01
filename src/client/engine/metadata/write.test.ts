@@ -1,10 +1,10 @@
 import { parse as parseExif } from 'exifr'
 import { describe, expect, it } from 'vitest'
 
-import { extractJpegMetadata, extractPngMetadata, type RawMetadata } from './segments'
-import { withMetadata } from './write'
 import { jpegContainer, minimalPng, sampleExif } from '../../test-support/exif-fixtures'
 import type { MetadataPolicy, OutputFormat } from '../encode'
+import { extractJpegMetadata, extractPngMetadata, type RawMetadata } from './segments'
+import { withMetadata } from './write'
 
 const XMP = new TextEncoder().encode('<x:xmpmeta>test</x:xmpmeta>')
 const SIZE = { width: 1200, height: 900 }

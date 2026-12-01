@@ -1,20 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ACCOUNT_CHANGED_EVENT } from './offline-account'
-import { setOfflineUser } from './offline-context'
-import { offlineRecordKey, readOfflineRecord, updateOfflineRecord } from './offline-database'
-import type { CachedRecord, PendingOperation } from './offline-model'
-import {
-  changeRecentView,
-  mergeRecentItems,
-  recordRecentWork,
-  recentViewQueryOptions,
-  recentWorkQueryOptions,
-  subscribeRecentWork,
-} from './recent-work'
-import { noteRecentWork } from './recent-work-events'
-import { clearRecentWorkProblem, recentWorkProblem } from './recent-work-notifications'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import {
   localRecentActivitySchema,
@@ -29,6 +15,20 @@ import {
   offlinePhoto,
   offlinePreset,
 } from '../test-support/offline-fixtures'
+import { ACCOUNT_CHANGED_EVENT } from './offline-account'
+import { setOfflineUser } from './offline-context'
+import { offlineRecordKey, readOfflineRecord, updateOfflineRecord } from './offline-database'
+import type { CachedRecord, PendingOperation } from './offline-model'
+import {
+  changeRecentView,
+  mergeRecentItems,
+  recordRecentWork,
+  recentViewQueryOptions,
+  recentWorkQueryOptions,
+  subscribeRecentWork,
+} from './recent-work'
+import { noteRecentWork } from './recent-work-events'
+import { clearRecentWorkProblem, recentWorkProblem } from './recent-work-notifications'
 
 const storage = vi.hoisted(() => ({
   records: new Map<string, CachedRecord>(),

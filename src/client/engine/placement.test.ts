@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { ANCHORS, DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 import { chooseContrast, INK, resolveContrast } from './contrast'
 import { markSize, meanLuminanceUnder, resolvePlacement, tileCentres } from './layout'
 import { anchorCentre, rankPlacements } from './placement'
 import { mapFrom } from './test-support/maps'
-import { ANCHORS, DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 
 /** Deterministic pseudo-noise so "busy" regions are reproducible. */
 function noise(x: number, y: number): number {

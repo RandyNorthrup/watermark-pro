@@ -10,14 +10,6 @@ import {
 } from 'mediabunny'
 import type { VideoSample } from 'mediabunny'
 
-import { finalizeAacMp4 } from './aac-mp4-timing'
-import { CancelledError } from './errors'
-import { context2d } from './frame'
-import { createFrameEncoder } from './frame-encoder'
-import { videoMotionSchema, videoSpecAt } from './motion'
-import { checkVideoLimits } from './plan'
-import { encodeProjectAudio, type PreparedProjectAudio } from './project-audio'
-import type { TranscodeProgress, TranscodeRequest } from './transcode'
 import { artworkLicenseNotice } from '../../shared/asset-licenses'
 import { MAX_VIDEO_BYTES, VIDEO_PROJECT_LIMITS } from '../../shared/constants'
 import {
@@ -29,6 +21,14 @@ import {
 } from '../../shared/video-project'
 import type { LuminanceMap } from '../engine/analysis'
 import { analysePixels, composeMark } from '../engine/pipeline'
+import { finalizeAacMp4 } from './aac-mp4-timing'
+import { CancelledError } from './errors'
+import { context2d } from './frame'
+import { createFrameEncoder } from './frame-encoder'
+import { videoMotionSchema, videoSpecAt } from './motion'
+import { checkVideoLimits } from './plan'
+import { encodeProjectAudio, type PreparedProjectAudio } from './project-audio'
+import type { TranscodeProgress, TranscodeRequest } from './transcode'
 
 export interface ProjectSource {
   id: string

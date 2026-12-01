@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { STICKER_CATALOGUE } from './catalogue'
-import { loadSticker } from './load'
 import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 import { offscreenBackend } from '../engine/canvas'
 import { applyWatermark } from '../engine/pipeline'
 import { pixelsOf, splitBitmap } from '../engine/test-support/fixtures'
 import { MarkResources } from '../lib/mark-resources'
+import { STICKER_CATALOGUE } from './catalogue'
+import { loadSticker } from './load'
 
 describe('real sticker artwork', () => {
   it('decodes every bundled vector in the browser', async () => {

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { IDENTITY_ORIENTATION, type Orientation } from '../../shared/adjustments'
+import { DEFAULT_STYLE, SHAPES, type TextEffect, type WatermarkSpec } from '../../shared/watermark'
+import { SHAPE_CATALOGUE } from '../shapes/catalogue'
 import { offscreenBackend } from './canvas'
 import { INK } from './contrast'
 import { EncodeError, encodeCanvas } from './encode'
@@ -15,9 +18,6 @@ import {
   textSpecFixture as textSpec,
 } from './test-support/fixtures'
 import { WatermarkWorker } from './worker-client'
-import { IDENTITY_ORIENTATION, type Orientation } from '../../shared/adjustments'
-import { DEFAULT_STYLE, SHAPES, type TextEffect, type WatermarkSpec } from '../../shared/watermark'
-import { SHAPE_CATALOGUE } from '../shapes/catalogue'
 
 const WHITE: [number, number, number] = [255, 255, 255]
 const BLACK: [number, number, number] = [0, 0, 0]

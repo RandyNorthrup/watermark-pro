@@ -5,7 +5,6 @@
  */
 import { queryOptions } from '@tanstack/react-query'
 
-import { fetchJson } from './api'
 import {
   publicShareSchema,
   type ShareCreateRequest,
@@ -13,6 +12,7 @@ import {
   shareDtoSchema,
   shareListResponseSchema,
 } from '../../shared/api'
+import { fetchJson } from './api'
 
 const JSON_HEADERS = { 'content-type': 'application/json' }
 

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { deriveFileName, importFromUrl } from './url'
 import { API_ERROR_CODE, HTTP_STATUS } from '../../../shared/constants'
 import { setOfflineUser } from '../offline-context'
+import { deriveFileName, importFromUrl } from './url'
 
 afterEach(() => {
   vi.unstubAllGlobals()

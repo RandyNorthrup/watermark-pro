@@ -1,7 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { useMediaMarks } from './use-media-marks'
 import { ACCOUNT_ID_HEADER } from '../../../shared/account-identity'
 import {
   DEFAULT_SHAPE_SPEC,
@@ -12,6 +11,7 @@ import { FontLoader } from '../../engine/fonts'
 import { MarkResources, type MarkInputs } from '../../lib/mark-resources'
 import { setOfflineUser } from '../../lib/offline-context'
 import { requestUrl } from '../../test-support/request-url'
+import { useMediaMarks } from './use-media-marks'
 
 const LOGO: WatermarkSpec = {
   kind: 'image',

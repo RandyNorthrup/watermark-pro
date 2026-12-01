@@ -9,6 +9,8 @@ import path from 'node:path'
 
 import { unzipSync } from 'fflate'
 
+import { type SaveWatermarkRequest, watermarkDtoSchema } from '../src/shared/api-watermark'
+import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   createWorkspace,
@@ -22,8 +24,6 @@ import {
   signUpAndVerify,
   test,
 } from './support'
-import { type SaveWatermarkRequest, watermarkDtoSchema } from '../src/shared/api-watermark'
-import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 
 const runId = Date.now().toString(36)
 const owner = {

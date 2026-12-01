@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { CloudImportButtons } from './cloud-import-buttons'
 import { ALL_CLOUD_CONFIG, NO_CLOUD_CONFIG } from '../../test-support/cloud-config'
 import { FAKE_CLOUD_FILE } from '../../test-support/fake-cloud-selection'
+import { CloudImportButtons } from './cloud-import-buttons'
 
 vi.mock('./cloud-browser-dialog', () => import('../../test-support/fake-cloud-browser-module'))
 

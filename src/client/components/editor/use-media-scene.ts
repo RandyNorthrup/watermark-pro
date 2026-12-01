@@ -1,5 +1,4 @@
 /** Shared watermark state for the inline document and video editors. */
-import type { MarkGesture } from './mark-overlay'
 import type { WatermarkDto } from '../../../shared/api-watermark'
 import type { VideoProject } from '../../../shared/video-project'
 import { type WatermarkSpec, watermarkSpecSchema } from '../../../shared/watermark'
@@ -7,6 +6,7 @@ import { createLayer, type Layer, MAX_LAYERS } from '../../editor/state'
 import { blankSpec, withPlacement, withStyle } from '../../lib/spec-edit'
 import type { VideoMotion } from '../../video/motion'
 import { useDesignHistory } from '../designer/use-design-history'
+import type { MarkGesture } from './mark-overlay'
 
 interface MediaSceneState {
   layers: Layer[]

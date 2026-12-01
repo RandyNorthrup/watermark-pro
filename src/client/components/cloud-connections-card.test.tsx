@@ -2,7 +2,6 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CloudConnectionsCard } from './cloud-connections-card'
 import type { CloudConnectionDto } from '../../shared/cloud-connections'
 import { notifyCloudConnectionChanged } from '../lib/cloud-connection-context'
 import {
@@ -12,6 +11,7 @@ import {
 } from '../lib/cloud-connections'
 import { ACCOUNT_CHANGED_EVENT } from '../lib/offline-account'
 import { setOfflineUser } from '../lib/offline-context'
+import { CloudConnectionsCard } from './cloud-connections-card'
 
 vi.mock('../lib/cloud-connections', () => ({
   cloudConnections: vi.fn(),

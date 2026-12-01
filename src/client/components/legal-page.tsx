@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { Trans, useTranslation } from 'react-i18next'
 
+import { APP_SOURCE_URL, LEGAL_LINKS } from '../../shared/constants'
 import { BrandMark } from './brand-mark'
 import { ThemeToggle } from './theme-toggle'
 import { Card } from './ui/card'
-import { APP_SOURCE_URL, LEGAL_LINKS } from '../../shared/constants'
 
 /** One titled block of a legal page: a heading and one or more paragraphs. */
 export interface LegalSection {

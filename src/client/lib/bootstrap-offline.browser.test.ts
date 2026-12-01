@@ -1,13 +1,13 @@
 /** Real IndexedDB admission keeps pending account A work safe during initial account B discovery. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { bootstrapFixture } from '../../shared/test-support/bootstrap-fixture'
+import { OFFLINE_USER, offlineOperation, offlinePreset } from '../test-support/offline-fixtures'
 import { loadAppContext } from './app-bootstrap'
 import { currentOfflineUser, setOfflineUser } from './offline-context'
 import { clearOfflineDatabase, commitOfflineChange, pendingOperations } from './offline-database'
 import { sessionQueryOptions } from './queries'
 import { createQueryClient } from './query-client'
-import { bootstrapFixture } from '../../shared/test-support/bootstrap-fixture'
-import { OFFLINE_USER, offlineOperation, offlinePreset } from '../test-support/offline-fixtures'
 
 beforeEach(async () => {
   await clearOfflineDatabase()

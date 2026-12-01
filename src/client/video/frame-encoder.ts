@@ -1,7 +1,7 @@
 import { CanvasSource, Quality } from 'mediabunny'
 
-import type { TranscodePlan } from './plan'
 import { VIDEO_ENCODER_LATENCY_MODE } from '../../shared/constants'
+import type { TranscodePlan } from './plan'
 
 /** Avoid native lookahead deadlock and refuse exports if low-latency encoding omits a frame. */
 export function createFrameEncoder(canvas: OffscreenCanvas, plan: TranscodePlan) {

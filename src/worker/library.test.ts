@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { API_BODY_LIMITS } from './middleware/body-limit'
-import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
-import { createTestHarness, type TestHarness } from './test-support/test-app'
 import { ACCOUNT_ID_HEADER } from '../shared/account-identity'
 import { assetDtoSchema, assetListResponseSchema } from '../shared/api'
 import { watermarkDtoSchema, watermarkListResponseSchema } from '../shared/api-watermark'
@@ -15,6 +12,9 @@ import {
 import { shellSessionSchema } from '../shared/shell-cache'
 import { SYNC_OPERATION_HEADER } from '../shared/sync'
 import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../shared/watermark'
+import { API_BODY_LIMITS } from './middleware/body-limit'
+import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
+import { createTestHarness, type TestHarness } from './test-support/test-app'
 
 const owner = {
   name: 'Olivia Owner',

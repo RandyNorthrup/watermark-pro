@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ProjectMediaAsset, VideoProjectAsset } from './project-media'
-import { originalProjectSource, projectAudioPlan } from './project-plan'
 import {
   appendProjectClip,
   editProjectClip,
@@ -9,6 +7,8 @@ import {
   unlinkProjectAudio,
   type ClipEdit,
 } from '../../shared/video-project'
+import type { ProjectMediaAsset, VideoProjectAsset } from './project-media'
+import { originalProjectSource, projectAudioPlan } from './project-plan'
 
 const asset: VideoProjectAsset = {
   id: 'source',

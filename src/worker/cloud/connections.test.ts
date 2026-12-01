@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { cloudDigest } from './crypto'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import {
   cloudAccessTokenSchema,
@@ -12,6 +11,7 @@ import { shellSessionSchema } from '../../shared/shell-cache'
 import { TestClient } from '../test-support/client'
 import { responseJson, responseStatus } from '../test-support/response'
 import { createTestHarness, type TestHarnessOptions } from '../test-support/test-app'
+import { cloudDigest } from './crypto'
 
 const PERSON = {
   name: 'Cloud Fixture',

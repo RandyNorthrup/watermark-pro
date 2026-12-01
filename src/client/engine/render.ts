@@ -2,13 +2,13 @@
  * Canvas drawing of a mark. Works with both `OffscreenCanvas` (Web Worker)
  * and `HTMLCanvasElement` (main-thread engine) contexts; see `canvas.ts`.
  */
+import type { Shape, TextEffect, WatermarkSpec } from '../../shared/watermark'
+import { SHAPE_CATALOGUE, SHAPE_VIEWBOX } from '../shapes/catalogue'
 import type { Canvas2D } from './canvas'
 import { INK, type ResolvedContrast } from './contrast'
 import type { MarkGeometry } from './layout'
 import { type QrMatrix, qrMatrix } from './qr'
 import { layoutText, type TextLayout } from './text-layout'
-import type { Shape, TextEffect, WatermarkSpec } from '../../shared/watermark'
-import { SHAPE_CATALOGUE, SHAPE_VIEWBOX } from '../shapes/catalogue'
 
 /** A spec plus the binary resources it needs, resolved by the caller. */
 export interface RenderableMark {

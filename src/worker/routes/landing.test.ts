@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { type AssetsEnv, serveLanding } from './landing'
 import { HTTP_STATUS } from '../../shared/constants'
+import { type AssetsEnv, serveLanding } from './landing'
 
 const ORIGIN = 'https://lumafoil.com'
 

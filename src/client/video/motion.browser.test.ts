@@ -1,11 +1,11 @@
 import { ALL_FORMATS, BlobSource, Input, VideoSampleSink } from 'mediabunny'
 import { expect, it } from 'vitest'
 
+import { DEFAULT_SHAPE_SPEC } from '../../shared/watermark'
 import { context2d } from './frame'
 import { containerForCodec, scaleVideoBitrate } from './plan'
 import { CLIP_HEIGHT, CLIP_WIDTH, encodeTestClip } from './test-support/clip'
 import { VideoTranscoder } from './worker-client'
-import { DEFAULT_SHAPE_SPEC } from '../../shared/watermark'
 
 /** Observe encoded pixels, independently of the motion interpolation functions. */
 async function redMark(blob: Blob, time: number) {

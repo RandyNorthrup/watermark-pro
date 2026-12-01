@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { configuredProviders, isProviderConfigured, PROVIDER_LABELS } from './source'
 import type { PublicConfig } from '../../../shared/api'
+import { configuredProviders, isProviderConfigured, PROVIDER_LABELS } from './source'
 
 /** A config with every cloud provider disabled; tests turn on one field at a time. */
 const NONE: PublicConfig = {

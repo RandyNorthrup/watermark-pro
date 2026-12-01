@@ -8,8 +8,8 @@
  * than SHARED_FILES_TTL_MS are treated as abandoned and never surfaced.
  */
 
-import { captureOfflineOwner } from './offline-context'
 import { SHARED_FILES_DB, SHARED_FILES_STORE, SHARED_FILES_TTL_MS } from '../../shared/constants'
+import { captureOfflineOwner } from './offline-context'
 
 /** Schema version of the shared-files object store; bump on store-shape changes. */
 const DB_VERSION = 1

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { diffScans, scanDirectory, sweepFolder, type ScanEntry, type SweepReport } from './watch'
 import { FakeDirectory, imageFile } from '../test-support/fake-file-system'
+import { diffScans, scanDirectory, sweepFolder, type ScanEntry, type SweepReport } from './watch'
 
 const okProcess = (file: File) =>
   Promise.resolve({ fileName: `${file.name}-out`, blob: new Blob([`out:${file.name}`]) })

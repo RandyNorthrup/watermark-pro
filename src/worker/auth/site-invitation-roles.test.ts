@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { invitationTokenHash } from './invitation-admission'
 import { siteInvitationDtoSchema } from '../../shared/api-accounts'
 import { INVITATION_HEADER } from '../../shared/invitation'
 import type { AssignableSiteRole } from '../../shared/site-roles'
@@ -10,6 +9,7 @@ import { findLink, TestClient } from '../test-support/client'
 import { seedInviter } from '../test-support/inviter'
 import { responseJson, responseStatus } from '../test-support/response'
 import { createTestHarness, TEST_APP_URL } from '../test-support/test-app'
+import { invitationTokenHash } from './invitation-admission'
 
 const password = 'invited role fixture passphrase'
 const sessionSchema = z.object({ user: z.object({ id: z.string(), role: z.string() }) })

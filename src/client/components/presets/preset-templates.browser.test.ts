@@ -4,8 +4,8 @@ import { createElement } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { PresetTemplates } from './preset-templates'
 import en from '../../locales/en/common.json'
+import { PresetTemplates } from './preset-templates'
 
 afterEach(cleanup)
 

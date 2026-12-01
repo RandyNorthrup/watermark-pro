@@ -1,12 +1,12 @@
-import { DocumentRasteriser } from './raster'
-import { PdfReader } from './reader'
-import { watermarkPdf } from './watermark-pdf'
 import { artworkLicenseNotice } from '../../shared/asset-licenses'
 import type { WatermarkSpec } from '../../shared/watermark'
 import { ANALYSIS_MAX_SIDE, analyseSource } from '../engine/pipeline'
 import { mainThreadBackend } from '../lib/canvas-backend'
 import type { LogoLoader } from '../lib/mark-resources'
 import { specForPhoto } from '../lib/spec-tokens'
+import { DocumentRasteriser } from './raster'
+import { PdfReader } from './reader'
+import { watermarkPdf } from './watermark-pdf'
 
 const SINGLE_DOCUMENT_POSITION = { index: 1, count: 1 } as const
 

@@ -2,8 +2,6 @@ import { Download, Images, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FORMAT_OPTIONS } from './formats'
-import { MetadataPolicyField } from './metadata-policy'
 import type { PublicConfig } from '../../../shared/api'
 import { IMAGE_EXPORT_DEFAULTS, MAX_INVISIBLE_MESSAGE_LENGTH } from '../../../shared/constants'
 import {
@@ -24,6 +22,8 @@ import { Button } from '../ui/button'
 import { Select } from '../ui/select'
 import { SliderField } from '../ui/slider-field'
 import { Switch } from '../ui/switch'
+import { FORMAT_OPTIONS } from './formats'
+import { MetadataPolicyField } from './metadata-policy'
 
 interface ExportPanelProps {
   organizationId?: string | undefined

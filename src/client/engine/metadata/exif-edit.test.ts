@@ -1,8 +1,8 @@
 import { parse as parseExif } from 'exifr'
 import { describe, expect, it } from 'vitest'
 
-import { readDensity, removeLocation, setOrientation, setPixelDimensions } from './exif-edit'
 import { buildExifTiff, jpegContainer } from '../../test-support/exif-fixtures'
+import { readDensity, removeLocation, setOrientation, setPixelDimensions } from './exif-edit'
 
 const EXIFR_OPTIONS = {
   tiff: true,

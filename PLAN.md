@@ -2203,9 +2203,22 @@ seven days earlier (`npm view <pkg> time`):
   multipart requests, RegExpRouter skipping wildcard middleware, and `css`
   helper escaping. No peers; engines `node >=16.9.0`.
 - `smol-toml` **1.9.1** (2026-12-01, knip's `^1.8.0`; quadratic `parse()`),
-  lockfile only. `minimatch` stays on 10.2.6: the fix exists only in 11.x and
-  eslint, `@eslint/config-array`, typescript-eslint and dpdm's glob declare
-  `^10`; it parses only this repository's own patterns.
+  lockfile only.
+- `eslint` **10.15.0** (newest past the seven-day age; 10.16.0 is younger),
+  `typescript-eslint` **8.74.0** and `eslint-plugin-import-x` **4.18.1**: each
+  accepts `minimatch` 11, which closes GHSA-g3hv-75wg-m249 (resolved 11.0.9).
+  Peers: import-x and typescript-eslint `eslint ^8.57 || ^9 || ^10`,
+  typescript-eslint `typescript >=4.8.4 <6.1.0`. Scoped overrides
+  `"dpdm": { "glob": "14.0.6" }` and `"@sentry/bundler-plugins": { "glob": "14.0.6" }`
+  move both callers of plain `glob()` past GHSA-qxr8-q827-836c (glob 14 uses
+  minimatch 11; both call only `glob(pattern, options)`). Remove each override
+  when that package accepts glob 14.
+- `cross-spawn` stays on 7.0.6 until **2026-12-06**: GHSA-ghv9-86vm-4v8m
+  (critical, Windows batch-file argument injection; eslint's development
+  dependency here) is fixed only in releases published 2026-11-28/29, inside
+  the seven-day `min-release-age`. The policy is kept; update to 7.1.2 within
+  eslint's `^7.0.6` once eligible. `npm audit --audit-level=high` fails until
+  then.
 - `vitest`, `@vitest/coverage-v8`, `@vitest/browser-playwright` **4.1.12** in
   lockstep (exact peers on each other).
 - `sharp` **0.35.5** as both the devDependency and the root override.

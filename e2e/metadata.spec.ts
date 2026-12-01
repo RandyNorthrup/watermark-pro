@@ -4,6 +4,14 @@ import * as exifr from 'exifr'
 import rasterize from 'sharp'
 import { z } from 'zod'
 
+import {
+  app1Segment,
+  EXIF_IDENTIFIER,
+  insertJpegSegments,
+  jfifSegment,
+} from '../src/client/engine/metadata/segments'
+import { buildExifTiff } from '../src/client/test-support/exif-fixtures'
+import { watermarkDtoSchema } from '../src/shared/api-watermark'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   downloadBytes,
@@ -14,14 +22,6 @@ import {
   signUpAndVerify,
   test,
 } from './support'
-import {
-  app1Segment,
-  EXIF_IDENTIFIER,
-  insertJpegSegments,
-  jfifSegment,
-} from '../src/client/engine/metadata/segments'
-import { buildExifTiff } from '../src/client/test-support/exif-fixtures'
-import { watermarkDtoSchema } from '../src/shared/api-watermark'
 
 const CAMERA_MAKE = 'Example Camera Co'
 const CAMERA_MODEL = 'TestCam 42'

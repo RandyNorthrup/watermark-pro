@@ -1,6 +1,8 @@
 /** Graph upload sessions preserve existing names and send bounded, aligned chunks. */
 import { z } from 'zod'
 
+import { CLOUD_SAVE_FOLDER, HTTP_STATUS, MICROSOFT_GRAPH_ROOT } from '../../../shared/constants'
+import { captureCloudOwner } from '../cloud-connection-context'
 import {
   cloudFileIdSchema,
   cloudFileName,
@@ -9,8 +11,6 @@ import {
   type CloudSavedFile,
 } from './cloud-transfer'
 import type { CloudUpload } from './source'
-import { CLOUD_SAVE_FOLDER, HTTP_STATUS, MICROSOFT_GRAPH_ROOT } from '../../../shared/constants'
-import { captureCloudOwner } from '../cloud-connection-context'
 
 const CONFLICT_BEHAVIOR = '@microsoft.graph.conflictBehavior'
 /** Sixteen 320KiB blocks; Graph requires aligned fragments below 60MiB. */

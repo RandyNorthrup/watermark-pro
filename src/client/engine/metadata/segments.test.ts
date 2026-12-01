@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { buildExifTiff, jpegContainer, minimalPng } from '../../test-support/exif-fixtures'
 import { crc32 } from './crc32'
 import {
   app1Segment,
@@ -14,7 +15,6 @@ import {
   pngChunks,
   xmpItxtData,
 } from './segments'
-import { buildExifTiff, jpegContainer, minimalPng } from '../../test-support/exif-fixtures'
 
 const XMP = new TextEncoder().encode('<x:xmpmeta>test</x:xmpmeta>')
 

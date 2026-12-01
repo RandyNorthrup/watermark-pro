@@ -1,9 +1,9 @@
 import { adminClient, organizationClient } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
 
-import { createAuthAccountHooks, withAuthAccountBoundary } from './auth-account'
 import { accessControl, roles } from '../../shared/permissions'
 import type { ShellOrganization } from '../../shared/shell-cache'
+import { createAuthAccountHooks, withAuthAccountBoundary } from './auth-account'
 
 /**
  * Better Auth browser client. Talks to `/api/auth/*` on the same origin, so

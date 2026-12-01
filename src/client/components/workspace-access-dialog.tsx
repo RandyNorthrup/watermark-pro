@@ -2,9 +2,9 @@ import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
 
+import type { ShellOrganization } from '../../shared/shell-cache'
 import { Button } from './ui/button'
 import { WorkspaceAccess } from './workspace-access'
-import type { ShellOrganization } from '../../shared/shell-cache'
 
 /** Focus-contained access management without leaving the user's current tool. */
 export function WorkspaceAccessDialog({

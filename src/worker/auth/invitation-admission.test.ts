@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { invitationTokenHash } from './invitation-admission'
 import { INVITATION_HEADER } from '../../shared/invitation'
 import { seedInviter } from '../test-support/inviter'
 import { responseStatus } from '../test-support/response'
 import { createTestHarness } from '../test-support/test-app'
+import { invitationTokenHash } from './invitation-admission'
 
 const PERSON = {
   name: 'Invited Person',

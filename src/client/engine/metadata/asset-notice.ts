@@ -1,7 +1,7 @@
 /** Embed required artwork notices after the user's personal-metadata policy has been applied. */
+import type { OutputFormat } from '../encode'
 import { buildPngChunk, concat, jpegSegments, pngChunks } from './segments'
 import { webpWithArtworkNotice } from './webp-notice'
-import type { OutputFormat } from '../encode'
 
 const JPEG_COMMENT = 0xff_fe
 const JPEG_SCAN = 0xff_da

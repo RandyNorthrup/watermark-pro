@@ -1,5 +1,11 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  CLOUD_SAVE_FOLDER,
+  GOOGLE_DRIVE_FILES_ENDPOINT,
+  GOOGLE_DRIVE_UPLOAD_ENDPOINT,
+  HTTP_STATUS,
+} from '../../../shared/constants'
 import { setOfflineUser } from '../offline-context'
 import {
   buildFolderQuery,
@@ -9,12 +15,6 @@ import {
   folderSearchUrl,
   uploadFile,
 } from './google-drive-save'
-import {
-  CLOUD_SAVE_FOLDER,
-  GOOGLE_DRIVE_FILES_ENDPOINT,
-  GOOGLE_DRIVE_UPLOAD_ENDPOINT,
-  HTTP_STATUS,
-} from '../../../shared/constants'
 
 beforeEach(() => setOfflineUser('user-1'))
 

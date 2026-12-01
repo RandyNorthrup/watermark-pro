@@ -1,9 +1,9 @@
 /* eslint-disable unicorn/prefer-https -- these tests deliberately use http:// URLs to prove the policy refuses them */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { API_ERROR_CODE, HTTP_STATUS, MAX_PHOTO_BYTES } from '../shared/constants'
 import { errorCodeOf, joinAsMember, signUpOwner, type TestClient } from './test-support/client'
 import { createTestHarness, type TestHarness } from './test-support/test-app'
-import { API_ERROR_CODE, HTTP_STATUS, MAX_PHOTO_BYTES } from '../shared/constants'
 
 const owner = { name: 'Ida Import', email: 'ida@example.test', password: 'correct horse battery' }
 const viewer = { name: 'Vic Viewer', email: 'vic@example.test', password: 'viewers long password' }

@@ -1,8 +1,8 @@
 /** Page fixtures model the bootstrap response while transport and server suites exercise the real boundaries. */
-import { makeMember, makeOrganization } from './fake-auth-client'
-import { fakeAuth } from './fake-auth-module'
 import { BOOTSTRAP_PATH, bootstrapSnapshotSchema } from '../../shared/bootstrap'
 import { ApiRequestError } from '../lib/api'
+import { makeMember, makeOrganization } from './fake-auth-client'
+import { fakeAuth } from './fake-auth-module'
 
 function valueOf<T>(result: {
   data: T | null

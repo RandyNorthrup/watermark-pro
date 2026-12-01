@@ -1,7 +1,7 @@
-import { fetchJson } from './api'
-import type { OfflineChange } from './offline-model'
 import { folderWriteResultSchema } from '../../shared/folders'
 import { SYNC_OPERATION_HEADER } from '../../shared/sync'
+import { fetchJson } from './api'
+import type { OfflineChange } from './offline-model'
 
 type FolderChange = Extract<
   OfflineChange,

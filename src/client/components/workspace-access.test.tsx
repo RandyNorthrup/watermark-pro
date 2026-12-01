@@ -3,8 +3,6 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { WorkspaceAccess } from './workspace-access'
-import { WorkspaceAccessDialog } from './workspace-access-dialog'
 import { setOfflineUser } from '../lib/offline-context'
 import { createQueryClient } from '../lib/query-client'
 import {
@@ -19,6 +17,8 @@ import { installLibraryApi } from '../test-support/fake-library-api'
 import { pendingBackgroundQuery } from '../test-support/pending-background-query'
 import { renderApp } from '../test-support/render-app'
 import { requestUrl } from '../test-support/request-url'
+import { WorkspaceAccess } from './workspace-access'
+import { WorkspaceAccessDialog } from './workspace-access-dialog'
 
 vi.mock('../lib/auth-client', () => import('../test-support/fake-auth-module'))
 

@@ -11,10 +11,10 @@
  * `PDF_PRODUCER`, and `ModDate`, refreshed; encrypted documents are refused and
  * a document over the page cap is rejected before any drawing.
  */
-import { pdfPageGeometry } from './page-geometry'
-import { type PageSize, sizeKey } from './raster-layout'
 import { ARTWORK_NOTICE_FILE } from '../../shared/asset-licenses'
 import { MAX_PDF_PAGES, PDF_PRODUCER } from '../../shared/constants'
+import { pdfPageGeometry } from './page-geometry'
+import { type PageSize, sizeKey } from './raster-layout'
 
 /** A document that cannot be watermarked without its password first being removed. */
 export class EncryptedPdfError extends Error {

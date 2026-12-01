@@ -3,8 +3,8 @@
  * `db/`; in-memory implementations in `test-support/` let the Node tests run
  * real routes and real Better Auth without Cloudflare bindings.
  */
-import type { AuditEntry } from './audit'
 import type { WatermarkSpec } from '../shared/watermark'
+import type { AuditEntry } from './audit'
 
 export interface WatermarkRecord {
   id: string

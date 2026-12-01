@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 
-import { StickerPicker } from './sticker-picker'
 import type { WatermarkSpec } from '../../../shared/watermark'
 import { DEFAULT_FONT_FAMILY } from '../../fonts/catalogue'
 import { EMOJI_FONT_STACK, GLYPH_GROUPS, ICON_CATALOGUE, iconToPath } from '../../symbols/catalogue'
+import { StickerPicker } from './sticker-picker'
 
 type SymbolSource = Extract<WatermarkSpec, { kind: 'symbol' }>['symbol']
 

@@ -9,11 +9,11 @@ import {
 } from 'pdf-lib'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { PageSize } from './raster-layout'
-import { EncryptedPdfError, PdfPageLimitError, watermarkPdf } from './watermark-pdf'
 import { ARTWORK_NOTICE_FILE, FLUENT_STICKER_NOTICE } from '../../shared/asset-licenses'
 import { MAX_PDF_PAGES, PDF_PRODUCER } from '../../shared/constants'
 import { markPng } from '../test-support/pdf-fixtures'
+import type { PageSize } from './raster-layout'
+import { EncryptedPdfError, PdfPageLimitError, watermarkPdf } from './watermark-pdf'
 
 /** A rasteriser that always returns the stand-in PNG and records the sizes asked for. */
 function fakeRasteriser() {

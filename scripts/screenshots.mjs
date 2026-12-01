@@ -18,6 +18,7 @@ import path from 'node:path'
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium, devices, expect, webkit } from '@playwright/test'
 
+import { GUIDANCE_TOPICS } from '../src/shared/guidance.ts'
 import {
   createAuditAccount,
   createAuditReset,
@@ -33,7 +34,6 @@ import {
 } from './lib/audit-surfaces.mjs'
 import { waitForLink } from './lib/dev-mailbox.mjs'
 import { ensureTestSiteOwner, TEST_SITE_OWNER } from './lib/test-site-owner.ts'
-import { GUIDANCE_TOPICS } from '../src/shared/guidance.ts'
 
 const BASE_URL = process.env.APP_URL ?? 'http://localhost:5273'
 const MILESTONE = process.argv[2] ?? 'm1'

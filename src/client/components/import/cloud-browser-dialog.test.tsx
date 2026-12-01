@@ -2,10 +2,10 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CloudBrowserDialog } from './cloud-browser-dialog'
 import { ACCOUNT_CHANGED_EVENT } from '../../lib/offline-account'
 import { setOfflineUser } from '../../lib/offline-context'
 import { ALL_CLOUD_CONFIG } from '../../test-support/cloud-config'
+import { CloudBrowserDialog } from './cloud-browser-dialog'
 
 const TOKEN = {
   accessToken: 'provider-token',

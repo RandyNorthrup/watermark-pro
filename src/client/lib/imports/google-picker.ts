@@ -1,4 +1,8 @@
 /** Google Drive Picker supplies per-file/folder authorization; durable OAuth tokens come from the Worker. */
+import type { PublicConfig } from '../../../shared/api'
+import { GOOGLE_API_SCRIPT_URL, GOOGLE_DRIVE_FILES_ENDPOINT } from '../../../shared/constants'
+import { CLOUD_CONNECTION_CHANGED_EVENT, captureCloudOwner } from '../cloud-connection-context'
+import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import {
   DEFAULT_CLOUD_MEDIA_KINDS,
@@ -7,10 +11,6 @@ import {
   type CloudMediaKind,
 } from './cloud-media'
 import { cloudRequest, trustedCloudUrl } from './cloud-transfer'
-import type { PublicConfig } from '../../../shared/api'
-import { GOOGLE_API_SCRIPT_URL, GOOGLE_DRIVE_FILES_ENDPOINT } from '../../../shared/constants'
-import { CLOUD_CONNECTION_CHANGED_EVENT, captureCloudOwner } from '../cloud-connection-context'
-import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
 
 /** The `gapi` module name that supplies the Picker UI. */
 const PICKER_MODULE = 'picker'

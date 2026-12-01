@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { NEVER_EXPIRES, signShareToken } from './share-token'
-import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
-import { createTestHarness, type TestHarness } from './test-support/test-app'
 import {
   photoDtoSchema,
   publicShareSchema,
@@ -15,6 +12,9 @@ import {
   MAX_SHARE_PHOTOS,
   SHARE_PATH_PREFIX,
 } from '../shared/constants'
+import { NEVER_EXPIRES, signShareToken } from './share-token'
+import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
+import { createTestHarness, type TestHarness } from './test-support/test-app'
 
 const owner = {
   name: 'Sam Sharer',

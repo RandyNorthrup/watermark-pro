@@ -28,20 +28,6 @@ import {
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { AdjustPanel } from './adjust-panel'
-import { CanvasViewControls } from './canvas-view-controls'
-import { CropOverlay, type CropGesture } from './crop-overlay'
-import { CropPanel } from './crop-panel'
-import { ExportPanel } from './export-panel'
-import { FORMAT_EXTENSIONS } from './formats'
-import { FrameControls } from './frame-controls'
-import { MarkOverlay, type MarkGesture, type MarkPatch } from './mark-overlay'
-import { OrientationControls } from './orientation-controls'
-import { PresetPanel } from './preset-panel'
-import { ResizePanel } from './resize-panel'
-import { useCanvasGestures } from './use-canvas-gestures'
-import { useRenderer } from './use-renderer'
-import { WatermarkPanel } from './watermark-panel'
 import {
   type Adjustments,
   IDENTITY_ADJUSTMENTS,
@@ -116,6 +102,20 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Spinner } from '../ui/spinner'
+import { AdjustPanel } from './adjust-panel'
+import { CanvasViewControls } from './canvas-view-controls'
+import { CropOverlay, type CropGesture } from './crop-overlay'
+import { CropPanel } from './crop-panel'
+import { ExportPanel } from './export-panel'
+import { FORMAT_EXTENSIONS } from './formats'
+import { FrameControls } from './frame-controls'
+import { MarkOverlay, type MarkGesture, type MarkPatch } from './mark-overlay'
+import { OrientationControls } from './orientation-controls'
+import { PresetPanel } from './preset-panel'
+import { ResizePanel } from './resize-panel'
+import { useCanvasGestures } from './use-canvas-gestures'
+import { useRenderer } from './use-renderer'
+import { WatermarkPanel } from './watermark-panel'
 
 /** Editing one photo of a bulk batch inside a dialog: no export, a footer instead. */
 export interface EmbeddedEditing {

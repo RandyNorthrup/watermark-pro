@@ -1,12 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { BulkProcessor, type BulkSettings } from './processor'
-import { CancelledError } from './queue'
-import { createBulkRuntime } from './runtime'
 import { IDENTITY_ADJUSTMENTS } from '../../shared/adjustments'
 import { EMPTY_PHOTO_METADATA } from '../../shared/metadata'
 import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import * as backend from '../lib/canvas-backend'
+import { BulkProcessor, type BulkSettings } from './processor'
+import { CancelledError } from './queue'
+import { createBulkRuntime } from './runtime'
 
 const settings: BulkSettings = {
   output: { format: 'image/png', quality: 1 },

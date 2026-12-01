@@ -3,7 +3,6 @@ import { userEvent } from '@testing-library/user-event'
 import { createAuthClient } from 'better-auth/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { RecentAuthenticationNotice } from './recent-authentication-notice'
 import { apiRequest } from '../lib/api'
 import { createAuthAccountHooks, withAuthAccountBoundary } from '../lib/auth-account'
 import { captureOfflineOwner, setOfflineUser } from '../lib/offline-context'
@@ -12,6 +11,7 @@ import {
   recentAuthenticationAccount,
   requestRecentAuthentication,
 } from '../lib/recent-authentication'
+import { RecentAuthenticationNotice } from './recent-authentication-notice'
 
 const OWNER = 'credential-prompt-owner'
 beforeEach(() => {

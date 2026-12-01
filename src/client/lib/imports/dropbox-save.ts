@@ -1,6 +1,8 @@
 /** Dropbox saves use the durable account connection and never overwrite existing files. */
 import { z } from 'zod'
 
+import type { PublicConfig } from '../../../shared/api'
+import { captureCloudOwner } from '../cloud-connection-context'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import {
   cloudFileIdSchema,
@@ -10,8 +12,6 @@ import {
   type CloudSavedFile,
 } from './cloud-transfer'
 import type { CloudUpload, CloudUploadSource } from './source'
-import type { PublicConfig } from '../../../shared/api'
-import { captureCloudOwner } from '../cloud-connection-context'
 
 const CONTENT_ROOT = 'https://content.dropboxapi.com/2/files'
 const FIRST_PRINTABLE_ASCII = 0x20

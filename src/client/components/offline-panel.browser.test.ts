@@ -7,7 +7,6 @@ import { createElement } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { OfflinePanel } from './offline-panel'
 import { setOfflineUser } from '../lib/offline-context'
 import {
   clearOfflineDatabase,
@@ -21,6 +20,7 @@ import { synchronizeOfflineWork } from '../lib/offline-sync'
 import en from '../locales/en/common.json'
 import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 import { OFFLINE_USER, offlineOperation, offlinePreset } from '../test-support/offline-fixtures'
+import { OfflinePanel } from './offline-panel'
 
 vi.mock('../lib/auth-client', () => import('../test-support/fake-auth-module'))
 

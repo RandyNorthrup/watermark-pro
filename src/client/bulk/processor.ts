@@ -5,9 +5,6 @@
  * honoured between the two steps; a render already in a worker completes
  * and its result is discarded by the queue.
  */
-import { resolveNamePattern } from './names'
-import { CancelledError, isAborted } from './queue'
-import type { WorkerPool } from './worker-pool'
 import {
   type Adjustments,
   isIdentityAdjustments,
@@ -30,6 +27,9 @@ import { seedFor } from '../engine/random'
 import type { MarkResources } from '../lib/mark-resources'
 import { baseName, specForPhoto } from '../lib/spec-tokens'
 import type { VideoQuality, VideoResolution } from '../video/plan'
+import { resolveNamePattern } from './names'
+import { CancelledError, isAborted } from './queue'
+import type { WorkerPool } from './worker-pool'
 
 /** Position of a photo within a batch, for the `{index}` and `{count}` tokens. */
 export interface BatchPosition {

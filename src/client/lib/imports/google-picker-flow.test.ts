@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { PickerResponse } from './google-picker'
 import { ALL_CLOUD_CONFIG } from '../../test-support/cloud-config'
 import { cloudToken } from '../cloud-connections'
+import type { PickerResponse } from './google-picker'
 
 vi.mock('../cloud-connections', () => ({ cloudToken: vi.fn() }))
 const TOKEN = {

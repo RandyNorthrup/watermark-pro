@@ -1,9 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { useRenderer } from './use-renderer'
 import { DEFAULT_TEXT_SPEC } from '../../../shared/watermark'
 import { PreviewRenderer } from '../../lib/preview'
+import { useRenderer } from './use-renderer'
 
 vi.mock('../../lib/preview', () => import('../../test-support/fake-preview'))
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { aacPcmBlocks } from './aac-pcm'
 import { AAC_TIMING_POLICY } from '../../shared/constants'
+import { aacPcmBlocks } from './aac-pcm'
 
 const FRAME = AAC_TIMING_POLICY.packetFrames
 describe('AAC PCM submission boundaries', () => {

@@ -11,7 +11,6 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ProjectPreview, type ProjectPlaybackHandle } from './project-preview'
 import { VIDEO_PREVIEW_MAX_SIDE, VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
 import type { VideoProject } from '../../../shared/video-project'
 import type { LuminanceMap } from '../../engine/analysis'
@@ -31,6 +30,7 @@ import type { MediaScene } from '../editor/use-media-scene'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { RangeSlider } from '../ui/slider-field'
+import { ProjectPreview, type ProjectPlaybackHandle } from './project-preview'
 
 interface VideoViewerProps {
   organizationId: string

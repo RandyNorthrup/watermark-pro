@@ -7,11 +7,6 @@ import path from 'node:path'
 import { parseEnv } from 'node:util'
 
 import {
-  isRetiredHistoryFinding,
-  maskRetiredHistoricalSecrets,
-} from './retired-publication-secrets.mjs'
-import { scannerFailureReason } from './scanner-result.mjs'
-import {
   configuredSecretPatterns,
   findConfiguredSecrets,
   forbiddenPublicationPath,
@@ -20,6 +15,11 @@ import {
   PUBLICATION_LIMITS,
   safePublicationPath,
 } from '../publication-policy.mjs'
+import {
+  isRetiredHistoryFinding,
+  maskRetiredHistoricalSecrets,
+} from './retired-publication-secrets.mjs'
+import { scannerFailureReason } from './scanner-result.mjs'
 
 const SECRET_NAME =
   /(?:^|_)(?:SECRET|TOKEN|PASSWORD|PRIVATE_KEY|SIGNING_KEY|SESSION_KEY|COOKIE_KEY)(?:_|$)/

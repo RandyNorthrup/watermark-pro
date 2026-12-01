@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 
-import { readPhotoMetadata } from './photo-metadata'
 import { buildExifTiff, jpegContainer } from '../test-support/exif-fixtures'
+import { readPhotoMetadata } from './photo-metadata'
 
 const parser = vi.hoisted(() => ({ loaded: vi.fn(), parse: vi.fn() }))
 vi.mock('exifr', () => {
