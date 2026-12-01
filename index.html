@@ -143,6 +143,20 @@
         height: 3rem;
         max-width: 18rem;
       }
+      /*
+       * A scene route's first paint (scripts/lib/route-preloads.ts), filled
+       * like the editor's preview area: content width by its image height
+       * (src/client/components/editor/preview-layout.ts). It must be no smaller
+       * than the page's own copy of the scene, or that copy becomes a second,
+       * later largest paint.
+       */
+      #wm-skeleton .wm-sk-scene {
+        display: block;
+        width: 100%;
+        height: calc(50svh - 1.5rem);
+        border-radius: 1rem;
+        object-fit: cover;
+      }
       #wm-skeleton .wm-sk-tabbar {
         display: flex;
         justify-content: space-around;

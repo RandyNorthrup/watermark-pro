@@ -41,6 +41,8 @@ import {
   DEFAULT_CANVAS_ZOOM_PERCENT,
   MAX_CANVAS_ZOOM_PERCENT,
   MIN_CANVAS_ZOOM_PERCENT,
+  SAMPLE_PHOTO_HEIGHT,
+  SAMPLE_PHOTO_WIDTH,
 } from '../../../shared/constants'
 import { type WatermarkSpec, watermarkSpecSchema } from '../../../shared/watermark'
 import {
@@ -87,7 +89,6 @@ import { captureOfflineOwner } from '../../lib/offline-context'
 import { readPhotoMetadata } from '../../lib/photo-metadata'
 import { publicConfigQueryOptions } from '../../lib/queries'
 import { noteRecentWork } from '../../lib/recent-work-events'
-import { SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH } from '../../lib/sample-photo'
 import { shareFile } from '../../lib/share-file'
 import { blankSpec, withPlacement, withStyle } from '../../lib/spec-edit'
 import { baseName, SAMPLE_FILE_NAME } from '../../lib/spec-tokens'

@@ -739,9 +739,9 @@ export const DRILLS = [
   },
   {
     name: 'E2E: editor no longer preloads its first paint at boot',
-    file: 'src/client/routes/app/editor.tsx',
-    find: '  staticData: { preloadImages: [SAMPLE_SCENE_PATH] },\n',
-    replace: '  staticData: { preloadImages: [] },\n',
+    file: 'src/shared/constants.ts',
+    find: "export const SAMPLE_SCENE_ROUTES: readonly string[] = ['editor', 'library/new']\n",
+    replace: "export const SAMPLE_SCENE_ROUTES: readonly string[] = ['library/new']\n",
     ...e2e('desktop-chrome', 'e2e/editor.spec.ts'),
   },
 ]

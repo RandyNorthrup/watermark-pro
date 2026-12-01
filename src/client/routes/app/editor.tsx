@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { editorSearchSchema } from '../../../shared/client-search'
-import { SAMPLE_SCENE_PATH } from '../../../shared/constants'
 import {
   PREVIEW_GRID_CLASS,
   PREVIEW_REGION_CLASS,
@@ -18,7 +17,6 @@ import { canRole } from '../../lib/roles'
 
 export const Route = createFileRoute('/app/editor')({
   validateSearch: editorSearchSchema,
-  staticData: { preloadImages: [SAMPLE_SCENE_PATH] },
   loader: async ({ context }) => await readActiveMemberRole(context.queryClient),
   component: EditorPage,
 })

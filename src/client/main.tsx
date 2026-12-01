@@ -7,7 +7,6 @@ import { createRoot } from 'react-dom/client'
 import { hasInterfaceLanguage, initI18n } from './i18n'
 import { showBootFailure } from './lib/boot-failure'
 import { receiveLaunchFiles } from './lib/launch-files'
-import { preloadRouteImages } from './lib/preload'
 import { createQueryClient } from './lib/query-client'
 import { installErrorReporting } from './lib/report-error'
 import { applyTheme, readTheme, watchSystemTheme } from './lib/theme'
@@ -90,8 +89,6 @@ async function boot(rootElement: Element): Promise<void> {
   for (const route of matchedRoutes) {
     void router.loadRouteChunk(route)
   }
-  // Likewise the image a matched route paints first (`lib/preload.ts`).
-  preloadRouteImages(matchedRoutes)
   await yieldToMain()
 
   // Route admission does not depend on translated UI. Start its session and data

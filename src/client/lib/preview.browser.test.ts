@@ -4,16 +4,16 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-import { SAMPLE_SCENE_PATH } from '../../shared/constants'
+import { domBackend } from './canvas-backend'
+import { PreviewRenderer, scaleTransform } from './preview'
+import { createSamplePhoto, SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH  } from './sample-photo'
+import { SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH, SAMPLE_SCENE_PATH } from '../../shared/constants'
 import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 import { offscreenBackend } from '../engine/canvas'
 import type { WatermarkEngine } from '../engine/engine'
 import { LocalEngine } from '../engine/local-engine'
 import { FONT_CATALOGUE } from '../fonts/catalogue'
 import { loadFont } from '../fonts/load'
-import { domBackend } from './canvas-backend'
-import { PreviewRenderer, scaleTransform } from './preview'
-import { createSamplePhoto, SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH } from './sample-photo'
 
 const LOGO_SIZE = 64
 const PREVIEW_TIMEOUT_MS = 20_000

@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { newPresetSearchSchema } from '../../../../shared/client-search'
-import { SAMPLE_SCENE_PATH } from '../../../../shared/constants'
 import { watermarkTemplate } from '../../../../shared/watermark-templates'
 import { SampleScene } from '../../../components/sample-scene'
 import { watermarkDesigner } from '../../../components/tool-modules'
@@ -15,7 +14,6 @@ import { blankSpec, defaultSpecFor } from '../../../lib/spec-edit'
 
 export const Route = createFileRoute('/app/library/new')({
   validateSearch: newPresetSearchSchema,
-  staticData: { preloadImages: [SAMPLE_SCENE_PATH] },
   loader: async ({ context }) => await readActiveMemberRole(context.queryClient),
   component: NewPresetPage,
 })

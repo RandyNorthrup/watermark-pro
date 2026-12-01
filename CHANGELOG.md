@@ -222,6 +222,19 @@ what was planned; superseded entries stay.
   library previews) paid it inside the tool chunk's evaluation task: 61 ms of
   one 281 ms task in a local mobile trace of `/app/bulk`. UI audit 46569844035
   (`befbd94`) left mobile at 23/36 pages; desktop 36/36.
+- **Scene routes paint the sample scene from the static skeleton (2026-12-01).**
+  The Editor and New Watermark pages' largest paint is the sample scene, but its
+  `<img>` only existed after the application bundle downloaded, ran and
+  rendered: CI measured about 2.7 s mobile LCP, of which over 1 s was element
+  render delay after the image had arrived. The build's route map
+  (`scripts/lib/route-preloads.ts`) now marks `SAMPLE_SCENE_ROUTES`; on those
+  URLs its inline controller preloads the scene and, once the HTML is parsed,
+  paints it inside `#wm-skeleton`, sized like the editor's preview area so the
+  page's own copy is never a later, larger paint. `lib/preload.ts` and the
+  routes' `staticData.preloadImages` are removed; `SAMPLE_PHOTO_WIDTH` and
+  `SAMPLE_PHOTO_HEIGHT` move to `shared/constants`. A local mobile trace now
+  reports the skeleton's scene as the LCP element at first paint on
+  `editor-watermark`, `private-editor-empty` and `designer-new`.
 - **The auth client loads with the first request that needs it.** Signed-in
   pages start from the bootstrap snapshot, so `lib/queries.ts` imports Better
   Auth inside its query functions (`lib/load-auth-client.ts`, also used by the
