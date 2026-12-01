@@ -38,7 +38,8 @@ describe('licensed sticker catalogue', () => {
     expect(document.documentElement.localName).toBe('svg')
     for (const element of document.querySelectorAll('*')) {
       for (const attribute of element.attributes) {
-        expect(attribute.name).not.toMatch(/^on|href/i)
+        // Event handlers (`onload`) and links (`href`, `xlink:href`).
+        expect(attribute.name).not.toMatch(/^(?:on.*|(?:[a-z]+:)?href)$/i)
         if (attribute.name !== 'xmlns')
           expect(attribute.value).not.toMatch(/https?:|data:|javascript:/i)
       }

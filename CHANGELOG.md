@@ -7,6 +7,35 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Scan findings — 2026-12-01
+
+- **Hono 4.13.16.** Closes Dependabot alerts 50–59. The Worker uses `csrf()`,
+  which before 4.13.16 did not check hyperlink-auditing (`text/ping`) requests;
+  the same release fixes `mount()` prefix middleware bypass, `validator('form')`
+  skipping multipart requests, RegExpRouter skipping wildcard middleware and
+  `css` helper escaping. `smol-toml` moves to 1.9.1 inside knip's range.
+  `minimatch` stays on 10.2.6 (alert 49): the fix exists only in 11.x, which
+  eslint, typescript-eslint and dpdm's glob do not accept, and it parses only
+  this repository's own patterns (PLAN.md §3.1).
+- **Audit proxies cannot be pointed at another host (CodeQL 1, 2).** Both
+  already refused a request target whose origin differed from the configured
+  gate. Requests are now built from the configured upstream's host, port and
+  scheme (`upstreamRequestOptions`), with only the validated path taken from
+  the incoming request.
+- **Files are checked and read through one descriptor (CodeQL 3–6).** The
+  publication scanner (built files, working candidates and private `.env`
+  values) opens first, confirms the descriptor is the path's own regular file
+  (same device and inode, not a link), and reads through it, so a path swapped
+  between check and read is reported instead of scanned. The CSP-hash build
+  step and the font audit test read once instead of checking existence first.
+- **The service worker ignores messages from other origins (CodeQL 8).**
+  Browsers only deliver same-origin clients' messages; the explicit check is
+  defence in depth, and both service-worker harnesses now send a real origin
+  and prove a foreign one is ignored. The sticker test's attribute pattern is
+  anchored (`on…`, `href`, `xlink:href`; CodeQL 7). CodeQL 9–11 flag dedicated
+  workers, whose messages come only from the page that created them and carry
+  an empty `origin`; they are dismissed as false positives.
+
 ### Security remediation — 2026-11-06
 
 - **Dependencies.** Main failed its own `npm audit --audit-level=high` gate with 35

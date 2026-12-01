@@ -125,12 +125,15 @@ function inlineScriptCspHashPlugin(): Plugin {
       }
       const outDir = options.dir ?? path.join('dist', 'client')
       const headersPath = path.join(outDir, '_headers')
-      if (!existsSync(headersPath)) {
+      let headers: string
+      try {
+        headers = readFileSync(headersPath, 'utf8')
+      } catch (error) {
         throw new Error(
           `inline-script-csp-hash: ${headersPath} not found; cannot secure the inline script`,
+          { cause: error },
         )
       }
-      const headers = readFileSync(headersPath, 'utf8')
       if (!headers.includes(SCRIPT_SRC_MARKER)) {
         throw new Error(`inline-script-csp-hash: "${SCRIPT_SRC_MARKER}" not found in _headers`)
       }

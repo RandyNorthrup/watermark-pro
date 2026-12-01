@@ -46,18 +46,24 @@ test('PDF reader assets are emitted byte-exactly and included in offline prepara
 
 test('installed offline worker reports the exact build of both application shells', () => {
   const listeners = new Map()
+  const origin = 'https://lumafoil.example'
   runInNewContext(readFileSync(path.join(client, 'sw.js'), 'utf8'), {
     addEventListener: (type, listener) => listeners.set(type, listener),
+    location: { origin },
   })
   const reports = []
-  listeners.get('message')({
-    data: { type: 'get-build' },
-    source: {
-      postMessage: (message) => {
-        reports.push(message)
-      },
+  const source = {
+    postMessage: (message) => {
+      reports.push(message)
     },
+  }
+  listeners.get('message')({
+    origin: 'https://elsewhere.example',
+    data: { type: 'get-build' },
+    source,
   })
+  assert.equal(reports.length, 0, 'Another origin must not learn the installed build')
+  listeners.get('message')({ origin, data: { type: 'get-build' }, source })
   assert.equal(reports.length, 1)
   assert.equal(reports[0].type, 'offline-build')
   assert.match(reports[0].build, /^watermark-pro-offline-[a-f0-9]{64}$/)

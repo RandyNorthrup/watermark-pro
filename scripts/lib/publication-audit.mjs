@@ -1,7 +1,8 @@
 /** Audit what Git can publish and what the browser build can serve; never print private values. */
 import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { constants as fsConstants } from 'node:fs'
+import { lstat, mkdir, open, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { parseEnv } from 'node:util'
 
@@ -27,6 +28,48 @@ const GIT_OUTPUT_LIMIT = PUBLICATION_LIMITS.candidateBytes
 const TOOL_TIMEOUT_MS = 120_000
 const ENV_EXAMPLES = new Set(['.env.example', '.dev.vars.example'])
 const LFS_PREFIX = 'version https://git-lfs.github.com/spec/v1'
+/** Non-blocking, so a FIFO among the candidates cannot stall the scan; regular files ignore it. */
+const READ_FLAGS = fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0)
+
+/**
+ * Opens first, then confirms through the path that the descriptor is that
+ * path's own regular file (same device and inode, not reached through a link),
+ * and reads through the descriptor: the bytes inspected are the file whose type
+ * and size were checked, even if the path is replaced meanwhile. `null` means
+ * the path no longer exists; `regular: false` covers links (dangling ones
+ * included), directories and special files. `resolved` is the path's real
+ * location, for workspace containment checks.
+ */
+async function readRegularFile(absolute) {
+  let handle
+  try {
+    handle = await open(absolute, READ_FLAGS)
+  } catch (error) {
+    let entry
+    try {
+      entry = await lstat(absolute)
+    } catch {
+      if (error?.code === 'ENOENT') return null
+      throw error
+    }
+    if (!entry.isFile()) return { regular: false }
+    throw error
+  }
+  try {
+    const [opened, entry, resolved] = await Promise.all([
+      handle.stat({ bigint: true }),
+      lstat(absolute, { bigint: true }),
+      realpath(absolute),
+    ])
+    if (!opened.isFile() || !entry.isFile() || opened.dev !== entry.dev || opened.ino !== entry.ino)
+      return { regular: false }
+    if (opened.size > BigInt(PUBLICATION_LIMITS.fileBytes))
+      return { regular: true, oversize: true, resolved }
+    return { regular: true, oversize: false, resolved, bytes: await handle.readFile() }
+  } finally {
+    await handle.close()
+  }
+}
 
 /** Enforce the unchanged aggregate cap for candidates admitted by the exact existing dedup key. */
 export function chargeUniqueCandidateBytes(stats, bytes) {
@@ -83,10 +126,10 @@ async function configuredSecrets(root) {
       !/^\.(?:env|dev\.vars)(?:\..*)?$/.test(entry.name)
     )
       continue
-    const info = await lstat(path.join(root, entry.name))
-    if (info.size > PUBLICATION_LIMITS.fileBytes)
-      throw new Error('Private configuration exceeds its read limit')
-    const contents = parseEnv(await readFile(path.join(root, entry.name), 'utf8'))
+    const file = await readRegularFile(path.join(root, entry.name))
+    if (file === null || !file.regular) continue
+    if (file.oversize) throw new Error('Private configuration exceeds its read limit')
+    const contents = parseEnv(file.bytes.toString('utf8'))
     for (const [name, value] of Object.entries(contents))
       if (value !== '' && isPrivateVariable(name)) values.push({ name, value })
   }
@@ -418,10 +461,10 @@ export async function auditPublication(root, mode = 'source') {
     if (mode === 'built') {
       const files = await builtFiles(root)
       for (const file of files) {
-        const info = await lstat(file.absolute)
-        if (!info.isFile() || info.size > PUBLICATION_LIMITS.fileBytes)
+        const built = await readRegularFile(file.absolute)
+        if (built === null || !built.regular || built.oversize)
           throw new Error('Public build contains an unsupported or over-limit file')
-        await inspect(await readFile(file.absolute), `build:${file.path}`, file.path)
+        await inspect(built.bytes, `build:${file.path}`, file.path)
       }
     } else {
       const index = indexEntries(root)
@@ -443,14 +486,14 @@ export async function auditPublication(root, mode = 'source') {
           continue
         }
         const absolute = path.join(root, safe)
-        let info
+        let candidate
         try {
-          info = await lstat(absolute)
+          candidate = await readRegularFile(absolute)
         } catch (error) {
-          if (error?.code === 'ENOENT') continue
           throw new Error('Could not inspect a working candidate', { cause: error })
         }
-        if (!info.isFile() || info.isSymbolicLink()) {
+        if (candidate === null) continue
+        if (!candidate.regular) {
           findings.push({
             check: 'path',
             path: safeLabel(filename, patterns),
@@ -458,7 +501,7 @@ export async function auditPublication(root, mode = 'source') {
           })
           continue
         }
-        if (!inside(root, await realpath(absolute))) {
+        if (!inside(root, candidate.resolved)) {
           findings.push({
             check: 'path',
             path: safeLabel(filename, patterns),
@@ -466,9 +509,8 @@ export async function auditPublication(root, mode = 'source') {
           })
           continue
         }
-        if (info.size > PUBLICATION_LIMITS.fileBytes)
-          throw new Error('Working candidate exceeds file-byte limit')
-        await inspect(await readFile(absolute), `working:${filename}`, filename)
+        if (candidate.oversize) throw new Error('Working candidate exceeds file-byte limit')
+        await inspect(candidate.bytes, `working:${filename}`, filename)
       }
       const history = historyObjects(root)
       const objects = readObjects(root, [...index, ...history])
