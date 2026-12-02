@@ -180,6 +180,16 @@ what was planned; superseded entries stay.
   and failed `only-export-components` on Dependabot PR #46. It is now
   `publicPageComponents`; no behaviour change.
 
+### Saved language follows the account — 2026-12-01
+
+- **The account's language now applies at sign-in.** `PATCH /api/me` saved the
+  chosen language, but the client's session schema dropped the field, so it
+  never followed the user to another device. The session now keeps `locale`
+  (validated against the supported codes), and the signed-in layout applies it
+  the first time each session is seen on a device
+  (`src/client/lib/account-locale.ts`). Later choices on that device are saved
+  to the account by the language menu, so the account copy never undoes them.
+
 ### Red drills re-anchored — 2026-12-01
 
 - **Eight drifted drills find their code again.** Letter spacing, curve,
