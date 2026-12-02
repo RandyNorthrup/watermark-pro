@@ -95,6 +95,29 @@ brought up to date"). Still open:
 - `.github/workflows/native-codecs.yml` push trigger still names the stale
   `codex/resolve-video-editor` branch.
 
+## 6a. Scale and abuse readiness (hundreds to thousands of users)
+
+Planning basis (2026-12-01, Cloudflare docs): R2's free allowance (10 GB-month,
+1M Class A and 10M Class B operations) is per account, shared by every user;
+beyond it Standard storage is about $0.015/GB-month, writes $4.50/M, reads
+$0.36/M, no egress fees. D1 allows 10 GB per database on Workers Paid. Plan
+caps in `src/shared/plans.ts`: Free 500 MiB, Pro 10 GiB, Team 25 GiB per
+workspace; private grants 2 GiB. Worst case (every account full): 10,000 Free
+accounts are about 5 TB (~$78/month, unfunded); 1,000 Pro about 10.7 TB
+(~$160/month against $9,000 revenue). Typical use is a fraction of that.
+
+| Item                                            | State                                                                                   | Next step                                                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Per-workspace storage, seat and creation limits | Enforced on the server with reservations before R2 writes                               | Keep; add video to the same caps when the gallery takes video                                                                                                   |
+| Rate limits                                     | Workers rate-limit bindings (auth 10/min, API 120/min, import 10/min), some keyed by IP | Key signed-in routes by account, not IP (carrier NAT and offices share addresses)                                                                               |
+| Unfunded Free storage                           | No retention rule                                                                       | Warn inactive Free accounts at ~9 months; remove saved files (not the account) at 12 months                                                                     |
+| Public share links as free hosting              | Served through the Worker                                                               | Edge-cache public share images, per-link request limits, instant disable                                                                                        |
+| Illegal content and copyright                   | Admin ban and session revocation exist                                                  | "Report abuse" on share pages, takedown runbook, Cloudflare's free CSAM Scanning Tool; DMCA designated agent registration ($6 per 3 years) is an owner decision |
+| Cost visibility                                 | None                                                                                    | Cloudflare usage notifications (free) for R2 and Workers thresholds                                                                                             |
+| Backups at scale                                | Manual D1 export and Time Travel                                                        | Daily D1 export; 30-day object versioning or bucket locks instead of full R2 copies                                                                             |
+| Audit log growth                                | Unbounded                                                                               | Stated retention, archive older rows to R2                                                                                                                      |
+| Public sign-up caps                             | 100/day, 10,000 total (integration branch)                                              | Revisit before opening public sign-up                                                                                                                           |
+
 ## 7. Enhancements (agreed 2026-12-01, free versions only)
 
 Research: market refresh, provenance/robust-mark/RAW survey and enterprise
