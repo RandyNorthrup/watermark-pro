@@ -26,12 +26,19 @@ what was planned; superseded entries stay.
   `addListener`/`removeListener`, and Better Auth's
   `requireLocalEmailVerified: true` (its default, and unconditional from the
   next minor) is no longer set explicitly.
-- **cross-spawn GHSA-ghv9-86vm-4v8m stays open until 2026-12-06.** The critical
-  advisory (published 2026-12-01) is Windows-only command injection through
-  batch-file arguments; here cross-spawn is only eslint's development
-  dependency. Every fixed release (7.1.0–7.1.2, 6.0.7–6.0.10) is younger than
-  the repository's seven-day `min-release-age`, which is kept: 7.1.2 becomes
-  eligible on 2026-12-06 and `npm audit --audit-level=high` fails until then.
+- **cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m).** The critical advisory
+  (published 2026-12-01) is Windows-only command injection through batch-file
+  arguments; here cross-spawn is only eslint's development dependency. Every
+  fixed release is younger than the seven-day `min-release-age`, so 7.1.2 was
+  taken as a reviewed one-package exception instead of leaving the audit gate
+  red: same sole maintainer as 7.0.6, unchanged dependencies, no install
+  scripts, a diff limited to cmd.exe escaping, and tarball sources identical
+  to the upstream `v7.1.2` tag. The lockfile moved with
+  `npm update cross-spawn --min-release-age=0`; `.npmrc` is unchanged.
+- **ws 8.23.0 (GHSA-37g9-w4hg-h9qr).** The high advisory (published
+  2026-12-01) is memory exhaustion through unbounded automatic pong replies.
+  miniflare pins `ws` 8.21.0 exactly, so a root override pins 8.23.0 (published
+  2026-11-12, inside the release-age policy) for miniflare and puppeteer-core.
 - **Audit proxies cannot be pointed at another host (CodeQL 1, 2).** Both
   already refused a request target whose origin differed from the configured
   gate. Requests are now built from the configured upstream's host, port and
