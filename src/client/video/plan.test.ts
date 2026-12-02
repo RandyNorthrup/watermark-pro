@@ -16,10 +16,12 @@ import {
   describeAudio,
   describeOutput,
   estimateRemainingMs,
+  exportTimeLeft,
   fitVideoSize,
   planAudio,
   progressFraction,
   scaleVideoBitrate,
+  remainingForDisplay,
 } from './plan'
 
 describe('containerForCodec', () => {
@@ -176,6 +178,21 @@ describe('progress maths', () => {
     expect(estimateRemainingMs(0, 20, 1000)).toBeNull()
     expect(estimateRemainingMs(20, 20, 1000)).toBeNull()
     expect(estimateRemainingMs(10, null, 1000)).toBeNull()
+  })
+
+  it('waits for a meaningful pace before estimating the time left', () => {
+    expect(exportTimeLeft(1, 100, 10_000)).toBeNull()
+    expect(exportTimeLeft(10, 100, 1000)).toBeNull()
+    expect(exportTimeLeft(10, 100, 10_000)).toBe(90_000)
+    expect(exportTimeLeft(10, null, 10_000)).toBeNull()
+  })
+
+  it('shows whole minutes from one minute up, else seconds in steps of five', () => {
+    expect(remainingForDisplay(90_000)).toEqual({ unit: 'minutes', count: 2 })
+    expect(remainingForDisplay(60_000)).toEqual({ unit: 'minutes', count: 1 })
+    expect(remainingForDisplay(56_000)).toEqual({ unit: 'minutes', count: 1 })
+    expect(remainingForDisplay(42_000)).toEqual({ unit: 'seconds', count: 45 })
+    expect(remainingForDisplay(200)).toEqual({ unit: 'seconds', count: 5 })
   })
 })
 

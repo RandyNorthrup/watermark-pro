@@ -18,6 +18,9 @@ interface TokenMenuProps {
   onFocus?: () => void
 }
 
+/** The token that reveals where a photo was taken; its menu item carries a privacy warning. */
+const LOCATION_TOKEN: TextToken = '{location}'
+
 /** Catalogue keys for each placeholder's plain name; the raw token is shown beside it. */
 const TOKEN_LABELS = {
   '{date}': 'designer.tokens.date',
@@ -84,7 +87,14 @@ export function TokenMenu({ onInsert, isCompact = false, tabIndex, onFocus }: To
               onInsert(token)
             }}
           >
-            <span className="flex-1">{t(TOKEN_LABELS[token])}</span>
+            <span className="flex flex-1 flex-col">
+              {t(TOKEN_LABELS[token])}
+              {token === LOCATION_TOKEN ? (
+                <span className="text-xs text-ink-muted">
+                  {t('designer.tokens.locationWarning')}
+                </span>
+              ) : null}
+            </span>
             <code className="text-xs text-ink-muted">{token}</code>
           </DropdownMenuItem>
         ))}

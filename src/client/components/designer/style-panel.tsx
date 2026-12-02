@@ -12,6 +12,7 @@ import {
   type WatermarkSpec,
 } from '../../../shared/watermark'
 import { blankSpec, defaultSpecFor, withContrast, withStyle } from '../../lib/spec-edit'
+import { EMOJI_FONT_STACK } from '../../symbols/emoji-font'
 import { ChoiceGroup } from '../ui/choice-group'
 import { ColorInput } from '../ui/color-input'
 import { SliderField } from '../ui/slider-field'
@@ -93,6 +94,10 @@ export function StylePanel({ spec, onChange }: StylePanelProps) {
   const hasContrast =
     spec.kind !== 'shape' || (spec.stroke.width > 0 && spec.stroke.colour === null)
   const hasBackdrop = spec.kind === 'text' || spec.kind === 'symbol'
+  const isEmoji =
+    spec.kind === 'symbol' &&
+    spec.symbol.type === 'glyph' &&
+    spec.symbol.fontFamily === EMOJI_FONT_STACK
   const contrastChoices = CONTRAST_CHOICES.map((choice) => ({
     ...choice,
     label: t(choice.label),
@@ -106,6 +111,9 @@ export function StylePanel({ spec, onChange }: StylePanelProps) {
           <h2 id="contrast-heading" className="text-sm font-semibold">
             {t('designer.style.contrast')}
           </h2>
+          {isEmoji ? (
+            <p className="text-sm text-ink-muted">{t('designer.style.emojiHint')}</p>
+          ) : null}
           <ChoiceGroup
             label={t('designer.style.contrastMode')}
             value={contrast.mode}

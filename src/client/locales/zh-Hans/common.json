@@ -212,6 +212,7 @@
       "shutter": "快门速度",
       "focal": "焦距",
       "location": "位置（GPS）",
+      "locationWarning": "会显示照片的拍摄地点。分享前请确认。",
       "index": "照片编号",
       "count": "照片数量",
       "width": "宽度",
@@ -310,6 +311,7 @@
       "colour": "颜色",
       "colourDescription": "您自定义的墨水颜色",
       "autoHint": "墨水会在浅色与深色之间切换，以适应标记下方的区域；仅当背景色调过于接近时才会添加轮廓。",
+      "emojiHint": "表情符号保留原有颜色；墨色只影响轮廓和阴影。",
       "ink": "墨水",
       "inkLight": "浅色墨水",
       "inkDark": "深色墨水",
@@ -872,7 +874,10 @@
     "unsupportedBody": "您的浏览器无法编码视频。Chrome、Edge 或 Safari 17 及更高版本可以。",
     "addVideo": "添加视频",
     "transcodingProgress": "转码进度",
-    "progress": {},
+    "progress": {
+      "minutesLeft_other": "大约还剩 {{count}} 分钟",
+      "secondsLeft_other": "大约还剩 {{count}} 秒"
+    },
     "cancel": "取消",
     "share": "分享",
     "quality": "质量",

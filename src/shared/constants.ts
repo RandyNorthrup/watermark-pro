@@ -332,6 +332,17 @@ export const RAW_CONVERSION = {
   /** Touch devices decode frames above this many pixels at half size to stay within memory. */
   touchFullDecodeMaxPixels: 24_000_000,
 } as const
+/**
+ * Video export time-left estimate: shown only once the pace is meaningful
+ * (enough of the video done and enough time elapsed), rounded up to whole
+ * minutes or to steps of a few seconds so it does not flicker.
+ */
+export const VIDEO_ETA = {
+  minFraction: 0.03,
+  minElapsedMs: 2 * MILLISECONDS_PER_SECOND,
+  secondsStep: 5,
+  secondsPerMinute: 60,
+} as const
 /** Display-only mark raster; encoded video always uses the selected original/output resolution. */
 export const VIDEO_PREVIEW_MAX_SIDE = 1440
 /** Browser-local editing and streaming composition bounds; source limits still apply. */

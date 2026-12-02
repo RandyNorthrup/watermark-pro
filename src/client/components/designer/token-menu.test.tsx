@@ -6,6 +6,17 @@ import type { TextToken } from '../../../shared/watermark'
 import { TokenMenu } from './token-menu'
 
 describe('TokenMenu', () => {
+  it('warns on the location token only, so a GPS stamp is a deliberate choice', async () => {
+    const user = userEvent.setup()
+    render(<TokenMenu onInsert={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /Insert detail/ }))
+    const location = await screen.findByRole('menuitem', { name: /Location \(GPS\)/ })
+    expect(location).toHaveTextContent('Shows where the photo was taken. Check before sharing.')
+    expect(screen.getByRole('menuitem', { name: /Camera/ })).not.toHaveTextContent(
+      'Check before sharing',
+    )
+  })
+
   it('opens and inserts the chosen token', async () => {
     const user = userEvent.setup()
     const onInsert = vi.fn<(token: TextToken) => void>()

@@ -212,6 +212,7 @@
       "shutter": "シャッタースピード",
       "focal": "焦点距離",
       "location": "位置情報（GPS）",
+      "locationWarning": "写真の撮影場所が表示されます。共有する前に確認してください。",
       "index": "写真番号",
       "count": "写真枚数",
       "width": "幅",
@@ -310,6 +311,7 @@
       "colour": "色",
       "colourDescription": "独自のインクの色",
       "autoHint": "マークの下の領域に合わせてインクが明暗を切り替え、背景と色調が近すぎる場合にのみ輪郭を追加します。",
+      "emojiHint": "絵文字は元の色のままです。インクは輪郭と影の色だけを変えます。",
       "ink": "インク",
       "inkLight": "明色インク",
       "inkDark": "暗色インク",
@@ -872,7 +874,10 @@
     "unsupportedBody": "お使いのブラウザーは動画をエンコードできません。Chrome・Edge・Safari 17以降で利用できます。",
     "addVideo": "動画を追加",
     "transcodingProgress": "変換の進捗",
-    "progress": {},
+    "progress": {
+      "minutesLeft_other": "残り約{{count}}分",
+      "secondsLeft_other": "残り約{{count}}秒"
+    },
     "cancel": "キャンセル",
     "share": "共有",
     "quality": "画質",
