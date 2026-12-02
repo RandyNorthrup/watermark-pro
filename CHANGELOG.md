@@ -98,6 +98,17 @@ what was planned; superseded entries stay.
   and failed `only-export-components` on Dependabot PR #46. It is now
   `publicPageComponents`; no behaviour change.
 
+### Red drills re-anchored — 2026-12-01
+
+- **Eight drifted drills find their code again.** Letter spacing, curve,
+  pause, CSV quoting, video every-frame marks, PDF last page, the RTL physical
+  utility and the iPhone menu button each searched for a line that had since
+  been rewritten, so the drill runner stopped as stale. Each now targets the
+  current line, and the curve drill moved to `curved-text.browser.test.ts`
+  because `text-layout.test.ts` no longer covers curves. All eight went red in
+  a targeted run (`docs/red-drill/2026-12-01.md`); the full suite has not been
+  rerun yet.
+
 ### Scan findings — 2026-12-01
 
 - **Hono 4.13.16.** Closes Dependabot alerts 50–59. The Worker uses `csrf()`,
