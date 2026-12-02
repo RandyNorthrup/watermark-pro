@@ -19,7 +19,7 @@ import { TermsPage } from './components/terms-page'
 import { initI18n, setLocale } from './i18n'
 import { sourceCatalogues } from './i18n/source-catalogues'
 
-const PUBLIC_PAGES = { '/': LandingPage, '/privacy': PrivacyPage, '/terms': TermsPage }
+const publicPageComponents = { '/': LandingPage, '/privacy': PrivacyPage, '/terms': TermsPage }
 
 /** Public content has no account queries: only the live request handler decides who receives this HTML. */
 export async function renderPublicPage(locale: Locale, pathname: '/' | '/privacy' | '/terms') {
@@ -29,7 +29,7 @@ export async function renderPublicPage(locale: Locale, pathname: '/' | '/privacy
     defaultOptions: { queries: { enabled: false, retry: false } },
   })
   const root = createRootRoute()
-  const component = PUBLIC_PAGES[pathname]
+  const component = publicPageComponents[pathname]
   const page = createRoute({ getParentRoute: () => root, path: pathname, component })
   const router = createRouter({
     routeTree: root.addChildren([page]),

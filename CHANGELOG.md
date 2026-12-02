@@ -7,6 +7,14 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Dependency maintenance — 2026-12-01
+
+- **Prerender page map renamed for react-refresh 0.5.8.** The plugin's
+  component-name pattern now accepts underscores, so the build-time
+  `PUBLIC_PAGES` map in `src/client/prerender.tsx` read as a local component
+  and failed `only-export-components` on Dependabot PR #46. It is now
+  `publicPageComponents`; no behaviour change.
+
 ### Scan findings — 2026-12-01
 
 - **Hono 4.13.16.** Closes Dependabot alerts 50–59. The Worker uses `csrf()`,
