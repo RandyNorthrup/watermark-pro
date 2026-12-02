@@ -1,5 +1,7 @@
 # Red-drill manifest reconciliation
 
+> **Historical — superseded by the drill runner reports in `docs/red-drill/`** (2026-12-01): `main` has 94 drills, and the 2026-09-10 count of 93 below is out of date; PR #49 re-anchors the drifted drills and records a full 94-of-94 red run in `docs/red-drill/2026-12-01.md` on that branch.
+
 Static verification on 2026-09-10 (UTC): all **93** entries in
 `scripts/red-drills.mjs` have a nonempty `find` fragment occurring exactly once
 in the current target file. The inventory includes four Playwright journeys.

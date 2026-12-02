@@ -1,5 +1,7 @@
 # Parallel release verification
 
+> **Historical — superseded by [docs/ci-cd.md](../../ci-cd.md)** (2026-12-01): deploys come from `main`, not tags, and the Lighthouse matrix now has 36 surfaces, not 33.
+
 The full local 104-case device attempt took 19.5 minutes and finished with
 75 passes, 27 failures and two cases not run. It exposed a real WebKit PDF
 canvas-capability defect, fixture races/selectors and local contention. Both

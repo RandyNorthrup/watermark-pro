@@ -1,5 +1,7 @@
 # Manual deployment gates
 
+> **Historical — superseded by [docs/ci-cd.md](../../ci-cd.md)** (2026-10-01: automatic PR CI and guarded deploy from `main`). Kept as the 2026-09-12 record; do not follow it.
+
 Updated 2026-09-12. The owner disabled automatic GitHub Actions to control usage.
 Local quality, security and browser checks are the default; hosted workflows run
 only through an explicit manual dispatch or a reusable call from that dispatch.
