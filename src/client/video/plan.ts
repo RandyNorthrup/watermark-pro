@@ -18,9 +18,11 @@ import {
   MAX_VIDEO_BYTES,
   MAX_VIDEO_SECONDS,
   MAX_VIDEO_SIDE,
+  MILLISECONDS_PER_SECOND,
   VIDEO_BITRATE_LADDER,
   VIDEO_BITRATE_REFERENCE_PIXELS,
   VIDEO_CODEC_PREFERENCE,
+  VIDEO_ETA,
   VIDEO_FIT_HEIGHTS,
 } from '../../shared/constants'
 import type { Size } from '../engine/layout'
@@ -229,6 +231,32 @@ export function estimateRemainingMs(
     return null
   }
   return (elapsedMs / done) * (total - done)
+}
+
+/** Time left for display: whole minutes from one minute up, else seconds in steps. */
+export function remainingForDisplay(ms: number): { unit: 'minutes' | 'seconds'; count: number } {
+  const seconds = ms / MILLISECONDS_PER_SECOND
+  const steppedSeconds =
+    Math.max(1, Math.ceil(seconds / VIDEO_ETA.secondsStep)) * VIDEO_ETA.secondsStep
+  if (steppedSeconds < VIDEO_ETA.secondsPerMinute) {
+    return { unit: 'seconds', count: steppedSeconds }
+  }
+  return { unit: 'minutes', count: Math.ceil(seconds / VIDEO_ETA.secondsPerMinute) }
+}
+
+/** Milliseconds left once the pace is meaningful, else null (see {@link VIDEO_ETA}). */
+export function exportTimeLeft(
+  doneSeconds: number,
+  totalSeconds: number | null,
+  elapsedMs: number,
+): number | null {
+  if (
+    progressFraction(doneSeconds, totalSeconds) < VIDEO_ETA.minFraction ||
+    elapsedMs < VIDEO_ETA.minElapsedMs
+  ) {
+    return null
+  }
+  return estimateRemainingMs(doneSeconds, totalSeconds, elapsedMs)
 }
 
 /** The line the UI shows before starting, e.g. "Saves as MP4 (H.264)". */

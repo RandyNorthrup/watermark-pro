@@ -278,6 +278,17 @@ export const CLOUD_SAVE_FOLDER = 'Lumafoil'
 export const MAX_VIDEO_BYTES = 2 * 1024 * BYTES_PER_MEGABYTE
 export const MAX_VIDEO_SECONDS = 600
 export const MAX_VIDEO_SIDE = 3840
+/**
+ * Video export time-left estimate: shown only once the pace is meaningful
+ * (enough of the video done and enough time elapsed), rounded up to whole
+ * minutes or to steps of a few seconds so it does not flicker.
+ */
+export const VIDEO_ETA = {
+  minFraction: 0.03,
+  minElapsedMs: 2 * MILLISECONDS_PER_SECOND,
+  secondsStep: 5,
+  secondsPerMinute: 60,
+} as const
 /** Display-only mark raster; encoded video always uses the selected original/output resolution. */
 export const VIDEO_PREVIEW_MAX_SIDE = 1440
 /** Browser-local editing and streaming composition bounds; source limits still apply. */

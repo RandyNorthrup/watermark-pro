@@ -7,6 +7,20 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Polish from the 2026-12-01 audit
+
+- **The location token warns before it is inserted.** "Insert detail" now
+  says, under Location (GPS), that it shows where the photo was taken; the
+  M13 certification claimed this warning but the menu never showed it.
+- **Emoji marks explain their colours.** Under Contrast, an emoji symbol shows
+  that emoji keep their own colours and the ink only tints the outline and
+  shadow (the colour control stays, because it still sets those).
+- **Video export shows the time left.** Once a few percent is done and two
+  seconds have passed, the progress bar shows "About N minutes left" (or
+  seconds, in steps of five), from the pace so far (`exportTimeLeft`,
+  `remainingForDisplay`, `VIDEO_ETA`). M17 promised an ETA that the tool never
+  displayed. All new text is translated into the 12 interface languages.
+
 ### Dependency maintenance — 2026-12-01
 
 - **Prerender page map renamed for react-refresh 0.5.8.** The plugin's

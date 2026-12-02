@@ -211,6 +211,7 @@
       "shutter": "셔터 속도",
       "focal": "초점 거리",
       "location": "위치 (GPS)",
+      "locationWarning": "사진을 찍은 위치가 표시됩니다. 공유하기 전에 확인하세요.",
       "index": "사진 번호",
       "count": "사진 수",
       "width": "너비",
@@ -309,6 +310,7 @@
       "colour": "색상",
       "colourDescription": "직접 정한 잉크 색상",
       "autoHint": "잉크는 마크 아래 영역에 맞춰 밝은색과 어두운색 사이에서 전환되며, 배경 색조가 너무 비슷할 때만 외곽선이 추가됩니다.",
+      "emojiHint": "이모지는 고유한 색을 유지하며, 잉크는 윤곽선과 그림자에만 적용됩니다.",
       "ink": "잉크",
       "inkLight": "밝은 잉크",
       "inkDark": "어두운 잉크",
@@ -869,7 +871,10 @@
     "unsupportedBody": "이 브라우저는 동영상을 인코딩할 수 없습니다. Chrome, Edge 또는 Safari 17 이상에서 가능합니다.",
     "addVideo": "동영상 추가",
     "transcodingProgress": "트랜스코딩 진행 상황",
-    "progress": {},
+    "progress": {
+      "minutesLeft_other": "약 {{count}}분 남음",
+      "secondsLeft_other": "약 {{count}}초 남음"
+    },
     "cancel": "취소",
     "share": "공유",
     "quality": "품질",
