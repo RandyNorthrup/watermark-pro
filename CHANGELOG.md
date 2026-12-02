@@ -7,6 +7,15 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Production readiness backlog — 2026-12-01
+
+- **One list of what is still open.** `docs/plans/production-readiness.md`
+  records the 2026-12-01 audit of every milestone plan against the code and
+  tests (failing gates, defects, missing tests and evidence, manual
+  certification, unbuilt features, documentation drift) and the agreed
+  free-only enhancements. `docs/plans/README.md` no longer says the product
+  stays free.
+
 ### Dependency maintenance — 2026-12-01
 
 - **Prerender page map renamed for react-refresh 0.5.8.** The plugin's

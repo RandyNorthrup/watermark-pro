@@ -12,7 +12,11 @@ tick-boxes; tick them there.
 Goal of the whole series (Randy, 2026-09-06): implement every feature the
 market research in `docs/competitor-research.md` found missing, then exceed
 the competitors, then and only then do the performance milestone (M19), so
-nothing is optimised twice. Pricing is out of scope; the product stays free.
+nothing is optimised twice. Pricing was out of scope when this series was
+written; the owner later decided on paid plans (PLAN.md, 2026-10-01, see
+`docs/plans/public-billing.md`), kept closed to outside users until the owner
+has tested by hand. What remains open across every milestone, and the agreed
+enhancements, are tracked in `docs/plans/production-readiness.md`.
 
 ## Precedence: research beats older plan text
 
