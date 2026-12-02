@@ -51,13 +51,41 @@ Before schema or identity changes:
 4. Stage complete matching settings and secrets. `env.ts` rejects incomplete
    provider/Turnstile pairs; half-configured running versions can return errors.
 
+### Next production deploy (state on 2026-12-01)
+
+Production runs source `172128c` (deployed 2026-09-13) with D1 at migration 0017. The next deploy applies these migrations from `main`, in order:
+
+| Migration                              | Change                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| `0018_private-membership.sql`          | Server-owned membership cohort and the two-new-admission budget (PR #21) |
+| `0019_recent-authentication.sql`       | Nullable session credential proof (PR #22)                               |
+| `0020_workspace_plans.sql`             | Workspace plan records and storage capacity (PR #24)                     |
+| `0021_workspace_member_capacity.sql`   | Atomic workspace seat limits (PR #25)                                    |
+| `0022_workspace_creation_capacity.sql` | Account-owned workspace creation capacity (PR #26)                       |
+| `0023_account_provider_key.sql`        | Drops the Better Auth 1.7.0–1.7.2 `account.issuer` key (PR #40)          |
+
+1. Run the preflight above and confirm the remote list ends at 0017.
+2. Before 0023, confirm no duplicate account keys (from `PLAN.md` §3.1):
+   `SELECT provider_id, account_id, count(*) FROM account GROUP BY 1, 2 HAVING count(*) > 1;`
+   Any row returned blocks the deploy until it is resolved.
+3. Take a fresh private D1 export and Time Travel bookmark (see the list
+   above). A dry run of 0018–0023 against a production export passed on
+   2026-11-07; that export, bookmark and dry-run record are kept in a private
+   operator record outside this repository. Repeat the dry run if production
+   data changed materially since then.
+4. Review the 0018 cutover below: pending invitations beyond two per inviter
+   are revoked.
+5. Deploy through the normal path (merge to `main`). Deploy currently stops at
+   the mobile Lighthouse audit; see [STATUS.md](../STATUS.md).
+
 ### Private admission and the initial owner
 
 Site invitations create separate private accounts, never membership in the
 inviter's workspace. Collaboration is a separate explicit operation. Exactly
 one anchored global Owner exists; workspace ownership does not grant that role.
 
-The unmerged M19 membership cutover (`0018_private-membership.sql`) preserves
+The M19 membership cutover (`0018_private-membership.sql`; on `main`, pending in
+production, where D1 is at 0017) preserves
 historical private accounts, content and explicit workspace grants. Historical
 accepted invitations do not spend the new grant. Up to two oldest live pending
 promises per inviter survive; excess pending promises are revoked. Review those
@@ -77,7 +105,8 @@ can retry normal admission. Public registration stays closed until quotas and
 billing policy are certified. Do not treat challenge success, payment or a
 workspace role as private membership or site-administration authority.
 
-The subsequent unmerged credential migration (`0019_recent-authentication.sql`)
+The credential migration (`0019_recent-authentication.sql`; on `main`, pending in
+production)
 adds a nullable session proof. Existing sessions remain usable for ordinary
 authorized reads/saves/editing but must sign in again before invitations,
 sharing/access changes, deletions, administration, cloud credential operations
@@ -86,21 +115,25 @@ proof. Operators must not backfill timestamps or repair refusals by changing
 session dates. Complete the normal challenged sign-in; roles and membership
 remain server checked afterward. Same-account sign-in retains a selection only
 after current membership is checked. The dialog returns to a bounded internal
-page and never automatically retries the refused mutation. Runtime `77f6a9a`
-passed exact-commit implementation quality, SAST and all 144 device journeys in
-workflow `37009328785`; final prompt captures were viewed. M19 release gates and
-deployment remain separate, and no production enforcement is claimed.
+page and never automatically retries the refused mutation. It is not enforced
+in production until the next deploy.
 
-### Stripe account boundary — 2026-10-02
+### Stripe account boundary — 2026-10-02 (updated 2026-12-01)
+
+Billing code is not on `main`; it lives on the unmerged
+`codex/lumafoil-integration` branch, and paid plans stay closed until the owner
+says to open them (2026-11-30). The 2026-10-02 note that Stripe Dashboard
+sign-in was still pending is superseded: provider-side account and catalogue
+state is recorded in the owner's private checkpoint, not in this repository.
+The rules below still apply when billing is ported.
 
 Lumafoil must use a new separate Stripe business account under the owner's login.
 The first renewed CLI authorization selected an unrelated account and performed
 readback only; no catalog, payments or remote secrets were provisioned there.
 A CLI project/profile name is a local credential label, not an account-creation
 operation. Verify the actual Lumafoil account ID and test/live mode before every
-provisioning batch; fail closed on mismatch. The official Stripe Codex plugin is
-installed and enabled, but that does not establish an authenticated Lumafoil
-connection. Dashboard sign-in/account creation is still pending at this checkpoint.
+provisioning batch; fail closed on mismatch. The official Stripe Codex plugin
+does not by itself establish an authenticated Lumafoil connection.
 
 Service keys remain outside the public repository and are never pasted into chat,
 CLI arguments, screenshots or logs. The local CLI credentials file is readable
@@ -148,6 +181,10 @@ deployment command. Do not let its automatic migration-and-publish sequence
 expose the new application before the required data split is complete.
 
 ### Deploy
+
+Current state (2026-12-01): every Deploy run since 2026-09 has stopped at the
+mobile Lighthouse audit, so no migration or publication has run; see
+[STATUS.md](../STATUS.md).
 
 PRs targeting `main` run automatic CI. A protected main merge starts the same
 canonical quality, Semgrep and four-device checks, then the complete Lighthouse

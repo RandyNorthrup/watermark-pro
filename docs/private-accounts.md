@@ -1,13 +1,21 @@
 # Private accounts, invitations, and account sign-in
 
-Implemented during the M19 production-readiness work on 2026-09-08. This document
-describes the account boundary; cloud-file connections have separate clients and
-permissions.
+Implemented during the M19 production-readiness work on 2026-09-08; updated
+2026-12-01 for the private-membership cohort (migration 0018) and recent
+credential proof (migration 0019). Both are on `main` and not yet deployed:
+production runs the 2026-09-13 build with D1 at 0017 (see
+[STATUS.md](../STATUS.md)). This document describes the account boundary;
+cloud-file connections have separate clients and permissions.
 
 ## Admission and workspace access
 
-Lumafoil registration is invitation-only. Every verified, signed-in user can
-invite someone, regardless of their role in a collaboration workspace.
+Lumafoil registration is invitation-only. On `main` (migration 0018), only
+verified, unbanned members of the private cohort can invite, regardless of their
+role in a collaboration workspace. Each private member can admit **two new
+accounts in total**; historical accepted invitations do not count. New accounts
+start as pending and join the private cohort only through server admission.
+Public accounts have no invitation rights. (In the deployed 2026-09-13 build,
+every verified, signed-in user can invite.)
 
 | Action                           | Result                                                                                  | Information visible to the inviter                                                                     |
 | -------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -22,7 +30,15 @@ refused by the authentication server. A separate workspace can be created for
 intentional collaboration. The Members screen explicitly explains that a
 workspace invitation grants access to its photos and presets.
 
-Targeted invitations are limited to 20 per inviter per hour. Reusable links admit
+The two-admission budget is reserved atomically in D1: pending email
+invitations and reusable-link reservations share it, so competing requests
+cannot overspend. Accepted admissions stay spent after recipient deletion,
+expiry or link rotation; revoking or rotating unused promises releases their
+reservations. The own-account budget shows used, reserved and available
+counts, and an exhausted budget returns a distinct conflict code. See the
+[runbook](runbook.md#private-admission-and-the-initial-owner) for the cutover.
+
+Independently of that budget, targeted invitations are limited to 20 per inviter per hour. Reusable links admit
 at most 100 distinct email reservations per owner per day; retrying the same
 pending email does not spend another reservation, and replacing a link does not
 reset the limit. Reservations and limits are enforced by conditional D1 writes.

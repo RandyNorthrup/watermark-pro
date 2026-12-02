@@ -25,9 +25,11 @@ supersedes the earlier manual-only Actions and direct-main workflow.
    and tags cannot access the production environment. Publish a release/tag only
    after the separate milestone certification checklist is complete.
 
-The existing 2026-09-22 Lighthouse failures remain release blockers. Automatic
-deployment is wired; it does not imply the application has passed those budgets
-or that this change has already been deployed.
+Lighthouse budgets remain release blockers. The latest full audit passed 36/36
+desktop and 19/36 mobile surfaces, so Deploy stops at the UI audit and
+production still runs the 2026-09-13 build; see [STATUS.md](../STATUS.md) for
+the current figures. Automatic deployment is wired; it does not imply the
+application has passed those budgets.
 
 ## Supply chain and credentials
 
@@ -73,6 +75,7 @@ An API error or any drift returns failure; it is never treated as a passing
 snapshot. Updating remote settings also requires updating this policy and the
 verification record.
 
-Current run evidence: [2026-10-01 receipt](verification/github-ci-2026-10-01.md).
-Current product release work: [PLAN.md](../PLAN.md). No milestone checkbox is
-closed by repository protection alone.
+Policy evidence (2026-10-01): [receipt](verification/github-ci-2026-10-01.md).
+It predates PRs #40, #47 and #48. Current state: [STATUS.md](../STATUS.md); open
+release work: [production-readiness.md](plans/production-readiness.md). No
+milestone checkbox is closed by repository protection alone.

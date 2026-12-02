@@ -1,8 +1,10 @@
 # Security policy
 
 This document describes vulnerability reporting and Lumafoil's application
-security controls. The threat model, release checks, and residual risks live in
-`PLAN.md` §5.4 and are updated at every milestone.
+security controls. The threat model and accepted residual risks live in
+[docs/threat-model.md](docs/threat-model.md). Dated dependency-audit and CI
+receipts that used to sit here are in
+[docs/history/security-receipts-2026-10-to-2026-11.md](docs/history/security-receipts-2026-10-to-2026-11.md).
 
 ## Reporting a vulnerability
 
@@ -15,61 +17,44 @@ an acknowledgement within three business days.
 
 ## Supported versions
 
-Only the `main` branch and the latest tagged release receive fixes.
+Only the `main` branch and the currently deployed build receive fixes. The latest
+tag is `v1.10.0`, but production runs later, untagged source (`172128c`,
+deployed 2026-09-13; see [STATUS.md](STATUS.md)).
 
-## Dependency audit — 2026-11-06
+## Dependency status — 2026-12-01
 
-Main `7c2ee21` failed the full `npm audit --audit-level=high` gate with 35
-findings, including Better Auth GHSA-965c-763c-88jm (critical) and
-GHSA-r4xp-prcw-77qf (high). Both require the Magic Link or OAuth Proxy plugin,
-which this app does not enable. Zod GHSA-mrhx-c7xc-m3w5 was reachable: Zod
-validates every API input. The remediation in `PLAN.md` §3.1 upgrades the
-affected packages; the full gate passes with 17 moderate findings, all in
-development tooling. The full gate, including development dependencies, stays
-the release requirement. The paragraphs below are historical.
+As of 2026-12-01 (PR #47 on `main`): `npm audit` reports 0 vulnerabilities, and
+0 code-scanning and 0 Dependabot alerts are open. The full
+`npm audit --audit-level=high` gate, including development dependencies, stays
+the release requirement. These fixes are on `main`; production still runs the
+2026-09-13 build until the next deploy.
 
 Known low-severity item: a workspace owner can add an existing account without
 sending email (`notify: false`), and the 204/409 answer reveals whether that
 email is registered. The path has no per-owner budget yet. Planned fix: charge
 silent additions against a per-owner rate limit.
 
-## Historical dependency blocker — 2026-10-02
-
-The required full dependency audit rejected GHSA-vfj7-8cjw-p6xm
-([GitHub advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)), a stack-exhaustion
-availability vulnerability affecting `braces` through 3.0.3. The installed path is
-Stylelint 17.15.0 → micromatch 4.0.8 → braces 3.0.3 at that checkpoint. At verification, the latest
-braces registry release was still 3.0.3, no patched version was listed, and latest
-Stylelint 17.16.0 still depended on micromatch 4.0.8. These are development-tool
-findings; a separate production-only audit returned zero findings. That narrower
-result does not satisfy or replace the full release gate. No advisory waiver,
-forced downgrade or dependency substitution was applied at that checkpoint. See the
-[release-blocker receipt](docs/verification/m19/release-blockers-2026-10-02.md).
-
-The current main-based source retains the exact official Stylelint archive
-`12c034f5db042b474126b36231bd4ffe0ccc6e8d`, its reviewed lock graph and existing
-CSS controls. That remediation removes the affected chain; the current auth
-base's full quality/audit passed. This video restack's fresh normal installation
-reports zero audit findings, and scoped static/vendor checks pass. Native,
-complete quality, security/device and release certification remain required.
-Historical failures do not replace those gates.
-See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remediation-2026-10-03.md).
-
 ## Controls in place
 
-- The unmerged workspace-creation candidate binds creation provenance to the
-  authenticated account, checks live private admission and fences the shared
-  creation allowance inside D1 INSERT. Client metadata, workspace roles and paid
-  plan names cannot authorize additional creation. Historical/private rosters
-  remain intact, and provenance cannot be reassigned to free another account's
-  slot. Paid creation requires a separate verified billing writer; no public
-  activation or production deployment is claimed by this candidate.
+Every control below is on `main`. Production was last deployed on 2026-09-13
+(source `172128c`, D1 at migration 0017). Controls marked **(on main, not yet
+deployed)** arrived after that deploy and are not enforced at `lumafoil.com`
+until the next deploy applies migrations 0018–0023 and the new Worker. Unmarked
+controls were already in the deployed build.
 
-- Candidate account-state protection: generic administrative editing and account
-  creation reject protected identity, admission, recovery and moderation fields.
-  The existing profile, role and moderation flows retain their authority. Actual
-  stored-state negative and normal-operation positive tests pass; full revised
-  restack and production certification remain pending. See the
+- Workspace creation capacity **(on main, not yet deployed; PR #26, migration 0022)**: creation provenance is bound to the authenticated account, live
+  private admission is checked and the shared creation allowance is fenced
+  inside the D1 INSERT. Client metadata, workspace roles and paid plan names
+  cannot authorize additional creation. Historical/private rosters remain
+  intact, and provenance cannot be reassigned to free another account's slot.
+  Paid creation requires a separate verified billing writer, which is not on
+  `main`.
+
+- Account-state protection **(on main, not yet deployed; merged with PR #21)**:
+  generic administrative editing and account creation reject protected identity,
+  admission, recovery and moderation fields. The existing profile, role and
+  moderation flows retain their authority. Stored-state negative and
+  normal-operation positive tests pass. See the
   [verification receipt](docs/verification/m19/private-membership-2026-10-02.md).
 
 - Bulk CSV reports escape delimiters/quotes and prefix spreadsheet-like text
@@ -158,8 +143,8 @@ See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remedia
 - Fail-closed configuration validation; the console email provider is
   refused in production. Two test-only routes exist solely with that
   provider: the development mailbox (`GET /api/dev/mailbox`) and the
-  initial singleton administrator bootstrap used by isolated verification
-  (`POST /api/dev/promote`), which refuses a second administrator. Both answer 404 in
+  initial singleton site-owner bootstrap used by isolated verification
+  (`POST /api/dev/promote-site-owner`), which refuses a second owner. Both answer 404 in
   any other configuration, and a Node test proves it.
 - Transport: HSTS (one year, subdomains included) and every CSP source list
   limited to `'self'` or an explicit `https:` origin, so an https page can
@@ -194,17 +179,18 @@ See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remedia
   removed, and the hosted audit confirmed Cloudflare automatic Web Analytics
   injection is disabled on `lumafoil.com`.
 - Logo uploads (M3): type decided by file signature, never by the declared
-  MIME type or extension; size limited before the body is read; per-organization
-  quota; objects stored in R2 under organization-scoped keys, never public,
+  MIME type or extension; size limited before the body is read; per-workspace
+  plan quota (`src/shared/plans.ts`, migration 0020 on main); objects stored in
+  R2 under workspace-scoped keys, never public,
   streamed only to signed-in members with `Cache-Control: private`; deletion
   refused while a preset references the file. Every preset and logo change is
   audited.
 - Preview rendering happens in the browser's Web Worker; a chosen photo is
   never uploaded to preview a preset.
 - Stored photos (M6): both the photo and its thumbnail are typed by file
-  signature, size-limited before the body is read, and counted against
-  per-organization photo and byte quotas; objects live under
-  organization-scoped R2 keys, are served only to signed-in members with
+  signature, size-limited before the body is read, and counted against the
+  workspace's photo and byte plan quota; objects live under
+  workspace-scoped R2 keys, are served only to signed-in members with
   `Cache-Control: private`, and every upload and deletion is audited.
 - Share links (M7): tokens are `<id>.<expiry>.<HMAC-SHA-256>` signed with a
   key derived from the application secret and verified in constant time;
@@ -257,8 +243,9 @@ See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remedia
   correction translates negative native input timestamps while its existing
   output handler restores presentation. Installation/build/native gates check
   exact original package/lock provenance and source hashes; unknown vendor source
-  fails explicitly. This remains an unmerged candidate pending complete native/
-  Linux and release verification.
+  fails explicitly. The multitrack editor merged as `ff40994` **(on main, not
+  yet deployed)**; device and release certification remain open
+  (production-readiness §1 and §4).
 - PDF watermarking (M17) runs entirely in the browser: `pdf-lib` parses the
   chosen documents' untrusted bytes in the page, while PDF.js supplies a
   dedicated local parsing/rendering worker. There is no upload unless the user
@@ -271,7 +258,35 @@ See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remedia
   2021); its maintained fork `@cantoo/pdf-lib` is the migration target if a fix
   is ever needed (PLAN.md §3.1).
 
-- Human verification (M19 implementation verified; live-provider/release certification pending): production
+- Import from a URL (M16): the Worker fetches only public `https` domains
+  (`src/worker/url-policy.ts`): no other scheme, no embedded credentials, no
+  IPv4/IPv6 literals or their decimal/hex forms, no single-label or internal
+  host names; every redirect hop is re-checked. The route needs the workspace
+  `photo: upload` permission, is rate limited per client address
+  (`IMPORT_RATE_LIMITER`), refuses bodies over `MAX_PHOTO_BYTES`, types the
+  result by its bytes rather than the declared type, and audits only the target
+  host name. Known limits (production-readiness §2): the body is buffered up to
+  that cap rather than streamed, and the rate limit is per address, not per user.
+- Web Share Target (M16, Android installed app): `public/share-target-sw.js`
+  owns only the `/share-target` scope. A shared file is stored only for the
+  account the app last admitted on this device, and only while the server still
+  confirms that session; otherwise the worker answers 401 and stores nothing.
+  Stored files are scoped to that account and handed to Bulk.
+- Preset import (M15): `.wmp.json` files are size-capped
+  (`MAX_PRESET_FILE_BYTES`) and validated with the shared `presetFileSchema`
+  before anything is created; embedded logos go through the same audited,
+  signature-checked asset routes as direct uploads.
+- Watch folder (M14, Chromium desktop): reads and writes only the folders the
+  user picks through the File System Access API, in the browser; nothing is
+  uploaded.
+- The invisible mark (M15) is **not a security control**. It is a short text
+  message written into the blue-channel least-significant bits of a PNG export,
+  with a CRC but no encryption or signature (`src/client/engine/invisible.ts`).
+  A lossy re-encode destroys it, and anyone can strip or rewrite it. It does not
+  prove ownership or resist removal.
+- Human verification **(on main, not yet deployed; PR #20)**. The deployed
+  build runs the earlier Turnstile integration, which was optional and enabled
+  by setting both keys. On main, production
   requires both real Turnstile keys and an HTTPS origin. Cloudflare's dummy keys
   and incomplete/missing pairs fail configuration validation. Email signup, password sign-in and
   OAuth entry use the admission action; password recovery and verification-email
@@ -289,11 +304,10 @@ See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remedia
   independent. Passing a challenge never establishes real-world identity or
   grants roles, paid entitlements, private invitation rights or another user's
   content. The recovery endpoint's actual Better Auth route and OAuth entry now
-  use the strict credential limiter. Runtime source `b908155` passed full hosted
-  quality, SAST and the 136-journey four-device Playwright/axe matrix; local
-  challenge cases and viewed English/Arabic light/dark auth captures passed.
-  Live-provider verification and complete M19 release certification remain open.
-- Private membership (M19, exact-commit implementation gates passed; release/deployment pending): server-owned membership is
+  use the strict credential limiter. A live Turnstile check against the current
+  code remains open (production-readiness §4).
+- Private membership **(on main, not yet deployed; PR #21, migration 0018)**:
+  server-owned membership is
   independent of payment and workspace/site roles. Historical accounts retain
   their cohort and grants; new rows remain pending until server admission. A
   revoked-during-creation invitation cannot activate a pending account through
@@ -304,17 +318,20 @@ See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remedia
   retains at most two oldest live promises per inviter and revokes excess
   pending promises. Historical accepted invitations are excluded from new spend.
   Unused rotation/revocation releases reservations; independent rate limits
-  continue to bound repeated mail/link operations. Production public signup and
-  billing entitlement enforcement have not yet launched.
-- Workspace capacity (M19 candidate under verification): server plan records
+  continue to bound repeated mail/link operations. Public sign-up and billing
+  entitlements are not on `main`.
+- Workspace capacity **(on main, not yet deployed; PRs #24 and #25, migrations
+  0020–0021)**: server plan records
   separate historical/private base grants from expiring, suspendable paid
   periods. Member-visible responses omit billing identifiers and admission
   state. Upload quota admission reads current authority inside the D1 write;
   commit rechecks it before metadata/audit/completion. Downgrade retains stored
   data, and outstanding cleanup continues to consume capacity. Metadata or
-  client plan names cannot activate paid access. Seat/creation gates and signed
-  payment reconciliation remain unimplemented; public signup stays closed.
-- Recent credential proof (M19 implementation gates passed; release/deployment pending):
+  client plan names cannot activate paid access. Seat limits (#25) and creation
+  limits (#26) are enforced atomically in D1. Signed payment reconciliation
+  exists only on the unmerged `codex/lumafoil-integration` branch; public
+  sign-up stays closed.
+- Recent credential proof **(on main, not yet deployed; PR #22, migration 0019)**:
   a server session field with `input: false` records successful password or
   validated identity sign-in. Nullable migration leaves old sessions unproved.
   Sensitive custom invitation/access/share/deletion/admin and reserved billing
@@ -327,12 +344,13 @@ See the [remediation receipt](docs/verification/m19/stylelint-main-audit-remedia
   browser transports provide an account-bound prompt without automatic replay.
   Full-page sign-in follows the session-only editor lifecycle; the prompt tells
   users to save or export unfinished edits before leaving.
-- Platform administration (M8): a separate `admin` role checked server-side
-  by `requirePlatformAdmin` on the organization and audit listing routes and
-  by Better Auth's admin plugin on user management. Bans (with a mandatory
+- Site administration (M8, role model revised by migration `0012`): one
+  anchored Owner, Admins appointed by the Owner, and ordinary Users. Site-manager
+  checks run server-side on the organization and audit listing routes and through
+  Better Auth's admin plugin on user management. Bans (with a mandatory
   reason), unbans, role changes and forced sign-outs are written to the audit
-  trail with the administrator as the actor. Banned users cannot sign in and
-  lose their sessions.
+  trail with the acting Owner or Admin as the actor. Banned users cannot sign in
+  and lose their sessions. Impersonation is refused.
 - Supply chain: dependencies and licences are checked by local quality and
   release gates. Pull requests automatically run canonical quality, Semgrep and
   all four Playwright/axe devices; main merges also run full UI release audits

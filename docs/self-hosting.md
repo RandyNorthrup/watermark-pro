@@ -23,8 +23,15 @@ Account OAuth is optional. For each enabled provider, register a confidential We
 client with callbacks at your origin plus `/api/auth/callback/google` or
 `/api/auth/callback/microsoft`. Install the paired account client ID and secret
 listed in `.dev.vars.example`. Cloud-file integrations use different registrations
-and are configured separately. If Turnstile is enabled, register your hostname
-and configure both its public and secret keys.
+and are configured separately; their server secrets (`CLOUD_TOKEN_SECRET`,
+`GOOGLE_CLOUD_CLIENT_SECRET`, `DROPBOX_APP_SECRET`,
+`MICROSOFT_CLOUD_CLIENT_SECRET`) and public identifiers are listed in
+`.dev.vars.example`. Keep `CLOUD_TOKEN_SECRET` stable: it decrypts saved grants.
+
+Production requires a real Turnstile site key and secret
+(`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) for your hostname: `src/worker/env.ts`
+refuses to start in production without both, and rejects Cloudflare's test
+keys. Isolated non-production environments may omit the pair.
 
 ## Create the first owner without opening registration
 
@@ -76,8 +83,11 @@ do not delete accounts or disable the admission gate to get around it.
 ## Invite users and verify isolation
 
 Open **Invite people** to send an email-bound invitation or copy your unique,
-revocable invitation link. Invitees receive their own accounts and personal
-workspaces. These actions share no photos or presets. Create a separate workspace
+revocable invitation link. Each private member can admit two new accounts in
+total (migration 0018): pending email invitations and reusable-link
+reservations share that budget, and accepted admissions stay spent. Accounts
+outside the private cohort cannot invite. Invitees receive their own accounts
+and personal workspaces. These actions share no photos or presets. Create a separate workspace
 and use its Members screen only when intentional collaboration is wanted.
 
 The owner's Administration page shows registered and verified account totals and
