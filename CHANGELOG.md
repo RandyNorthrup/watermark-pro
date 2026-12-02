@@ -105,9 +105,8 @@ what was planned; superseded entries stay.
   utility and the iPhone menu button each searched for a line that had since
   been rewritten, so the drill runner stopped as stale. Each now targets the
   current line, and the curve drill moved to `curved-text.browser.test.ts`
-  because `text-layout.test.ts` no longer covers curves. All eight went red in
-  a targeted run (`docs/red-drill/2026-12-01.md`); the full suite has not been
-  rerun yet.
+  because `text-layout.test.ts` no longer covers curves. Then the full suite
+  ran: 94 of 94 drills went red (`docs/red-drill/2026-12-01.md`).
 
 ### Scan findings — 2026-12-01
 
