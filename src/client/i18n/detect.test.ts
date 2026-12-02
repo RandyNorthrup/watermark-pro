@@ -1,9 +1,16 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { LOCALE_COOKIE, LOCALE_STORAGE_KEY, matchLocale } from '../../shared/locales'
-import { detectLocale, readLocaleCookie, readStoredLocale, writeLocaleCookie } from './detect'
+import {
+  detectLocale,
+  readLocaleCookie,
+  readLocaleCookieAsync,
+  readStoredLocale,
+  writeLocaleCookie,
+} from './detect'
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   localStorage.clear()
   document.cookie = `${LOCALE_COOKIE}=; Max-Age=0; Path=/`
 })
@@ -60,15 +67,33 @@ describe('detectLocale', () => {
     expect(detectLocale(['fr', 'en'])).toBe('ko')
   })
 
-  it('uses the cookie when nothing is stored, but storage wins over the cookie', () => {
+  it('never blocks on the cookie store at boot', () => {
     writeLocaleCookie('ja')
-    expect(detectLocale(['fr', 'en'])).toBe('ja')
-    localStorage.setItem(LOCALE_STORAGE_KEY, 'ko')
-    expect(detectLocale(['fr', 'en'])).toBe('ko')
+    expect(detectLocale(['fr', 'en'])).toBe('fr')
   })
 
   it('falls back to the browser languages, then to English', () => {
     expect(detectLocale(['fr', 'en'])).toBe('fr')
     expect(detectLocale(['xx'])).toBe('en')
+  })
+})
+
+describe('cookie choice after paint', () => {
+  it('falls back to document.cookie where the Cookie Store API is missing', async () => {
+    writeLocaleCookie('ja')
+    await expect(readLocaleCookieAsync()).resolves.toBe('ja')
+  })
+
+  it('reads the Cookie Store API asynchronously and refuses unsupported values', async () => {
+    const get = vi.fn(async (name: string) => {
+      await Promise.resolve()
+      return name === LOCALE_COOKIE ? { name, value: 'de' } : null
+    })
+    vi.stubGlobal('cookieStore', { get })
+    await expect(readLocaleCookieAsync()).resolves.toBe('de')
+    get.mockResolvedValueOnce({ name: LOCALE_COOKIE, value: 'klingon' })
+    await expect(readLocaleCookieAsync()).resolves.toBeNull()
+    get.mockResolvedValueOnce(null)
+    await expect(readLocaleCookieAsync()).resolves.toBeNull()
   })
 })

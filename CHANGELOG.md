@@ -163,6 +163,17 @@ what was planned; superseded entries stay.
   workers, whose messages come only from the page that created them and carry
   an empty `origin`; they are dismissed as false positives.
 
+### Locale cookie off the boot path — 2026-12-01
+
+- **Boot no longer reads `document.cookie`.** CI CPU traces of the mobile audit
+  showed the first cookie read inside language detection waiting 13–60 ms on
+  the browser's cookie store on about half of all app-page runs. Detection now
+  uses the saved choice, then the browser's languages. A choice made on the
+  no-script landing, which can only set the cookie, is adopted after the first
+  paint through the asynchronous Cookie Store API (or a deferred
+  `document.cookie` read where it is missing), and only when the device has no
+  saved choice.
+
 ### Mobile boot blocking time — 2026-11-07
 
 - **Startup runs as short tasks.** Router construction, the route-code and image

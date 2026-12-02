@@ -4,7 +4,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode, startTransition } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { hasInterfaceLanguage, initI18n } from './i18n'
+import { adoptCookieLocale, hasInterfaceLanguage, initI18n } from './i18n'
 import { showBootFailure } from './lib/boot-failure'
 import { receiveLaunchFiles } from './lib/launch-files'
 import { createQueryClient } from './lib/query-client'
@@ -129,6 +129,8 @@ async function boot(rootElement: Element): Promise<void> {
   const [canRender] = await Promise.all([canRenderInterface(), routeSettled])
   if (canRender) {
     renderApp()
+    await yieldToMain()
+    await adoptCookieLocale()
     return
   }
   showBootFailure(rootElement)
