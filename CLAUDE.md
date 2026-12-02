@@ -21,9 +21,25 @@ npm run db:migrate:local # apply migrations to the local D1 database
 npm run dev              # local dev server on :5273 (needs .dev.vars + migrations)
 ```
 
-The rules themselves (workflow, code standards, testing, security,
-documentation, binding owner decisions) are in AGENTS.md; they are not repeated
-here so the two files cannot drift apart.
+The full rules (workflow, code standards, testing, security, documentation,
+binding owner decisions) are in AGENTS.md. This file is loaded into every
+Claude Code session automatically and AGENTS.md is not, so the highest-stakes
+rules are mirrored here; if they ever differ, AGENTS.md wins and this list must
+be corrected:
+
+- `npm run quality` passes before anything is called done; report gate results
+  faithfully, including gates that did not run.
+- Pin dependency versions exactly after checking peer ranges (PLAN.md §3.1);
+  `.npmrc` keeps `min-release-age=7`.
+- No `any`, `!`, `@ts-ignore`, blanket disables, lowered thresholds or budgets,
+  or `--legacy-peer-deps`; any escape hatch needs an inline reason and a
+  PLAN.md §9 row.
+- No dead code, no magic literals outside `src/shared/constants.ts`, no silent
+  fallbacks, no mock data outside tests.
+- Update CHANGELOG.md (and PLAN.md when decisions change, STATUS.md when state
+  changes) in the same change as the code.
+- No spending: free tiers and licence-compatible open source only; paid plans
+  and public sign-up stay closed until the owner says otherwise.
 
 ## Repository quirks worth knowing
 
