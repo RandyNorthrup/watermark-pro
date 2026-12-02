@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { AppShell } from '../../components/app-shell'
 import { RecentAuthenticationNotice } from '../../components/recent-authentication-notice'
 import { Alert } from '../../components/ui/alert'
+import { applyAccountLocale } from '../../lib/account-locale'
 import { ActiveOrganizationContext } from '../../lib/active-organization'
 import { describeError } from '../../lib/errors'
 import { OfflineAccessError } from '../../lib/offline-access'
@@ -70,8 +71,19 @@ function AppErrorBoundary({ error }: ErrorComponentProps) {
 }
 
 function AppLayout() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { session, organizations, selectionRequired } = Route.useRouteContext()
+  // The verified session's saved language wins once per sign-in (M18).
+  useEffect(() => {
+    async function applySavedLocale(): Promise<void> {
+      try {
+        await applyAccountLocale(session, i18n.language)
+      } catch (error) {
+        globalThis.reportError(error)
+      }
+    }
+    void applySavedLocale()
+  }, [session, i18n])
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const activeAccount = useSyncExternalStore(subscribeAccount, currentOfflineUser)

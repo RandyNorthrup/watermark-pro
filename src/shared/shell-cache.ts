@@ -1,8 +1,11 @@
 /** Explicit lightweight allowlists for offline display state; credentials never enter the snapshot. */
 import { z } from 'zod/mini'
 
+import { LOCALE_CODES } from './locales'
+
 const nullableString = z.nullable(z.string())
 const nullishString = z.nullish(z.string())
+const localeSchema = z.union(LOCALE_CODES.map((code) => z.literal(code)))
 const displayUserSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -10,6 +13,8 @@ const displayUserSchema = z.object({
   emailVerified: z.boolean(),
   image: nullishString,
   role: nullishString,
+  /** The interface language saved to the account (M18); never free text. */
+  locale: z.nullish(localeSchema),
 })
 export const shellSessionSchema = z
   .object({
