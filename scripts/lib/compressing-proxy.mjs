@@ -1,6 +1,7 @@
 /** Brotli edge model with optional HTTP/2 TLS; forwarding preserves origin, response and cookie boundaries. */
 import { createServer, request as httpRequest } from 'node:http'
 import { createSecureServer } from 'node:http2'
+import { urlToHttpOptions } from 'node:url'
 import { promisify } from 'node:util'
 import { brotliCompress, constants } from 'node:zlib'
 
@@ -65,6 +66,14 @@ function targetUrl(upstream, requestUrl) {
   return target
 }
 
+/**
+ * Host, port and scheme come only from the configured upstream; a request
+ * contributes nothing but the path `targetUrl` already confined to it.
+ */
+export function upstreamRequestOptions(upstream, target) {
+  return { ...urlToHttpOptions(upstream), path: target.pathname + target.search }
+}
+
 function acceptsBrotli(header) {
   return String(header ?? '')
     .split(',')
@@ -82,12 +91,12 @@ function fetchUpstream(context, target, request) {
   const origin = headers.origin === context.origin ? context.upstream.origin : headers.origin
   return new Promise((resolve, reject) => {
     const upstreamRequest = httpRequest(
-      target,
       {
+        ...upstreamRequestOptions(context.upstream, target),
         method: request.method,
         headers: {
           ...headers,
-          host: target.host,
+          host: context.upstream.host,
           'accept-encoding': 'identity',
           ...(origin !== undefined && { origin }),
         },

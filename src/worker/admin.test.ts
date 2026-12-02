@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { errorCodeOf, signUpOwner, TestClient } from './test-support/client'
-import { createTestHarness, type TestHarness } from './test-support/test-app'
 import {
   adminClientErrorListSchema,
   adminHealthListSchema,
@@ -11,6 +9,8 @@ import {
   publicConfigSchema,
 } from '../shared/api'
 import { API_ERROR_CODE, HTTP_STATUS } from '../shared/constants'
+import { errorCodeOf, signUpOwner, TestClient } from './test-support/client'
+import { createTestHarness, type TestHarness } from './test-support/test-app'
 
 const owner = {
   name: 'Ada Admin',

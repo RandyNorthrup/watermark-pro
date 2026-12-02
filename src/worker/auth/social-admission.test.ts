@@ -2,13 +2,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { invitationTokenHash } from './invitation-admission'
 import { SITE_INVITATION_POLICY } from '../../shared/api-accounts'
 import { INVITATION_HEADER } from '../../shared/invitation'
 import { findLink, TestClient } from '../test-support/client'
 import { seedInviter } from '../test-support/inviter'
 import { responseJson, responseStatus } from '../test-support/response'
 import { createTestHarness } from '../test-support/test-app'
+import { invitationTokenHash } from './invitation-admission'
 
 const PERSON = {
   name: 'OAuth Person',

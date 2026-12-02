@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { TokenMenu } from './token-menu'
 import type { TextToken } from '../../../shared/watermark'
+import { TokenMenu } from './token-menu'
 
 describe('TokenMenu', () => {
   it('opens and inserts the chosen token', async () => {

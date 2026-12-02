@@ -8,6 +8,7 @@
  * modes throw (the UI never offers them). Required artwork notices are added
  * separately after this personal-metadata policy. Runs in the worker.
  */
+import type { MetadataPolicy, OutputFormat } from '../encode'
 import { setOrientation, setPixelDimensions, removeLocation } from './exif-edit'
 import {
   app1Segment,
@@ -21,7 +22,6 @@ import {
   XMP_IDENTIFIER,
   xmpItxtData,
 } from './segments'
-import type { MetadataPolicy, OutputFormat } from '../encode'
 
 /** Orientation value for an upright image. */
 const UPRIGHT = 1

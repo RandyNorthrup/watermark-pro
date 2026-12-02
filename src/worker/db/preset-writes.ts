@@ -2,13 +2,13 @@ import { sql, type SQL } from 'drizzle-orm'
 import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 import { z } from 'zod'
 
-import type { Database } from './client'
-import { folderDestination, workspaceWriter } from './folder-guards'
-import { watermark } from './schema'
 import { watermarkSpecSchema } from '../../shared/watermark'
 import type { AuditEntry } from '../audit'
 import { apiErrors } from '../errors'
 import type { WatermarkRecord, WatermarkStore } from '../stores'
+import type { Database } from './client'
+import { folderDestination, workspaceWriter } from './folder-guards'
+import { watermark } from './schema'
 
 const storedPresetSchema = z.object({
   id: z.string(),

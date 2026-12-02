@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { VerifyTool } from './verify-tool'
 import { readInvisibleFromFile } from '../../lib/read-invisible'
+import { VerifyTool } from './verify-tool'
 
 vi.mock('../../lib/read-invisible', () => ({ readInvisibleFromFile: vi.fn() }))
 const readMock = vi.mocked(readInvisibleFromFile)

@@ -4,10 +4,10 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { findSticker, STICKER_CATALOGUE, STICKER_CATEGORIES } from './catalogue'
 import { artworkLicenseNotice, FLUENT_STICKER_NOTICE } from '../../shared/asset-licenses'
 import { DEFAULT_TEXT_SPEC, watermarkSpecSchema } from '../../shared/watermark'
 import { buildPresetFile, parsePresetFile } from '../lib/preset-file'
+import { findSticker, STICKER_CATALOGUE, STICKER_CATEGORIES } from './catalogue'
 
 describe('licensed sticker catalogue', () => {
   it('has 400 unique designs across eight groups with a bundled MIT notice', () => {
@@ -38,7 +38,8 @@ describe('licensed sticker catalogue', () => {
     expect(document.documentElement.localName).toBe('svg')
     for (const element of document.querySelectorAll('*')) {
       for (const attribute of element.attributes) {
-        expect(attribute.name).not.toMatch(/^on|href/i)
+        // Event handlers (`onload`) and links (`href`, `xlink:href`).
+        expect(attribute.name).not.toMatch(/^(?:on.*|(?:[a-z]+:)?href)$/i)
         if (attribute.name !== 'xmlns')
           expect(attribute.value).not.toMatch(/https?:|data:|javascript:/i)
       }

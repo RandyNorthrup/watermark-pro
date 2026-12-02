@@ -2,13 +2,13 @@ import { env } from 'cloudflare:workers'
 
 import { describe, expect, it } from 'vitest'
 
+import { watermarkDtoSchema } from '../shared/api-watermark'
+import { recentWorkResponseSchema } from '../shared/recent-work'
+import { DEFAULT_TEXT_SPEC } from '../shared/watermark'
 import { createApp } from './index'
 import { getServices } from './services'
 import { TestClient } from './test-support/client'
 import { responseJson, responseStatus } from './test-support/response'
-import { watermarkDtoSchema } from '../shared/api-watermark'
-import { recentWorkResponseSchema } from '../shared/recent-work'
-import { DEFAULT_TEXT_SPEC } from '../shared/watermark'
 
 describe('recent activity over real D1', () => {
   it('applies migration0011 and keeps account history, upserts, and preferences independent', async () => {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   expect,
@@ -11,7 +12,6 @@ import {
   signUpAndVerify,
   test,
 } from './support'
-import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 
 const workspaceSessionSchema = z.object({ session: z.object({ activeOrganizationId: z.string() }) })
 

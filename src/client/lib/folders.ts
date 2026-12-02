@@ -1,9 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
 
-import { cachedWorkspaceJson } from './offline-cache'
-import { captureOfflineOwner, hasOfflineDatabase } from './offline-context'
-import { mergeLocalFolders, movePlacements, saveFolderChange } from './offline-folders'
-import { workspaceCacheReconciliation } from './offline-reconciliation'
 import { type PhotoDto, photoDtoSchema } from '../../shared/api'
 import { type WatermarkDto, watermarkDtoSchema } from '../../shared/api-watermark'
 import {
@@ -15,6 +11,10 @@ import {
   type FolderDto,
   type FolderKind,
 } from '../../shared/folders'
+import { cachedWorkspaceJson } from './offline-cache'
+import { captureOfflineOwner, hasOfflineDatabase } from './offline-context'
+import { mergeLocalFolders, movePlacements, saveFolderChange } from './offline-folders'
+import { workspaceCacheReconciliation } from './offline-reconciliation'
 
 /** Account is already part of cache identity; workspace/kind keep every visible tree separate. */
 function folderQueryKey(organizationId: string) {

@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
-import { createTestHarness, type TestHarness } from './test-support/test-app'
 import { ACCOUNT_ID_HEADER } from '../shared/account-identity'
 import {
   photoDeleteResponseSchema,
@@ -24,6 +22,8 @@ import {
 import { shellSessionSchema } from '../shared/shell-cache'
 import { SYNC_OPERATION_HEADER } from '../shared/sync'
 import { DEFAULT_TEXT_SPEC } from '../shared/watermark'
+import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
+import { createTestHarness, type TestHarness } from './test-support/test-app'
 
 const owner = {
   name: 'Gail Gallery',

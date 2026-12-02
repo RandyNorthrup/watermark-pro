@@ -3,10 +3,10 @@
  * the placement mode (anchor, custom, or smart analysis), and tile centres
  * when tiling is enabled. All outputs are image pixels.
  */
+import { type Anchor, ANCHORS, type WatermarkSpec } from '../../shared/watermark'
 import { type LuminanceMap, read } from './analysis'
 import { anchorCentre, rankPlacements } from './placement'
 import { mulberry32 } from './random'
-import { type Anchor, ANCHORS, type WatermarkSpec } from '../../shared/watermark'
 
 export interface Size {
   width: number

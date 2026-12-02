@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { readDensity, removeLocation, setOrientation, setPixelDimensions } from './exif-edit'
-import { extractJpegMetadata, extractPngMetadata, insertPngChunks, physChunkData } from './segments'
 import { buildExifTiff, jpegContainer, minimalPng } from '../../test-support/exif-fixtures'
 import { mulberry32 } from '../random'
+import { readDensity, removeLocation, setOrientation, setPixelDimensions } from './exif-edit'
+import { extractJpegMetadata, extractPngMetadata, insertPngChunks, physChunkData } from './segments'
 
 const ITERATIONS = 200
 const FUZZ_SEED = 0x5f_3a_c1_09

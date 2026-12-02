@@ -3,8 +3,6 @@ import { env } from 'cloudflare:workers'
 import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { createApp } from './index'
-import { getServices } from './services'
 import {
   accountStatsSchema,
   privateWorkspaceSchema,
@@ -16,6 +14,8 @@ import { BOOTSTRAP_PATH, bootstrapSnapshotSchema } from '../shared/bootstrap'
 import { INVITATION_HEADER } from '../shared/invitation'
 import { invitationTokenHash } from './auth/invitation-admission'
 import { user, siteInvitation, referralLink } from './db/schema'
+import { createApp } from './index'
+import { getServices } from './services'
 import { TestClient } from './test-support/client'
 import { responseJson, responseStatus } from './test-support/response'
 

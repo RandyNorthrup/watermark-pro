@@ -2,6 +2,14 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  OFFLINE_ORG,
+  OFFLINE_USER,
+  offlineAsset,
+  offlineOperation,
+  offlinePhoto,
+  offlinePreset,
+} from '../test-support/offline-fixtures'
 import { photosQueryOptions } from './gallery'
 import { assetsQueryOptions, watermarksQueryOptions } from './library'
 import { setOfflineUser } from './offline-context'
@@ -15,14 +23,6 @@ import {
 import { loadWorkspaceMedia } from './offline-media'
 import { workspaceCacheReconciliation } from './offline-reconciliation'
 import { mergeLocalPresets } from './offline-workspace'
-import {
-  OFFLINE_ORG,
-  OFFLINE_USER,
-  offlineAsset,
-  offlineOperation,
-  offlinePhoto,
-  offlinePreset,
-} from '../test-support/offline-fixtures'
 
 beforeEach(async () => {
   await clearOfflineDatabase()

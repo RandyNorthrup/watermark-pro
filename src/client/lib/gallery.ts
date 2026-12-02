@@ -5,6 +5,13 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import type { z } from 'zod'
 
+import {
+  type PhotoDto,
+  photoDeleteResponseSchema,
+  photoDtoSchema,
+  photoListResponseSchema,
+  storageUsageSchema,
+} from '../../shared/api'
 import { fetchJson } from './api'
 import { cachedWorkspaceJson } from './offline-cache'
 import { captureOfflineOwner, hasOfflineDatabase, offlineUserId } from './offline-context'
@@ -13,13 +20,6 @@ import { workspaceCacheReconciliation } from './offline-reconciliation'
 import { deleteLocally, mergeLocalPhotos, savePhotoLocally } from './offline-workspace'
 import { noteRecentWork } from './recent-work-events'
 import { createThumbnail } from './thumbnail'
-import {
-  type PhotoDto,
-  photoDeleteResponseSchema,
-  photoDtoSchema,
-  photoListResponseSchema,
-  storageUsageSchema,
-} from '../../shared/api'
 
 export interface GalleryFilters {
   folderId?: string | null | undefined

@@ -5,8 +5,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
 
-import { ApiRequestError, fetchJson } from './api'
-import { authClient } from './auth-client'
 import {
   adminClientErrorListSchema,
   adminHealthListSchema,
@@ -14,6 +12,8 @@ import {
   auditListResponseSchema,
 } from '../../shared/api'
 import { canManageSite, siteRoleSchema, type AssignableSiteRole } from '../../shared/site-roles'
+import { ApiRequestError, fetchJson } from './api'
+import { authClient } from './auth-client'
 
 export const ADMIN_USER_PAGE_SIZE = 50
 

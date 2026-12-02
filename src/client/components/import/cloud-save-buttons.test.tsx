@@ -2,7 +2,6 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
-import { CloudSaveButtons } from './cloud-save-buttons'
 import type { PublicConfig } from '../../../shared/api'
 import { CloudBatchError, type CloudSavedFile } from '../../lib/imports/cloud-transfer'
 import { saveToDropbox } from '../../lib/imports/dropbox-save'
@@ -17,6 +16,7 @@ import {
   FAKE_CLOUD_TARGET,
   chooseCloudSaveDestination,
 } from '../../test-support/fake-cloud-selection'
+import { CloudSaveButtons } from './cloud-save-buttons'
 
 vi.mock('./cloud-browser-dialog', () => import('../../test-support/fake-cloud-browser-module'))
 

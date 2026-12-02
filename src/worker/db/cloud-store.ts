@@ -1,8 +1,8 @@
 import { and, eq, gt, isNull, lt, or, sql } from 'drizzle-orm'
 
+import type { CloudStore } from '../cloud-store'
 import type { Database } from './client'
 import { cloudAttempt, cloudConnection } from './schema'
-import type { CloudStore } from '../cloud-store'
 
 const emptyCredentials = {
   clientId: null,

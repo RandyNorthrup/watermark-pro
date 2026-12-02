@@ -3,7 +3,6 @@ import { createElement, createRef, useLayoutEffect, useState } from 'react'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { ProjectPreview, type ProjectPlaybackHandle } from './project-preview'
 import {
   appendProjectClip,
   editProjectClip,
@@ -13,6 +12,7 @@ import {
 import type { ProjectMediaAsset } from '../../video/project-media'
 import { encodeTestAudio } from '../../video/test-support/audio'
 import { encodeTestClip } from '../../video/test-support/clip'
+import { ProjectPreview, type ProjectPlaybackHandle } from './project-preview'
 
 let assets: ProjectMediaAsset[]
 let timeline: VideoProject

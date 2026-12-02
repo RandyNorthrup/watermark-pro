@@ -4,12 +4,12 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
+import { useFormErrors } from '../../lib/use-form-errors'
 import { Alert } from './alert'
 import { Avatar } from './avatar'
 import { Button } from './button'
 import { Field } from './field'
 import { Input } from './input'
-import { useFormErrors } from '../../lib/use-form-errors'
 
 describe('Button', () => {
   it('disables itself and shows a spinner while pending', () => {

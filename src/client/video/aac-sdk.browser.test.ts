@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { readSdkAudio, type ReadMode, type SdkAudioReport } from './test-support/aac-sdk-reader'
 import mono from '../../../e2e/fixtures/aac-mono-44100.m4a?url'
 import gap from '../../../e2e/fixtures/aac-mono-gap-44100.m4a?url'
 import stereo from '../../../e2e/fixtures/aac-stereo-48000.m4a?url'
+import { readSdkAudio, type ReadMode, type SdkAudioReport } from './test-support/aac-sdk-reader'
 
 const NATIVE_TIMEOUT = 30_000
 // These named LC fixtures declare 1024 coded PCM frames per access unit.

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { IDENTITY_ADJUSTMENTS, IDENTITY_ORIENTATION } from '../../shared/adjustments'
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import {
   canRedo,
   canUndo,
@@ -15,8 +17,6 @@ import {
   withoutLayer,
   withOrientation,
 } from './state'
-import { IDENTITY_ADJUSTMENTS, IDENTITY_ORIENTATION } from '../../shared/adjustments'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 
 function withCrop(width: number): EditorDocument {
   return { ...EMPTY_DOCUMENT, crop: { x: 0, y: 0, width, height: width } }

@@ -2,11 +2,11 @@
 import jsQR from 'jsqr'
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
+import { blankSpec, defaultSpecFor } from '../lib/spec-edit'
 import { offscreenBackend } from './canvas'
 import { applyWatermark } from './pipeline'
 import { pixelsOf, splitBitmap } from './test-support/fixtures'
-import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
-import { blankSpec, defaultSpecFor } from '../lib/spec-edit'
 
 const CONTENTS = [
   'https://studio.example/portfolio',

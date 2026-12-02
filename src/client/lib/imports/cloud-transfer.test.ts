@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
+import { setOfflineUser } from '../offline-context'
 import {
   CloudBatchError,
   cloudFileName,
@@ -9,8 +11,6 @@ import {
   type CloudSavedFile,
 } from './cloud-transfer'
 import type { CloudUpload } from './source'
-import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
-import { setOfflineUser } from '../offline-context'
 
 const SAVED: CloudSavedFile = {
   provider: 'google',

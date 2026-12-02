@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 
-import { defaultSpecFor } from './spec-edit'
 import { DEFAULT_SHAPE_SPEC, DEFAULT_TEXT_SPEC } from '../../shared/watermark'
+import { defaultSpecFor } from './spec-edit'
 
 const catalogueLoaded = vi.hoisted(() => vi.fn())
 vi.mock('../fonts/catalogue', () => {

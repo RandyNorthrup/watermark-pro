@@ -5,8 +5,8 @@
  * coverage in jsdom while the component keeps only the thin, browser-only
  * decode and encode wrappers.
  */
-import { type PixelBuffer, removeBackground, trimTransparent } from './logo-cleanup'
 import { MAX_CHANNEL, read } from '../engine/analysis'
+import { type PixelBuffer, removeBackground, trimTransparent } from './logo-cleanup'
 
 /** RGBA byte layout, mirrored from the cleanup helpers for the alpha scan. */
 const RGBA_CHANNELS = 4

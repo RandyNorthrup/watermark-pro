@@ -3,7 +3,6 @@ import { Dialog } from 'radix-ui'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CloudConsentNote } from './cloud-consent-note'
 import type { PublicConfig } from '../../../shared/api'
 import type { CloudConnectionDto, CloudProvider } from '../../../shared/cloud-connections'
 import { cloudConnections, connectCloudProvider } from '../../lib/cloud-connections'
@@ -33,6 +32,7 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Spinner } from '../ui/spinner'
+import { CloudConsentNote } from './cloud-consent-note'
 
 type CloudBrowserDialogProps = {
   provider: CloudProvider

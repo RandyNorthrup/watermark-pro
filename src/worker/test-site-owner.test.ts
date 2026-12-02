@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { ensureTestSiteOwner, TEST_SITE_OWNER } from '../../scripts/lib/test-site-owner'
 import { TestClient } from './test-support/client'
 import { createTestHarness, TEST_APP_URL } from './test-support/test-app'
-import { ensureTestSiteOwner, TEST_SITE_OWNER } from '../../scripts/lib/test-site-owner'
 
 afterEach(() => {
   vi.unstubAllGlobals()

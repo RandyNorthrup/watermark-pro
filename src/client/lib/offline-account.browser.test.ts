@@ -2,6 +2,12 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  OFFLINE_ORG,
+  OFFLINE_USER,
+  offlineOperation,
+  offlinePreset,
+} from '../test-support/offline-fixtures'
 import { activateOfflineAccount, clearOfflineAccount, lockOfflineAccount } from './offline-account'
 import { installOfflineAccountBoundary } from './offline-account-boundary'
 import { captureOfflineOwner, currentOfflineUser, setOfflineUser } from './offline-context'
@@ -17,12 +23,6 @@ import {
   offlineRecordKey,
   readOfflineRecord,
 } from './offline-database'
-import {
-  OFFLINE_ORG,
-  OFFLINE_USER,
-  offlineOperation,
-  offlinePreset,
-} from '../test-support/offline-fixtures'
 
 const delayedCleanup = vi.hoisted(() => ({
   wait: null as Promise<void> | null,

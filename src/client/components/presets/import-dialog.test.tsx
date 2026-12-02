@@ -3,10 +3,10 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ImportDialog } from './import-dialog'
 import type { PresetFile } from '../../../shared/preset-file'
 import { DEFAULT_TEXT_SPEC } from '../../../shared/watermark'
 import { importPresetFile, parsePresetFile } from '../../lib/preset-file'
+import { ImportDialog } from './import-dialog'
 
 vi.mock('../../lib/preset-file', () => ({
   parsePresetFile: vi.fn(),

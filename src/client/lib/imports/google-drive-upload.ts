@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { GOOGLE_DRIVE_UPLOAD_ENDPOINT } from '../../../shared/constants'
+import { captureCloudOwner } from '../cloud-connection-context'
 import {
   cloudFileIdSchema,
   cloudFileName,
@@ -8,8 +10,6 @@ import {
   type CloudSavedFile,
 } from './cloud-transfer'
 import type { CloudUpload } from './source'
-import { GOOGLE_DRIVE_UPLOAD_ENDPOINT } from '../../../shared/constants'
-import { captureCloudOwner } from '../cloud-connection-context'
 
 /** Google recommends resumable upload for media larger than 5MiB. */
 export const GOOGLE_SIMPLE_UPLOAD_BYTES = 5_242_880

@@ -12,7 +12,7 @@ import { APP_ENVIRONMENTS, AUTH_SECRET_MIN_LENGTH, EMAIL_PROVIDERS } from '../sh
 
 const bindingSchema = <T>(name: string) =>
   z.custom<T>((value) => typeof value === 'object' && value !== null, {
-    message: `${name} binding is missing; check wrangler.jsonc`,
+    error: `${name} binding is missing; check wrangler.jsonc`,
   })
 
 /** Cloudflare's documented dummy keys must never make a production gate always pass. */
@@ -58,7 +58,7 @@ const envSchema = z
   .refine(
     (env) => (env.TURNSTILE_SITE_KEY === undefined) === (env.TURNSTILE_SECRET_KEY === undefined),
     {
-      message: 'TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY must be set together',
+      error: 'TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY must be set together',
       path: ['TURNSTILE_SECRET_KEY'],
     },
   )
@@ -70,19 +70,19 @@ const envSchema = z
         !turnstileTestKey.test(env.TURNSTILE_SITE_KEY) &&
         !turnstileTestKey.test(env.TURNSTILE_SECRET_KEY)),
     {
-      message: 'Production requires real TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY',
+      error: 'Production requires real TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY',
       path: ['TURNSTILE_SECRET_KEY'],
     },
   )
   .refine((env) => env.APP_ENV !== 'production' || /^https:\/\//i.test(env.APP_URL), {
-    message: 'Production APP_URL must use HTTPS',
+    error: 'Production APP_URL must use HTTPS',
     path: ['APP_URL'],
   })
   .refine(
     (env) =>
       (env.GOOGLE_AUTH_CLIENT_ID === undefined) === (env.GOOGLE_AUTH_CLIENT_SECRET === undefined),
     {
-      message: 'GOOGLE_AUTH_CLIENT_ID and GOOGLE_AUTH_CLIENT_SECRET must be set together',
+      error: 'GOOGLE_AUTH_CLIENT_ID and GOOGLE_AUTH_CLIENT_SECRET must be set together',
       path: ['GOOGLE_AUTH_CLIENT_SECRET'],
     },
   )
@@ -91,16 +91,16 @@ const envSchema = z
       (env.MICROSOFT_AUTH_CLIENT_ID === undefined) ===
       (env.MICROSOFT_AUTH_CLIENT_SECRET === undefined),
     {
-      message: 'MICROSOFT_AUTH_CLIENT_ID and MICROSOFT_AUTH_CLIENT_SECRET must be set together',
+      error: 'MICROSOFT_AUTH_CLIENT_ID and MICROSOFT_AUTH_CLIENT_SECRET must be set together',
       path: ['MICROSOFT_AUTH_CLIENT_SECRET'],
     },
   )
   .refine((env) => env.APP_ENV !== 'production' || env.EMAIL_PROVIDER !== 'console', {
-    message: 'EMAIL_PROVIDER=console is not allowed in production',
+    error: 'EMAIL_PROVIDER=console is not allowed in production',
     path: ['EMAIL_PROVIDER'],
   })
   .refine((env) => env.EMAIL_PROVIDER !== 'cloudflare' || env.SEND_EMAIL !== undefined, {
-    message: 'EMAIL_PROVIDER=cloudflare requires the SEND_EMAIL binding',
+    error: 'EMAIL_PROVIDER=cloudflare requires the SEND_EMAIL binding',
     path: ['SEND_EMAIL'],
   })
 

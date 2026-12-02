@@ -1,12 +1,12 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
-import { GuidanceCard } from './guidance-card'
-import { GuidanceQueue } from './guidance-queue'
-import { PRODUCT_TOUR_STEPS, subscribeProductTour } from './product-tour'
 import { guidanceClaimResponseSchema } from '../../../shared/guidance'
 import { fetchJson } from '../../lib/api'
 import { captureOfflineGeneration, currentOfflineUser } from '../../lib/offline-context'
+import { GuidanceCard } from './guidance-card'
+import { GuidanceQueue } from './guidance-queue'
+import { PRODUCT_TOUR_STEPS, subscribeProductTour } from './product-tour'
 
 const CONFLICTING_SURFACES =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'

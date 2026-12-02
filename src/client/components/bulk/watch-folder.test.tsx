@@ -2,12 +2,12 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { WatchFolder } from './watch-folder'
 import { IDENTITY_ADJUSTMENTS, IDENTITY_ORIENTATION } from '../../../shared/adjustments'
 import { DEFAULT_TEXT_SPEC } from '../../../shared/watermark'
 import { DEFAULT_NAME_PATTERN } from '../../bulk/names'
 import type { BulkSettings } from '../../bulk/processor'
 import { FakeDirectory, imageFile } from '../../test-support/fake-file-system'
+import { WatchFolder } from './watch-folder'
 
 vi.mock('../../bulk/runtime', () => import('../../test-support/fake-bulk-runtime'))
 

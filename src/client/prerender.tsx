@@ -12,12 +12,12 @@ import { t as translate } from 'i18next'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import type { Locale } from '../shared/locales'
 import { LandingPage } from './components/landing-page'
 import { PrivacyPage } from './components/privacy-page'
 import { TermsPage } from './components/terms-page'
 import { initI18n, setLocale } from './i18n'
 import { sourceCatalogues } from './i18n/source-catalogues'
-import type { Locale } from '../shared/locales'
 
 const PUBLIC_PAGES = { '/': LandingPage, '/privacy': PrivacyPage, '/terms': TermsPage }
 

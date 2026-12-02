@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { cloudAuthorizationUrl, cloudProviderConfig } from './provider-config'
-import { cloudAccountIdentity, exchangeCloudTokens } from './provider-tokens'
 import { CLOUD_PROVIDERS } from '../../shared/cloud-connections'
 import { createTestHarness } from '../test-support/test-app'
+import { cloudAuthorizationUrl, cloudProviderConfig } from './provider-config'
+import { cloudAccountIdentity, exchangeCloudTokens } from './provider-tokens'
 
 const ENV = {
   CLOUD_TOKEN_SECRET: 'fixture-encryption-secret-longer-than32',

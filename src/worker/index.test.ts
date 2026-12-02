@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import handler, { createApp, runHealthCheck } from './index'
-import * as serviceContainer from './services'
 import { apiErrorSchema, healthResponseSchema } from '../shared/api'
 import { API_ERROR_CODE, HEALTH_PATH, HTTP_STATUS } from '../shared/constants'
+import handler, { createApp, runHealthCheck } from './index'
+import * as serviceContainer from './services'
 import { createTestEnv, createTestHarness, TEST_APP_URL } from './test-support/test-app'
 
 afterEach(() => {

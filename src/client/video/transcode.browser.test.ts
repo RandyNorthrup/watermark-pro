@@ -8,6 +8,11 @@ import {
 } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
 
+import { FLUENT_STICKER_NOTICE } from '../../shared/asset-licenses'
+import { VIDEO_CODEC_PREFERENCE } from '../../shared/constants'
+import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
+import type { RenderableMark } from '../engine/render'
+import { loadSticker } from '../stickers/load'
 import { CancelledError } from './errors'
 import { context2d } from './frame'
 import { containerForCodec, planAudio, scaleVideoBitrate, type TranscodePlan } from './plan'
@@ -20,11 +25,6 @@ import {
   encodeTestClipWithAudio,
 } from './test-support/clip'
 import { transcodeVideo } from './transcode'
-import { FLUENT_STICKER_NOTICE } from '../../shared/asset-licenses'
-import { VIDEO_CODEC_PREFERENCE } from '../../shared/constants'
-import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
-import type { RenderableMark } from '../engine/render'
-import { loadSticker } from '../stickers/load'
 
 const TRANSCODE_TIMEOUT_MS = 30_000
 const LATE_TIMESTAMP = (CLIP_FRAMES - 3) / CLIP_FPS

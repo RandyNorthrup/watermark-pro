@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ALL_CLOUD_CONFIG } from '../../test-support/cloud-config'
+import { cloudToken } from '../cloud-connections'
+import { setOfflineUser } from '../offline-context'
 import { createCloudShare, revokeCloudShare } from './cloud-sharing'
 import type { CloudSavedFile } from './cloud-transfer'
-import { cloudToken } from '../cloud-connections'
 import type { CloudProviderId } from './source'
-import { ALL_CLOUD_CONFIG } from '../../test-support/cloud-config'
-import { setOfflineUser } from '../offline-context'
 
 vi.mock('../cloud-connections', () => ({ cloudToken: vi.fn() }))
 

@@ -2,9 +2,6 @@ import { and, eq, getTableColumns, sql, type SQL, type SQLWrapper } from 'drizzl
 import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 import { z } from 'zod'
 
-import type { Database } from './client'
-import { folderDestination, workspaceWriter } from './folder-guards'
-import { auditLog, photo, watermark, workspaceFolder } from './schema'
 import { MILLISECONDS_PER_SECOND } from '../../shared/constants'
 import {
   FOLDER_POLICY,
@@ -14,6 +11,9 @@ import {
   type FolderKind,
 } from '../../shared/folders'
 import type { FolderStore, FolderWriteContext, FolderWriteOutcome } from '../folder-store'
+import type { Database } from './client'
+import { folderDestination, workspaceWriter } from './folder-guards'
+import { auditLog, photo, watermark, workspaceFolder } from './schema'
 
 const receiptSchema = z.object({ fingerprint: z.string(), result: folderWriteResultSchema })
 const readable = (organizationId: string, userId: string) => sql`

@@ -3,6 +3,13 @@ import { env } from 'cloudflare:workers'
 import { eq, sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import {
+  MAX_LOGOS_PER_ORGANIZATION,
+  MAX_PHOTOS_PER_ORGANIZATION,
+  MAX_STORAGE_BYTES_PER_ORGANIZATION,
+} from '../shared/constants'
+import { PUBLIC_PLANS } from '../shared/plans'
+import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC } from '../shared/watermark'
 import type { AuditEntry } from './audit'
 import {
   auditLog,
@@ -16,13 +23,6 @@ import {
 import { getServices } from './services'
 import { cleanupUploads, persistUpload } from './upload-lifecycle'
 import { UPLOAD_POLICY, type UploadRecord, type UploadReservation } from './upload-store'
-import {
-  MAX_LOGOS_PER_ORGANIZATION,
-  MAX_PHOTOS_PER_ORGANIZATION,
-  MAX_STORAGE_BYTES_PER_ORGANIZATION,
-} from '../shared/constants'
-import { PUBLIC_PLANS } from '../shared/plans'
-import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC } from '../shared/watermark'
 
 const services = getServices(env)
 let actorId: string

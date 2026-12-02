@@ -3,10 +3,10 @@
  * In its own module so both sides share one definition and the worker file
  * stays free of main-thread imports (mirrors `engine/protocol.ts`).
  */
+import type { FontResource, MarkInput } from '../engine/protocol'
 import type { VideoMotion } from './motion'
 import type { TranscodePlan } from './plan'
 import type { ProjectComposition } from './project-transcode'
-import type { FontResource, MarkInput } from '../engine/protocol'
 
 export interface TranscodeStartMessage {
   type: 'transcode'

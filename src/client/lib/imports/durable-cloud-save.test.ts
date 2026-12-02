@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { saveToDropbox } from './dropbox-save'
-import { saveToOneDrive } from './onedrive'
 import { ALL_CLOUD_CONFIG } from '../../test-support/cloud-config'
 import { cloudToken } from '../cloud-connections'
 import { setOfflineUser } from '../offline-context'
+import { saveToDropbox } from './dropbox-save'
+import { saveToOneDrive } from './onedrive'
 
 vi.mock('../cloud-connections', () => ({ cloudToken: vi.fn() }))
 const TOKEN = {

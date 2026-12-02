@@ -3,10 +3,10 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { NO_CLOUD_CONFIG } from '../test-support/cloud-config'
 import { publicConfigQueryOptions } from './queries'
 import { createQueryClient } from './query-client'
 import { useCaptcha } from './use-captcha'
-import { NO_CLOUD_CONFIG } from '../test-support/cloud-config'
 
 afterEach(() => vi.unstubAllGlobals())
 

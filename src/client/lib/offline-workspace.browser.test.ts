@@ -2,6 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
+import {
+  OFFLINE_ORG,
+  OFFLINE_USER,
+  offlineOperation,
+  offlinePhoto,
+  offlinePreset,
+} from '../test-support/offline-fixtures'
 import { cachedWorkspaceJson } from './offline-cache'
 import { offlineUserId, setOfflineUser } from './offline-context'
 import {
@@ -23,13 +30,6 @@ import {
   savePhotoLocally,
   savePresetLocally,
 } from './offline-workspace'
-import {
-  OFFLINE_ORG,
-  OFFLINE_USER,
-  offlineOperation,
-  offlinePhoto,
-  offlinePreset,
-} from '../test-support/offline-fixtures'
 
 const PATH = `/api/orgs/${OFFLINE_ORG}/fixture`
 const SCHEMA = z.object({ value: z.string() })

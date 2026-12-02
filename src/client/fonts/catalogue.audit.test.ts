@@ -32,9 +32,9 @@ describe('bundled font packages', () => {
         expect(font.licensePath).toBeDefined()
         expect(existsSync(path.join('public', font.licensePath ?? 'missing'))).toBe(true)
         for (const file of font.files) {
-          const location = path.join('public', file.url)
-          expect(statSync(location).size).toBeLessThanOrEqual(FONT_FILE_BUDGET_BYTES)
-          expect(readFileSync(location).subarray(0, 4).toString()).toBe('wOF2')
+          const bytes = readFileSync(path.join('public', file.url))
+          expect(bytes.length).toBeLessThanOrEqual(FONT_FILE_BUDGET_BYTES)
+          expect(bytes.subarray(0, 4).toString()).toBe('wOF2')
         }
         return
       }

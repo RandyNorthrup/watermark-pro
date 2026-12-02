@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
 
-import { MarkResources } from './mark-resources'
 import { DEFAULT_SHAPE_SPEC, DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 import { EMOJI_FONT_STACK } from '../symbols/emoji-font'
+import { MarkResources } from './mark-resources'
 
 const modules = vi.hoisted(() => ({ font: vi.fn(), sticker: vi.fn(), symbol: vi.fn() }))
 const resolvers = vi.hoisted(() => ({ font: vi.fn(), sticker: vi.fn(), icon: vi.fn() }))

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { adjustPixels, channelLuminance } from './adjust'
 import { type Adjustments, IDENTITY_ADJUSTMENTS } from '../../shared/adjustments'
+import { adjustPixels, channelLuminance } from './adjust'
 
 function adjust(overrides: Partial<Adjustments>): Adjustments {
   return { ...IDENTITY_ADJUSTMENTS, ...overrides }

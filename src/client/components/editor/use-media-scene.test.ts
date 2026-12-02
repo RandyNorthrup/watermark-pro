@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { useMediaScene } from './use-media-scene'
 import { DEFAULT_TEXT_SPEC } from '../../../shared/watermark'
 import { MAX_LAYERS } from '../../editor/state'
 import { blankSpec, defaultSpecFor } from '../../lib/spec-edit'
 import { makeWatermark } from '../../test-support/fake-library-api'
 import { createVideoMotion, putVideoKeyframe } from '../../video/motion'
+import { useMediaScene } from './use-media-scene'
 
 const ANIMATED = putVideoKeyframe(
   { ...createVideoMotion(10), fadeIn: 1, fadeOut: 2 },

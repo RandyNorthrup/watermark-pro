@@ -1,10 +1,10 @@
-import type { AacTiming } from './aac-source'
 import {
   AAC_TIMING_POLICY,
   MAX_VIDEO_BYTES,
   MAX_VIDEO_SECONDS,
   VIDEO_PROJECT_LIMITS,
 } from '../../shared/constants'
+import type { AacTiming } from './aac-source'
 
 // ISO BMFF version-zero field offsets are format values, not product tunables.
 const MP4 = {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setOfflineUser } from '../offline-context'
 import {
   CLOUD_ROOT_FOLDER,
   createCloudFolder,
@@ -8,7 +9,6 @@ import {
   type CloudBrowserFile,
 } from './cloud-folders'
 import { cloudMediaKind, toCloudFile } from './cloud-media'
-import { setOfflineUser } from '../offline-context'
 
 beforeEach(() => setOfflineUser('owner'))
 afterEach(() => vi.unstubAllGlobals())

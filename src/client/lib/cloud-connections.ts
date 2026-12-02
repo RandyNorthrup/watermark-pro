@@ -1,8 +1,5 @@
 import type { z } from 'zod'
 
-import { fetchJson } from './api'
-import { captureCloudOwner, notifyCloudConnectionChanged } from './cloud-connection-context'
-import { captureOfflineOwner } from './offline-context'
 import {
   CLOUD_OAUTH,
   type cloudAccessTokenSchema,
@@ -14,6 +11,9 @@ import {
   cloudDisconnectSchema,
   type CloudProvider,
 } from '../../shared/cloud-connections'
+import { fetchJson } from './api'
+import { captureCloudOwner, notifyCloudConnectionChanged } from './cloud-connection-context'
+import { captureOfflineOwner } from './offline-context'
 
 const REQUEST = {
   method: 'POST',

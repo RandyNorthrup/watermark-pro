@@ -3,13 +3,13 @@ import { ChevronDown, ChevronRight, Folder, FolderOpen } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { NewFolderDialog } from './new-folder-dialog'
 import type { FolderDto, FolderKind } from '../../../shared/folders'
 import { cn } from '../../lib/cn'
 import { excludedFolderDestinations, folderPath } from '../../lib/folder-tree'
 import { foldersQueryOptions } from '../../lib/folders'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
+import { NewFolderDialog } from './new-folder-dialog'
 
 interface FolderPickerProps {
   organizationId: string

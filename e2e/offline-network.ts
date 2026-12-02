@@ -1,13 +1,13 @@
 /** WebKit's offline toggle disables SW cache delivery; a real per-context network outage preserves it. */
 import type { Route } from '@playwright/test'
 
-import { PREVIEW_ORIGIN } from './preview'
-import { expect, test as base } from './support'
 import {
   createOfflineProxy,
   type OfflineProxy,
   type PhotoAcknowledgementLoss,
 } from '../scripts/lib/offline-proxy.mjs'
+import { PREVIEW_ORIGIN } from './preview'
+import { expect, test as base } from './support'
 
 interface OfflineNetwork {
   setOffline(isOffline: boolean): Promise<void>

@@ -5,8 +5,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium, devices, expect, webkit } from '@playwright/test'
 
-import { createAuditAccount } from './audit-accounts.mjs'
 import { GUIDANCE_TOPICS } from '../../src/shared/guidance.ts'
+import { createAuditAccount } from './audit-accounts.mjs'
 
 const ORIGIN = 'http://localhost:5273'
 const OUTPUT = 'temp/editor-controls-qa'

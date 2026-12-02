@@ -11,6 +11,7 @@ const script = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf
 interface ScriptEvent {
   request?: { method: string; url: string; mode: string }
   data?: { type: string; build?: string }
+  origin?: string
   source?: { id: string; postMessage: (value: unknown) => void }
   waitUntil: (promise: Promise<unknown>) => void
   respondWith: (promise: Promise<Response>) => void
@@ -115,7 +116,12 @@ describe('offline service worker', () => {
       inventory.map((path) => `${ORIGIN}${path}`),
     )
     expect(worker.skipWaiting).not.toHaveBeenCalled()
-    await worker.dispatch('message', { data: { type: 'activate-update' } })
+    await worker.dispatch('message', {
+      origin: 'https://elsewhere.example',
+      data: { type: 'activate-update' },
+    })
+    expect(worker.skipWaiting).not.toHaveBeenCalled()
+    await worker.dispatch('message', { origin: ORIGIN, data: { type: 'activate-update' } })
     expect(worker.skipWaiting).toHaveBeenCalledOnce()
     await worker.dispatch('activate')
     expect(worker.claim).toHaveBeenCalledOnce()
@@ -179,6 +185,7 @@ describe('offline service worker', () => {
     await worker.open('unrelated-cache')
     worker.windows.push({ id: 'older-tab' })
     const event = {
+      origin: ORIGIN,
       data: { type: 'client-ready', build: CACHE_NAME },
       source: { id: 'current-tab', postMessage: vi.fn() },
     }

@@ -1,5 +1,3 @@
-import { fakeAuth } from './fake-auth-module'
-import type { FakeLibraryState } from './fake-library-api'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import {
   contentMoveSchema,
@@ -11,6 +9,8 @@ import {
   type FolderWriteResult,
 } from '../../shared/folders'
 import { SYNC_OPERATION_HEADER } from '../../shared/sync'
+import { fakeAuth } from './fake-auth-module'
+import type { FakeLibraryState } from './fake-library-api'
 
 /** UI-only transport model; real authorization and atomic conflict behavior have D1 tests. */
 export function handleFolders(

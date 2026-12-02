@@ -2,7 +2,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ProjectTimeline } from './project-timeline'
 import {
   appendProjectClip,
   editProjectClip,
@@ -10,6 +9,7 @@ import {
   type VideoProject,
 } from '../../../shared/video-project'
 import type { ProjectMediaAsset } from '../../video/project-media'
+import { ProjectTimeline } from './project-timeline'
 
 const asset: ProjectMediaAsset = {
   id: 'source',

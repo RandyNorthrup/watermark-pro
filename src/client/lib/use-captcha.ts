@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 
-import { publicConfigQueryOptions } from './queries'
 import { humanChallengeTokenSchema } from '../../shared/human-verification'
+import { publicConfigQueryOptions } from './queries'
 
 /**
  * Turnstile state for a protected form: whether the widget must be shown,

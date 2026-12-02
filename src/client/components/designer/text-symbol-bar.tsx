@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { TokenMenu } from './token-menu'
 import { Button } from '../ui/button'
+import { TokenMenu } from './token-menu'
 
 const SYMBOLS = ['©', '®', '™', '°', '•', '—', '±', '×'] as const
 

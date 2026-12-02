@@ -1,7 +1,7 @@
-import { audioCodecForContainer, type AudioPlan, planAudio, type VideoContainer } from './plan'
-import type { ProjectMediaAsset, VideoProjectAsset } from './project-media'
 import { AUDIO_REENCODE_BITRATE } from '../../shared/constants'
 import type { VideoProject } from '../../shared/video-project'
+import { audioCodecForContainer, type AudioPlan, planAudio, type VideoContainer } from './plan'
+import type { ProjectMediaAsset, VideoProjectAsset } from './project-media'
 
 /** The unchanged single-source path preserves native frame timing and packet-copy audio. */
 export function originalProjectSource(

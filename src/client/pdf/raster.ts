@@ -6,7 +6,6 @@
  * sizing, the smart-placement fallback) live in `raster-layout.ts`. Native
  * `raster.browser.test.ts` tests exercise this drawing code with V8 coverage.
  */
-import { documentSpec, type PageSize, pixelDimensions } from './raster-layout'
 import { MAX_PHOTO_SIDE } from '../../shared/constants'
 import type { WatermarkSpec } from '../../shared/watermark'
 import type { LuminanceMap } from '../engine/analysis'
@@ -15,6 +14,7 @@ import { composeMark } from '../engine/pipeline'
 import type { MarkInput } from '../engine/protocol'
 import { mainThreadBackend } from '../lib/canvas-backend'
 import { type LogoLoader, MarkResources } from '../lib/mark-resources'
+import { documentSpec, type PageSize, pixelDimensions } from './raster-layout'
 
 /**
  * A blank page reads as flat white, so auto contrast resolves to dark ink and

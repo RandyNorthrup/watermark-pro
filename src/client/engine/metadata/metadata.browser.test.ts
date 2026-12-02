@@ -1,12 +1,12 @@
 import { parse as parseExif } from 'exifr'
 import { describe, expect, it } from 'vitest'
 
-import { extractJpegMetadata, type RawMetadata } from './segments'
 import { jpegContainer, sampleExif } from '../../test-support/exif-fixtures'
 import { offscreenBackend } from '../canvas'
 import type { MetadataPolicy } from '../encode'
 import { applyWatermark } from '../pipeline'
 import { splitBitmap, textSpecFixture } from '../test-support/fixtures'
+import { extractJpegMetadata, type RawMetadata } from './segments'
 
 const PARSE = {
   tiff: true,

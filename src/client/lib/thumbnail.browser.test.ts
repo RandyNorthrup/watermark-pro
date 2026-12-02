@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { createThumbnail, THUMBNAIL_MAX_SIDE } from './thumbnail'
 import { drawStrokes, exportGeometry, strokeBounds } from '../editor/signature'
 import { offscreenBackend } from '../engine/canvas'
+import { createThumbnail, THUMBNAIL_MAX_SIDE } from './thumbnail'
 
 async function image(width: number, height: number): Promise<Blob> {
   const canvas = new OffscreenCanvas(width, height)

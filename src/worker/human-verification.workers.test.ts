@@ -4,10 +4,10 @@ import { env } from 'cloudflare:workers'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { createApp } from './index'
-import { getServices } from './services'
 import { HTTP_STATUS } from '../shared/constants'
 import { HUMAN_VERIFICATION } from '../shared/human-verification'
+import { createApp } from './index'
+import { getServices } from './services'
 import { TestClient } from './test-support/client'
 import { responseJson, responseStatus } from './test-support/response'
 

@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 
-import { PresetTemplates } from './preset-templates'
 import { watermarkSpecSchema } from '../../../shared/watermark'
 import { WATERMARK_TEMPLATES, watermarkTemplate } from '../../../shared/watermark-templates'
+import { PresetTemplates } from './preset-templates'
 
 it('offers valid, distinct editable templates without creating workspace records', async () => {
   expect(new Set(WATERMARK_TEMPLATES.map((entry) => entry.id)).size).toBe(18)

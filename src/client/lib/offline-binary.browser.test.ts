@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  OFFLINE_ORG,
+  OFFLINE_USER,
+  offlineAsset,
+  offlineOperation,
+  offlinePhoto,
+} from '../test-support/offline-fixtures'
 import { setOfflineUser } from './offline-context'
 import {
   cacheOfflineRecord,
@@ -12,13 +19,6 @@ import {
   retireOfflineOperations,
   updatePendingOperation,
 } from './offline-database'
-import {
-  OFFLINE_ORG,
-  OFFLINE_USER,
-  offlineAsset,
-  offlineOperation,
-  offlinePhoto,
-} from '../test-support/offline-fixtures'
 
 beforeEach(async () => {
   await clearOfflineDatabase()

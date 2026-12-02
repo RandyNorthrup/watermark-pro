@@ -3,14 +3,14 @@ import { Copy, Link as LinkIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { referralLinkSchema } from '../../shared/api-accounts'
+import { fetchJson, sendNoContent } from '../lib/api'
+import { describeError } from '../lib/errors'
 import { Alert } from './ui/alert'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
 import { Field } from './ui/field'
 import { Input } from './ui/input'
-import { referralLinkSchema } from '../../shared/api-accounts'
-import { fetchJson, sendNoContent } from '../lib/api'
-import { describeError } from '../lib/errors'
 
 /** A reusable invitation reports counts only; referred accounts remain private. */
 export function ReferralInvitation({ userId }: { userId: string }) {

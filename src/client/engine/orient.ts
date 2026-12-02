@@ -4,8 +4,8 @@
  * source bitmap. Pure arithmetic (no `DOMMatrix`) so it runs in Node tests and
  * in every canvas backend; `pipeline.ts` feeds the matrix to `setTransform`.
  */
-import type { Size } from './layout'
 import type { Orientation } from '../../shared/adjustments'
+import type { Size } from './layout'
 
 /** A 2-D affine as the six `CanvasRenderingContext2D.setTransform` arguments. */
 export interface Matrix {

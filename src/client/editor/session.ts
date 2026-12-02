@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-import type { EditorDocument } from './state'
 import { adjustmentsSchema, orientationSchema } from '../../shared/adjustments'
 import { type WatermarkSpec, watermarkSpecSchema } from '../../shared/watermark'
 import { MAX_BORDER_RATIO } from '../engine/pipeline'
@@ -11,6 +10,7 @@ import {
   readOfflineRecord,
   removeOfflineRecord,
 } from '../lib/offline-database'
+import type { EditorDocument } from './state'
 
 const SESSION_RECORD = 'editor-session'
 const PHOTO_RECORD = 'editor-session-photo'

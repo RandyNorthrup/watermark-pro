@@ -1,6 +1,16 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
+import { recentActivitySchema, type RecentWorkItem } from '../../shared/recent-work'
+import { localRecentActivitySchema } from '../../shared/recent-work'
+import {
+  OFFLINE_ORG,
+  OFFLINE_USER,
+  offlineOperation,
+  offlinePhoto,
+  offlinePreset,
+} from '../test-support/offline-fixtures'
 import { setOfflineUser } from './offline-context'
 import {
   cacheOfflineRecord,
@@ -16,16 +26,6 @@ import {
   recentViewQueryOptions,
   recentWorkQueryOptions,
 } from './recent-work'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
-import { recentActivitySchema, type RecentWorkItem } from '../../shared/recent-work'
-import { localRecentActivitySchema } from '../../shared/recent-work'
-import {
-  OFFLINE_ORG,
-  OFFLINE_USER,
-  offlineOperation,
-  offlinePhoto,
-  offlinePreset,
-} from '../test-support/offline-fixtures'
 
 beforeEach(async () => {
   await clearOfflineDatabase()

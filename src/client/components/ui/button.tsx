@@ -1,9 +1,9 @@
 import type { VariantProps } from 'class-variance-authority'
 import type { ButtonHTMLAttributes } from 'react'
 
+import { cn } from '../../lib/cn'
 import { buttonVariants } from './button-variants'
 import { Spinner } from './spinner'
-import { cn } from '../../lib/cn'
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {

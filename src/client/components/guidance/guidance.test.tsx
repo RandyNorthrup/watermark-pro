@@ -3,12 +3,12 @@ import { userEvent } from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../../../shared/account-identity'
+import { setOfflineUser } from '../../lib/offline-context'
 import { FirstUseGuidance } from './first-use-guidance'
 import { GuidanceCard } from './guidance-card'
 import { GuidanceQueue } from './guidance-queue'
 import { PRODUCT_TOUR_STEPS, requestProductTour } from './product-tour'
-import { ACCOUNT_ID_HEADER } from '../../../shared/account-identity'
-import { setOfflineUser } from '../../lib/offline-context'
 
 const { navigate } = vi.hoisted(() => ({ navigate: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('@tanstack/react-router', () => ({

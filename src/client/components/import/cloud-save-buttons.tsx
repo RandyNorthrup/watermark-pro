@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CloudSavedDialog } from './cloud-saved-dialog'
 import type { PublicConfig } from '../../../shared/api'
 import {
   captureCloudOwner,
@@ -24,6 +23,7 @@ import { ACCOUNT_CHANGED_EVENT } from '../../lib/offline-account'
 import { ProviderLogo } from '../provider-logo'
 import { cloudProviderLogo } from '../provider-logo-id'
 import { Button } from '../ui/button'
+import { CloudSavedDialog } from './cloud-saved-dialog'
 
 const CloudBrowserDialog = lazy(async () => {
   const module = await import('./cloud-browser-dialog')

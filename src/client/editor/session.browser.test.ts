@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { loadEditorSession, saveEditorSession } from './session'
-import { EMPTY_DOCUMENT, type EditorDocument } from './state'
 import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import { setOfflineUser } from '../lib/offline-context'
 import { clearOfflineDatabase } from '../lib/offline-database'
 import { defaultSpecFor } from '../lib/spec-edit'
+import { loadEditorSession, saveEditorSession } from './session'
+import { EMPTY_DOCUMENT, type EditorDocument } from './state'
 
 const ORGANIZATION = 'editor-session-workspace'
 const USER_A = 'editor-session-user-a'

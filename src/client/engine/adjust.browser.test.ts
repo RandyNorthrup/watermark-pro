@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
+import { FILTER_BY_ID, type Adjustments } from '../../shared/adjustments'
+import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 import { adjustPixels } from './adjust'
 import { offscreenBackend } from './canvas'
 import { applyWatermark } from './pipeline'
 import { meanLuminance, pixelsOf, splitBitmap } from './test-support/fixtures'
-import { FILTER_BY_ID, type Adjustments } from '../../shared/adjustments'
-import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 
 const autoTextSpec: WatermarkSpec = {
   kind: 'text',

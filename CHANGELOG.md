@@ -7,6 +7,61 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Scan findings — 2026-12-01
+
+- **Hono 4.13.16.** Closes Dependabot alerts 50–59. The Worker uses `csrf()`,
+  which before 4.13.16 did not check hyperlink-auditing (`text/ping`) requests;
+  the same release fixes `mount()` prefix middleware bypass, `validator('form')`
+  skipping multipart requests, RegExpRouter skipping wildcard middleware and
+  `css` helper escaping. `smol-toml` moves to 1.9.1 inside knip's range.
+- **Lint stack on minimatch 11 (alert 49, GHSA-g3hv-75wg-m249; glob
+  GHSA-qxr8-q827-836c).** eslint 10.15.0, typescript-eslint 8.74.0 and
+  eslint-plugin-import-x 4.18.1 accept minimatch 11 (11.0.9); dpdm and
+  Lighthouse's Sentry bundler plugins take glob 14.0.6 through scoped
+  overrides. import-x 4.18 fixed its `order` comparator so parent imports
+  consistently sort before sibling imports; the autofix reorders those imports
+  across the tree with no other change. typescript-eslint 8.74 reports newly
+  typed deprecations: Zod refinements use `error` instead of `message`, the
+  AAC timing check asks for `quality`, the jsdom media-query double drops
+  `addListener`/`removeListener`, and Better Auth's
+  `requireLocalEmailVerified: true` (its default, and unconditional from the
+  next minor) is no longer set explicitly.
+- **cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m).** The critical advisory
+  (published 2026-12-01) is Windows-only command injection through batch-file
+  arguments; here cross-spawn is only eslint's development dependency. Every
+  fixed release is younger than the seven-day `min-release-age`, so 7.1.2 was
+  taken as a reviewed one-package exception instead of leaving the audit gate
+  red: same sole maintainer as 7.0.6, unchanged dependencies, no install
+  scripts, a diff limited to cmd.exe escaping, and tarball sources identical
+  to the upstream `v7.1.2` tag. The lockfile moved with
+  `npm update cross-spawn --min-release-age=0`; `.npmrc` is unchanged.
+- **ws 8.23.0 (GHSA-37g9-w4hg-h9qr).** The high advisory (published
+  2026-12-01) is memory exhaustion through unbounded automatic pong replies.
+  miniflare pins `ws` 8.21.0 exactly, so a root override pins 8.23.0 (published
+  2026-11-12, inside the release-age policy) for miniflare and puppeteer-core.
+- **Semgrep also rescans main weekly.** `sast.yml` keeps running inside PR CI
+  and the main deployment, and now also runs every Monday and on demand, so
+  rules published after the last merge still reach unchanged code. CodeQL's
+  default setup already scans main on push and weekly.
+- **Audit proxies cannot be pointed at another host (CodeQL 1, 2).** Both
+  already refused a request target whose origin differed from the configured
+  gate. Requests are now built from the configured upstream's host, port and
+  scheme (`upstreamRequestOptions`), with only the validated path taken from
+  the incoming request.
+- **Files are checked and read through one descriptor (CodeQL 3–6).** The
+  publication scanner (built files, working candidates and private `.env`
+  values) opens first, confirms the descriptor is the path's own regular file
+  (same device and inode, not a link), and reads through it, so a path swapped
+  between check and read is reported instead of scanned. The CSP-hash build
+  step and the font audit test read once instead of checking existence first.
+- **The service worker ignores messages from other origins (CodeQL 8).**
+  Browsers only deliver same-origin clients' messages; the explicit check is
+  defence in depth, and both service-worker harnesses now send a real origin
+  and prove a foreign one is ignored. The sticker test's attribute pattern is
+  anchored (`on…`, `href`, `xlink:href`; CodeQL 7). CodeQL 9–11 flag dedicated
+  workers, whose messages come only from the page that created them and carry
+  an empty `origin`; they are dismissed as false positives.
+
 ### Security remediation — 2026-11-06
 
 - **Dependencies.** Main failed its own `npm audit --audit-level=high` gate with 35

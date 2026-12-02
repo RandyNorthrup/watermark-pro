@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { MAX_VIDEO_BYTES } from '../../shared/constants'
 import { createProjectMedia, disposeProjectMedia, probeProjectMedia } from './project-media'
 import { encodeTestAudio } from './test-support/audio'
 import { encodeTestClip } from './test-support/clip'
-import { MAX_VIDEO_BYTES } from '../../shared/constants'
 
 describe('native project imports', () => {
   it('decodes picture and PCM audio from bytes despite misleading MIME and filenames', async () => {

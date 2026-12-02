@@ -3,14 +3,6 @@ import { ExternalLink } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CloudConsentNote } from './import/cloud-consent-note'
-import { ProviderLogo } from './provider-logo'
-import { cloudProviderLogo } from './provider-logo-id'
-import { Alert } from './ui/alert'
-import { Button } from './ui/button'
-import { buttonVariants } from './ui/button-variants'
-import { Card } from './ui/card'
-import { Spinner } from './ui/spinner'
 import {
   CLOUD_PROVIDERS,
   type CloudConnectionDto,
@@ -26,6 +18,14 @@ import { describeError } from '../lib/errors'
 import { PROVIDER_LABELS } from '../lib/imports/source'
 import { ACCOUNT_CHANGED_EVENT } from '../lib/offline-account'
 import { captureOfflineOwner } from '../lib/offline-context'
+import { CloudConsentNote } from './import/cloud-consent-note'
+import { ProviderLogo } from './provider-logo'
+import { cloudProviderLogo } from './provider-logo-id'
+import { Alert } from './ui/alert'
+import { Button } from './ui/button'
+import { buttonVariants } from './ui/button-variants'
+import { Card } from './ui/card'
+import { Spinner } from './ui/spinner'
 
 const PERMISSIONS = {
   google: 'https://myaccount.google.com/connections',

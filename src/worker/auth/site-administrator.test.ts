@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { invitationTokenHash } from './invitation-admission'
 import { SITE_INVITATION_POLICY } from '../../shared/api-accounts'
 import { signUpOwner, TestClient } from '../test-support/client'
 import { responseJson, responseStatus } from '../test-support/response'
 import { createTestHarness, type TestHarness } from '../test-support/test-app'
+import { invitationTokenHash } from './invitation-admission'
 
 const OWNER = {
   name: 'Site Owner',

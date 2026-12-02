@@ -31,7 +31,7 @@ function ResetPasswordPage() {
   const [serverError, setServerError] = useState<string | null>(null)
   const { errors, validate } = useFormErrors<FormValues>()
   const formSchema = formFields.refine((form) => form.password === form.confirm, {
-    message: t('auth.resetPassword.mismatch'),
+    error: t('auth.resetPassword.mismatch'),
     path: ['confirm'],
   })
 

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ZodError } from 'zod'
 
-import { saveLocale } from './locale-api'
-import { captureOfflineGeneration, currentOfflineUser, setOfflineUser } from './offline-context'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { API_ERROR_CODE } from '../../shared/constants'
 import { OWNER } from '../test-support/fake-auth-client'
 import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
+import { saveLocale } from './locale-api'
+import { captureOfflineGeneration, currentOfflineUser, setOfflineUser } from './offline-context'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
 

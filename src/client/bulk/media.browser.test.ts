@@ -1,15 +1,15 @@
 import { PDFDocument } from 'pdf-lib'
 import { expect, it } from 'vitest'
 
-import { collectMedia } from './folders'
-import type { BulkJobInput, BulkResult, BulkSettings } from './processor'
-import { JobQueue } from './queue'
-import { createBulkRuntime } from './runtime'
 import { IDENTITY_ADJUSTMENTS } from '../../shared/adjustments'
 import { EMPTY_PHOTO_METADATA } from '../../shared/metadata'
 import { DEFAULT_SHAPE_SPEC } from '../../shared/watermark'
 import { probeVideo } from '../video/probe'
 import { encodeTestClip } from '../video/test-support/clip'
+import { collectMedia } from './folders'
+import type { BulkJobInput, BulkResult, BulkSettings } from './processor'
+import { JobQueue } from './queue'
+import { createBulkRuntime } from './runtime'
 
 it('processes a mixed folder through real exporters and reports an invalid PDF without losing other results', async () => {
   const canvas = new OffscreenCanvas(128, 96)

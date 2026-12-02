@@ -2,7 +2,7 @@
 import { createServer, request as httpRequest } from 'node:http'
 import { connect } from 'node:net'
 
-import { forwardedHeaders } from './compressing-proxy.mjs'
+import { forwardedHeaders, upstreamRequestOptions } from './compressing-proxy.mjs'
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 const FORBIDDEN = 403
@@ -58,8 +58,11 @@ export async function createOfflineProxy(upstreamOrigin) {
         : null
     if (drop !== null) state.photoDrop = null
     const forwarded = httpRequest(
-      target,
-      { method: incoming.method, headers: forwardedHeaders(incoming.headers) },
+      {
+        ...upstreamRequestOptions(upstream, target),
+        method: incoming.method,
+        headers: forwardedHeaders(incoming.headers),
+      },
       (response) => {
         if (response.statusCode === undefined) {
           response.destroy()

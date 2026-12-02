@@ -1,10 +1,10 @@
 import type { AudioCodec } from 'mediabunny'
 
-import { probeVideo, sampleFrame, type VideoProbe } from './probe'
 import { MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS } from '../../shared/constants'
 import type { LuminanceMap } from '../engine/analysis'
 import { analyseSource } from '../engine/pipeline'
 import { mainThreadBackend } from '../lib/canvas-backend'
+import { probeVideo, sampleFrame, type VideoProbe } from './probe'
 
 interface MediaAsset {
   id: string

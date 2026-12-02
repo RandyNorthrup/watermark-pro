@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  MAX_VIDEO_BYTES,
+  MAX_VIDEO_SECONDS,
+  MAX_VIDEO_SIDE,
+  VIDEO_BITRATE_LADDER,
+  VIDEO_BITRATE_REFERENCE_PIXELS,
+} from '../../shared/constants'
+import {
   audioCodecForContainer,
   checkVideoLimits,
   chooseVideoCodec,
@@ -14,13 +21,6 @@ import {
   progressFraction,
   scaleVideoBitrate,
 } from './plan'
-import {
-  MAX_VIDEO_BYTES,
-  MAX_VIDEO_SECONDS,
-  MAX_VIDEO_SIDE,
-  VIDEO_BITRATE_LADDER,
-  VIDEO_BITRATE_REFERENCE_PIXELS,
-} from '../../shared/constants'
 
 describe('containerForCodec', () => {
   it('maps H.264 and HEVC to MP4 and the open codecs to WebM', () => {

@@ -6,6 +6,7 @@
  * trail. Every device signs into the same site owner in isolated gate state.
  */
 
+import { ensureTestSiteOwner, TEST_SITE_OWNER } from '../scripts/lib/test-site-owner'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   createWorkspace,
@@ -16,7 +17,6 @@ import {
   signIn,
   test,
 } from './support'
-import { ensureTestSiteOwner, TEST_SITE_OWNER } from '../scripts/lib/test-site-owner'
 
 const runId = Date.now().toString(36)
 const workspaceOwner = {

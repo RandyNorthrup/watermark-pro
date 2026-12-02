@@ -1,12 +1,12 @@
-import { bulkMediaKind } from './media-kind'
-import { resolveNamePattern } from './names'
-import type { BatchPosition, BulkJobInput, BulkResult, BulkSettings } from './processor'
 import { artworkLicenseNotice } from '../../shared/asset-licenses'
 import type { WatermarkSpec } from '../../shared/watermark'
 import type { Size } from '../engine/layout'
 import { seedFor } from '../engine/random'
 import { type LogoLoader, MarkResources } from '../lib/mark-resources'
 import { baseName, specForPhoto } from '../lib/spec-tokens'
+import { bulkMediaKind } from './media-kind'
+import { resolveNamePattern } from './names'
+import type { BatchPosition, BulkJobInput, BulkResult, BulkSettings } from './processor'
 
 function fileName(
   input: BulkJobInput,

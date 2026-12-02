@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
+import { ensureTestSiteOwner, TEST_SITE_OWNER } from '../scripts/lib/test-site-owner'
+import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   expect,
@@ -11,8 +13,6 @@ import {
   signUpAndVerify,
   test,
 } from './support'
-import { ensureTestSiteOwner, TEST_SITE_OWNER } from '../scripts/lib/test-site-owner'
-import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 
 async function settledFrame(page: Page) {
   await page.evaluate('document.fonts.ready')

@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { bootstrapFixture } from '../../shared/test-support/bootstrap-fixture'
 import { loadAppContext } from './app-bootstrap'
 import { takeLaunchFiles } from './launch-consumer'
 import { receiveLaunchFiles } from './launch-files'
@@ -8,7 +9,6 @@ import { clearLaunchFiles } from './launch-state'
 import { activateOfflineAccount, lockOfflineAccount } from './offline-account'
 import { currentOfflineUser, setOfflineUser } from './offline-context'
 import { installPrivateBoot } from './private-boot'
-import { bootstrapFixture } from '../../shared/test-support/bootstrap-fixture'
 
 vi.mock('./bootstrap-request', () => ({ fetchBootstrapSnapshot: vi.fn() }))
 const clients: QueryClient[] = []

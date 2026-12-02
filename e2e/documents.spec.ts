@@ -11,6 +11,8 @@ import {
   rgb,
 } from 'pdf-lib'
 
+import { MAX_PDF_PAGES, PDF_PRODUCER } from '../src/shared/constants'
+import { DEFAULT_SHAPE_SPEC } from '../src/shared/watermark'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   downloadBytes,
@@ -21,8 +23,6 @@ import {
   signUpAndVerify,
   test,
 } from './support'
-import { MAX_PDF_PAGES, PDF_PRODUCER } from '../src/shared/constants'
-import { DEFAULT_SHAPE_SPEC } from '../src/shared/watermark'
 
 const PAGE_SIZES: [number, number][] = [
   [240, 320],

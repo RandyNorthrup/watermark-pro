@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises'
 import { request } from '@playwright/test'
 import processImage from 'sharp'
 
+import { parseAdminSection } from '../../src/shared/admin-sections.ts'
+import { auditLabel } from '../lib/audit-surfaces.mjs'
+import { ensureTestSiteOwner } from '../lib/test-site-owner.ts'
 import {
   auditCookies,
   auditOrigin,
@@ -12,9 +15,6 @@ import {
   fixtureJson,
   fixtureLink,
 } from './audit-accounts.mjs'
-import { parseAdminSection } from '../../src/shared/admin-sections.ts'
-import { auditLabel } from '../lib/audit-surfaces.mjs'
-import { ensureTestSiteOwner } from '../lib/test-site-owner.ts'
 
 const PRESET_NAME = 'Studio signature'
 const PHOTO_NAME = 'Audit photo'

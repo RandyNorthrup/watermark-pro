@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { usePreviewFrames } from './use-preview-frames'
 import type { PhotoMetadata } from '../../../shared/metadata'
 import type { WatermarkSpec } from '../../../shared/watermark'
 import type { Size } from '../../engine/layout'
@@ -9,6 +8,7 @@ import { describeError } from '../../lib/errors'
 import { assetFileUrl } from '../../lib/library'
 import { loadWorkspaceMedia } from '../../lib/offline-media'
 import { PreviewRenderer, type PreviewResult } from '../../lib/preview'
+import { usePreviewFrames } from './use-preview-frames'
 
 export interface RendererState {
   result: PreviewResult | null

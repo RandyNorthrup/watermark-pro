@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { SampleScene } from './sample-scene'
 import { SAMPLE_SCENE_PATH } from '../../shared/constants'
+import { SampleScene } from './sample-scene'
 
 describe('SampleScene', () => {
   it('renders the image at its intrinsic size with a high fetch priority', () => {

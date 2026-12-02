@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { notifyCloudConnectionChanged } from './cloud-connection-context'
 import { cloudToken, connectCloudProvider, disconnectCloudProvider } from './cloud-connections'
 import { setOfflineUser } from './offline-context'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 
 const ATTEMPT = '11111111-1111-4111-8111-111111111111'
 const TOKEN = {

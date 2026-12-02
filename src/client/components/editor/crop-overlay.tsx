@@ -1,7 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { GesturePhase } from './mark-overlay'
 import {
   CROP_HANDLES,
   type CropHandle,
@@ -10,6 +9,7 @@ import {
   resizeCrop,
 } from '../../editor/geometry'
 import type { Size } from '../../engine/layout'
+import type { GesturePhase } from './mark-overlay'
 
 export interface CropGesture {
   phase: GesturePhase

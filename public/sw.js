@@ -81,6 +81,8 @@ addEventListener('install', (event) => {
 })
 
 addEventListener('message', (event) => {
+  // Browsers deliver only same-origin clients' messages; refuse anything else outright.
+  if (event.origin !== location.origin) return
   if (event.data?.type === 'get-build') {
     event.source?.postMessage({ type: 'offline-build', build: CACHE_NAME })
   }

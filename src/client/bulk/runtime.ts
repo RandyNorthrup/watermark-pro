@@ -3,6 +3,9 @@
  * tests can swap in a fake: the worker pool, resource resolution, and the
  * per-file processor.
  */
+import type { WatermarkSpec } from '../../shared/watermark'
+import { hasOffscreenCanvas } from '../lib/canvas-backend'
+import { type LogoLoader, MarkResources } from '../lib/mark-resources'
 import { bulkMediaKind } from './media-kind'
 import {
   type BatchPosition,
@@ -13,9 +16,6 @@ import {
 } from './processor'
 import { CancelledError } from './queue'
 import { defaultPoolSize, WorkerPool } from './worker-pool'
-import type { WatermarkSpec } from '../../shared/watermark'
-import { hasOffscreenCanvas } from '../lib/canvas-backend'
-import { type LogoLoader, MarkResources } from '../lib/mark-resources'
 
 export interface BulkRuntime {
   /** Number of engine workers; the queue runs this many jobs at once. */

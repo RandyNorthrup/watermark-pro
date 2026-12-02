@@ -8,13 +8,6 @@ import {
 } from 'mediabunny'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { CancelledError } from './errors'
-import { context2d } from './frame'
-import { createVideoMotion } from './motion'
-import type { TranscodePlan } from './plan'
-import { transcodeProject, type ProjectComposition } from './project-transcode'
-import { encodeTestAudio } from './test-support/audio'
-import { encodeTestClip, encodeTestClipWithAudio } from './test-support/clip'
 import { MAX_VIDEO_BYTES } from '../../shared/constants'
 import {
   appendProjectClip,
@@ -25,6 +18,13 @@ import {
   type VideoProject,
 } from '../../shared/video-project'
 import { DEFAULT_SHAPE_SPEC } from '../../shared/watermark'
+import { CancelledError } from './errors'
+import { context2d } from './frame'
+import { createVideoMotion } from './motion'
+import type { TranscodePlan } from './plan'
+import { transcodeProject, type ProjectComposition } from './project-transcode'
+import { encodeTestAudio } from './test-support/audio'
+import { encodeTestClip, encodeTestClipWithAudio } from './test-support/clip'
 
 const NATIVE_TIMEOUT = 30_000
 let grey: Blob

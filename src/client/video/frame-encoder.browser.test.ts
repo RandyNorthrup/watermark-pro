@@ -1,6 +1,7 @@
 import { ALL_FORMATS, BlobSource, Input } from 'mediabunny'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { appendProjectClip, emptyVideoProject } from '../../shared/video-project'
 import { containerForCodec, type TranscodePlan } from './plan'
 import { transcodeProject } from './project-transcode'
 import {
@@ -11,7 +12,6 @@ import {
   encodeTestClip,
 } from './test-support/clip'
 import { transcodeVideo } from './transcode'
-import { appendProjectClip, emptyVideoProject } from '../../shared/video-project'
 
 const NATIVE_TIMEOUT_MS = 30_000
 const FIXTURE_BITRATE = 800_000

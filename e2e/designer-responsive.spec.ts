@@ -1,6 +1,6 @@
-import { expect, expectAccessible, navigateTo, signUpAndVerify, test } from './support'
 import ar from '../src/client/locales/ar/common.json' with { type: 'json' }
 import en from '../src/client/locales/en/common.json' with { type: 'json' }
+import { expect, expectAccessible, navigateTo, signUpAndVerify, test } from './support'
 
 const SUBPIXEL_TOLERANCE = 1
 

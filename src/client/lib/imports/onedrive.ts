@@ -1,10 +1,10 @@
 /** OneDrive saves reuse the durable account grant and the chosen destination folder. */
+import type { PublicConfig } from '../../../shared/api'
+import { captureCloudOwner } from '../cloud-connection-context'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import { uploadCloudBatch, type CloudSavedFile } from './cloud-transfer'
 import { ensureOneDriveFolder, uploadOneDriveImage } from './onedrive-upload'
 import type { CloudUploadSource } from './source'
-import type { PublicConfig } from '../../../shared/api'
-import { captureCloudOwner } from '../cloud-connection-context'
 
 /** Folder defaults remain compatible for programmatic callers; the UI supplies an explicit destination. */
 export async function saveToOneDrive(

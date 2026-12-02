@@ -3,8 +3,6 @@ import { Trash2, Upload } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { LogoPrepare } from './logo-prepare'
-import { SignaturePad } from './signature-pad'
 import type { AssetDto } from '../../../shared/api'
 import { BYTES_PER_MEGABYTE, LOGO_CONTENT_TYPES, MAX_LOGO_BYTES } from '../../../shared/constants'
 import { describeError } from '../../lib/errors'
@@ -19,6 +17,8 @@ import {
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Spinner } from '../ui/spinner'
+import { LogoPrepare } from './logo-prepare'
+import { SignaturePad } from './signature-pad'
 
 interface LogoPickerProps {
   organizationId: string

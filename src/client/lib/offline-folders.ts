@@ -1,3 +1,6 @@
+import { photoListResponseSchema, type PhotoDto } from '../../shared/api'
+import { watermarkListResponseSchema, type WatermarkDto } from '../../shared/api-watermark'
+import { folderDtoSchema, type FolderDto, type FolderKind } from '../../shared/folders'
 import { captureOfflineOwner, hasOfflineDatabase } from './offline-context'
 import {
   commitOfflineChange,
@@ -9,9 +12,6 @@ import { replayFolderChange } from './offline-folder-replay'
 import { offlineChangeSchema } from './offline-model'
 import { refreshOfflineStatus } from './offline-sync'
 import { mergeLocalPhotos, mergeLocalPresets } from './offline-workspace'
-import { photoListResponseSchema, type PhotoDto } from '../../shared/api'
-import { watermarkListResponseSchema, type WatermarkDto } from '../../shared/api-watermark'
-import { folderDtoSchema, type FolderDto, type FolderKind } from '../../shared/folders'
 
 type FolderChange = Parameters<typeof replayFolderChange>[0]['change']
 

@@ -1,12 +1,12 @@
 /** Real offline saves survive document reload and synchronize without duplicate uploads after a lost acknowledgement. */
 import type { Locator, Page } from '@playwright/test'
 
-import { test } from './offline-network'
-import { expectOfflineStatus, openOfflinePanel, waitForOfflineReadiness } from './offline-support'
-import { createWorkspace, expect, expectAccessible, navigateTo, saveSampleImage } from './support'
 import { photoListResponseSchema } from '../src/shared/api'
 import { watermarkListResponseSchema } from '../src/shared/api-watermark'
 import { shellOrganizationsSchema } from '../src/shared/shell-cache'
+import { test } from './offline-network'
+import { expectOfflineStatus, openOfflinePanel, waitForOfflineReadiness } from './offline-support'
+import { createWorkspace, expect, expectAccessible, navigateTo, saveSampleImage } from './support'
 
 function libraryPreset(page: Page, name: string): Locator {
   return page

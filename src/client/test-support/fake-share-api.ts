@@ -1,6 +1,6 @@
-import type { FakeGalleryState } from './fake-gallery-api'
 import type { ShareDto } from '../../shared/api'
 import { HTTP_STATUS } from '../../shared/constants'
+import type { FakeGalleryState } from './fake-gallery-api'
 
 /**
  * In-memory share routes for page tests, mounted by `fake-library-api`.

@@ -1,8 +1,8 @@
 import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 
-import { zipEntries } from './zip'
 import { ARTWORK_NOTICE_FILE, FLUENT_STICKER_NOTICE } from '../../shared/asset-licenses'
+import { zipEntries } from './zip'
 
 describe('portable ZIP artwork notices', () => {
   it('includes one full notice beside all marked files and none for an unmarked export', async () => {

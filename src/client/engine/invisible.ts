@@ -27,15 +27,15 @@
  *     body never overwrite each other. Knowing `L`, the reader replays the same
  *     body walk (same skip) and verifies the CRC.
  */
-import { read } from './analysis'
-import { crc32 } from './metadata/crc32'
-import { mulberry32 } from './random'
 import {
   INVISIBLE_MAGIC,
   INVISIBLE_MARK_SEED,
   INVISIBLE_STRIDE_PRIMES,
   MAX_INVISIBLE_MESSAGE_LENGTH,
 } from '../../shared/constants'
+import { read } from './analysis'
+import { crc32 } from './metadata/crc32'
+import { mulberry32 } from './random'
 
 /** Bytes of the `WMP1` magic prefix. */
 const MAGIC_BYTES = 4

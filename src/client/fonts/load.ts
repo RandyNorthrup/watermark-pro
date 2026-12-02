@@ -9,8 +9,8 @@
  * it is chosen. The patterns are deliberately narrow: the two static weights
  * the designer offers and the single variable-weight file.
  */
-import { findFont, type FontFamily, nearestWeight } from './catalogue'
 import type { FontResource } from '../engine/protocol'
+import { findFont, type FontFamily, nearestWeight } from './catalogue'
 
 const STYLE_LOADERS = import.meta.glob([
   '/node_modules/@fontsource/*/latin-{400,700}.css',

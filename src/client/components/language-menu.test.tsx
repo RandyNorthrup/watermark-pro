@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { LanguageMenu } from './language-menu'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { SUPPORTED_LOCALES } from '../../shared/locales'
 import { setLocale } from '../i18n'
@@ -14,6 +13,7 @@ import { createQueryClient } from '../lib/query-client'
 import french from '../locales/fr/common.json'
 import { OWNER } from '../test-support/fake-auth-client'
 import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
+import { LanguageMenu } from './language-menu'
 
 vi.mock('../lib/auth-client', () => import('../test-support/fake-auth-module'))
 

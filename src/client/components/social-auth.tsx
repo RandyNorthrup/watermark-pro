@@ -2,10 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ProviderLogo } from './provider-logo'
-import { Turnstile } from './turnstile'
-import { Alert } from './ui/alert'
-import { Button } from './ui/button'
 import { loginSearchSchema } from '../../shared/client-search'
 import { INVITATION_HEADER } from '../../shared/invitation'
 import { authClient } from '../lib/auth-client'
@@ -18,6 +14,10 @@ import {
 } from '../lib/pending-invitation'
 import { publicConfigQueryOptions } from '../lib/queries'
 import { useCaptcha } from '../lib/use-captcha'
+import { ProviderLogo } from './provider-logo'
+import { Turnstile } from './turnstile'
+import { Alert } from './ui/alert'
+import { Button } from './ui/button'
 
 interface SocialAuthProps {
   invitation?: string | undefined

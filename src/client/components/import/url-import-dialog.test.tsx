@@ -2,10 +2,10 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { UrlImportDialog } from './url-import-dialog'
 import { ApiRequestError } from '../../lib/api'
 import { importFromUrl } from '../../lib/imports/url'
 import { setOfflineUser } from '../../lib/offline-context'
+import { UrlImportDialog } from './url-import-dialog'
 
 vi.mock('../../lib/imports/url', () => ({ importFromUrl: vi.fn() }))
 const importMock = vi.mocked(importFromUrl)

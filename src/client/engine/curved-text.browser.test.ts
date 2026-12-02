@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_SHAPE_SPEC, MAX_STROKE_RATIO, SHAPES } from '../../shared/watermark'
+import { SHAPE_CATALOGUE } from '../shapes/catalogue'
 import { offscreenBackend } from './canvas'
 import { applyWatermark, type MarkPlacement } from './pipeline'
 import { pixelsOf, splitBitmap, textSpecFixture } from './test-support/fixtures'
-import { DEFAULT_SHAPE_SPEC, MAX_STROKE_RATIO, SHAPES } from '../../shared/watermark'
-import { SHAPE_CATALOGUE } from '../shapes/catalogue'
 
 const WIDTH = 600
 const HEIGHT = 400

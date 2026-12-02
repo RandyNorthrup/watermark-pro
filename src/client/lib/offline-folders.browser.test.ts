@@ -2,6 +2,16 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
+import { SYNC_OPERATION_HEADER } from '../../shared/sync'
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
+import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
+import {
+  OFFLINE_ORG,
+  OFFLINE_USER,
+  offlinePhoto,
+  offlinePreset,
+} from '../test-support/offline-fixtures'
 import { createFolder, foldersQueryOptions, movePhotos, movePresets, updateFolder } from './folders'
 import { photosQueryOptions } from './gallery'
 import { watermarksQueryOptions } from './library'
@@ -17,16 +27,6 @@ import { offlineChangeSchema } from './offline-model'
 import { workspaceCacheReconciliation } from './offline-reconciliation'
 import { synchronizeOfflineWork } from './offline-sync'
 import { mergeLocalPresets, savePhotoLocally, savePresetLocally } from './offline-workspace'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
-import { SYNC_OPERATION_HEADER } from '../../shared/sync'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
-import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
-import {
-  OFFLINE_ORG,
-  OFFLINE_USER,
-  offlinePhoto,
-  offlinePreset,
-} from '../test-support/offline-fixtures'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
 

@@ -2,9 +2,9 @@
 import { createAuthClient } from 'better-auth/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { createAuthAccountHooks, withAuthAccountBoundary } from './auth-account'
 import { setOfflineUser } from './offline-context'
-import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 
 const OWNER = 'account-a'
 beforeEach(() => setOfflineUser(OWNER))

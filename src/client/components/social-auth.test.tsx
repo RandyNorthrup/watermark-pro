@@ -3,11 +3,11 @@ import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { SocialAuth } from './social-auth'
 import { clearPendingInvitation, rememberInvitation } from '../lib/pending-invitation'
 import { publicConfigQueryOptions } from '../lib/queries'
 import { createQueryClient } from '../lib/query-client'
 import { NO_CLOUD_CONFIG } from '../test-support/cloud-config'
+import { SocialAuth } from './social-auth'
 
 const auth = vi.hoisted(() => ({ social: vi.fn(), linkSocial: vi.fn() }))
 vi.mock('../lib/auth-client', () => ({

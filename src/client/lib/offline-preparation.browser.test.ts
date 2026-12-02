@@ -1,9 +1,6 @@
 /** Readiness is based on committed workspace records, including the logo bytes that presets need. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setOfflineUser } from './offline-context'
-import { clearOfflineDatabase, commitOfflineChange, offlineOperations } from './offline-database'
-import { prepareWorkspaceOffline } from './offline-preparation'
 import {
   OFFLINE_ORG,
   OFFLINE_USER,
@@ -11,6 +8,9 @@ import {
   offlineOperation,
   offlinePhoto,
 } from '../test-support/offline-fixtures'
+import { setOfflineUser } from './offline-context'
+import { clearOfflineDatabase, commitOfflineChange, offlineOperations } from './offline-database'
+import { prepareWorkspaceOffline } from './offline-preparation'
 
 beforeEach(async () => {
   await clearOfflineDatabase()

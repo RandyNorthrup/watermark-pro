@@ -3,10 +3,10 @@
  * its own module so both sides share one definition and the worker file
  * stays free of main-thread imports.
  */
+import type { WatermarkSpec } from '../../shared/watermark'
 import type { EncodeOptions } from './encode'
 import type { RawMetadata } from './metadata/segments'
 import type { MarkOutcome, Transform } from './pipeline'
-import type { WatermarkSpec } from '../../shared/watermark'
 
 export interface FontResource {
   family: string

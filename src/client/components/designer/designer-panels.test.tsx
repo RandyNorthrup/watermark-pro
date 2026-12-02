@@ -2,15 +2,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { PlacementPanel } from './placement-panel'
-import { ShapePanel } from './shape-panel'
-import { TextEffects } from './text-effects'
 import {
   DEFAULT_SHAPE_SPEC,
   DEFAULT_TEXT_SPEC,
   type ShapeSpec,
   type TextSpec,
 } from '../../../shared/watermark'
+import { PlacementPanel } from './placement-panel'
+import { ShapePanel } from './shape-panel'
+import { TextEffects } from './text-effects'
 
 const shapeSpec = DEFAULT_SHAPE_SPEC
 const textSpec = DEFAULT_TEXT_SPEC

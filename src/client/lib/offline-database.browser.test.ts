@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import {
   cacheOfflineRecord,
   clearOfflineDatabase,
@@ -12,7 +13,6 @@ import {
   updatePendingOperation,
 } from './offline-database'
 import type { NewOperation } from './offline-model'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 
 const USER = 'offline-test-user'
 const ORG = 'offline-test-org'

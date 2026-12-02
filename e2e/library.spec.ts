@@ -6,6 +6,7 @@
  */
 import type { Page } from '@playwright/test'
 
+import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 import {
   createWorkspace,
   expect,
@@ -18,7 +19,6 @@ import {
   test,
 } from './support'
 import { inviteWorkspaceViewer, signUpFromWorkspaceEmail } from './workspace-access-support'
-import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 
 const runId = Date.now().toString(36)
 const owner = {

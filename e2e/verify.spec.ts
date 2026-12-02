@@ -1,6 +1,9 @@
 /** Export and independently decode a real hidden payload, then exercise the user-facing verifier. */
 import rasterize from 'sharp'
 
+import { readInvisibleMark } from '../src/client/engine/invisible'
+import { watermarkDtoSchema } from '../src/shared/api-watermark'
+import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   downloadBytes,
@@ -13,9 +16,6 @@ import {
   signUpAndVerify,
   test,
 } from './support'
-import { readInvisibleMark } from '../src/client/engine/invisible'
-import { watermarkDtoSchema } from '../src/shared/api-watermark'
-import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 
 const MESSAGE = 'Synthetic ownership • رقم 42'
 const PHOTO_SIZE = { width: 640, height: 480 }

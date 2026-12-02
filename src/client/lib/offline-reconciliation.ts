@@ -1,8 +1,8 @@
 /** Retire acknowledged overlays only after an authoritative list has been durably refreshed. */
+import type { FolderKind } from '../../shared/folders'
 import { captureOfflineOwner } from './offline-context'
 import { offlineOperations, offlineRecordKey, retireOfflineOperations } from './offline-database'
 import type { CachedRecord, PendingOperation } from './offline-model'
-import type { FolderKind } from '../../shared/folders'
 
 type CollectionKind = 'preset' | 'photo' | 'logo' | 'folder'
 

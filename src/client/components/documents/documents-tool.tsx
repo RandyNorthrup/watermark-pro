@@ -3,7 +3,6 @@ import { Download, FileText, Share2, X } from 'lucide-react'
 import { type DragEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DocumentViewer } from './document-viewer'
 import { MAX_PDF_BYTES } from '../../../shared/constants'
 import { downloadBlob } from '../../lib/download'
 import { describeError } from '../../lib/errors'
@@ -21,6 +20,7 @@ import { CloudSaveButtons } from '../import/cloud-save-buttons'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
+import { DocumentViewer } from './document-viewer'
 
 interface DocumentsToolProps {
   organizationId: string

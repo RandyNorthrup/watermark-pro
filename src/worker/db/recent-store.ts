@@ -1,9 +1,9 @@
 import { and, desc, eq, inArray, notInArray, sql } from 'drizzle-orm'
 
-import type { Database } from './client'
-import { recentActivity, recentViewPreference } from './schema'
 import { RECENT_HISTORY_LIMIT } from '../../shared/recent-work'
 import type { RecentStore } from '../recent-store'
+import type { Database } from './client'
+import { recentActivity, recentViewPreference } from './schema'
 
 /** D1 keeps an independent bounded history and display preference for each account. */
 export function createDrizzleRecentStore(db: Database): RecentStore {

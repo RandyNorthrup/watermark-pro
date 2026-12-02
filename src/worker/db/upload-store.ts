@@ -2,11 +2,11 @@ import { and, eq, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 
 import type { AuditEntry } from '../audit'
+import { apiErrors } from '../errors'
 import type { StorageUsage } from '../stores'
 import { UPLOAD_POLICY, type UploadReservation, type UploadStore } from '../upload-store'
 import type { Database } from './client'
 import { folderDestination, workspaceWriter } from './folder-guards'
-import { apiErrors } from '../errors'
 import { workspaceCapacitySql } from './plan-capacity'
 import { asset, organization, photo, uploadReservation } from './schema'
 

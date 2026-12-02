@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { FILTER_BY_ID, IDENTITY_ADJUSTMENTS } from '../../shared/adjustments'
+import { EMPTY_PHOTO_METADATA } from '../../shared/metadata'
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
+import { createLayer, EMPTY_DOCUMENT, type EditorDocument } from '../editor/state'
+import { documentTransform } from '../editor/transform'
 import { DEFAULT_NAME_PATTERN } from './names'
 import {
   type BulkJobInput,
@@ -11,11 +16,6 @@ import {
   transformForJob,
   type BulkSettings,
 } from './processor'
-import { FILTER_BY_ID, IDENTITY_ADJUSTMENTS } from '../../shared/adjustments'
-import { EMPTY_PHOTO_METADATA } from '../../shared/metadata'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
-import { createLayer, EMPTY_DOCUMENT, type EditorDocument } from '../editor/state'
-import { documentTransform } from '../editor/transform'
 
 const BASE: BulkSettings = {
   output: { format: 'image/jpeg', quality: 0.9, metadata: 'strip' },

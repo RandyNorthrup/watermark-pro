@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { ACCOUNT_ID_HEADER } from '../shared/account-identity'
 import { joinAsMember, signUpOwner, TestClient } from './test-support/client'
 import { responseJson, responseStatus } from './test-support/response'
 import { createTestHarness } from './test-support/test-app'
-import { ACCOUNT_ID_HEADER } from '../shared/account-identity'
 
 const ENDPOINT = '/api/me/guidance/claim'
 const PERSON = {

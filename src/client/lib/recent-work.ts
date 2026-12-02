@@ -1,6 +1,21 @@
 /** Recent activity is separate from content timestamps and scoped to the signed-in account. */
 import { queryOptions } from '@tanstack/react-query'
 
+import { HTTP_STATUS } from '../../shared/constants'
+import {
+  DEFAULT_RECENT_VIEW,
+  RECENT_HISTORY_LIMIT,
+  RECENT_WORK_LIMIT,
+  localRecentActivitySchema,
+  localRecentViewSchema,
+  recentResourceKey,
+  recentViewResponseSchema,
+  recentWorkResponseSchema,
+  type RecentActivity,
+  type RecentResource,
+  type RecentView,
+  type RecentWorkItem,
+} from '../../shared/recent-work'
 import { ApiRequestError, fetchJson, sendNoContent } from './api'
 import { ACCOUNT_CHANGED_EVENT } from './offline-account'
 import { cachedWorkspaceJson } from './offline-cache'
@@ -17,21 +32,6 @@ import {
   clearRecentWorkProblem,
   notifyRecentWork,
 } from './recent-work-notifications'
-import { HTTP_STATUS } from '../../shared/constants'
-import {
-  DEFAULT_RECENT_VIEW,
-  RECENT_HISTORY_LIMIT,
-  RECENT_WORK_LIMIT,
-  localRecentActivitySchema,
-  localRecentViewSchema,
-  recentResourceKey,
-  recentViewResponseSchema,
-  recentWorkResponseSchema,
-  type RecentActivity,
-  type RecentResource,
-  type RecentView,
-  type RecentWorkItem,
-} from '../../shared/recent-work'
 
 const LOCAL_RECENT = 'recent-work'
 const LOCAL_VIEW = 'recent-work-view'

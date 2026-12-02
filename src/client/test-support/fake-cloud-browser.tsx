@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
-import { FAKE_CLOUD_TARGET, FAKE_CLOUD_FILE } from './fake-cloud-selection'
 import type { CloudBrowserDialog } from '../components/import/cloud-browser-dialog'
+import { FAKE_CLOUD_TARGET, FAKE_CLOUD_FILE } from './fake-cloud-selection'
 
 /** Button-row tests exercise explicit destination handoff; real folder behavior has its own suite. */
 export function FakeCloudBrowserDialog(props: ComponentProps<typeof CloudBrowserDialog>) {

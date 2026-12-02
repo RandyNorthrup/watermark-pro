@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { renderFilterThumbnails } from './filter-thumbnails'
 import { FILTER_IDS } from '../../shared/adjustments'
 import { offscreenBackend } from '../engine/canvas'
 import { colourAt, pixelsOf, splitBitmap } from '../engine/test-support/fixtures'
+import { renderFilterThumbnails } from './filter-thumbnails'
 
 describe('renderFilterThumbnails', () => {
   it('renders one thumbnail per filter and greyscales the Mono one', async () => {

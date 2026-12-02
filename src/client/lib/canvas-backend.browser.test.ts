@@ -5,11 +5,11 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createEngine, domBackend, mainThreadBackend, hasOffscreenCanvas } from './canvas-backend'
 import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import { offscreenBackend } from '../engine/canvas'
 import { pixelsOf } from '../engine/test-support/fixtures'
 import { WatermarkWorker } from '../engine/worker-client'
+import { createEngine, domBackend, mainThreadBackend, hasOffscreenCanvas } from './canvas-backend'
 
 const RED: [number, number, number] = [255, 0, 0]
 

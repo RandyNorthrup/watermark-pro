@@ -1,12 +1,6 @@
 /** Native links are a separate, explicit action after a confirmed cloud save. */
 import { z } from 'zod'
 
-import {
-  cloudFileIdSchema,
-  cloudRequest,
-  trustedCloudUrl,
-  type CloudSavedFile,
-} from './cloud-transfer'
 import type { PublicConfig } from '../../../shared/api'
 import {
   GOOGLE_DRIVE_FILES_ENDPOINT,
@@ -15,6 +9,12 @@ import {
 } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
 import { cloudToken } from '../cloud-connections'
+import {
+  cloudFileIdSchema,
+  cloudRequest,
+  trustedCloudUrl,
+  type CloudSavedFile,
+} from './cloud-transfer'
 
 const DROPBOX_SHARING_ROOT = 'https://api.dropboxapi.com/2/sharing'
 const JSON_TYPE = 'application/json'

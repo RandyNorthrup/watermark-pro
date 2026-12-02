@@ -15,17 +15,6 @@ import { adminAc, userAc } from 'better-auth/plugins/admin/access'
 import { organization } from 'better-auth/plugins/organization'
 import { z } from 'zod'
 
-import { humanVerificationPlugins } from './human-verification'
-import {
-  acceptSiteAdmission,
-  invitationAdmission,
-  validateAccountAdmission,
-} from './invitation-admission'
-import { authenticationLogger } from './logger'
-import type { RateLimitStorage } from './rate-limit'
-import { credentialProofForNewSession } from './recent-authentication'
-import { accountSocialProviders, type AccountOAuthConfiguration } from './social-providers'
-import { invitationEmail, resetPasswordEmail, verificationEmail } from './templates'
 import { MEMBERSHIP_COHORT, membershipCohortSchema } from '../../shared/api-accounts'
 import {
   APP_NAME,
@@ -50,6 +39,17 @@ import type { AuditStore } from '../audit'
 import type { EmailSender } from '../email/sender'
 import type { PlanStore } from '../plan-store'
 import type { WorkspaceAccessStore } from '../workspace-access-store'
+import { humanVerificationPlugins } from './human-verification'
+import {
+  acceptSiteAdmission,
+  invitationAdmission,
+  validateAccountAdmission,
+} from './invitation-admission'
+import { authenticationLogger } from './logger'
+import type { RateLimitStorage } from './rate-limit'
+import { credentialProofForNewSession } from './recent-authentication'
+import { accountSocialProviders, type AccountOAuthConfiguration } from './social-providers'
+import { invitationEmail, resetPasswordEmail, verificationEmail } from './templates'
 
 /** Adapter factory shape shared by every Better Auth adapter package. */
 export type DatabaseAdapter = ReturnType<typeof drizzleAdapter>
@@ -126,7 +126,6 @@ export function buildAuthOptions(deps: AuthDependencies) {
         // validateUserInfo permits only verified Google recovery for a matching
         // verified existing user with no sign-in methods; other links stay explicit.
         disableImplicitLinking: false,
-        requireLocalEmailVerified: true,
         trustedProviders: ['google', 'microsoft'],
         allowDifferentEmails: false,
         allowUnlinkingAll: false,

@@ -8,10 +8,10 @@ import { env } from 'cloudflare:workers'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { createApp } from './index'
-import { getServices } from './services'
 import { auditListResponseSchema } from '../shared/api'
 import { AUTH_RATE_LIMIT, HTTP_STATUS } from '../shared/constants'
+import { createApp } from './index'
+import { getServices } from './services'
 import { TestClient } from './test-support/client'
 
 const app = createApp()

@@ -4,8 +4,6 @@ import { AlertDialog, Dialog } from 'radix-ui'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FolderPicker } from './folder-picker'
-import { NewFolderDialog } from './new-folder-dialog'
 import {
   FOLDER_POLICY,
   folderNameKey,
@@ -21,6 +19,8 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Field } from '../ui/field'
 import { Input } from '../ui/input'
+import { FolderPicker } from './folder-picker'
+import { NewFolderDialog } from './new-folder-dialog'
 
 /** The same compact location bar serves Library and Gallery at desktop and phone widths. */
 export function FolderBrowser({

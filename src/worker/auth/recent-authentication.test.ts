@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
+import { RECENT_AUTHENTICATION_WINDOW_MS } from '../../shared/constants'
+import { findLink, joinAsMember, signUpOwner, TestClient } from '../test-support/client'
+import { responseJson, responseStatus } from '../test-support/response'
+import { createTestHarness } from '../test-support/test-app'
 import {
   credentialProofForNewSession,
   hasRecentCredentialProof,
   requiresRecentAuthentication,
 } from './recent-authentication'
-import { RECENT_AUTHENTICATION_WINDOW_MS } from '../../shared/constants'
-import { findLink, joinAsMember, signUpOwner, TestClient } from '../test-support/client'
-import { responseJson, responseStatus } from '../test-support/response'
-import { createTestHarness } from '../test-support/test-app'
 
 const PERSON = {
   name: 'Credential Fixture',

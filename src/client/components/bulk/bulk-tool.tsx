@@ -18,9 +18,6 @@ import {
 import { type DragEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { OverrideDialog } from './override-dialog'
-import { useBulkQueue } from './use-bulk-queue'
-import { WatchFolder } from './watch-folder'
 import {
   type Adjustments,
   IDENTITY_ADJUSTMENTS,
@@ -87,6 +84,9 @@ import { Select, type SelectOption } from '../ui/select'
 import { SliderField } from '../ui/slider-field'
 import { Switch } from '../ui/switch'
 import { VideoOutputSettings, type VideoOutputChoice } from '../video/video-output-settings'
+import { OverrideDialog } from './override-dialog'
+import { useBulkQueue } from './use-bulk-queue'
+import { WatchFolder } from './watch-folder'
 
 interface BulkToolProps {
   organizationId: string

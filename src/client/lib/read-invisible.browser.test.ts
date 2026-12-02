@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { InvisibleReadError, readInvisibleFromFile } from './read-invisible'
 import { embedInvisibleMark } from '../engine/invisible'
+import { InvisibleReadError, readInvisibleFromFile } from './read-invisible'
 
 const WIDTH = 128
 const HEIGHT = 96

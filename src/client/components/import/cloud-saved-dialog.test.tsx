@@ -2,11 +2,11 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CloudSavedDialog } from './cloud-saved-dialog'
 import { createCloudShare, revokeCloudShare } from '../../lib/imports/cloud-sharing'
 import type { CloudSavedFile } from '../../lib/imports/cloud-transfer'
 import { setOfflineUser } from '../../lib/offline-context'
 import { ALL_CLOUD_CONFIG } from '../../test-support/cloud-config'
+import { CloudSavedDialog } from './cloud-saved-dialog'
 
 vi.mock('../../lib/imports/cloud-sharing', () => ({
   createCloudShare: vi.fn(),

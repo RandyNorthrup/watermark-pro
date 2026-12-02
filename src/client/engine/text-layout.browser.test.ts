@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { MAX_CURVE } from '../../shared/watermark'
 import { offscreenBackend } from './canvas'
 import { layoutText } from './text-layout'
-import { MAX_CURVE } from '../../shared/watermark'
 
 const FONT_SIZE = 100
 const LINE_HEIGHT = 1.15

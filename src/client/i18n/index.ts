@@ -11,7 +11,6 @@ import i18next, { changeLanguage, use as registerPlugin } from 'i18next'
 import { initReactI18next, useTranslation } from 'react-i18next'
 import { z } from 'zod/mini'
 
-import { detectLocale, writeLocaleCookie } from './detect'
 import {
   DEFAULT_LOCALE,
   isRtl,
@@ -19,6 +18,7 @@ import {
   type Locale,
   LOCALE_STORAGE_KEY,
 } from '../../shared/locales'
+import { detectLocale, writeLocaleCookie } from './detect'
 
 const NAMESPACE = 'common'
 

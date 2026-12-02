@@ -3,6 +3,7 @@
  * luminance map and returns them best first. Deterministic: the same map and
  * mark size always produce the same ordering.
  */
+import { ANCHORS, type Anchor } from '../../shared/watermark'
 import {
   type Box,
   boxSum,
@@ -12,7 +13,6 @@ import {
   regionStats,
   sobelMagnitude,
 } from './analysis'
-import { ANCHORS, type Anchor } from '../../shared/watermark'
 
 /** Relative weights of the cost terms. All are unitless and sum to 1. */
 export const PLACEMENT_WEIGHTS = {

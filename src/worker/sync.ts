@@ -1,6 +1,6 @@
 /** Offline replay identity is validated at the boundary; authorization still runs per request. */
-import { apiErrors } from './errors'
 import { SYNC_OPERATION_HEADER, syncOperationIdSchema } from '../shared/sync'
+import { apiErrors } from './errors'
 
 /** The client-generated operation UUID becomes a stable create id within the existing tenant checks. */
 export function syncOperationId(request: Request): string | null {

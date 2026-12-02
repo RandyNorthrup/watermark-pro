@@ -1,7 +1,7 @@
+import { MILLISECONDS_PER_SECOND } from '../shared/constants'
 import type { AuditRecord } from './audit'
 import { NEVER_EXPIRES } from './share-token'
 import type { AssetRecord, PhotoRecord, ShareRecord, WatermarkRecord } from './stores'
-import { MILLISECONDS_PER_SECOND } from '../shared/constants'
 
 /** Serialisation shared by routes: dates become ISO strings, storage keys stay private. */
 export function watermarkToDto(record: WatermarkRecord) {

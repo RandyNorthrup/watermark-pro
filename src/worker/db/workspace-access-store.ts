@@ -1,15 +1,15 @@
 import { and, desc, eq, sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 
-import type { Database } from './client'
-import { workspaceSeatAvailableSql } from './plan-capacity'
-import { member, organization, user, workspaceAccessLink } from './schema'
 import {
   WORKSPACE_ACCESS_POLICY,
   workspaceAccessSchema,
   workspaceInvitationAcceptedSchema,
 } from '../../shared/workspace-access'
 import type { WorkspaceAccessStore } from '../workspace-access-store'
+import type { Database } from './client'
+import { workspaceSeatAvailableSql } from './plan-capacity'
+import { member, organization, user, workspaceAccessLink } from './schema'
 
 const eligibleUser = (userId: string | SQLWrapper) => sql`
   EXISTS (

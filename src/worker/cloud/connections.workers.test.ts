@@ -2,11 +2,11 @@ import { env } from 'cloudflare:workers'
 
 import { describe, expect, it } from 'vitest'
 
-import { cloudDigest, decryptCloudValue, encryptCloudValue } from './crypto'
 import type { CloudCredentialUpdate } from '../cloud-store'
 import { createApp } from '../index'
 import { getServices } from '../services'
 import { TestClient } from '../test-support/client'
+import { cloudDigest, decryptCloudValue, encryptCloudValue } from './crypto'
 
 const SECRET = 'fixture-d1-cloud-key-at-least-32-characters'
 

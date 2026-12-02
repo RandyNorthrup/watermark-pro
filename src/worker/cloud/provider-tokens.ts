@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
-import type { CloudProviderConfig } from './provider-config'
 import { CLOUD_OAUTH, type CloudProvider } from '../../shared/cloud-connections'
 import { HTTP_STATUS, MILLISECONDS_PER_SECOND } from '../../shared/constants'
 import { readJsonBody } from '../request-body'
+import type { CloudProviderConfig } from './provider-config'
 
 const tokenString = z
   .string()

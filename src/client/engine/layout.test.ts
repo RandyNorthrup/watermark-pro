@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 import type { LuminanceMap } from './analysis'
 import {
   clampMarkCentre,
@@ -8,7 +9,6 @@ import {
   rotatedMarkSize,
   type Size,
 } from './layout'
-import { DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 
 const IMAGE: Size = { width: 800, height: 600 }
 const MARK: Size = { width: 160, height: 60 }

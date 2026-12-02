@@ -2,10 +2,10 @@ import { ShieldCheck } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from './ui/button'
-import { buttonVariants } from './ui/button-variants'
 import { loginSearchSchema } from '../../shared/client-search'
 import { dismissRecentAuthentication } from '../lib/recent-authentication'
+import { Button } from './ui/button'
+import { buttonVariants } from './ui/button-variants'
 
 /** A fresh sign-in returns to a bounded internal page; the user chooses whether to retry. */
 export function RecentAuthenticationDialog() {

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { DEV_MAILBOX_CAPACITY } from '../../shared/constants'
 import { createCloudflareEmailSender } from './cloudflare'
 import { createConsoleEmailSender } from './console'
 import { EmailDeliveryError } from './sender'
-import { DEV_MAILBOX_CAPACITY } from '../../shared/constants'
 
 const message = { to: 'a@example.test', subject: 'Hello', text: 'plain', html: '<p>plain</p>' }
 

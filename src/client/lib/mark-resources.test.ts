@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { MarkResources } from './mark-resources'
 import { DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 import { EMOJI_FONT_STACK } from '../symbols/emoji-font'
+import { MarkResources } from './mark-resources'
 
 const { loadSticker } = vi.hoisted(() => ({
   loadSticker: vi.fn<(id: string) => Promise<ImageBitmap>>(),

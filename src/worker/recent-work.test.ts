@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { joinAsMember, signUpOwner, TestClient } from './test-support/client'
-import { responseJson, responseStatus } from './test-support/response'
-import { createTestHarness, type TestHarness } from './test-support/test-app'
 import { ACCOUNT_ID_HEADER } from '../shared/account-identity'
 import { recentWorkResponseSchema } from '../shared/recent-work'
 import { shellSessionSchema } from '../shared/shell-cache'
 import { DEFAULT_TEXT_SPEC } from '../shared/watermark'
+import { joinAsMember, signUpOwner, TestClient } from './test-support/client'
+import { responseJson, responseStatus } from './test-support/response'
+import { createTestHarness, type TestHarness } from './test-support/test-app'
 
 const PERSON = {
   name: 'Recent Owner',

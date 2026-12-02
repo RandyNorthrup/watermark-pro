@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import {
   createVideoMotion,
   keyframeTime,
@@ -9,7 +10,6 @@ import {
   videoPoseAt,
   videoSpecAt,
 } from './motion'
-import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 
 describe('video motion', () => {
   it('interpolates positions and uses the shortest rotation across the 180-degree seam', () => {

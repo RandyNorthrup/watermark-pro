@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createQueryClient } from './query-client'
 import { NO_CLOUD_CONFIG } from '../test-support/cloud-config'
 import { installFakeAuth } from '../test-support/fake-auth-module'
+import { createQueryClient } from './query-client'
 
 // Core transport and shell queries must not initialize unrelated media/admin schemas.
 vi.mock('../../shared/api', () => {

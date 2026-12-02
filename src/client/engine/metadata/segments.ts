@@ -8,9 +8,9 @@
  * Every offset is bounds-checked; a malformed input yields empty results
  * rather than throwing, so untrusted photos can never crash a batch.
  */
+import type { PrintDensity } from '../../../shared/metadata'
 import { crc32 } from './crc32'
 import { readDensity } from './exif-edit'
-import type { PrintDensity } from '../../../shared/metadata'
 
 const MARKER_BYTE = 0xff
 const SOI = 0xff_d8

@@ -2,11 +2,11 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { OWNER, seedOwnerWorkspace } from '../test-support/fake-auth-client'
+import { type FakeAuthClient, fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 import { loadAppContext } from './app-bootstrap'
 import { captureOfflineGeneration, currentOfflineUser, setOfflineUser } from './offline-context'
 import { organizationsQueryOptions, sessionQueryOptions } from './queries'
-import { OWNER, seedOwnerWorkspace } from '../test-support/fake-auth-client'
-import { type FakeAuthClient, fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
 vi.mock('./bootstrap-request', () => import('../test-support/fake-bootstrap'))

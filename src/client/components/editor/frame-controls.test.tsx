@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { FrameControls } from './frame-controls'
 import type { Border } from '../../engine/pipeline'
+import { FrameControls } from './frame-controls'
 
 describe('FrameControls', () => {
   it('turns the frame on and off and edits its width and colour', async () => {

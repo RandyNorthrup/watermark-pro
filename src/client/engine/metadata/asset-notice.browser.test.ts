@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { withAssetNotice } from './asset-notice'
-import { jpegSegments, pngChunks } from './segments'
 import { FLUENT_STICKER_NOTICE } from '../../../shared/asset-licenses'
 import { offscreenBackend } from '../canvas'
 import { pixelsOf, splitBitmap } from '../test-support/fixtures'
+import { withAssetNotice } from './asset-notice'
+import { jpegSegments, pngChunks } from './segments'
 
 describe('portable sticker license notices', () => {
   it.each(['image/png', 'image/jpeg', 'image/webp'] as const)(

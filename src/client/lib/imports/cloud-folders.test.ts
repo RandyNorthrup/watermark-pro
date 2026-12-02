@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setOfflineUser } from '../offline-context'
 import {
   CLOUD_ROOT_FOLDER,
   createCloudFolder,
@@ -7,7 +8,6 @@ import {
   listCloudFolder,
 } from './cloud-folders'
 import { toCloudFile } from './cloud-media'
-import { setOfflineUser } from '../offline-context'
 
 function requestUrl(input: RequestInfo | URL | undefined): string {
   if (input === undefined) throw new Error('Missing request')

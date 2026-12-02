@@ -5,6 +5,8 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
+import { loadFont } from '../fonts/load'
+import { domBackend } from '../lib/canvas-backend'
 import { LocalEngine, LocalEngineError } from './local-engine'
 import {
   countChanged,
@@ -12,8 +14,6 @@ import {
   splitBitmap,
   textSpecFixture as textSpec,
 } from './test-support/fixtures'
-import { loadFont } from '../fonts/load'
-import { domBackend } from '../lib/canvas-backend'
 
 const WHITE: [number, number, number] = [255, 255, 255]
 

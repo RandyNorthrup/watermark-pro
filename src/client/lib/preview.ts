@@ -6,10 +6,6 @@
  * The subject is kept at display resolution for fast re-renders; `exportFull`
  * re-decodes the original file so downloads are full size.
  */
-import { createEngine, mainThreadBackend } from './canvas-backend'
-import { type LogoLoader, MarkResources } from './mark-resources'
-import { createSamplePhoto } from './sample-photo'
-import { type PhotoContext, specForPhoto } from './spec-tokens'
 import type { PhotoMetadata } from '../../shared/metadata'
 import type { WatermarkSpec } from '../../shared/watermark'
 import type { CanvasBackend, EngineCanvas } from '../engine/canvas'
@@ -19,6 +15,10 @@ import type { Size } from '../engine/layout'
 import type { RawMetadata } from '../engine/metadata/segments'
 import type { MarkOutcome, Transform } from '../engine/pipeline'
 import { seedFor } from '../engine/random'
+import { createEngine, mainThreadBackend } from './canvas-backend'
+import { type LogoLoader, MarkResources } from './mark-resources'
+import { createSamplePhoto } from './sample-photo'
+import { type PhotoContext, specForPhoto } from './spec-tokens'
 
 /** Preview subjects are downscaled to keep re-renders under a frame or two. */
 const PREVIEW_MAX_SIDE = 1280

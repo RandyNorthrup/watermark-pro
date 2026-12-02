@@ -2,9 +2,9 @@ import { env } from 'cloudflare:workers'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { getServices } from './services'
 import { privateWorkspaceSplit } from '../../scripts/private-workspace-sql'
 import { DEFAULT_TEXT_SPEC } from '../shared/watermark'
+import { getServices } from './services'
 
 const LEGACY_ORGANIZATION = 'fixture-legacy-workspace'
 const FIRST = 'fixture-private-account-a'

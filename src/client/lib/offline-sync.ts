@@ -1,6 +1,10 @@
 /** Replay durable saves while this app is open. Every operation is authenticated again by the server. */
 import type { QueryClient } from '@tanstack/react-query'
 
+import { assetDtoSchema, photoDeleteResponseSchema, photoDtoSchema } from '../../shared/api'
+import { type WatermarkDto, watermarkDtoSchema } from '../../shared/api-watermark'
+import { HTTP_STATUS } from '../../shared/constants'
+import { SYNC_OPERATION_HEADER } from '../../shared/sync'
 import { ApiRequestError, fetchJson, sendNoContent } from './api'
 import { authClient } from './auth-client'
 import {
@@ -13,10 +17,6 @@ import { pendingOperations, updatePendingOperation } from './offline-database'
 import { replayFolderChange } from './offline-folder-replay'
 import type { OfflineChange, PendingOperation } from './offline-model'
 import { updateOfflineStatus } from './offline-status'
-import { assetDtoSchema, photoDeleteResponseSchema, photoDtoSchema } from '../../shared/api'
-import { type WatermarkDto, watermarkDtoSchema } from '../../shared/api-watermark'
-import { HTTP_STATUS } from '../../shared/constants'
-import { SYNC_OPERATION_HEADER } from '../../shared/sync'
 
 const RETRY_DELAY_MS = 30_000
 const LOCK_NAME = 'watermark-pro-offline-sync'

@@ -1,9 +1,9 @@
 /** Real IndexedDB ownership and transaction completion for the operating-system Share Target inbox. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { SHARED_FILES_DB, SHARED_FILES_STORE, SHARED_FILES_TTL_MS } from '../../shared/constants'
 import { captureOfflineOwner, setOfflineUser } from './offline-context'
 import { clearSharedFiles, consumeSharedFiles, readSharedFiles } from './shared-files'
-import { SHARED_FILES_DB, SHARED_FILES_STORE, SHARED_FILES_TTL_MS } from '../../shared/constants'
 
 const OWNER = 'share-owner'
 const OTHER = 'other-account'
