@@ -163,6 +163,19 @@ what was planned; superseded entries stay.
   workers, whose messages come only from the page that created them and carry
   an empty `origin`; they are dismissed as false positives.
 
+### Tool imports skip what their layout loaded — 2026-12-01
+
+- **About a fifth fewer preload links per tool page.** The router renders a
+  page only inside its layout, but fetches both chunks side by side, so the
+  import graph alone never showed the signed-in layout as loaded when a tool
+  loads. The lazy-preload filter now credits each chunk with what every
+  importer had loaded plus its parent layout's files
+  (`fileRouteLayouts` in `scripts/lib/lazy-preloads.ts`). Tool imports drop
+  from 76/74/79/80/57 links (editor, documents, video, bulk, designer) to
+  59/57/62/63/44. CI traces showed these appends costing about 30 ms per tool
+  page before the 4× throttle. A grouped-chunk alternative was measured and
+  rejected: it pulled shared code into the shell (232.5 kB against 140 kB).
+
 ### Locale cookie off the boot path — 2026-12-01
 
 - **Boot no longer reads `document.cookie`.** CI CPU traces of the mobile audit

@@ -9,7 +9,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 import { bundleInventoryPlugin } from './scripts/lib/bundle-inventory'
-import { lazyPreloads } from './scripts/lib/lazy-preloads'
+import { fileRouteLayouts, lazyPreloads } from './scripts/lib/lazy-preloads'
 import { pdfjsAssetsPlugin } from './scripts/lib/pdfjs-assets'
 import { routePreloadPlugin } from './scripts/lib/route-preloads'
 import { completeSoftwareNotices } from './scripts/lib/software-notices'
@@ -148,7 +148,7 @@ function inlineScriptCspHashPlugin(): Plugin {
 }
 
 /** Libraries split at their actual feature boundaries; eager grouping would load unused tools at boot. */
-const lazyPreloadHints = lazyPreloads()
+const lazyPreloadHints = lazyPreloads(fileRouteLayouts('src/client/routes'))
 
 export default defineConfig({
   build: {
