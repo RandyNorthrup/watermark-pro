@@ -4,1455 +4,44 @@ Living planning document. Decisions, assumptions, open questions, architecture,
 milestones, and certification gates. Update it whenever a decision changes.
 `CHANGELOG.md` records what happened; this file records what is intended and why.
 
-Last updated: 2026-10-04 (Account correction aligned to merged editor; four-device proof green)
+Last updated: 2026-12-01 (documentation brought up to date: §1 log moved to
+`docs/history/`, status in `STATUS.md`, open owner decisions added to §4,
+milestone headings and §9 reconciled with the code)
 
 ---
 
 ## 1. Product summary
 
-### Current Account verification and header policy — 2026-10-04
-
-Account correction is isolated above merged editor main `ff409947`. All four
-runtime/config patches apply cleanly; current video, right-side toolboxes,
-rounded labeled navigation, generated migrations and native patch stay intact.
-Fresh normal installation passes with zero audit findings and verifies/corrects
-the seven existing native SDK artifacts. Scoped lint, forced full types, fixture
-discovery and all seven cloud-card unit cases pass on this aligned source.
-
-The reassessed real-account E2E passes all four devices: desktop 19.1s, iPhone
-28.7s, iPad 20.9s and Android 16.7s, with the original two workers, zero local
-retries, sixty-second test and ten-second assertion limits. Every pending
-identity/action negative, exact before/after card/following-card geometry and
-axe/reflow predicate reaches its assertion. Root views all four actual ready
-captures. Phone full-page capture places fixed navigation at the original
-viewport boundary; its pixel overlap is retained as a capture limitation,
-not represented as a universal visual certificate. Sanitized teardown abort
-diagnostics remain; transient process/profile identities were not sampled.
-
-Normal unchanged five-trace desktop Account audit passes 99/100/100, FCP
-421.7722ms, LCP 662.8322ms, CLS 0.00000850 and TBT 19ms. Mobile finishes all five
-traces but fails performance/LCP/TBT: 89/100/100, FCP 1801.5495ms, LCP 2795.3093ms,
-CLS 0.00827389 and TBT 233ms. Both layout medians meet the original 0.02 cap;
-mobile startup remains separate unresolved work. Four raw numeric JSON/summary
-outputs are preserved privately with verified hashes after duplicate trace blocks
-trip jscpd; no rule/ignore changes. Corrected source duplication passes zero.
-Full current quality/SAST and protected publication remain required. Older local
-eight failures and the first two-device failure are retained rather than
-rewritten as successful proof. No production Account correction is deployed.
-
-Latest owner instruction: content scrolling above the application header must
-stop displaying. The frontend owner will enforce a real clipped content region
-below the retained header across desktop and touch layouts, preserving navigation
-and right-side editing controls. Use existing layout/scroll authorities; do not
-hide content merely behind translucent chrome. Scrolled four-device hit/pixel/
-accessibility proof is required. This supersedes the earlier coarse-pointer
-document-flow preference where those requirements conflict. M19 remains open.
-
-### Account action owner-boundary regression — 2026-10-04
-
-Review of the existing action handler finds a concrete owner race: it captures
-the current local owner but does not compare that owner with the Account card's
-displayed user before requesting connect/disconnect. The existing refresh path
-already makes this comparison. An actual component regression renders the old
-owner's controls, changes the real offline-owner context before UI cleanup and
-clicks both controls. Unchanged source fails: disconnect is called once for
-OneDrive despite the displayed owner mismatch. Original seven cases still pass.
-
-One explicit comparison inside the existing action try/catch now refuses that
-request before either cloud mutation. Existing owner-generation, mounted and
-revision guards stay unchanged; no new authority or wrapper is added. The
-matching complete eight-case file now passes with original seven cases and both
-stale mutation negatives intact. Final exact-head security/static/hosted gates
-remain next. Previous layout/audit proofs precede this security correction; do not
-claim they cover the changed handler. Header/startup work remains separate.
-
-### Account layout-shift producer confirmation — 2026-10-04
-
-An isolated candidate starts from merged main `8df277a`. Fresh normal install
-and the original build pass. A bounded
-existing-gate/real-account probe holds only the actual same-origin cloud-status
-response, validates its genuine three-provider DTO, then forwards that exact
-response unchanged. No status/configuration/account data is fabricated and no
-document or provider action is performed.
-
-On desktop the Cloud Connections card changes from 114px to 636px high and the
-following tour card moves from y=600 to y=1122: both deltas are exactly 522px.
-On phone the cloud card changes from 134px to 772px and the tour moves from
-y=825 to y=1463: both deltas are exactly 638px. Both real pages have zero axe
-violations and recorded page errors. This confirms the spinner-to-provider-row
-expansion producer; the null lazy-import boundary remains separate. Numeric
-evidence and synthetic pending/ready PNGs are private local artifacts. The probe
-uses no new Lighthouse sampler, retries, timeout changes or mocked response.
-Its browser/account/gate close in finally; transient process identities were
-not sampled, a retained observation limit. Original release failures remain.
-
-The corrective source now reserves the actual three known provider rows while
-status is pending. Those structural rows are invisible, hidden from accessibility
-and have disabled controls; only the loading status is exposed. Real status
-retains a row for its connection notice. Public permission-link rendering is
-shared between pending and loaded geometry. The Account route imports its cloud
-card directly, removing the null lazy boundary without changing public Login
-boot. Existing ownership, refresh, configuration, cancellation and error guards
-remain. No guessed fixed card height, fabricated DTO or additional cache authority
-is introduced.
-
-A unit regression requires pending status to expose neither identities nor
-actions, then requires genuine resolved controls. A four-device E2E regression
-holds and forwards the unchanged real status response and compares card height
-and following-card position before/after, with axe/reflow checks and synthetic
-captures. These new checks have not yet completed. Initial scoped lint fails on
-a nested conditional; automatic fixing and formatting left one rule conflict,
-so a small existing-state notice function removes that expression. Both failures
-remain recorded; unit/build stages did not run after those lint failures.
-The new E2E caller also initially uses a forbidden void type and then omits
-the required undefined resolver argument; both lint/type failures remain, with
-no browser stage reached. Corrected scoped lint and seven unit cases pass;
-fresh forced types, dead-code, all 1,217 referenced translation keys and the
-duplicate-code gate pass. Fresh production build passes every unchanged bundle
-limit, including the 138.0 kB app shell against 140.0 kB, and built publication
-passes. SAST runs 510 rules on 2,184 files with zero findings and 15 oversized
-skips. Initial scanner signal-handler warnings remain; its terminal exit is zero.
-The first fresh-source actual geometry probe is negative: desktop reaches its
-equality assertions, but phone changes from 876px pending to 772px loaded. This
-104px mismatch comes from differently sized status strings making the same
-flex-wrapped header select different row arrangements. Original capture/logs
-remain; the probe exits one, and no complete two-device or phone axe result is
-claimed. Its browser/account/gate close in finally. Full quality is stopped at
-source publication using the verified owned process group; static stages pass
-but no covered tests or final quality result are inferred (exit 143).
-
-One coherent correction uses the same responsive grid in pending and real row
-headers: one column on narrow screens, label plus action columns from small
-screens upward. Truncated status text cannot select a different wrap structure.
-No guessed height, minimum-height workaround or altered assertion is used.
-Corrected source build/unit checks and actual geometry must run again, then
-four-device E2E, unchanged normal five-trace Account audits and complete quality
-remain required before publication or any release claim.
-
-The responsive-grid unit/build checks pass. Its first private diagnostic probe
-preserves another exit-one caller failure: the card is 636px before and after,
-but a newly added element screenshot scrolls the viewport by 198px between
-position measurements (both cloud and tour y change by exactly 198px). This
-does not establish a new product layout shift. Remove that premature scrolling
-capture and retain it only after assertions; use the ordinary full-page capture
-for pending state. Production source and equality assertions remain unchanged.
-Four-device canonical E2E has not yet run, and full quality is still required.
-
-Whole-case reassessment separates the other asynchronous sign-in-methods card
-from cloud expansion. In a second grid probe, cloud height is unchanged on
-both devices, while the phone's cloud and tour positions both move 20px before
-the credential row settles. The private probe now waits for that real credential
-label before holding/releasing cloud status. This preserves the exact assertions
-and isolates their intended producer; it does not claim the other initial-load
-shift is fixed. The settled probe passes: desktop cloud is 636px and tour y=1122
-before/after; phone cloud is 876px and tour y=1567 before/after. Both have zero
-axe violations and page errors. Two sanitized client-disconnect diagnostics at
-closure remain; no fix or broader performance certificate is inferred.
-
-The first canonical E2E invocation discovers no tests because native Node JSON
-imports require an explicit attribute. Adding that attribute changes only the
-new E2E caller; separate listing now discovers all four device cases. Corrected
-caller lint/types and execution are in progress. Current full quality passed
-static/publication/audit and remains in covered tests; an unchanged Editor-page
-case has failed, with the final stack/results still pending. No passing full
-quality or release readiness is claimed. Normal Account audits remain next.
-
-Current full quality now terminates one: 2,957/2,965 covered cases pass across
-264 files (four files fail). Coverage floors still pass at 92.46% statements,
-85.37% branches, 92.31% functions and 93.42% lines. Actual failures include
-unchanged real-auth five-second deadlines and the Editor's missing watermark
-position group; their causal relation to concurrent workloads is unproven.
-No later workerd/scripts/build stages execute in this command. The separate
-corrected four-device E2E run terminates one: desktop and iPhone pass geometry,
-privacy and axe; Android fails the existing onboarding heading wait and iPad
-exceeds the original sixty-second test deadline with cloud response disposal
-during teardown. Its truncated/missing trace limits exact stage attribution.
-No assertions, retries or deadlines are changed. Reassess the complete Account
-test setup and actual full failures before another attempt; isolate the Account
-case using existing real account preparation rather than unnecessary image
-onboarding. The production Cloud correction remains unmerged and uncertified.
-M19 and all other scope remain open.
-
-### Account verification whole-case correction — 2026-10-04
-
-The new layout case unnecessarily repeated image onboarding before reaching
-Account. Android failed in that unrelated prerequisite; iPad exhausted its
-original deadline after reaching pending Account. The complete-case correction
-reuses existing `createAuditAccount`: real Better Auth signup, mailbox
-verification, password authentication and private-workspace preparation against
-the guarded loopback gate. Genuine session cookies move only in memory into
-the test's own browser context; the API context is disposed. A precise Node
-declaration, included explicitly like the existing proxy declaration, lets the
-JavaScript fixture serve typed E2E without a wrapper, cast or dependency.
-Existing onboarding journeys retain their UI coverage.
-
-The Account case waits for its real credential label before cloud measurement.
-Pending identity/action negatives, exact geometry, unchanged real response, two
-workers, local zero retries and original sixty/ten-second deadlines remain.
-Visual review found the inherited spinner only a tiny border in reserved space;
-an existing size utility gives it a visible 24px diameter. No private status is
-shown before response. Initial fixture lint reports await-member access and the
-declaration missing from the Node project; both are corrected without suppressions.
-Fresh static/discovery and four-device execution are next. Full local failures
-remain retained and unproven; M19 and release readiness remain open.
-
-### Executed project-completion proof and draft status — 2026-10-04
-
-Intentional actual-source negative87719 exits one at the SAME final bounded Play
-predicate after only terminal onPlaying(false) is withheld; the prior native-ended
-and error assertions pass. Four unrelated cases are filtered. ProjectPreview
-restores byte-exact SHA6e49651d7d67f2244f204d67cc341d52d261f944e6be4b59e9683beddaa0118c
-in finally. With that callback restored, the original complete five-case browser
-file87536 exits zero in4.78s. All original native/pixel/error/ended assertions and
-deadlines remain; only the final control observer uses existing bounded waitFor.
-This tests actual project-clock/React publication, not a simulated playback model
-or a codec/production timing fix. Full quality84989 remains failed3084/3085 and
-its coverage record remains; no SAST or later-stage pass is invented.
-
-The actual returned positive rootPID13249/group closes independently. Short
-Chrome descendant/profile identities were missed, so no complete lifecycle
-history or unidentified profile-absence claim is made. Browser lane returns to
-Root's Account/notification queue. The fully reviewed source above actualmain8df
-now prepares a normal-hook DRAFT PR: hosted Linux may verify independently while
-complete local quality/SAST and original screenshot/release gates remain pending.
-Thirteen original PR15 CI failures persist across restacks, with the declared AAC
-frame-span cause/correction, meaningful native/waveform/frame regressions and all
-later artifact/UI observer failures recorded. No ready/merge/deploy or M19
-completion claim is made. Next is draft publication and remaining final gates.
-
-### Actual project-clock completion observer — 2026-10-04
-
-Quality 84989 exits one: 277 of278 covered files and3,084 of3,085 cases pass.
-Coverage passes92.76 statements/85.84 branches/92.51 functions/93.71 lines. The
-sole failure is VideoViewer's real native retry test: native currentTime advances,
-both error negatives and cleared alert pass, then native video.ended becomes true
-while the accessible control is still Pause. Its final synchronous Play lookup
-fails. No following codec/workerd/script/build/SAST stage executes.
-
-Whole playback contract review proves that ProjectPreview publishes onPlaying
-false when its requestAnimationFrame project clock reaches projectDuration;
-HTMLMediaElement.ended is not that authority. VideoViewer renders Play after
-that callback commits React state. The caller now awaits the SAME final Play
-predicate with existing bounded waitFor, preserving native-ended3000ms and all
-original playback/error/pixel assertions. No production timer, threshold, decoder
-or callback changes. A test-only real-source counterfactual omits only terminal
-onPlaying(false) publication and must fail this predicate; exact production
-source is restored before the unchanged complete five-case file. Root releases
-that focused browser lane. Draft publication follows coherent proof through
-normal hooks, with local complete quality/SAST still pending. No ready/merge/
-deployment claim or thirteen-failure reset is made; M19 stays open.
-
-### Matching publication artifact-layout proof — 2026-10-04
-
-Source publication 48834 exits zero under the unchanged scanner: 15,922 candidate/
-object checks, 13,582 scanner copies, 571,148,687 raw bytes and 267,140,669 unique
-candidate bytes, 331 archive entries. The same 512MiB aggregate cap now passes
-with all 372 exact raw certification artifacts retained privately. Five revoked
-historical occurrences are masked and one exact historical finding is accepted;
-zero configured private values are available, so no live-secret comparison is
-claimed. Scanner processes close. This real positive follows actual budget failure
-54616 and proves the coherent artifact-layout correction without ignoring or
-deleting source/customer data, raising a bound or changing scanner behavior.
-Executable/UI/native bytes are unchanged. Next is frozen complete quality, SAST
-only on zero, then remaining original screenshot/API/device release gates. M19
-and thirteen original CI failures remain open; four-device current navigation
-is4/4 with real inspected PNGs, while earlier failed receipts remain failed.
-
-### Private certification artifact layout and retained failure — 2026-10-04
-
-Quality 54616 exits one at source publication after format, ESLint, CSS, workflow,
-types, knip, i18n, cycles and duplication pass. Tests, build and SAST never run.
-The existing source scanner includes untracked Git candidates and keeps its
-512MiB unique-candidate cap. Actual working candidates total 1,086,787,902 bytes;
-two owned untracked CLI output directories contribute 930,042,107 bytes across
-372 files. They are unpublished local certification/failed-diagnostic evidence,
-not reviewed source or customer files. Existing publication policy and Git-ignore
-comments reserve local verification output for private storage; no scanner limit,
-path rule, deadline or ignore entry changes.
-
-All 372 original files move byte-for-byte into outside-repository private storage
-`/private/tmp/lumafoil-video-certification-private-2026-10-04`, with directories
-0700 and files0600. Every source/destination size and SHA-256 is verified; nothing
-is deleted. Inventory SHA-256 is
-`78d1e53cba8bb69bf387cf9188a1c2bc5fd7a742009d73221a54c59618a4399f`.
-It preserves both named milestone trees, including the old failed receipt and
-its previously retained pre-format bytes. Current UI PNGs remain separate private
-Playwright output. This compact receipt keeps provenance in source without
-publishing raw local artifacts. No customer or unidentified tracked file moves.
-All executable/config/native/test hashes stay exact; the failed gate remains
-failed. Next is one matching unchanged publication scan, then full quality only
-after that guard passes. Four-device navigation remains4/4; M19 stays open.
-
-### Final union formatting receipt — 2026-10-04
-
-Final joined quality 21276 exits one at its first format check, naming only the
-preserved desktop failed-navigation-dark.json screenshot receipt. No tests or
-SAST execute. Original JSON bytes are saved privately with their digest before
-mechanical Prettier formatting; the parsed diagnostic remains identical. No
-production/UI/assertion/deadline change is involved. Current four-device 47983
-pass and all older failures remain. Next is complete format check followed by
-the corrected full quality gate, then SAST only on zero; M19 remains open.
-
-### Current right-toolbox and rounded-arc device proof — 2026-10-04
-
-Corrected canonical navigation 47983 exits zero: four cases on desktop Chrome,
-iPhone, iPad and Android, with original two workers, sixty-second test/ten-second
-expect deadlines and zero local retries. Image, Video and Documents RIGHT-side
-bounds pass wherever their responsive grids have side columns. Actual six-pill
-rounded arrangement, positive/equal gaps, visible icon/label containment and one
-themed surface pass alongside axe, focus, routing and reduced-motion guards.
-Durations are 15.0, 20.6, 37.6 and 27.0 seconds. Current source hashes do not change
-during the run. Four fresh expanded PNGs and desktop Image/Documents captures
-are visually inspected: labels are readable, destinations remain separate, the
-Inspector/toolbox is RIGHT, and the collapsed half-circle stays outside canvas.
-These selected images show an actual sample Image and empty Video/Documents;
-they do not independently certify populated exports, dark/RTL or the full matrix.
-
-All fourteen sampled process identities/groups and one sampled profile close;
-port5273 is free. Only the verified current gate residue is removed, preserving
-two prior baseline directories. Complete later transient child history is not
-claimed. Failures 36882, 62804 and 84084 remain unchanged, and historical stacked
-captures do not certify the current design. Creation main8df is already joined.
-Next is one final complete quality/security gate on this exact source, then
-original four-profile screenshots and combined API/UI release proof. M19 and
-thirteen original PR15 CI failures stay open; no production launch is claimed.
-
-### Existing Documents selector correction — 2026-10-04
-
-Navigation 84084 is terminal one with four failed cases. Each reaches Documents
-after the current RIGHT Image/Video bounds and settled rounded-pill/label checks
-pass. The newly added caller used `.media-editor-layout`, which actual restored
-MediaEditorLayout never renders: its utility grid directly contains reader and
-MediaTools. The actual Documents heading is present in all four failure records.
-The complete caller/markup review retains all geometry/arc/axe guards, awaits
-real Documents heading/toolbox, and reads the existing toolbox parent grid and
-first child. No production layout, timeout or retry changes. Existing screenshots
-show current arc/right layout only; the four journeys remain failed. Six sampled
-PIDs close, port5273 is free, latest verified owned gate residue is removed, and
-two prior baseline directories remain. Later Chrome/profile sampling is incomplete.
-Next is one corrected four-device journey, then complete final gates; M19 stays
-open with every failed receipt and original thirteen PR15 CI failures retained.
-
-### Preparation and scoped result — 2026-10-04
-
-Scoped formatting, ESLint and CSS finish zero. Creation join reaches main8df
-metadata before its final all-file hash verification rejects a concurrently edited
-receipt; that sequencing mistake is retained, with the first preserved-source
-check already passed. Independent readback confirms all 24 creation leaves exact,
-three additive docs and only the bootstrap test argument. No product source was
-edited during a runtime gate. Current four-device navigation proof is next; M19
-and final complete gates remain open.
-
-### Right toolboxes and final rounded navigation — 2026-10-04
-
-The owner's final explicit layout requires toolboxes on the RIGHT of the Image,
-Documents and Video canvas/viewer. The preceding left-side interpretation is
-reverted. The menu uses a rounded arc of six separate themed icon-and-visible-
-label pills with a uniform 1rem gap; a stacked arrangement is rejected. The
-collapsed 24px half-circle remains outside the canvas, including phone Video.
-The responsive phone flow and existing edit/export/ownership behavior remain.
-
-Rounded-menu run 36882 passed three devices but failed on iPad because the
-caller checked responsive visibility before the actual control was ready.
-Run 62804 failed all four at `columns.split`: a string arrow passed to
-`Locator.evaluate` returned undefined. These are caller failures, not application
-geometry evidence. The corrected existing journey waits for a real responsive
-control, evaluates computed grids with browser IIFEs, and asserts RIGHT-side
-bounds where columns exist. Existing deadlines, assertions for real labels,
-arc/gaps, motion, focus, routing and axe remain. Prior stacked run 60425's four
-passes certify its historical design only; none certifies this final arc.
-
-The exact 28-path creation delta from merged main 8df277a is joined before final
-combined gates: 24 leaves are exact copies, three documentation histories merge
-additively, and package.json gains only the existing creation-migration test
-argument while retaining native scripts and unchanged dependencies. Metadata
-alignment preserves every other working-tree byte. The initial documentation
-preflight detected a changed Last-updated line before any write; no runtime
-contract changed. Next are scoped static checks, fresh four-device actual PNGs,
-then full quality/security and the remaining original screenshot/release gates.
-M19 remains open; thirteen original PR15 CI failures and all later failed receipts
-stay recorded. No current UI pass is inferred from older captures.
-
-### Unified gooey navigation pills — 2026-10-04
-
-Latest layout clarification: restore the rounded arc, with separate labelled
-pills and a uniform gap. The stacked interpretation is rejected. Horizontal
-positions again follow the original arc and mirror in RTL, while the shared
-vertical gap prevents neighbouring pills from merging. No joining filter layer
-returns. The navigation regression now requires the rounded arrangement as well
-as equal positive gaps; new actual captures/gates follow. The earlier stacked
-captures are superseded and do not certify this current design.
-
-The owner's latest clarification requires six separate pills with one uniform
-gap. The decorative SVG/filter layer that joined neighbouring destinations is
-removed, together with its unused constants and CSS. One flex-column layout
-owns the 1rem gap, including the short-window scroll layout. Existing soft
-staggered motion, RTL direction, labels, theme and collapsed half-circle remain.
-The real navigation assertion now waits for motion to settle and requires every
-gap to be positive and equal. This supersedes the earlier connected-pill look;
-its captures remain historical. New exact-source device/visual/full gates follow.
-
-Historical stacked separation proof: scoped formatting/ESLint/CSS and all three navigation
-component cases pass. Canonical navigation `60425` exits zero with four device
-cases, unchanged waits and local zero retries. Actual browser assertions wait
-for animation completion, require six visible pills and strictly positive equal
-gaps, plus shared icon/text containment, theme, axe, routing and focus behavior.
-Root views desktop Chrome, iPhone, iPad and Android captures: each destination is
-separate and the 1rem gap is uniform. This replaces the connected-pill captures;
-full final-source quality/security and full release certification remain open.
-
-The owner explicitly requires every menu destination to show its icon and label
-inside one themed pill, rather than a round icon and separate white text chip.
-The existing radial links and filtered backgrounds now share one pill width and
-rose surface. Labels inherit the link's text color, with no separate background,
-border or shadow. Whole-pill hover/current styling preserves the existing theme;
-the collapsed half-circle, routing, focus, motion preferences and outside-canvas
-placement remain the existing controls. The existing four-device navigation
-journey adds actual rendered containment, shared-color/transparent-label and
-nontransparent-pill assertions plus a current viewport capture. Old icon/chip
-source and diagnostic artifacts are preserved. Scoped checks and actual new
-visual verification remain required before claiming this change polished.
-
-The corrected scoped CSS/ESLint/format checks exit zero, retaining the first
-duplicate-selector/declaration-spacing failure. Canonical navigation E2E `17061`
-then exits zero: four cases across desktop Chrome, iPhone, iPad and Android,
-with unchanged waits, local zero retries, real authentication, axe and routing/
-focus/motion checks. Its added rendered assertions require visible text and icons
-inside a nontransparent pill, transparent label background and matching text
-color. Root actually views all four new viewport captures: every destination
-uses one rose pill with white text, without separate label chips. Old screenshots
-remain historical; fresh complete quality/security and full release audits on
-this later source remain pending. M19 is not certified by this selected UI proof.
-
-### Old-design desktop diagnostic and explicit pill requirement — 2026-10-04
-
-The fresh joined-main build `26534` is observed terminal zero and is not restarted
-after interruption. Worker is
-`4fa1aa226072ebd931a20212ea14df80e6af7822d535fbcb2b8f0d67c039b661`;
-client manifest remains `55e7ddcecea360bec81acf76264ad6717d05ea05dd9eefe655a8e64dc83ff2a8`.
-The one original desktop diagnostic `20049` uses that artifact and exits 1 after
-50 captures. It does not reproduce the prior pending-worker settlement failure.
-Instead the existing gallery recent-photo visibility assertion fails in Arabic/
-light after a rendered first-party bootstrap dynamic-import failure. The HTTP
-status and true producer remain unknown: this outer locator assertion occurs
-outside the guard's evidence writer, so no finite failure JSON is emitted.
-No asset-500, timing/resource, tracker-defect or product-fix claim is made.
-
-Original failure 25082, desktop113 and independently complete phone208 remain.
-The owned diagnostic/gate end; gate termination is 143, known roots/groups and
-port 5273 are absent, and one verified exact generated residue is hashed/checked/
-removed. Complete transient browser/profile history is limited. No replay occurs.
-
-The owner explicitly clarifies the design: every expanded destination must show
-its icon and visible text inside one themed pill, rather than a circle plus a
-separate white label chip. Root owns only gooey markup/CSS and existing related
-tests for that coherent correction. The current diagnostic remains an old-design
-artifact; source/asset hashes are separately preserved before those edits. The
-existing visible labels are not sufficient to certify the new pill design.
-Phone visual proof stays held until Root's fresh pill build; labels, clipping,
-expanded motion, dark/RTL and outside-canvas half-circle boundaries must be
-verified with actual persisted images. No accessibility-only labels substitute.
-M19, exact new-source gates and thirteen PR #15 failures remain tracked.
-
-### Approved finite screenshot diagnostic source — 2026-10-04
-
-Root reviews and authorizes the existing-helper-only metadata correction. It now
-sets current/next fixed surface IDs and phase before settlement, retains capture
-ID, and records bounded pending-request category, owning-frame state and numeric
-response status in the same pending map/listeners. Written failure evidence omits
-URL/query/body/header and browser-message data, retaining finite error classes.
-The original thirty-second/500-millisecond predicate and profile order are exact.
-No cache, fallback, new observer framework or product timing change is introduced.
-
-Scoped formatting/ESLint and forced full main-1a52 types pass. Two mechanical
-lint failures remain recorded: iterator conversion placement and a nested real
-URL expression; the first correction missed the latter before the final local
-variable extraction. No rule is suppressed. This source prepares evidence only;
-no new browser/full-gate/build or producer-fix proof has run. VideoTool/AppShell
-and all native bytes remain frozen while the independent notification hook
-contract is reviewed.
-
-Next one original desktop-profile diagnostic waits for creation-quality's owned
-runtime closure and an explicitly fresh joined build. The old main-4e artifact,
-failed 25082 matrix, independently passing phone profile and original thirteen
-PR #15 failures remain preserved. M19 and exact joined-main certification stay
-open; no automatic replay or threshold change occurs.
-
-### Seat-main source alignment and request-tracker review — 2026-10-04
-
-PR #25's actual protected main `1a52fb2` has the reviewed tree
-`e4f27e04542e3327e03f0ce2a18ce6c096ededee`. All 25 published seat afterimages match
-the manifest. Twenty-two own preimages match exactly; PLAN/CHANGELOG/public-billing
-merge additively. No runtime/video/native/screenshot-helper contract overlaps.
-Only those exact main leaves are copied, and the local baseline is adjusted with
-all current files preserved. Original 0020/older metadata and the reviewed 0021
-extension remain. Existing native/UI/certificate bytes and the failed screenshot
-receipt remain untouched; no whole-tree overwrite, dependency or provider change.
-
-This new backend union has no new combined executable gate yet. Prior full
-quality/SAST/UI results keep their main-4e scope. Creation-quality currently owns
-the runtime lane, so source-only work continues without any browser/full-gate run.
-
-Installed Playwright source associates dedicated worker network sessions with
-the owning frame, uses the same Request object through loading-finished/failed,
-and dispatches context events with page association. The existing pending-map
-object identity is appropriate; the current failure does not prove an ownership
-or asset-transport defect. Existing screenshot state records navigation only
-after settlement and misses direct-link transitions, so its retained navigation
-cannot identify the true next surface. The last capture/source inference still
-places the failure before gallery hard navigation with one worker-script request.
-
-Next Root reviews one minimal existing-helper diagnostic proposal: retain fixed
-current/next surface and phase before settlement, plus bounded request category,
-response status and owning-frame state inside existing listeners. The original
-pending predicate, thirty-second guard, quiet window and profile order remain.
-No new observer framework, cache, fallback, timer change or unapproved replay is
-introduced. The whole-change reassessment and thirteen PR #15 failures persist;
-M19 and exact new-main publication certification remain open.
-
-### Original four-profile screenshot failure retained — 2026-10-04
-
-Fresh-union screenshot command `25082` exits 1 under the unchanged original
-profiles, two-profile batching, waits, axe/reflow and inventory assertions. Phone
-completes 208 captures. Desktop produces 113 before the request-settle guard
-fails; the existing runner rejects that batch, so tablet/Android never start and
-the full inventory is not certified. The earlier verification-only workspace
-setup boundary is passed using the real password fixture; this later failure
-is separate. Current empty-video images prove shell layout only, with actual
-edit/export/native and loaded-media evidence retained in its independent scope.
-
-Finite existing evidence shows desktop dark, last completed capture
-`editor-adjust-applied/en/dark`, one pending same-origin GET worker-script request,
-two earlier aborted API requests and zero browser errors. The only next source
-call is the gallery hard navigation, so failure is inferred at the preceding
-settle guard; the current receipt did not directly retain surface/next-destination
-identity, and its navigation field describes the previous successful navigation.
-No worker HTTP status, decoder, resource/concurrency or product cause is inferred.
-
-The screenshot process closes. The owned built gate receives SIGTERM and ends
-143; its handler uses awaited close but no explicit shutdown-completion marker
-exists. Independent known-resource readback finds sampled thirteen identities/
-groups, one profile and port 5273 closed. One exact verified generated gate residue
-is hashed, checked for open files and removed; storage is zero. Complete transient
-process history remains limited. Source remains the exact tested 122-path union.
-
-M19 and thirteen historical PR #15 CI failures remain open. Full quality and
-SAST stay green in their exact scope, while this screenshot gate remains failed.
-Next Root reviews the whole existing caller/request contract and, only if needed,
-one minimal fixed surface/phase/category diagnostic before any new attempt.
-No delay, threshold, cache, observer framework or automatic retry is introduced.
-
-### Complete final quality on protected-main video union — 2026-10-04
-
-After the seat-E2E queue closes, canonical `11182` exits zero on the frozen
-122-path main-`4e7dce7` union. It passes 3,071 covered cases across 276 files,
-coverage 92.75/85.84/92.51/93.69, native 18, actual workerd 78, bootstrap 35,
-gate 16, performance 49, publication 25, vendor 34, CI 4+42 and every original
-asset/build/source/built-publication/audit/bundle gate. All original floors,
-deadlines and assertions remain. The earlier 61622 failure and static-only 143
-interruption remain preserved; the intermittent CDP producer remains unresolved.
-Independent pinned SAST already passes 510 rules/2,223 targets/zero findings
-with fifteen configured large-file skips on identical code.
-
-All fifteen sampled identities/groups, one captured profile and the actual
-returned certificate Chrome/profile are absent afterward; port 5273 is free and
-owned gate/TLS storage is empty. Full historical process capture remains limited.
-Source hashes stay exact. Fresh built Worker is
-`7f2b16820da0a3ec50bfc7392fc897b7e3a5c6abdd75533159769f39efd6c803`;
-client manifest is
-`55e7ddcecea360bec81acf76264ad6717d05ea05dd9eefe655a8e64dc83ff2a8`.
-
-M19 and original thirteen PR #15 failures remain tracked. Next the existing
-canonical built gate serves this artifact for the original four-profile screenshot
-command, followed by actual inspection and remaining exact-source publication
-checks. No complete screenshot/UI/Linux/hosted or public-launch certificate is
-claimed by these local quality/security results.
-
-### Independent final-source security result — 2026-10-04
-
-The separately released pinned SAST command `57364` exits zero: Semgrep 1.174.0
-runs 510 rules on 2,223 configured tracked-source targets with zero findings;
-fifteen files exceed the standard one-megabyte limit and are skipped. This is
-not exhaustive coverage of every file. The short scan completes before its
-process identity snapshot, so no historical PID inventory is claimed. No new
-product code or source instrumentation changes during the scan.
-
-The failed full quality result remains failed. The independently green 49-case
-performance observation and SAST do not replace a fresh terminal-zero complete
-quality command. Next that canonical command starts only after billing's
-covered/native lane closes, then the original four-profile screenshot and final
-publication checks. M19 and original thirteen PR #15 failures remain open.
-
-### Certificate observation and canonical performance proof — 2026-10-04
-
-The original final-quality failure remains terminal 1. The scoped certificate
-observation `64981` subsequently passes 1/1 in 2.79 seconds with every original
-TLS/H2/wrong-key/reload assertion. It was launched prematurely after scoped
-ESLint had failed `preserve-caught-error`; that procedural error and lint failure
-remain recorded, not relabelled green. Root corrects only the catch to rethrow
-the original error after the finite stage/name marker. Formatting/ESLint and diff
-checks then pass. Root executes the complete original performance command at
-unchanged concurrency two: `2549` exits zero, 49/49 in 28.414 seconds. The prior
-WebSocket-open failure is intermittent and unresolved; no product or TLS fix is
-claimed. Known scoped browser/root identities and TLS directories close.
-
-M19 and thirteen original PR #15 CI failures remain. Source now includes only
-the minimal existing certificate-test diagnostics in addition to the reviewed
-union. Next pinned SAST runs independently; final full quality must pass after
-coordinating billing's existing covered/native lane, then the original four
-screenshot profiles and remaining exact-source publication checks. No extra
-instrumentation, changed deadline, sandbox relaxation or rule suppression occurs.
-
-### Final quality failure retained — 2026-10-04
-
-Final canonical quality `61622` exits 1. Covered tests pass 3,071/3,071 with
-92.75% statements, 85.84% branches, 92.51% functions and 93.69% lines. Native
-codecs pass 18/18, actual workerd passes 78, bootstrap passes 35 and gate passes 16. Performance controls pass 48/49; the unchanged certificate browser test
-fails its original 30-second CDP connection before TLS/H2/wrong-key assertions.
-Installed source and the failure log establish a WebSocket-open timeout after
-HTTP debugger discovery, not a certificate or product failure. Cause remains
-unknown. Later publication/assets/vendor/CI/build stages and SAST are not run.
-Frozen source is unchanged through failure; sampled identities/groups and current
-native/browser markers close, port 5273 is free, TLS and gate storage are empty.
-Transient browser/profile history is incomplete and is not claimed otherwise.
-
-M19 remains open. Root authorizes one minimal existing certificate-file stage/
-finite-error-name observation with unchanged launcher flags, deadline and TLS
-assertions, then reviews its actual result before any whole-performance or full
-quality retry. No source feature, timeout, sandbox or rule changes are allowed;
-original thirteen PR #15 failures and prior local receipts remain preserved.
-
-### Final main-based video/source union — 2026-10-04
-
-PR #24 merges normally as `4e7dce7` after all seven exact-head checks and the fresh
-thirteen-endpoint policy check. Its complete tree is identical to reviewed capacity
-commit `23742a56`. The unpublished video branch now uses that actual main baseline;
-all 149 inventoried changed-file bytes survive the metadata-only alignment, with
-current phone/Admin/native corrections and exact capacity leaves retained.
-
-The last bounded screenshot-fixture correction carries only the reviewed setup
-delta into the video-owned helper: bind its existing password and perform real
-same-account sign-in after verification, before guidance/reload. No application
-credential guard, deadline, validator or account authority is relaxed. Peer scoped
-style/types and the existing 48 real recent-auth cases pass; the four original
-screenshot failures retain their uncaptured HTTP-cause boundary. The independent fresh SDK counterfactual now passes: verification-only workspace
-creation is 403 with the known code and unchanged list; real same-account
-password sign-in is 200, then creation is 200 and the list grows by one. Its first
-400 invalid-slug control failure remains preserved. Full four-device screenshot
-proof stays pending, and the original job statuses are not retroactively inferred. The exact new receipt is retained with the Admin five-trace receipt.
-
-Final union full formatting and fresh forced full types pass; the isolated MJS
-fixture delta also passes scoped formatting/ESLint. Generated local hook files are
-present. No new combined full-quality/SAST, full screenshot/performance matrix,
-new Linux native or hosted video certificate has run yet. Earlier thirteen PR #15
-failures and exact-source independent/failed proofs remain preserved. Next Root
-reviews the single final union manifest and releases one final quality/SAST on
-this source, followed by the remaining exact-source audit/publication gates.
-M19 and public payment/launch work remain open; feature expansion stays frozen.
-
-### Executed phone correction and source-only capacity union — 2026-10-04
-
-The one intentional old-CSS iPhone journey fails the direct initial Play hit
-assertion with valid real media (`hitSelf=false`, fixed dock top 608). Exact
-reviewed CSS is then restored; all five corrective source hashes match before
-the current canonical video/navigation run. That unchanged four-device scope
-passes 16/16 in 3.5 minutes, retaining actual codec refusal/edit/export/axe
-assertions. Current iPhone Play spans y=409..445 with a flow footer at 2226.3125;
-the 24-pixel half-circle stays before the 32-pixel viewer edge, and Play/video
-centre hits are self. The full viewer precedes the footer. Android guards pass.
-
-Current actual viewport caller `97383` completes with sixteen persisted captures,
-settled radial labels, dark/Arabic RTL and zero page-error events under the finite
-name/category/operation observer. Root views four current images. Earlier menu
-crowding is a transitional capture, so geometry is unchanged. The historical
-unclassified iPhone event is not reproduced and remains unexplained; no producer
-fix is claimed. English restoration reaches real HTTP 200. Owned known runtime
-closes, port 5273 is free and gate storage is empty. Only twelve canonical runner
-identities and one viewport root were sampled; complete ephemeral browser/profile
-history is not claimed. The old negative and both failed callers remain preserved.
-
-The exact reviewed Admin fixture independently passes its original five-trace
-strict final Document/H2/content/privacy/budget audit, scores 100/100/100, CLS
-0.00204195 and TBT 0. Its final receipt is copied exactly; this proves that fixture
-slice, not this full unpublished union or the complete M19 matrix.
-
-Capacity commit `23742a56` is integrated source-only above current base `3e7991a`.
-All 33 committed after-hashes match the published manifest; 28 own preimages are
-exact and copied without runtime edits. PLAN/CHANGELOG/SECURITY/public-billing
-histories merge additively. Package changes only add the existing capacity
-migration case to the bootstrap test command; native installer/codecs/vendor
-scripts and the lockfile remain unchanged. Migration 0020, the 0019 chain and all
-current five correction/native bytes are preserved. No payment, provider,
-public-launch, new UI feature or dependency work is introduced.
-
-Planning assessment: M19 and original thirteen PR #15 CI failures remain open.
-UI/native evidence above retains its exact pre-capacity backend scope. Next
-scoped full formatting/types and Root's single union review precede one final
-combined quality/SAST command. Actual PR #24 squash alignment later must retain
-these exact combined bytes; no blind main reset or hosted/release claim is made.
-
-### Minimal video phone layout and canonical Admin corrective batch — 2026-10-04
-
-The actual viewport receipt proves initial iPhone Play occlusion; moving Play alone
-would move the picture farther behind the fixed dock. The same bounded source
-batch instead makes the existing phone tab bar participate in document flow only
-while the video workbench is present, exposes the existing half-circle navigation,
-and reserves the existing desktop 2rem leading gutter. The header menu remains;
-other mobile routes retain their current fixed tab bar. Playback controls precede
-the tall phone preview, with no viewport observer, resize state, guessed global
-padding or new navigation framework.
-
-The existing real-supported video E2E now resets initial scroll, records actual
-Play/dock/viewer/half-circle coordinates, asserts Play and video centre hits,
-verifies the full viewer ends before the flow tab bar, and checks that the collapsed
-half-circle stays outside the viewer. The older layout must produce a negative
-initial Play hit. All codec, capability-refusal, edit/export, waveform and axe
-assertions/deadlines remain. Existing navigation screenshots now use bounded real
-Animation play-state polling and a persisted path; geometry is not changed based
-on the earlier transitional expanded image.
-
-The exact reviewed `f2ab71b1422ce3f129953fe46dc3ab7cf1b30b6f59933989353ab283e6d178e2`
-Admin fixture and its verification receipt are carried from the independent main
-candidate. This uses the shared canonical default URL without relaxing the final
-Document/H2 validator or changing production auth/UI. Private caller error
-observation retains an allowlisted true exception name/category plus fixed
-operation; the previous unclassified iPhone error remains preserved, not resolved.
-
-Scoped format, ESLint and CSS checks pass. The first ESLint run failed with 33
-errors because Node-only E2E types cannot type direct browser-DOM callbacks;
-correction uses the existing typed browser-expression interface, without casts,
-suppressions or simulated responses. No new browser/full-quality gate has run on
-this corrective source. All other tested native/auth/dependency/scanner bytes are
-unchanged; original thirteen PR #15 CI failures remain. Next Root reviews the
-five-codepath delta, then releases one actual old-layout negative and restored
-current-source proof plus final quality/security/device/visual audits. M19 stays open.
-
-### Executed viewport, radial menu, dark and RTL observation — 2026-10-04
-
-One coherent private-caller correction was reviewed and executed on the same
-actual-main production bytes. It waits for and declines the first fresh account's
-actual tour invitation before media intake, reuses the canonical six-link,
-visible-Videos and bounded CSS assertions, and restores English through the real
-LanguageMenu (account save HTTP 200, `lang=en`, `dir=ltr`) before the remaining
-contexts. No product code, style, dependency, deadline or fake response changed.
-
-Caller `47206` completed with exit 0 and persisted sixteen viewport PNGs: top,
-centred-transport and bottom on desktop/iPhone/iPad/Android, desktop and iPad
-expanded menus, and desktop dark/Arabic RTL. Real sample media is visible on all
-four contexts. The later iPad navigation record contains six links and a
-336-by-0-pixel landmark, directly demonstrating why landmark-box visibility was
-the wrong observation assertion. Prior caller failures `50372` and `17600` remain
-preserved and are not relabelled green.
-
-The actual iPhone 390-by-664 viewport proves a limited layout issue at scroll 0:
-Play occupies y=640.1875..676.1875 while the fixed dock occupies y=608..664;
-its centre hits another element. Scrolling the transport into view (scroll 320)
-places Play at y=320.1875..356.1875 and its centre hits itself. The video centre
-hits itself at both positions. Android top and centred Play/video hits are also
-self. The desktop 24-pixel rail remains outside the video canvas; dark and RTL
-states retain readable loaded media. The expanded desktop image shows crowded
-lower navigation labels, which remains visual polish to review rather than a
-certified pristine menu.
-
-One iPhone `pageerror` event was recorded only as a fixed class. Its true
-exception name, method and producer were not retained, so it remains unexplained
-and this observational exit 0 is not an error-free UI certificate. The earlier
-canonical sixteen journeys independently passed real edit/export/capability and
-axe assertions; this caller did not repeat those certification assertions.
-
-All existing helper closes were awaited. Independent post-terminal readback
-finds no owned/native/browser markers, port 5273 free and zero owned gate
-folders. The attached identity snapshot ran after the short caller had already
-completed, yielding zero captured identities/profiles; complete historical
-PID-group/profile closure is therefore not claimed. Source checks retain all
-107 protected product/test/native hashes with zero mismatches.
-
-Planning assessment: M19 remains open; no automatic rerun or UI fix was made.
-Next Root reviews the concrete mobile scroll/occlusion and crowded radial-menu
-findings, the unexplained iPhone page error, and the separately reviewed minimal
-Admin fixture before a coherent corrective source union. Full exact-source
-quality/security/device/performance/screenshots and current Linux native proof
-remain required for the unpublished video change. Original thirteen PR #15 CI
-failures and all failed local receipts remain part of the complete reassessment.
-
-### Partial viewport observation and caller reassessment — 2026-10-04
-
-The unpublished branch now uses merged main `3e7991a`; all tested production,
-video and native bytes remain unchanged. The same-code canonical video/navigation
-journeys already passed 16/16 across four devices, including four real edited
-exports and four deliberate capability refusals. Their full-page mobile images
-do not establish viewport occlusion, and body-only expanded-menu/audio-capability
-attachments were not persisted by the list reporter.
-
-Two bounded private viewport callers failed and remain preserved (`50372`, then
-`17600`). The corrected caller reached the exact `desktop-navigation-visible`
-assertion after three actual desktop viewport captures. Canvas and play-button
-centres hit their own elements at scroll positions 0, 100 and 191. The collapsed
-rail is 24 pixels wide, outside the media rectangle. The newer images also show
-an asynchronously arriving first-use tour invitation; the caller's single early
-`isVisible()` check did not establish its dismissal.
-
-The failed assertion asks the navigation container itself to be visible. Its
-children are absolutely positioned, and installed Playwright requires a positive
-container box; the already-passing canonical navigation test instead checks six
-links, the visible Videos link and the real `gooey-spread` CSS. This is a
-source-backed caller-contract mismatch, not a demonstrated product defect; menu
-box dimensions were not retained in the failed run. No UI/style/product change,
-new timeout, automatic retry or complete visual pass is claimed.
-
-Both callers await their browser/context/fixture/gate cleanup. Independent
-readback finds no owned runtime/native/browser markers and port 5273 free. One
-verified stale generated gate directory predating both callers is hashed, checked
-for open-file PIDs and removed; the current owned gate-directory count is zero.
-Attached process/profile identities were not captured before these short failed
-callers exited, so a complete historical identity inventory is not claimed.
-
-Planning assessment: M19 remains open and the original thirteen PR #15 CI
-failures remain unchanged. Next review one coherent private-caller correction:
-wait for and decline the actual first-use invitation, reuse the canonical link/CSS
-assertions, and retain bounded primitive menu dimensions. Phone viewport/hit-test,
-expanded, dark and RTL evidence still must be completed before any mobile style
-correction. The separate reviewed Admin audit fixture and full release/UI/Linux
-certification remain required; no further runtime is launched without Root review.
-
-### Protected-main alignment — 2026-10-04
-
-PR #23 merged normally as `3e7991a` after all seven required checks and the fresh
-13-endpoint policy check passed. Its full tree matches the reviewed `0370bd7`
-release source. The unpublished video branch now uses that actual main baseline
-with every tested production/video/native byte preserved. Final main verification
-receipts are retained exactly; video/native and earlier failed histories remain
-additive. Combined local quality/SAST and sixteen actual device journeys passed
-on the same production code. Viewport/scroll/hit-test, expanded/dark/RTL proof
-comes next; no style change or complete M19/UI/release certificate is claimed.
-
-### Workspace creation restack — 2026-10-04
-
-The next billing prerequisite is isolated above merged seat main `1a52fb2`,
-whose tree is identical to PR #25's reviewed `cfde1b7`. Metadata-only base
-alignment preserves all 28 candidate hashes. Twenty-one original runtime/test/SQL leaves apply cleanly, with all
-fourteen existing preimages exact; obsolete AGENTS/dependency/scanner changes
-are excluded. Authenticated creation uses live account grants and an atomic D1
-INSERT guard; immutable provenance preserves historical/private content and
-prevents role transfers from opening additional creation slots. Public paid
-creation remains the signed-billing writer's separate next requirement.
-
-Missing 0022 metadata is generated genuinely in scratch. The schema now records
-the index/kind check already enforced by authored SQL; metadata adds only two
-organization columns, their index, owner SET NULL foreign key and kind check.
-Every other table, old property and journal entry remains. Generated rebuild DDL
-reads absent new columns and omits backfill/triggers, so only metadata is copied;
-original SQL is preserved. The first absolute-output invocation's error/zero
-exit is retained and the corrected relative-output generation is verified.
-Current focused real-auth/schema tests pass 38 across five files, populated
-SQLite passes four and actual D1 passes 49 across six complete files. Forced
-full types and corrected scoped lint/format pass. Original template-indent
-lint failure and explicit unsupported-SQL formatter invocation remain failed
-setup history; no assertion, rule or deadline changes. One unchanged complete
-`npm run quality` now passes on the frozen 28 paths: 2,964 covered cases across
-264 files, 86 actual workerd cases across 21 files, every original coverage floor,
-all static/publication/audit/script/asset gates and the production build. Coverage
-is 92.59% statements, 85.50% branches, 92.40% functions and 93.52% lines; audit
-findings are zero. Pinned SAST passes 510 rules on 2,183 tracked files with zero
-findings; 15 oversized files are skipped. The known quality process group closes;
-later native child identities were not all sampled. Executable source hashes
-remain exact; only factual documentation is updated after these gates.
-Fresh canonical onboarding/private-account E2E passes 16 cases across all four
-devices with two workers, original waits, local zero retries and axe/reflow checks.
-Real personal preparation, shared creation, limited viewer access, separate private
-accounts and bounded invitation/revocation flows reach their assertions. Four
-quota PNGs are actually viewed by Root: error/actions/capacity copy are readable
-with no observed horizontal overflow. The existing iPhone full-page footer
-crosses the invitations heading; that visual limitation remains unresolved.
-Onboarding has no explicit success PNG, and no whole-UI certificate is inferred.
-All 18 captured IDs/five groups and the captured profile close, port 5273 is free,
-and only the verified fresh gate directory is removed; later child sampling limits
-remain. Next are Root's final source review, normal publication and new exact-head
-hosted gates; no provider action or public launch is included.
-M19 remains open; existing private access, public plans and all later additions
-remain required without opaque monthly units or a shared customer budget.
-
-### Atomic workspace seats preparation — 2026-10-04
-
-Prepared original PR #17's exact `b616cd0` plus `c8fccc4` seat delta in a new
-owned tree above merged capacity main `4e7dce7` (tree identical to verified
-`23742a5`). The 28-path original scope becomes 23 paths after excluding four
-obsolete publication-scanner files and their unrelated layout receipt. Runtime/
-test/migration leaves preserve retained/private rosters, conditional D1 grants/
-acceptance, compatibility insert guard, actual membership-based receipts/audit
-and meaningful fourth-member/last-seat/expiry/rollback negatives. Only three
-documentation conflicts require resolution; current main history is preserved.
-Existing role, recent-proof, protected-field, startup/gate and dependency/scanner
-controls remain. Original PR17's two failed runs stay attributed to their hashes:
-`37081765884` hit historical cutover fixtures, and `37085396339` hit the later
-braces audit; neither is replaced by capacity PR24's passing checks.
-
-Migration 0021's original generation drift is corrected with real installed
-Drizzle output reviewed by Root. Only the genuine snapshot/journal extension is
-copied: one retained-member column/check, all older table definitions and 21
-journal entries unchanged, chained to the verified 0020 snapshot. Generated
-rebuild SQL selects the absent new column from the old table and omits authored
-backfill/trigger behavior; it is not executed or copied. Original SQL remains
-exact. Fresh normal owned installation passes with zero audit findings. The
-candidate now has 25 paths. Scoped format/lint and fresh full types pass.
-Complete real-role/shared-plan/schema proof passes 37 cases, populated actual
-SQL passes four and complete D1 access/cutover/upload proof passes 37 (zero
-failures/skips). Last-seat direct/bearer races, denied receipts/audits, auth
-rollback, paid suspension, retained rosters and both old cutover fixtures reach
-their assertions. Known runtime closes; native child identity capture is limited
-in the short run. Root then releases one unchanged complete quality command:
-2,955 covered cases, 82 workerd cases and all original floors/gates/build pass;
-full audit findings are zero. Pinned SAST passes 510 rules on 2,174 tracked targets
-with zero findings and 15 oversized skips. Canonical onboarding/recent-proof
-E2E passes 12 cases across four devices with original waits, local zero retries,
-axe/reflow and four fresh prompt captures actually viewed by Root. Known IDs/
-groups and port 5273 close; only verified owned gate storage is removed.
-Normal hooks/publication and new exact-head hosted checks remain before merge;
-provider/live activation, final Starter/Free policy and M19 remain open.
-
-### Workspace-capacity alignment — 2026-10-04
-
-Reapplied only the reviewed 33-path capacity/metadata delta above protected main
-`3e7991a`, after PR #23 merged. A new owned tree and branch preserve the prior
-`8354602` preparation, patch and physical modules. Only PLAN/CHANGELOG preimages
-differ; additive resolution retains all new-main startup/gate/privacy history.
-Runtime/test/migration leaves and the generated 0020 correction remain exact to
-their review. New-main source outside that delta, current 0019 metadata,
-dependencies and lock remain preserved. Focused real-auth capacity/shared-plan/
-upload lifecycle passes all 33 cases, populated actual migration passes three,
-and complete real D1 upload bindings pass 26, with zero failures/skips under
-the existing configurations and deadlines. One unchanged complete quality run
-then passes 2,950 covered cases across 262 files, 78 actual workerd cases across
-20 files and every original coverage floor (85.47% branches). All static,
-publication, full audit, later script/asset and build gates pass; audit findings
-are zero. Pinned SAST passes 510 rules on 2,171 tracked targets with zero findings;
-15 oversized files are skipped. Known owned runtime is closed; native child
-identities were not captured during the short focused run. Root's final source/
-receipt review and new exact-head hosted checks remain before publication/merge.
-Fresh canonical gallery/sharing/onboarding E2E also passes all 16 cases across
-four devices with the existing waits, local zero retries, axe and reflow checks.
-Actual R2 save/download/delete, signed visitor refusal/revocation and limited
-viewer membership reach their assertions. Captured processes/groups and port
-5273 close; one verified owned gate directory is removed after teardown.
-Later browser/profile identities were not all sampled, so that capture limit is
-retained. Final Starter/Free launch policy remains required; no payer effect or
-public launch is enabled. M19 stays open.
-
-### Verified bounded startup/transport/privacy slice — 2026-10-04
-
-The combined source now passes complete quality (2,927 covered cases, 69 actual
-workerd cases, all original floors/static/publication/audit/script/build gates)
-and pinned SAST (510 rules/2,158 targets/zero findings/fifteen large-file skips).
-Actual Owner Admin content/axe passes with one bootstrap request; its default
-query still lacks a matching navigation Document, a separate open fixture issue.
-Canonical selected E2E passes 24 cases on four devices. Root views nine actual
-captures; existing iPhone invitation heading/dock overlap remains unresolved.
-One normal desktop Login audit passes all five H2/content/budget traces and
-JSON/summary-only privacy controls: scores 100/100/100, FCP 361.264 ms, LCP
-617.264 ms, CLS 0, TBT 36, twenty bounded generated coordinates per trace.
-This is selected proof, not the full UI/release matrix or producer attribution.
-
-Owned processes/gates close; verified generated E2E storage residue is removed
-with its cleanup assertion/sequence failure retained. No raw report is persisted;
-sanitized reports remain privately preserved. Code hashes stay exact after proof.
-Next publish this bounded correction normally, then resolve the separately
-observed Admin canonical fixture and remaining iPhone/full performance budgets.
-Public paid launch, original/additional feature work and M19 remain open; no
-production deployment or complete milestone certification is claimed.
-
-### Reviewed video, release-gate and owned-startup source union — 2026-10-04
-
-Combined the independently reviewed release seventeen-path slice with the
-verified video/native candidate above exact protected base `8354602`. Eleven
-code paths and three receipts use verified preimages; .gitignore changes only
-its legacy-report comment. PLAN and CHANGELOG preserve both histories additively.
-Video/native/scanner/account bytes remain, except the expressly reviewed gate
-and startup corrections. No new feature, dependency, threshold or authority
-is introduced. No runtime or certification applies to this new source union yet.
-
-The earlier video source independently passed complete quality/SAST and Mac
-Chromium ten/WebKit eighteen. The release/startup source independently passed
-complete quality with 2,927 covered/69 workerd cases and SAST with 510 rules,
-2,158 targets and zero findings. Its actual Admin content/bootstrap/heading/axe
-observation passed with one admission, while a canonical document/query mismatch
-remains distinct and open. Independent canonical 24 journeys now pass on all
-four devices; Root viewed eight fresh prompt/private captures and Admin. The
-iPhone fixed dock still overlaps Your Invitations; Android's full-page dock
-fits. This remains visual polish to check in the combined video/shell source,
-without a style change or pristine-UI claim. These receipts certify prior sources,
-not this new union or M19. Original thirteen video CI failures remain.
-
-Next Root reviews exact union hashes and current interfaces, then aligns the
-byte-identical squash base and releases fresh combined gates. Actual native
-Linux/device/edit-export/UI/Lighthouse/release proof and protected publication
-remain required. No runtime, push or source expansion is authorized during this
-preparation. The imported entries below preserve preparation history; current
-executed results are stated above and retained in the verification receipts.
-
-### Combined owned startup and release-gate source — 2026-10-04
-
-Combined prerequisite checks now pass scoped format/lint, fresh full types,
-zero-duplication scanning and all 53 real client cases. The two failed duplicate
-scans remain recorded: four platform setup clones, then one preparation clone.
-The single held-device-lock test fixture now shares both real timing/restore
-and repeated transport/admission rendezvous. Production code, named cases,
-assertions and existing guard/floor/deadline policies remain unchanged. One full
-combined canonical quality/SAST run is next, followed by actual repaired Admin
-and normal five-trace sanitized-output proof; no complete pass is claimed yet.
-
-The independently reviewed startup correction is now combined above protected
-main `8354602`: seventeen paths, comprising eleven existing code paths, five
-documentation paths and the unchanged .gitignore rule with its corrected comment.
-All three startup preimages match main and final code bytes match the frozen
-handoff; the eight gate/privacy code paths and auth/metadata/guard source remain
-preserved. The startup receipt is copied exactly, with no whole PLAN/CHANGELOG
-transplant. Source-only combination is not complete verification.
-
-Same-client/same-path startup shares only an unfinished admission, using the
-existing activation generation and offline fence published at its own reset/
-commit before callbacks. It does not adopt an unrelated ambient epoch. Transport,
-locks, account switches, stale failures and different-route online-only policy
-retain their authority. The loader verifies final owned validity before seeding;
-settled successes/failures are not cached. No dependency, third admission
-framework, production privilege or timing/coverage waiver is added.
-
-The isolated final three-file client proof passes 53 cases, scoped style, fresh
-full types, deadcode and locales. Existing real browser/IndexedDB proof passes
-11 cases before a reviewed cleanup-syntax-only correction; it is not rerun or
-presented as an exact final-source browser pass. Its short-run profile/PID capture
-limit remains explicit. Stock and intermediate 40/41, 44/45, 48/49 boundaries and
-authoring lint/type failures stay recorded. Actual prior Admin response ordering
-is unknown. Combined full quality/SAST, fresh artifact, actual Admin with original
-validation and normal five-trace JSON-only output integration remain unexecuted;
-Root must release those gates after the combined source manifest review. M19
-stays open; next certify this coherent startup/gate/privacy slice, then resume
-the ordered remaining release and public billing/editor requirements.
-
-### Actual release-fixture boundaries and privacy amendment — 2026-10-04
-
-The one reassessed fresh Admin-only probe returns 1 with actual finite `heading`
-classification. Owner/session and both bootstrap responses succeed; the known
-account-generation error hides the expected heading. Root views its failure PNG.
-The later default-section URL no longer matches any Document response, a separate
-observed canonicalization boundary. All nine captured identities/group and exact
-owned browser profile/gate close; no fourth probe or protection/pathname edit.
-The complete route/bootstrap/query/ownership lifecycle is now under read-only
-and meaningful-counterfactual review, retaining locks, switches, stale failures
-and foreign-actor refusals. New final writer/privacy and UI proof remain open.
-
-The recipient boundary passes actual pending viewer/non-member/404/content/axe
-proof on the identified built artifact. Two subsequent Admin observations fail:
-first readiness, then duplicate fixture preparation before browser launch. Their
-primary safe messages were discarded, so exact causes cannot be reconstructed;
-initial document matching does not prove later router behavior. Original failed
-results, exact owned closure and full two-attempt protocol reassessment stay
-recorded. Repeated preparation can consume eleven password sign-ins against the
-existing ten-per-minute path limit; this is a source-backed hypothesis without
-observed 429. Next prepare Admin once on a fresh gate with finite all-stage
-error/status capture, keeping the already proven unknown-route negative separate.
-No third probe, product fix or navigation relaxation precedes Root review.
-
-The normal driver also persists raw HTML/LHR locally despite CI already selecting
-only sanitized JSON/summary uploads. The approved smaller correction removes
-unused median/report/slug handling and the HTML write; the existing JSON/summary
-and every trace/metric/navigation/content budget remain. .gitignore changes only
-its explanatory comment. Earlier quality/SAST success precedes this privacy edit;
-final gates and normal five-trace sanitized-output integration remain required.
-Actual Admin/default-trace evidence and all M19 work remain open.
-
-### Release-gate source above recent authentication — 2026-10-03
-
-Current proof on 2026-10-04: the corrected unchanged complete `npm run quality`
-returns 0. All static/source/full-audit gates, 2,909 covered cases across 260
-files, 69 actual workerd cases across 20 files, 32 bootstrap/16 gate/49
-performance/25 publication/24 asset/4 CI cases and 42 build controls pass.
-Coverage is 92.54% statements, 85.42% branches, 92.37% functions and 93.48% lines;
-no floor changes. Pinned Semgrep 1.174.0 returns 0: 510 rules, 2,157 targets,
-zero findings, fifteen large-file skips. The original duplication failure remains.
-All 542 captured quality/SAST process identities and both groups close; owned
-gate/fixture storage is empty and port 5273 is free. Browser-profile snapshots
-captured no paths, so exhaustive profile cleanup is not asserted.
-
-Protected PR #22 merged as `83546028cc1236aec407f2425e5fbd9ca3dbb619` after
-all seven exact-head checks and policy verification passed. Its entire committed
-tree equals published `b8defd1`; the unpublished gate branch changes only its
-baseline via a soft reset after gates finish. Index and all 75 relevant working
-path hashes remain identical, with the old auth ref preserved. No app-source
-rerun or remote branch rewrite is needed for that exact tree identity.
-Actual built Worker SHA-256 is
-`021810ca8445aeff204238d0ef41301302b42a05f2a0cc2003eb0f64ec7a839f`,
-with 2,522 native assets and migrations `0000` through `0019`. This is artifact
-identification, not deployed migration proof. Actual recipient/Admin preview,
-normal default-trace integration, full device/release checks and M19 remain
-open; those exact-artifact boundaries are next before publication.
-
-The first auth-based canonical quality attempt returns 1 at the unchanged
-zero-duplication gate, after format/lint/CSS/workflows/types/deadcode/i18n/cycles
-pass and before publication, full audit, tests, build or SAST. It identifies one
-eight-line, 78-token repeated diagnostics-test options/assertion region. All 31
-captured processes and the owned group close; no preview runs. Root approves
-one small test-only `diagnosticsForTasks` helper to share actual repeated options
-while preserving every named case and assertion. Seven other code hashes and
-all auth/metadata/guard paths remain unchanged; no rule, threshold or deadline
-is adjusted. On 2026-10-04, corrected scoped format/lint and the unchanged zero-clone
-scanner pass; all fifteen diagnostics cases pass with zero skips/cancellations
-in 221.707 ms. One complete canonical retry follows that executed proof. The failure and correction are
-recorded in the amended gate-boundary receipt; prior independent proof stays
-historical, not a current complete pass.
-
-PR #22 publishes the recent-authentication source
-`b8defd1819f0b341c099115af40b3bc09f88efb8`. Its unchanged local quality and
-pinned SAST pass; fresh selected credential/private-policy journeys pass twelve
-cases across four devices and Root viewed eight captures. Hosted exact-head
-run `37183740478` remains in progress at this source-preparation checkpoint;
-protected main is still `10aae802`. This is not a merge, deployment or complete
-M19 certification claim.
-
-The existing release-gate candidate is restacked in a new owned worktree on
-exact published auth source before expensive combined verification. All eight
-code preimages match the earlier main-based candidate exactly. Only the reviewed
-SDK dispatch/fixture and existing-trace sanitizer/caller/tests are applied;
-both prior verification receipts are carried unchanged. All 55 non-planning
-paths in the 57-path auth delta remain byte-identical, including generated
-migration metadata, session policy and account guard interfaces. PLAN and
-CHANGELOG receive only additive entries; the old candidate and all prior failures
-remain preserved. No dependency, app UI, quota, gate floor or browser flag changes.
-
-Prior twelve-case SDK and independent fifteen-case diagnostics proofs remain
-limited to their recorded source phases. Fresh installation is authorized for
-this new tree, but has not run at initial handoff. Complete quality/SAST, exact
-new artifact, actual recipient isolation and finite Admin navigation observation
-await Root's new source-manifest review and closure of auth-owned resources.
-No producer performance correction, production migration, manual CI retry or
-publication occurs during this preparation. M19 remains open; next certify this
-combined boundary, then use actual normal-trace evidence for the remaining
-Account/mobile/navigation/Android release failures and ordered billing/editor work.
-
-### Video/native restack preparation and scoped checks — 2026-10-04
-
-The complete Resolve-style video/navigation delta is prepared above protected
-recent-auth source `b8defd1`, using its true `1811a4a` common ancestor with
-`4ca0d8c`. PR #22 merged as `8354602` on 2026-10-04 after all seven required
-checks and the 13-endpoint policy check passed; its file tree matches this base.
-Current human/private/field/credential guards, migrations, dependency pins and
-scanner/gate controls remain. All requested two-video/four-audio-track editing,
-cuts, trims, audio mixing, transforms and undo
-and flush-edge half-circle navigation outside canvas remain; no feature is added
-or reduced. The exact verified two-file native clock patch and MPL source offer
-are retained. Original PR #15 has 13 failed canonical runs; the 18-case Linux
-native success at exact `4ca0d8c` certifies only that clock boundary, not this
-restack. The initial source-only handoff was independently reviewed with zero
-hash mismatches across all 124 inventory rows. Local HEAD now names the identical
-protected squash reference; all 297 inventoried/protected before-and-after file
-hashes match. Fresh normal installation on Node 24.18.0 installs 737 packages
-and audits 738 with zero findings. Seven pending dependency-install-script
-warnings are retained; no approval or configuration changes were made. Scoped
-format, ESLint, CSS, forced full types, knip and locale extraction pass; all 11
-actual-artifact vendor controls pass, including unknown-source/provenance and
-cache-state negatives. Dependency pins, root lock data and 177 protected file
-hashes remain preserved. These checks do not certify native decoding, the full
-editor or UI. The subsequent complete Mac WebKit codec command passed all 18
-cases in 4.78 seconds on the frozen restack. Canonical quality then failed at
-two Chromium page/Worker timestamp-gap assertions: 3,028 of 3,030 covered cases
-passed, and all original coverage floors held. Static gates, source publication
-and full audit passed; later workerd/script/build phases were not reached.
-The exact decoded maximum-gap value was not retained by the boolean assertion;
-no codec cause or native-clock regression is assigned. Installed and cached SDK
-source remains verified corrected. One approved test-only observation now retains
-bounded input/raw-output/mapped-output timing and sample/frame/extent records
-before the original assertions; its scoped checks and one existing Chromium
-file run come next. No full quality retry, SAST, E2E, push or release proof is
-claimed. The one approved Chromium observation subsequently executed all 10
-original cases: eight passed and both gap assertions still failed. Each context
-retains 174 packet/native inputs with a 1.023219-second discontinuity, but 174
-native-derived pre-set samples contain only 178,176 continuous frames and end
-near 4.017 seconds instead of the five-second input extent. The loss precedes
-the current SDK timestamp setter. Two initial fixture lint failures were corrected
-without suppressions before runtime; all actual failed receipts remain failed.
-M19 stays open. Root approved source-only reuse of six existing preferred-source
-paths for the seven-artifact AAC frame-span mapping and complete source offer.
-Those exact paths are prepared, preserving the forward input clock and stock
-native lifecycle; no constructor-proxy helper or dependency change is imported.
-Temporary diagnostics now describe setter events rather than native outputs,
-and tests retain every original assertion while adding actual inserted-gap
-silence, post-gap/tail audio and coded-frame extent controls. No install or
-runtime has exercised this new source. Next freeze and review its exact source
-manifest, then use normal fresh own installation before released scoped and
-native proof. No manual module overwrite, stock comparison or full quality
-retry is authorized yet. Old Linux proof does not transfer to seven artifacts.
-Real edit/export visuals and the existing mobile dock overlap remain open.
-See the
-[existing video verification receipt](docs/verification/m19/video-editor-2026-10-01.md).
-
-### Declared-frame native proof — 2026-10-04
-
-Fresh normal own installation verifies all seven preferred-source artifacts.
-Scoped format/lint, forced full types, knip and locale checks pass, alongside
-34 real installer controls. Chromium passes all ten original SDK cases in
-2.51 seconds; complete Mac WebKit passes 18 cases in 4.53 seconds. Original
-gap, waveform, presentation and lifecycle bounds remain, with actual inserted-gap
-silence, post-gap/tail audio and coded-frame extent checks. The earlier quality
-1 and observation 8/10 failures remain preserved. These Mac passes do not certify
-Linux, the full editor or UI. Next run unchanged complete quality, then pinned
-SAST only on quality exit 0; integrate validated release/bootstrap source before
-publication and verify actual devices/edit/export/visual/release gates. No push,
-stock comparison or broader feature expansion is authorized. M19 remains open.
-
-### Complete local video gates — 2026-10-04
-
-One unchanged complete quality run passes on the seven-artifact source: 3,030
-covered cases, 69 actual workerd cases, canonical WebKit 18 and every static,
-source/publication/audit/script/build gate. Coverage remains 92.72% statements,
-85.79% branches, 92.48% functions and 93.67% lines. Pinned Semgrep 1.174.0 passes
-510 rules across 2,205 targets with zero findings; 15 oversized files are skipped.
-Owned captured processes/groups/profile and port 5273 are closed. Earlier failed
-receipts and original 13 CI failures remain. M19 stays open. Next combine the
-independently reviewed release/startup source using exact preimages, then review
-that new union before runtime; full Linux/device/edit-export/UI/release proof
-and protected publication remain required. No push or UI certification is claimed.
-
-### Workspace-capacity restack preparation — 2026-10-04
-
-The original PR #16 capacity commit `fdd55f2` is replayed without committing on
-owned branch `codex/restack-workspace-capacity`, above current main `8354602`.
-Its 31-path delta adds only the existing server plan/capacity and conditional
-upload-write boundary, migration 0020 and meaningful role/tenant/race tests.
-Original parent `77f6a9a` and current main share ancestor `1811a4a`; 26 original
-preimages match, and the five differences are documentation/package history.
-Only PLAN/CHANGELOG have additive conflicts; both histories are retained.
-Current auth, the eight-field administrative guard, generated 0019 metadata,
-dependency and publication controls remain intact. The package change only adds
-the existing workspace-plan migration test to `test:bootstrap`.
-
-Original exact-head CI `37024827798` passed on `fdd55f2`; it does not certify this
-new tree. Fresh normal owned installation passes with zero audit findings.
-Actual installed Drizzle generation in isolated scratch adds only the eight-column
-workspace plan; all 26 prior tables and other metadata are exact. Root reviewed
-the generated SQL, chain and journal before copying only the genuine 0020
-snapshot/journal extension. Original SQL/backfill/three triggers and main's
-corrected 0019 files are preserved. This corrects the original generation drift
-without inventing metadata. The candidate now has 33 paths; no types, tests,
-build, browser, push or new CI has run. Align to actual post-video/release main
-before executable proof. Then run the complete existing real-role,
-conditional D1 upload and actual populated migration cases, followed by unchanged
-canonical/security/device gates. Public signup, subscription processing and the
-later seat/creation/Starter/media slices remain separate. Confirmed final policy
-still requires Starter USD 4, five Free image admissions per UTC day, no Free
-Video/Bulk and one-page Free PDFs; the foundation's old catalog does not replace
-that requirement or authorize public launch. M19 stays open.
-
-### Revised private-admission verification — 2026-10-03
-
-The original private-membership delta is restacked above protected main
-`0b0c9c2`, preserving its new auth and dependency/publication controls. Fresh
-scoped real-auth, actual-D1 and SQLite/bootstrap proof passes 165, 13 and 32
-cases. Whole-interface review adds the existing protected-account-field guard
-at administrative boundaries before publication. Its meaningful stored-state
-negative controls and 101 complete corrected real-auth cases pass, alongside
-scoped lint and forced full types. Ordinary profile and established management
-flows remain supported; no quota or gate changes. The frozen 41-path candidate
-now passes one complete unchanged `npm run quality` on Node 24.18.0 with the
-existing Python 3.13.7 launcher in command PATH: 2,847 covered tests across
-257 files, coverage 92.50% statements / 85.35% branches / 92.33% functions /
-93.44% lines, and 68 actual workerd cases across 19 files. Every static, source
-publication, full audit, script/asset and production build gate passes; audit
-findings are zero. Pinned Semgrep passes 510 rules across 2,143 tracked targets,
-with zero findings and 13 oversized files skipped. Owned processes, six browser
-profiles, port 5273 and gate storage are closed. Final factual docs and exact-head
-publication review come next; the new full four-device/aggregate matrix and fresh
-private-policy captures remain required before protected merge. Historical failed
-runs and stock mutation negatives stay recorded. No production activation or
-complete M19 certification is claimed, and feature expansion remains held.
-
-### Workspace-capacity slice — 2026-10-02 (verification pending)
-
-`codex/plan-entitlements` starts the next M19 billing foundation on certified
-credential-proof runtime `77f6a9a`. Shared plan records and migration `0020`
-separate Free, private/historical and time-bounded paid workspace capacity.
-Authorized members see limits without billing identifiers or private admission
-state. Upload admission reads authority inside the D1 write, and commit rechecks
-expiry/suspension before metadata, audit and lease completion. Historical data
-and grants are retained; no production migration or payment activation occurred.
-Source `fdd55f2` passed all seven exact-commit hosted jobs in run `37024827798`:
-2,926 covered cases, 78 workerd cases, retained coverage floors, SAST and all
-144 device journeys. One Android journey used existing retries. The implementation
-receipt and earlier failed attempts are recorded in
-`docs/verification/m19/workspace-capacity-2026-10-02.md`.
-
-Working private-sharing assumption, pending the owner's optional clarification:
-keep one new shared workspace with three members for a private member. Existing
-shared workspaces and grants remain. Public Free/Pro users need Team for new
-shared workspaces. Storage-capacity verification comes first; atomic creation and
-seat limits, then signed subscription reconciliation and checkout/portal are the
-next slices. M19 remains open; no later milestone is started.
-
-### Public billing and human-verification amendment — 2026-10-01
-
-The owner replaces invite-only public marketing with public Free and monthly USD
-paid subscriptions, while retaining the private cohort's existing access and
-donations. Existing private members receive two new invitations; each new private
-invitee receives two. Public accounts receive no private invitation privilege.
-Selected launch targets are Free, Pro at $9/month and Team at $24/month for three
-members, with explicit storage/member limits and cost assumptions recorded in
-`docs/plans/public-billing.md`. No Enterprise tier or simultaneous video-project
-editing is claimed. On 2026-10-02 the owner clarified that this requires a new
-Lumafoil Stripe account under the existing owner login. The first renewed CLI
-authorization selected an unrelated account; no products, prices, payments or
-remote secrets were created there. The official Stripe Codex plugin is installed
-and enabled, but Lumafoil Dashboard authentication, account creation/verification
-and production billing provisioning remain pending. Local CLI profile names are
-not provider account authority; pin and verify the actual intended account/mode.
-
-The owner explicitly requires privacy, human checks and account trust. A separate
-`codex/public-billing` checkout keeps this implementation isolated from the video
-branch's four-device test build. Its temporary dependency links were removed
-after verifying that every entry was a symlink. An independent `npm ci` passed
-on 2026-10-01 (786 installed packages, zero audit findings). No Stripe dependency
-has been added; this checkout now owns its dependencies and complete gates.
-
-Human verification requires real production Turnstile keys and HTTPS. Signup, password sign-in and
-OAuth entry bind the admission action; recovery and verification-email resend
-bind their own action. All require
-the canonical hostname and bounded server token validation before the server Siteverify request. Provider response bytes are bounded and
-Zod requires a boolean success plus exact hostname/action. The stock plugin uses
-a truthiness check on provider success, so this narrowly scoped Better Auth
-plugin validates the complete trust boundary and uses a ten-second timeout,
-refuses redirects, and sends no user IDs, email or client IP to Siteverify. Email verification, bans, durable quotas and
-workspace roles remain independent. Client controls hold until configuration and
-challenge are ready; tokens are discarded after each attempted submission. The
-actual recovery endpoint and OAuth entry use the strict limiter. Dummy keys,
-wrong-host/action, forged/expired/replayed tokens and provider outages have
-negative tests. The first focused run passed 107 tests. A subsequent focused
-suite passed 101 tests, including strict provider responses, privacy/cancellation,
-responsive widget sizing and existing unverified/banned organization/admin
-sessions. A workerd integration test passed against real D1, proving refused
-tokens create no account and accepted admission still requires verified email.
-Browser lifecycle tests use an explicitly named provider fixture; they do not
-prove live Turnstile availability. Two-worker Vitest scheduling and serial native
-browser files preserve existing deadlines, assertions and coverage floors on
-the Intel Mac. The fourth quality attempt passed all 2,830 covered and 64 workerd
-tests, but exposed a performance-harness fixture that imposed a 100 ms bound
-instead of exercising production readiness. A focused rerun reproduced the
-failure even with already-loaded headings. These content fixtures now use the
-existing production deadline and retain wrong-screen/content/view refusals plus
-a never-completing image-decode negative. No application deadline or Lighthouse
-budget was changed. Runtime source `b908155` passed all seven hosted checks in
-run `36976426895`: canonical quality, exact-source SAST and 136 Playwright/axe
-journeys across all four devices. Local challenge verification passed eight
-cases; all four fixture captures and English/Arabic light/dark auth renders
-were viewed. The duplicate local quality run was stopped after hosted quality
-passed and is not reported as a local pass. The verification receipt is
-`docs/verification/m19/human-verification-2026-10-01.md`.
-The expired local Cloudflare OAuth token was replaced through owner-completed
-browser authentication on 2026-10-01. Readback confirms the existing managed
-Turnstile widget is restricted to `lumafoil.com` and the production Worker already
-has `TURNSTILE_SECRET_KEY`. No duplicate widget, key rotation or production
-configuration change was needed. This resource readback does not prove a live
-challenge against the new implementation; new-code live provider verification remains pending.
-No production deployment or M19 certification is claimed.
-Public/private admission, two-invite quotas, Stripe checkout/portal/webhooks,
-entitlements, paid collaboration and public landing remain the next parts of this
-M19 slice. No later milestone is started, and production release audits remain
-required before deployment.
-
-### Private membership implementation — 2026-10-02
-
-The next M19 admission slice is isolated on `codex/private-admissions`, stacked
-on the verified human-control source and its result documentation. It introduces
-a server-owned `membership_cohort`: historical accounts migrate to `private`,
-new rows start `pending`, and only server admission activates them. Valid private
-admission atomically consumes its invitation and grants its cohort/site role.
-An invitation revoked during creation leaves an unadmitted account pending;
-even later email verification cannot unlock custom or organization/admin APIs.
-Client signup/profile fields cannot select a cohort. Public accounts have no
-private invitation/list/referral privileges regardless of workspace role.
-The existing console-mailbox/test-only uninvited bypass creates disposable
-private fixtures; it does not enable public production registration.
-
-Migration `0018_private-membership.sql` preserves all historical identities,
-verification states, content, explicit workspace grants and accepted invitations.
-Historical accepted admissions use grant version 0 and do not spend the new
-allowance. At cutover, up to two live pending invitations per sender are retained
-oldest-first (creation time, then ID) and reserve the two-new-admission allowance;
-excess pending promises are revoked and can be reissued after capacity is freed.
-Expired/revoked promises are not revived. Reusable links continue to work within
-the same allowance. Accepted version-1 admissions remain spent after recipient
-deletion, expiry or link rotation. Rotation/revocation releases unused referral
-reservations; send/abuse rate budgets remain independent and cannot be reset by
-revoking/issuing repeatedly. One conditional D1 insert reserves capacity across
-competing email and reusable-link requests. The own-account budget API exposes
-used/reserved/available counts; exhausting capacity has a distinct conflict code,
-without a misleading retry-after deadline.
-
-Hosted run `36989072536` passed canonical quality for `e83ae04`: 2,841 covered
-tests, unchanged coverage floors, 68 workerd tests, script checks and build.
-SAST passed 510 rules on 2,141 files with zero findings. All 136 existing browser
-journeys ultimately passed; desktop sharing and iPad private isolation required
-the existing retry and remain recorded as flaky. The new separate quota journey
-passed locally with axe on all four devices; its actual quota-error screenshots
-were opened and reviewed. Expanded workflow `36992631513` passed all seven
-gates for `08834df`, including all 140 browser/axe cases, canonical quality
-(2,841 covered tests, 68 workerd tests, unchanged floors and complete build)
-and zero-finding SAST. The iPhone gallery case used the existing retry; private
-isolation and quota/refusal/revocation/replacement passed on all four devices.
-This admission slice is verified, with the prior failed attempts retained in
-its receipt. The initial local expanded batch was 7/8,
-with existing iPad isolation timing out at its final denial screen. An isolated
-iPad recheck also timed out before the Members dialog; concurrent publication
-scanning used about seven CPU cores, but no sole-cause claim is made. Full
-Lighthouse/screenshot audits and live-provider proof remain release gates;
-no remote migration or deployment is claimed. See the private-membership receipt
-for exact source, failed attempts and completed evidence.
-Recent-authentication certification, public plan quotas, billing state and public
-landing/private-member navigation remain separate unfinished controls. Next
-implement session-bound recent credential proof, quotas and Stripe
-checkout/webhook ownership before opening public signup. M19 and video/release blockers
-stay open; no M20 work begins.
-
-### Recent credential proof implementation — 2026-10-02
-
-The next stacked M19 candidate is `codex/recent-authentication`. Migration
-`0019_recent-authentication.sql` adds a nullable session credential timestamp;
-historical sessions receive no proof. Only successful password sign-in or a
-validated identity sign-in with server-controlled OAuth state establishes proof.
-Verification, challenge completion, renewal, profile/session input and payment
-cannot advance it. The boundary rejects missing, malformed, future and expired
-proof after ten minutes while retaining ordinary permitted reads, local editing,
-save operations and personal-workspace bootstrap.
-
-Custom invitation/referral, workspace-access/share, destructive workspace and
-admin mutations and the reserved billing subtree require proof. Cloud connection,
-token and disconnect requests also require it. Auth-plugin account-security,
-organization and administrative mutations enforce the same policy; role/cohort
-and identity checks remain independent. Same-account sign-in carries forward a
-selected workspace only after checking current membership. Account changes and
-revoked membership cannot inherit that selection.
-
-Both client transports offer an account-generation-bound, lazy-loaded credential
-prompt in twelve locales. The refused operation stays unapplied; dismissing or
-signing in never retries it. The sign-in destination is a bounded internal route.
-Named established-user fixtures now explicitly present credentials rather than
-turning email verification into authorization. Dedicated negatives retain the
-verification-only session. Initial real-auth/server focused proof passed 84 cases;
-expanded focused proof passed 175 cases, real workerd/D1 integration passed, and
-the complete local quality gate passed 2,903 covered cases plus 69 workerd cases.
-All four dedicated credential journeys passed with axe and viewed opaque prompt
-captures. The final twelve-locale save/export warning postdates that complete
-quality run; it subsequently passed focused prompt/catalogue checks and all four
-fresh built credential journeys with axe and viewed final-wording captures.
-Final SAST passed 510 rules over 2,152 files with zero findings.
-Runtime `77f6a9a` then passed all seven jobs in exact-commit CI `37009328785`:
-hosted canonical quality, SAST and the full 144-journey device matrix. Three
-unrelated journeys used existing retries; credential/private controls passed
-first attempts. Implementation certification is complete for this head. Failed
-attempts are recorded in the new receipt. No migration or production release is claimed.
-
 Lumafoil is an MIT-licensed web application for watermarking photos, videos and
-PDF documents. The hosted service is invitation-only; each admitted user gets
-a private workspace and a unique invitation link. The source is available free
-on GitHub for self-hosting. Cloudflare Workers at `lumafoil.com` is the target
-production origin; full release certification retains the explicit M19 provider
-verification and owner-deferred performance boundaries.
+PDF documents. The hosted service at `lumafoil.com` (Cloudflare Workers) is
+invitation-only; each admitted user gets a private workspace and a bounded
+invitation allowance. The source is available free on GitHub for self-hosting.
+On 2026-10-01 the owner decided on public Free and paid plans
+(`docs/plans/public-billing.md`); on 2026-11-30 the owner kept paid plans and
+public sign-up closed to outside users until the owner has hand-tested the app
+and says to open them, behind an owner-only switch. No billing code is on
+`main`; it lives on the unmerged `codex/lumafoil-integration` branch. On
+2026-12-01 the owner ruled out spending until the product is profitable: free
+tiers and licence-compatible open source only.
+
+Where to look:
+
+- Current state (main, production, deploy blocker, open PRs, binding
+  decisions, local setup): [STATUS.md](STATUS.md).
+- Open work and the enhancements agreed on 2026-12-01:
+  [docs/plans/production-readiness.md](docs/plans/production-readiness.md).
+- History: the 2026-10-01..04 restack and verification log that used to fill
+  this section, and the superseded "Consolidated Completion Backlog",
+  "Active goal — revised 2026-09-12", "Current Release Evidence" and "Earlier
+  Release Evidence" sections, were moved verbatim on 2026-12-01 to
+  [docs/history/plan-log-2026-09-to-2026-10.md](docs/history/plan-log-2026-09-to-2026-10.md).
+  Their "next" and "pending" statements were overtaken by PRs #20–#26,
+  `ff40994`, `7c2ee21`, #40, #47 and #48.
+
+Production is the 2026-09-13 source `172128c` with D1 at migration 0017;
+0018–0023 are on `main` and pending in production. Every push to `main` runs
+Deploy, which stops at the UI audit until every Lighthouse budget passes; the
+last full audit passed 36/36 desktop and 19/36 mobile surfaces.
 
 ### Repository CI/CD amendment — 2026-10-01
 
@@ -1500,6 +89,8 @@ receipts remain authoritative in PR #8 checks. Local failures remain
 explicitly unclosed and are not replaced with a passing local claim.
 The next product slice is shared mobile boot/LCP/TBT and Account CLS correction,
 plus the three failing desktop surfaces, followed by the unchanged full audits.
+(Update 2026-12-01: desktop now passes 36/36; the remaining blocker is mobile
+Total Blocking Time, worked in PR #49. See STATUS.md.)
 
 ### Current M19 amendment — 2026-09-13
 
@@ -1550,344 +141,6 @@ platform request logging or persist provider messages, codes, tokens, callback
 URLs or identity payloads. This permits OneDrive-specific diagnosis after Google
 Drive and Dropbox connect/refresh succeeded on the shared runtime correction.
 
-### Consolidated Completion Backlog — 2026-09-13
-
-The owner requested the total remaining scope, including checks deferred for the
-production launch. The list below consolidates current obligations; dated
-milestone notes below remain historical and do not reopen features superseded by
-the newer inline media editors or current navigation.
-
-Guarded release checkpoint — 2026-09-22: README/status commits and the generated
-Worker binding correction are on `origin/main`; verified application source is
-`41694af`.
-Manual Deploy run `35698316774` passed canonical quality, pinned SAST and all four
-Playwright/axe device jobs after a failed-job rerun on a fresh desktop runner.
-All four complete screenshot/axe profile jobs also passed. Lighthouse passed 33
-of 36 desktop surfaces and 3 of 36 mobile surfaces. The remaining three desktop
-and 33 mobile performance failures prevented deployment, so production remains
-on source `172128c` and no `v2.0.0` tag or GitHub release was created.
-
-- [ ] Close live Google Drive, Dropbox and OneDrive connect, folder, original-file
-      load/save, native share/revoke, reconnect and refresh checks. The shared
-      runtime and OneDrive name/upload corrections are deployed. All three core
-      live workflows passed, including real refresh grants and OneDrive
-      byte-level overwrite protection. The final Google native Picker wiring
-      check remains in progress. The owner approved the exact new persistent
-      Dropbox account grant on 2026-09-13. Microsoft disconnect is local-only and
-      explicitly discloses remaining provider approval.
-- [x] Ship the current UI implementation: native tour swipe/replay proof,
-      updated product screenshots, final artifact, direct push/deployment and
-      hosted readback passed. Source `4c5a2ed` is live; representative contrast
-      evidence does not close the full UI-07 conformance boundary below. See
-      `docs/verification/m19/deployment-2026-09-13.md`.
-- [x] Close all 128 distinct four-device E2E cases across the original run and
-      targeted closures. This is cumulative case closure, not a single green run.
-- [ ] Complete the English/Arabic, light/dark screenshot/axe inventory and
-      whole-app contrast/keyboard review. Run `35698316774` passed the complete
-      desktop, tablet, phone and Android screenshot/axe profile jobs. Manual
-      whole-app contrast/keyboard closure remains open; passing axe and image
-      capture do not establish that separate review.
-- [x] Complete current source quality/coverage, deliberate-failure drills, source
-      and artifact security/publication scans. The canonical quality command and
-      global SAST passed after integrating the cloud and gate-transport repairs.
-      Hosted run `35698316774` refreshed canonical quality, generated-source and
-      SAST evidence on `41694af`; the mobile-menu regression also has a focused
-      green/red/restored-green drill. Previously passing runs retain their source
-      boundaries; final certification still depends on the inventories below.
-- [ ] Finish deferred desktop/mobile Lighthouse matrices and fix remaining
-      route/timing failures against the raised budgets. Run `35698316774` passed
-      33/36 desktop surfaces but failed Account, Workspace Invitation and Admin
-      Users; it passed 3/36 mobile surfaces and failed the other 33. Representative
-      mobile failures show shared boot TBT/LCP pressure; Account also has CLS.
-      Thresholds were not lowered. Complete bulk/video benchmarks, including the
-      60-second 1080p export target and an actual iPhone encoding check; browser
-      emulation is not physical-device proof.
-- [ ] Verify offline service-worker upgrade behavior across two deployments,
-      including retained pending work, reconnect, conflicts and account isolation.
-- [ ] Finish older deferred symbol refinements: full icon-catalog search,
-      one-action random-placement Shuffle, and custom character input in Symbols.
-- [ ] Finish the remaining localization follow-up: formatting must follow the
-      selected application language, and remaining English-only errors/emails
-      need their explicitly tracked localization and associated checks.
-- [ ] Publish the final release/tag and evidence after backup, deployment and
-      hosted identity/content-preservation checks. A production deployment by
-      itself does not close M19 certification.
-
-Microsoft publisher verification remains externally constrained by the missing
-verified Partner Center/MPN account; work/school tenants may require administrator
-consent. The 2026-09-12 manual-only Actions and disabled Dependabot decisions were
-superseded by the owner's 2026-10-01 CI/CD request. Local coverage and security
-thresholds remain unchanged; the repository CI/CD amendment above is authoritative.
-
-The gate transport investigation reproduced Windows `EADDRINUSE`: SDK dispatch
-reset every static-file socket. The integrated fix pools bodyless asset/SPA
-requests through the supported native listener and retains the SDK for canonical
-Worker paths and streamed uploads, using the existing routing classifier. An
-all-native candidate and a body-only Connection:close variant failed the real
-early-refused upload check and were rejected. The final split passed 15 gate
-tests, 19,344 mixed exact-byte reads with rejected uploads, real auth/cookie
-boundaries, and deliberate origin/header failures. See
-`docs/verification/m19/gate-server-sdk.md`. This repairs the audit infrastructure;
-it does not retroactively pass earlier screenshot attempts.
-
-### Active goal — revised 2026-09-12
-
-Finish and verify the deployed, invitation-only Lumafoil application at
-`https://lumafoil.com`. This revision incorporates the owner's latest instructions
-and supersedes conflicting wording in earlier goal summaries. Deployment alone
-does not certify completion. Keep every remaining requirement below in scope.
-
-1. Finish the cohesive image-editor and mobile tools pass while preserving the
-   general canvas layout: uniform rose glass controls, matching 40-pixel heights
-   for single-line inputs/selects and text buttons, a prominent
-   primary Check A Photo action in Gallery, compact type tabs, at least
-   20 geometric shapes, a searchable library of common editable watermark
-   templates (Draft, Confidential, Internal Use Only, Do Not Copy, review labels
-   and photo credits), real font previews in the dropdown and a plain selected
-   font name, recent fonts without count/category clutter, integrated alternate
-   symbols and photo-detail insertion, small visible handles with usable touch
-   targets, responsive controls and accessible keyboard behavior. Use American
-   English for English interface text (Color, Center, Favorite, License, and
-   corresponding inflections). Apply title casing to interface headings and
-   multiword labels, including buttons, tabs and menus, without changing typed
-   content or watermark text. Verify tap, drag/swipe, pinch, pan, rotation,
-   continuous gesture history, image bounds and
-   grid snapping at the displayed spacing. Keep selection frames hidden until
-   click/keyboard focus; hide them on outside click, blur or Escape. Shape bounds
-   include the entire stroke at every width/rotation. Separate toolbox groups
-   with subtle themed rules rather than additional nested panels. Preserve image aspect ratio and source
-   resolution. Keep the original image file intact and use the full-resolution
-   source for output, never a downsampled preview. Do not downscale or choose
-   lossy export defaults without the user's explicit output choice; distinguish
-   metadata privacy choices from pixel quality. Place photo metadata at the bottom beside the instructions,
-   aligned right. The entire canvas status bar stays on exactly one line at every
-   screen width; truncate long text with its full accessible text retained. New starts a fresh unsaved watermark while retaining the source
-   photo; Save asks for its preset name.
-2. Put Manage access beneath the active workspace name in the user menu; open a
-   compact, responsive sharing modal inspired by Google Drive without navigating
-   away from the current tool. Use "workspace" in all user-facing copy, including
-   account, administration, switches and creation flows; internal schema/API names
-   can remain compatible. A
-   workspace owner can grant, change and revoke View/Edit access through workspace
-   invitation links, invite emails or silent addition of an existing user.
-   Explicit grants apply only to that workspace, including its intentionally
-   shared content. Keep unrelated workspace data, private account information,
-   credentials and offline queues isolated. Site admission and personal referral
-   links remain separate from workspace access grants.
-3. Complete persistent Google Drive, Dropbox and OneDrive connections for load,
-   save and native sharing, including folder navigation and chosen save
-   destinations. Encrypt durable provider credentials server-side and bind them
-   to the authenticated account. Add first-party folders for organizing stored
-   content. Preserve local photo editing, gallery saves and preset edits offline,
-   with correct reconnect synchronization, conflict recovery and account binding.
-4. Rename the visible Editor tool to Image while preserving existing links.
-   Documents receives inline watermark tools and a real document reader/page
-   preview. Video receives inline tools, a scrubbable viewer, timestamp-specific
-   watermark placement and fade effects. Bulk accepts photos, PDFs and videos
-   through the existing processing architecture with correct per-file outputs,
-   errors and cancellation. Do not substitute static previews for these workflows.
-5. Preserve accounts and the single anchored site Owner. There are no site Admins
-   until the Owner appoints them. Admins have the Owner's management permissions
-   except they cannot remove, demote or take over the Owner. Ordinary users remain
-   ordinary users; workspace ownership never grants site administration. Verify
-   Google/Microsoft account creation and sign-in, invite-only admission, trackable
-   personal invitation links, provider file operations, native cloud links and
-   Lumafoil gallery links. Support mailbox and branding must remain consistent.
-6. Standard users open Image directly, with Image first in the tools navigation.
-   There is no standard-user dashboard. Keep recent presets in Library and recent
-   photos in Gallery, with thumbnail/list/details choices saved per account.
-   Toolboxes hand wheel/touch scrolling to the main page at their top and bottom
-   through native scroll chaining; clipping must not trap scrolling.
-   Clip every scroll region at its visible boundary, including content beneath
-   headers. The desktop header sits outside the independently scrolling content;
-   on mobile the header is part of normal page flow and must not stay pinned.
-   Keep account/profile, invitations, access and audit organized through the user
-   menu and contextual navigation. Preserve the approved landing layout, rose
-   `#C86B82` glass theme, original rounded icon, accurate feature descriptions,
-   invitation-only notice and free GitHub self-hosting/footer links. Recapture
-   landing screenshots after the UI is stable. The owner reconfirmed on
-   2026-09-12 that the same release must refresh both screenshots and feature copy.
-   Capture real final-build screens, retain the approved modern rose-glass design,
-   and reconcile every feature/security/performance statement with shipped,
-   verified behavior. Describe the new templates, inline PDF/video editors,
-   mixed-file Bulk, folders and sharing accurately. State browser/format limits,
-   distinguish offline work from connected cloud operations, and remove claims
-   that cannot be substantiated. Retain the legally usable
-   551-family font, 400-sticker and multiple saved QR-code capabilities.
-   Center a small PayPal donation call to action in the application header:
-   "If Lumafoil helps, please consider donating." Use the owner's supplied payment
-   destination; never invent a PayPal account or URL. First-use contextual tips
-   appear as users explore tools. Keep them brief and small enough for phone
-   screens, with multiple pages, swipe and equivalent accessible controls.
-   Only one tip may be visible at a time through a shared queue; pause guidance
-   while a dialog or conflicting menu is open. Dismissal is permanent per account across devices and reconnects; do not
-   resurrect dismissed tips on reload, sign-in or a new release.
-7. Push and deploy coherent completed changes, verify live behavior, and continue
-   the full quality, coverage, security, publication, offline, browser/device,
-   accessibility, screenshot, performance and release audits without weakening
-   thresholds or representing partial checks as certification. Keep performance
-   work after launch as previously authorized. Protect the public repository and
-   artifacts from secrets and sensitive operational/user data. Use protected pull requests, automatic CI and the guarded main deployment
-   pipeline authorized on 2026-10-01. The owner
-   authorized two subagents on 2026-09-12 to accelerate delivery, superseding the
-   earlier stop instruction. Use bounded ownership and root integration. Stop only verified
-   project-owned processes and preserve unrelated projects and user edits.
-
-Editor geometry correction (2026-09-12): the owner reported transformed text
-outside its selection box and curved text overlapping itself. The old renderer
-changed the canvas font during a second measurement, then painted with that
-probe font instead of the requested size. Drawing and measurement now share one
-probe-space glyph layout, including rotated ink corners, true ink centering,
-nonintersecting curved glyph sectors and separated multiline bounds. Letter
-Spacing and Curve each reset to zero through the shared reset control. Focused
-verification: 29 rendering tests and four designer/segmentation tests passed.
-The original renderer failed all five new transformed-pixel containment cases;
-restoring the fix passed all eight layout/curve checks. This was local evidence
-at implementation; the corrections are now included in the deployment below.
-
-Earlier media integration evidence (2026-09-12): inline document/video tools and eighteen
-common templates are implemented locally. Native PDF checks retain searchable
-content and place marks correctly on cropped pages at 0/90/180/270 degrees.
-A real video-worker export demonstrates timestamp movement and both fade edges.
-The mixed-batch check produces image, PDF and video outputs and isolates a malformed
-PDF failure. Queue concurrency/restart tests, template filtering and motion tests
-pass. Latest shape/text containment and mixed-media run: 48 browser tests; selection
-visibility/designer controls: 19 tests. These were focused checks, not full UI or
-release certification; the combined source, translation, guidance and E2E evidence
-below supersedes this intermediate checkpoint. The new PDF reader adds an exact pdfjs-dist dependency, versioned local
-worker/font/decoder assets and narrowly scoped WASM compilation in CSP; it does not
-execute PDF actions or XFA. This intermediate checkpoint preceded deployment;
-the production receipt below records the completed cutover.
-
-Provider preparation (2026-09-12): all three server callbacks are saved. The
-owner-approved Full Dropbox registration has file/sharing scopes and both rose
-brand icons. Google Audience independently reports In production. Google and
-Microsoft cloud credentials were generated with specific owner approval, and an
-independent cloud-token encryption key was generated. Credentials were protected
-in local staging before the combined release; all four new production secret
-bindings are now accepted. The Microsoft secret expires on 2027-03-11. External work/school consent
-may require tenant-admin approval because Microsoft publisher verification is
-still incomplete. The owner confirmed no verified Partner Center/MPN account is
-available, so publisher verification is deferred; disclose tenant-admin consent
-requirements and retain provider-policy refusals. See
-docs/verification/m19/cloud-storage.md for the precise
-console status and remaining live round trips. An earlier suite passed 2,625
-assertions but failed the function (89.42%) and branch (82.46%) coverage gates.
-That historical failed gate is retained; the complete canonical run below now
-passes all original thresholds without lowering them.
-
-Guidance sequencing correction (2026-09-12): the owner required feature and layout
-changes to finish before finalizing the first-use guide. This sequence is now
-complete locally: all twelve catalogs describe the finished document, video,
-bulk, folder and cloud workflows. The final built-browser guidance proof passed
-on desktop, Android and iPhone for one visible tip, conflicting-menu/modal
-suppression, permanent cross-device claims and account isolation, with native
-Android swipe also verified (`temp/guidance-qa/report.json`). The thirteen topic
-identities remain stable. This verified implementation is now included in the
-single combined deployment below.
-
-Delivery correction (2026-09-12): the owner requested completing all remaining
-work before shipping, to avoid repeated release overhead. Do not deploy or push
-intermediate feature bundles. Finish editor/mobile and workspace access;
-complete persistent cloud connections and provider/app folders; implement the
-document/video/mixed-bulk workflow; finalize first-use guidance against those
-finished workflows; refresh screenshots; run the combined final
-integration/release checks; then push and deploy together. Preserve useful
-completed verification and avoid repeating unchanged checks between small edits.
-Maintain accurate implemented, deployed and verified distinctions in M19 and the
-changelog. The active goal remains unfinished until the full scope is satisfied.
-
-### Current Release Evidence — 2026-09-13
-
-Source `4c5a2ed65ed4b6425ebe40befa10db855335d54e` is pushed to `origin/main` and
-deployed at `https://lumafoil.com`, Worker
-`94614672-421b-4ef6-bb85-a577e6f19914`. The protected canonical build/deployment
-and 12 hosted public checks passed. D1 needed no migration; one anchored Owner,
-no Admins and existing content counts were retained. The final image action is
-Save Image. Google Drive and Dropbox authorization and actual refresh exchange
-pass; OneDrive and remaining live round trips are in progress. Full screenshot,
-performance and certification boundaries remain open. See the
-[current receipt](docs/verification/m19/deployment-2026-09-13.md).
-
-### Earlier Release Evidence — 2026-09-12
-
-The combined changes are deployed at `https://lumafoil.com` from source commit
-`0d764ecf9c88a002ac41fde24ca0cc02fba7a188`, Worker version
-`fbbf320b-9041-4801-8373-f8d7fb022191`. The protected canonical deploy exited 0,
-applied migrations 0013–0017, verified the remote database current and uploaded
-the artifact only after its build and eight-value publication checks passed.
-All four new cloud secret bindings were accepted. Twelve hosted public checks
-passed, and a fresh authenticated browser restored the original photo with the
-new Image controls and available cloud Connect actions. Read-only post-deployment
-checks preserved the sole Owner, no Admins and existing accounts/content.
-Microsoft's cloud app now retains only the new Web callback; its separate
-account sign-in registration was unchanged. See the
-[production receipt](docs/verification/m19/deployment-2026-09-12.md).
-This record accompanies publication of the deployed source; remote-HEAD
-verification is separate. The owner requested stopping for the night; the
-pending Google attempt was cancelled without a grant. Live provider round trips
-and performance work remain for the next session.
-
-The canonical `npm run quality` passed with exit 0 in
-`temp/quality-staged-release.log`: 2,742 unit/browser tests, 61 real workerd tests,
-all auxiliary checks and 42 built-artifact checks. Coverage is 92.43% statements,
-85.17% branches, 92.20% functions and 93.33% lines; all original thresholds remain
-unchanged. Formatting, lint, types, dead code, all 1,212 translation keys, cycles,
-zero duplication, dependency audit, source/built publication and bundle budgets
-passed. The application shell is 138.1 KiB gzip against its 140 KiB limit.
-Staged-source SAST separately passed 509 rules over 2,098 targets with zero
-findings. Exact logs, hashes and scanner scope limits are recorded in
-[quality verification](docs/verification/m19/quality.md).
-This checkpoint precedes the final screenshot-discovered Account overflow fix
-and named Dropbox credential-format correction; follow-up evidence for those
-later edits must remain distinct from the completed canonical invocation.
-The subsequent publication correction now has 19 passing focused tests and
-clean scoped lint/formatting: exactly 15 alphanumeric characters are accepted only
-for the named `DROPBOX_APP_SECRET` private input, matching the approved provider
-format while retaining the global 16-character minimum for other secrets. Full
-encoded-value comparisons remain active. An encoded private fixture reproduced
-green → intended red → restored green; malformed, short and unrelated inputs
-remain rejected. This is input classification for leak detection, not permission
-to publish the value. See the focused log and hash in the quality record.
-The Account base grid correction then passed a native iPhone 390/390-pixel
-no-overflow diagnostic. A fresh build passed all 42 artifact checks and budgets,
-and subsequent SAST again passed 509 rules/2,098 targets with zero findings.
-Protected source publication compares eight private values. The standard Account
-rebuild compared four; the release owner then freshly reran the protected built
-scan against that exact artifact with all eight configured values and passed
-2,640 checks/114 archive entries. This closes the final artifact-correspondence
-gap without attributing the earlier built scan to a later build.
-
-The four-device E2E case inventory is closed through the initial 88 passes and
-the corrected 49-case rerun, with nine repeated setup cases: 128 distinct passing
-cases, 32 per device. All 37 initial failures and three unrun serial fallouts
-now have successful evidence. This is combined closure, not one clean 128-case
-execution or a claim that every case was freshly rerun on the final build.
-[Release E2E triage](docs/verification/m19/release-e2e-triage.md) preserves the
-failed run and records the complete per-device accounting and corrections.
-
-Product screenshots and their responsive variants now show the current Image
-editor, font picker, stickers, QR marks and templates; landing copy and final
-guidance are reconciled across all twelve locales. Screenshot/axe evidence now
-covers all 752 required surface/profile/locale/theme combinations with 800 PNGs:
-desktop 200, iPhone 200, iPad 196 and Android 204. This combines completed profiles
-from four invocations; it is not one clean uninterrupted four-profile run.
-Independent inventory checks found no missing required capture, detected a
-missing-file negative and matched every selected file before/after archiving.
-All 1,008 generated terminal evidence files remain hash-verified in ignored local
-storage, with completed profiles distinct from failed attempts. The repository
-contains the compact [audit receipt](docs/verification/m19/audit-inventory.md) and
-[per-file inventory](docs/verification/m19/screenshot-inventory.json), preserving
-the publication byte budget. Account overflow and harness navigation corrections
-retain their original failed-run evidence. Live provider
-connect/load/save/share/revoke/refresh journeys remain unverified; deployment,
-migrations and the scoped hosted checks are completed above. Microsoft publisher
-verification remains explicitly deferred because no verified Partner Center/MPN
-account is available; some work/school tenants require their administrator's
-approval. Performance/Lighthouse work remains after launch as already authorized.
-The deployment receipt establishes shipped behavior independently of these
-earlier local results; it does not close the remaining provider/performance scope.
-
 ### Required capabilities (from the product brief)
 
 | #   | Capability                                                                                                                    | Milestone                            |
@@ -1915,27 +168,31 @@ earlier local results; it does not close the remaining provider/performance scop
 Each assumption is a default taken because the choice is cheap to reverse now
 and expensive to block on. If any is wrong, say so and the plan will be revised.
 
-| ID  | Assumption                                                                                                                                                                                                                                                       | Why this default                                                                                                                                                                           |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A1  | Package manager is **npm 11** (lockfile v3).                                                                                                                                                                                                                     | Installed, no pnpm/yarn present.                                                                                                                                                           |
-| A2  | The public GitHub repository requires PRs and passing CI, including for the owner. Main merges automatically run full release audits before production deployment; Dependabot PRs/security updates are enabled.                                                  | Owner selected automatic guarded deployment and zero required reviewers on 2026-10-01, superseding the 2026-09-12 cost decision. Local gates and unchanged M19 thresholds remain required. |
-| A3  | Frontend is a **single-page application** (no SSR).                                                                                                                                                                                                              | Authenticated tool, not a content site; SPA keeps the Worker stateless and the CSP strict.                                                                                                 |
-| A4  | Image rendering runs **in the browser** (Web Worker + OffscreenCanvas), not on Cloudflare Workers.                                                                                                                                                               | Workers CPU limits make bulk raster work impractical and costly; browser rendering is free, private, and parallel. Server stores results only.                                             |
-| A5  | Authentication is **email/password plus Google and Microsoft OAuth**, self-hosted through Better Auth on D1. New identities require invitation admission; existing accounts explicitly link providers in authenticated settings.                                 | The owner added Google/Microsoft account OAuth on 2026-09-08, superseding the earlier SSO decision. Cloud-file consent uses separate registrations and scopes.                             |
-| A6  | Transactional email goes through **Cloudflare Email Sending** (the `send_email` binding) from `no-reply@lumafoil.com`, behind a provider interface. A `console` provider exists for local development and tests; the app refuses to start with it in production. | Sender subdomain chosen by the owner on 2026-09-06 (Q9) so the apex domain's mail records stay untouched.                                                                                  |
-| A7  | Fonts are **self-hosted** open-licensed families (OFL/Apache) bundled from `@fontsource` packages.                                                                                                                                                               | Keeps CSP strict (`font-src 'self'`) and avoids third-party requests from an enterprise app.                                                                                               |
-| A8  | Browser support: **evergreen browsers with OffscreenCanvas** (Chrome/Edge 69+, Firefox 105+, Safari 16.4+).                                                                                                                                                      | Required for off-main-thread rendering.                                                                                                                                                    |
-| A9  | Photo formats accepted for upload: JPEG, PNG, WebP, AVIF, GIF (first frame), HEIC where the browser can decode it.                                                                                                                                               | Browser `createImageBitmap` coverage.                                                                                                                                                      |
-| A10 | Export formats: **PNG, JPEG, WebP** in M5 (native `canvas.convertToBlob`), **AVIF** via WASM encoder as an M5 stretch item.                                                                                                                                      | Native encoders are zero-dependency; AVIF needs `@jsquash/avif`.                                                                                                                           |
-| A11 | The single origin is `https://lumafoil.com`; the `workers.dev` subdomain is disabled (`workers_dev: false`).                                                                                                                                                     | Owner supplied the domain on 2026-09-05. One origin keeps cookies, CSP, and share links unambiguous.                                                                                       |
-| A12 | The owner has approved installing any tooling the project needs on this machine ("you install whatever is needed", 2026-09-05).                                                                                                                                  | Global installs are still avoided where a local devDependency works; machine-level installs are listed in README → Requirements.                                                           |
-| A13 | Cloudflare **Workers Paid** plan ($5/month) for production, upgraded from Free on 2026-09-05.                                                                                                                                                                    | Stated by the owner. Gives 30 s CPU per request by default (raisable to 5 min with `limits.cpu_ms`), D1 and R2 paid quotas, and Email Sending. Rendering still stays in the browser (A4).  |
+| ID  | Assumption                                                                                                                                                                                                                                                                                     | Why this default                                                                                                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A1  | Package manager is **npm 11** (lockfile v3).                                                                                                                                                                                                                                                   | Installed, no pnpm/yarn present.                                                                                                                                                           |
+| A2  | The public GitHub repository requires PRs and passing CI, including for the owner. Main merges automatically run full release audits before production deployment; Dependabot PRs/security updates are enabled. Deploys have stopped at the mobile Lighthouse audit since 2026-09 (STATUS.md). | Owner selected automatic guarded deployment and zero required reviewers on 2026-10-01, superseding the 2026-09-12 cost decision. Local gates and unchanged M19 thresholds remain required. |
+| A3  | Frontend is a **single-page application** (no SSR).                                                                                                                                                                                                                                            | Authenticated tool, not a content site; SPA keeps the Worker stateless and the CSP strict.                                                                                                 |
+| A4  | Image rendering runs **in the browser** (Web Worker + OffscreenCanvas), not on Cloudflare Workers.                                                                                                                                                                                             | Workers CPU limits make bulk raster work impractical and costly; browser rendering is free, private, and parallel. Server stores results only.                                             |
+| A5  | Authentication is **email/password plus Google and Microsoft OAuth**, self-hosted through Better Auth on D1. New identities require invitation admission; existing accounts explicitly link providers in authenticated settings.                                                               | The owner added Google/Microsoft account OAuth on 2026-09-08, superseding the earlier SSO decision. Cloud-file consent uses separate registrations and scopes.                             |
+| A6  | Transactional email goes through **Cloudflare Email Sending** (the `send_email` binding) from `no-reply@lumafoil.com`, behind a provider interface. A `console` provider exists for local development and tests; the app refuses to start with it in production.                               | Sender subdomain chosen by the owner on 2026-09-06 (Q9) so the apex domain's mail records stay untouched.                                                                                  |
+| A7  | Fonts are **self-hosted** open-licensed families (OFL/Apache) bundled from `@fontsource` packages.                                                                                                                                                                                             | Keeps CSP strict (`font-src 'self'`) and avoids third-party requests from an enterprise app.                                                                                               |
+| A8  | Browser support: **evergreen browsers with OffscreenCanvas** (Chrome/Edge 69+, Firefox 105+, Safari 16.4+).                                                                                                                                                                                    | Required for off-main-thread rendering.                                                                                                                                                    |
+| A9  | Photo formats accepted for upload: JPEG, PNG, WebP, AVIF, GIF (first frame), HEIC where the browser can decode it.                                                                                                                                                                             | Browser `createImageBitmap` coverage.                                                                                                                                                      |
+| A10 | Export formats: **PNG, JPEG, WebP** in M5 (native `canvas.convertToBlob`), **AVIF** via WASM encoder as an M5 stretch item.                                                                                                                                                                    | Native encoders are zero-dependency; AVIF needs `@jsquash/avif`.                                                                                                                           |
+| A11 | The single origin is `https://lumafoil.com`; the `workers.dev` subdomain is disabled (`workers_dev: false`).                                                                                                                                                                                   | Owner supplied the domain on 2026-09-05. One origin keeps cookies, CSP, and share links unambiguous.                                                                                       |
+| A12 | The owner has approved installing any tooling the project needs on this machine ("you install whatever is needed", 2026-09-05).                                                                                                                                                                | Global installs are still avoided where a local devDependency works; machine-level installs are listed in README → Requirements.                                                           |
+| A13 | Cloudflare **Workers Paid** plan ($5/month) for production, upgraded from Free on 2026-09-05. Whether it stays under the 2026-12-01 "no spending until profit" decision is open (§4 Q15).                                                                                                      | Stated by the owner. Gives 30 s CPU per request by default (raisable to 5 min with `limits.cpu_ms`), D1 and R2 paid quotas, and Email Sending. Rendering still stays in the browser (A4).  |
 
 ---
 
 ## 3. Resolved decisions
 
 ### 3.1 Stack
+
+The dated paragraphs at the top of this section are dependency verification
+records. Their "M19 stays open and feature expansion remains held" remarks are
+superseded by §4 Q19 (freeze lifted 2026-12-01).
 
 **Recent-authentication restack preparation, 2026-10-03:** protected PR #21
 merged as `10aae802` after all seven exact-head checks and a fresh 13-endpoint
@@ -2073,37 +330,37 @@ this different main-based package. Its exact install, quality, SAST and required
 device checks remain pending. M19 stays open. See the
 [main preparation receipt](docs/verification/m19/stylelint-main-audit-remediation-2026-10-03.md).
 
-| Layer           | Choice                                                                                            | Pinned version                                  | Source of verification                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language        | TypeScript                                                                                        | **6.0.3**                                       | `npm info typescript-eslint peerDependencies` → `typescript: '>=4.8.4 <6.1.0'` (checked 2026-09-05). TypeScript 7.0.2 is latest but would silently disable every type-aware lint rule.                                                                                                                                                                                                                      |
-| Runtime         | Cloudflare Workers, single Worker serving Static Assets + API                                     | wrangler **4.129.0**                            | `@cloudflare/vite-plugin` peer `wrangler: '^4.129.0'`.                                                                                                                                                                                                                                                                                                                                                      |
-| Build           | Vite                                                                                              | **8.3.5**                                       | `@vitejs/plugin-react@6.1.1` peer `vite: '^8.0.0'`; `@cloudflare/vite-plugin@1.54.4` peer `vite: '^6.1.0 \|\| ^7.0.0 \|\| ^8.0.0'`.                                                                                                                                                                                                                                                                         |
-| UI              | React                                                                                             | **19.2.8**                                      | `@testing-library/react` peer `^18 \|\| ^19`.                                                                                                                                                                                                                                                                                                                                                               |
-| Routing         | TanStack Router (file-based, type-safe)                                                           | **1.170.32**                                    | `@tanstack/router-plugin` peer `@tanstack/react-router: '^1.170.32'`.                                                                                                                                                                                                                                                                                                                                       |
-| Data fetching   | TanStack Query                                                                                    | **5.102.8**                                     | —                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Styling         | Tailwind CSS 4 via `@tailwindcss/vite`                                                            | **4.3.3**                                       | peer `vite: '^5.2.0 \|\| ^6 \|\| ^7 \|\| ^8'`.                                                                                                                                                                                                                                                                                                                                                              |
-| Primitives      | Radix UI (`radix-ui` unified package), lucide-react icons                                         | 1.6.7 / 1.40.0                                  | React 19 satisfies lucide-react's declared peer range; 1.40.0 was reviewed from the publisher's 2026-09-03 release before the final M19 refresh.                                                                                                                                                                                                                                                            |
-| API             | Hono                                                                                              | **4.13.16**                                     | exports `./secure-headers`, `./csrf`, `./cors`, `./validator` confirmed.                                                                                                                                                                                                                                                                                                                                    |
-| Validation      | Zod 4                                                                                             | **4.6.7**                                       | better-auth depends on `zod ^4.5.4`; single Zod major across the project.                                                                                                                                                                                                                                                                                                                                   |
-| Database        | Cloudflare D1 via Drizzle ORM                                                                     | drizzle-orm **0.45.2**, drizzle-kit **0.31.10** | better-auth peer `drizzle-orm: '^0.45.2 \|\| >=1.0.0-rc.1 <2.0.0'`.                                                                                                                                                                                                                                                                                                                                         |
-| Object storage  | Cloudflare R2                                                                                     | binding                                         | —                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Rate limiting   | Workers Rate Limiting binding                                                                     | binding                                         | —                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Auth + RBAC     | Better Auth (organization + admin plugins)                                                        | **1.7.14**                                      | peer ranges above.                                                                                                                                                                                                                                                                                                                                                                                          |
-| ZIP export      | fflate                                                                                            | **0.8.3**                                       | MIT, streaming, small.                                                                                                                                                                                                                                                                                                                                                                                      |
-| Unit tests      | Vitest                                                                                            | **4.1.12**                                      | `@cloudflare/vitest-pool-workers@0.22.0` peer `vitest: '^4.1.0'`. Vitest 5.0.0 is latest but unsupported by the Workers pool.                                                                                                                                                                                                                                                                               |
-| Worker tests    | `@cloudflare/vitest-pool-workers` (real D1/R2 in Miniflare)                                       | **0.22.0**                                      | —                                                                                                                                                                                                                                                                                                                                                                                                           |
-| E2E             | Playwright against the production build in workerd, `@axe-core/playwright` on every page          | 1.63.0 / 4.13.0                                 | `npm run test:e2e`                                                                                                                                                                                                                                                                                                                                                                                          |
-| UI kit          | Radix UI unified package, lucide-react, class-variance-authority, clsx, tailwind-merge            | 1.6.7 / 1.40.0 / 0.7.1 / 2.1.1 / 3.6.0          | Lucide 1.40.0 adds icons and metadata without removing the named icons used here; the final build and UI matrix verify the exact refreshed pin.                                                                                                                                                                                                                                                             |
-| Fonts           | `@fontsource-variable/inter` (self-hosted)                                                        | 5.3.0                                           | OFL licence; no third-party font origin, so `font-src 'self'` holds.                                                                                                                                                                                                                                                                                                                                        |
-| Test tooling    | `@testing-library/user-event`, `@better-auth/core` (drift test only), lighthouse, chrome-launcher | 14.6.7 / 1.7.14 / 13.6.0 / 1.2.1                | `@better-auth/core` matches Better Auth. user-event 14.6.7 retains the installed DOM peer and fixes keyboard/focus behavior. chrome-launcher 1.2.1 changes its default RenderDocument flag, so the final owned-page and browser audits are required on this pin.                                                                                                                                            |
-| ZIP             | fflate                                                                                            | **0.8.3**                                       | MIT, zero dependencies, streaming `Zip` with stored entries; also used in tests to unpack downloads.                                                                                                                                                                                                                                                                                                        |
-| QR codes        | qrcode-generator                                                                                  | **2.0.4**                                       | MIT, zero dependencies, ships its own types, exposes the module matrix (`isDark`) so the engine draws the pixels itself; the M10 plan asked for a dependency-free encoder, which this is.                                                                                                                                                                                                                   |
-| EXIF read (M13) | exifr                                                                                             | **7.1.3**                                       | MIT, zero dependencies, browser build. Reads the camera fields for the metadata tokens; the raw Exif/XMP/density bytes come from our own scanner. Its `.d.ts` types `ifd0` as non-boolean and omits `chunked`, and translates Orientation to a string under `translateValues`, so options pass `translateValues: false` and drop those keys; called via its named `parse` export.                           |
-| OneDrive (M16)  | `@azure/msal-browser` (bundled, not CDN)                                                          | **5.21.0**                                      | MIT, no peer dependencies. The 2026-09-02 release validates relayed popup requests and adds optional authority-origin pinning. Only OneDrive import loads it for delegated Microsoft Graph file access.                                                                                                                                                                                                     |
-| Video (M17)     | `mediabunny`                                                                                      | **1.55.6**                                      | MPL-2.0, no peer dependencies. The patch relaxes an invalidly strict `esds` assertion; real valid/corrupt media tests and the matching deterministic source offer remain required. Loaded only when the Video tool performs its capability/media work.                                                                                                                                                      |
-| PDF (M17)       | `pdf-lib`                                                                                         | **1.17.1**                                      | MIT, no peer dependencies. Browser-side PDF load/embed/draw/save for the Documents tool (`src/client/pdf/watermark-pdf.ts`). **Unmaintained** (last release 2021); the maintained fork `@cantoo/pdf-lib` is the drop-in migration target if a fix is ever needed — none is required for the load/embed/drawImage/save path in use. Pinned exact; loaded only on `/app/documents` via the `pdf` chunk group. |
-| PDF reader      | `pdfjs-dist`                                                                                      | **6.3.289**                                     | Apache-2.0. Registry metadata and `npm info pdfjs-dist@6.3.289 peerDependencies engines --json` verified on 2026-09-12: no peers, Node `>=22.13.0                                                                                                                                                                                                                                                           |     | >=24`, installed Node 24.20.0 supported; published 2026-08-29. Exact install succeeded with zero audit findings. Use Mozilla's [document/page rendering API](https://mozilla.github.io/pdf.js/examples/) for actual page previews; load on demand and serve worker/CMap/font/WASM resources locally. |
-| i18n (M18)      | `i18next`, `react-i18next`                                                                        | **26.4.1 / 17.0.13**                            | MIT. Both patches fix strict selector/key-prefix typing. Peers remain satisfied by React 19 and TypeScript 6. No HTTP backend, browser detector or ICU plugin is added; local catalogues and `Intl.PluralRules` remain canonical. `eslint-plugin-i18next` **6.1.5** keeps the JSX literal gate.                                                                                                             |
+| Layer           | Choice                                                                                            | Pinned version                                  | Source of verification                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language        | TypeScript                                                                                        | **6.0.3**                                       | `npm info typescript-eslint peerDependencies` → `typescript: '>=4.8.4 <6.1.0'` (checked 2026-09-05). TypeScript 7.0.2 is latest but would silently disable every type-aware lint rule.                                                                                                                                                                                                                                                                      |
+| Runtime         | Cloudflare Workers, single Worker serving Static Assets + API                                     | wrangler **4.129.0**                            | `@cloudflare/vite-plugin` peer `wrangler: '^4.129.0'`.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Build           | Vite                                                                                              | **8.3.5**                                       | `@vitejs/plugin-react@6.1.1` peer `vite: '^8.0.0'`; `@cloudflare/vite-plugin@1.54.4` peer `vite: '^6.1.0 \|\| ^7.0.0 \|\| ^8.0.0'`.                                                                                                                                                                                                                                                                                                                         |
+| UI              | React                                                                                             | **19.2.8**                                      | `@testing-library/react` peer `^18 \|\| ^19`.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Routing         | TanStack Router (file-based, type-safe)                                                           | **1.170.32**                                    | `@tanstack/router-plugin` peer `@tanstack/react-router: '^1.170.32'`.                                                                                                                                                                                                                                                                                                                                                                                       |
+| Data fetching   | TanStack Query                                                                                    | **5.102.8**                                     | —                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Styling         | Tailwind CSS 4 via `@tailwindcss/vite`                                                            | **4.3.3**                                       | peer `vite: '^5.2.0 \|\| ^6 \|\| ^7 \|\| ^8'`.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Primitives      | Radix UI (`radix-ui` unified package), lucide-react icons                                         | 1.6.7 / 1.40.0                                  | React 19 satisfies lucide-react's declared peer range; 1.40.0 was reviewed from the publisher's 2026-09-03 release before the final M19 refresh.                                                                                                                                                                                                                                                                                                            |
+| API             | Hono                                                                                              | **4.13.16**                                     | exports `./secure-headers`, `./csrf`, `./cors`, `./validator` confirmed.                                                                                                                                                                                                                                                                                                                                                                                    |
+| Validation      | Zod 4                                                                                             | **4.6.7**                                       | better-auth depends on `zod ^4.5.4`; single Zod major across the project.                                                                                                                                                                                                                                                                                                                                                                                   |
+| Database        | Cloudflare D1 via Drizzle ORM                                                                     | drizzle-orm **0.45.2**, drizzle-kit **0.31.10** | better-auth peer `drizzle-orm: '^0.45.2 \|\| >=1.0.0-rc.1 <2.0.0'`.                                                                                                                                                                                                                                                                                                                                                                                         |
+| Object storage  | Cloudflare R2                                                                                     | binding                                         | —                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Rate limiting   | Workers Rate Limiting binding                                                                     | binding                                         | —                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Auth + RBAC     | Better Auth (organization + admin plugins)                                                        | **1.7.14**                                      | peer ranges above.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ZIP export      | fflate                                                                                            | **0.8.3**                                       | MIT, streaming, small.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Unit tests      | Vitest                                                                                            | **4.1.12**                                      | `@cloudflare/vitest-pool-workers@0.22.0` peer `vitest: '^4.1.0'`. Vitest 5.0.0 is latest but unsupported by the Workers pool.                                                                                                                                                                                                                                                                                                                               |
+| Worker tests    | `@cloudflare/vitest-pool-workers` (real D1/R2 in Miniflare)                                       | **0.22.0**                                      | —                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| E2E             | Playwright against the production build in workerd, `@axe-core/playwright` on every page          | 1.63.0 / 4.13.0                                 | `npm run test:e2e`                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| UI kit          | Radix UI unified package, lucide-react, class-variance-authority, clsx, tailwind-merge            | 1.6.7 / 1.40.0 / 0.7.1 / 2.1.1 / 3.6.0          | Lucide 1.40.0 adds icons and metadata without removing the named icons used here; the final build and UI matrix verify the exact refreshed pin.                                                                                                                                                                                                                                                                                                             |
+| Fonts           | `@fontsource-variable/inter` (self-hosted)                                                        | 5.3.0                                           | OFL licence; no third-party font origin, so `font-src 'self'` holds.                                                                                                                                                                                                                                                                                                                                                                                        |
+| Test tooling    | `@testing-library/user-event`, `@better-auth/core` (drift test only), lighthouse, chrome-launcher | 14.6.7 / 1.7.14 / 13.6.0 / 1.2.1                | `@better-auth/core` matches Better Auth. user-event 14.6.7 retains the installed DOM peer and fixes keyboard/focus behavior. chrome-launcher 1.2.1 changes its default RenderDocument flag, so the final owned-page and browser audits are required on this pin.                                                                                                                                                                                            |
+| ZIP             | fflate                                                                                            | **0.8.3**                                       | MIT, zero dependencies, streaming `Zip` with stored entries; also used in tests to unpack downloads.                                                                                                                                                                                                                                                                                                                                                        |
+| QR codes        | qrcode-generator                                                                                  | **2.0.4**                                       | MIT, zero dependencies, ships its own types, exposes the module matrix (`isDark`) so the engine draws the pixels itself; the M10 plan asked for a dependency-free encoder, which this is.                                                                                                                                                                                                                                                                   |
+| EXIF read (M13) | exifr                                                                                             | **7.1.3**                                       | MIT, zero dependencies, browser build. Reads the camera fields for the metadata tokens; the raw Exif/XMP/density bytes come from our own scanner. Its `.d.ts` types `ifd0` as non-boolean and omits `chunked`, and translates Orientation to a string under `translateValues`, so options pass `translateValues: false` and drop those keys; called via its named `parse` export.                                                                           |
+| OneDrive (M16)  | `@azure/msal-browser` — removed                                                                   | none                                            | No longer a dependency (not in `package.json`). Cloud connections moved to same-origin server OAuth callbacks with encrypted, account-owned refresh credentials in M19 (2026-09-12); the browser SDK was removed (SECURITY.md). Row kept so older references resolve.                                                                                                                                                                                       |
+| Video (M17)     | `mediabunny`                                                                                      | **1.55.6**                                      | MPL-2.0, no peer dependencies. The patch relaxes an invalidly strict `esds` assertion; real valid/corrupt media tests and the matching deterministic source offer remain required. Loaded only when the Video tool performs its capability/media work.                                                                                                                                                                                                      |
+| PDF (M17)       | `pdf-lib`                                                                                         | **1.17.1**                                      | MIT, no peer dependencies. Browser-side PDF load/embed/draw/save for the Documents tool (`src/client/pdf/watermark-pdf.ts`). **Unmaintained** (last release 2021); the maintained fork `@cantoo/pdf-lib` is the drop-in migration target if a fix is ever needed — none is required for the load/embed/drawImage/save path in use. Pinned exact; loaded only on `/app/documents` via the `pdf` chunk group.                                                 |
+| PDF reader      | `pdfjs-dist`                                                                                      | **6.3.289**                                     | Apache-2.0. Registry metadata and `npm info pdfjs-dist@6.3.289 peerDependencies engines --json` verified on 2026-09-12: no peers, Node `>=22.13.0 \|\| >=24`, installed Node 24.20.0 supported; published 2026-08-29. Exact install succeeded with zero audit findings. Use Mozilla's [document/page rendering API](https://mozilla.github.io/pdf.js/examples/) for actual page previews; load on demand and serve worker/CMap/font/WASM resources locally. |
+| i18n (M18)      | `i18next`, `react-i18next`                                                                        | **26.4.1 / 17.0.13**                            | MIT. Both patches fix strict selector/key-prefix typing. Peers remain satisfied by React 19 and TypeScript 6. No HTTP backend, browser detector or ICU plugin is added; local catalogues and `Intl.PluralRules` remain canonical. `eslint-plugin-i18next` **6.1.5** keeps the JSX literal gate.                                                                                                                                                             |
 
 Dependency security refresh (2026-09-08): Miniflare 5.20260903.0-alpha and
 5.20260815.0-alpha pin `sharp` 0.35.2, which the current npm audit identifies
@@ -2245,34 +502,37 @@ receipts are retained separately from subsequent passing evidence.
 
 ### 3.2 Quality gates
 
-| Gate         | Tool                                                                                                                                                                                            | Version                                                                                                           | Command                                 |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Format       | Prettier (+ tailwind class sorting)                                                                                                                                                             | 3.9.6 / 0.8.1                                                                                                     | `npm run format:check`                  |
-| Lint         | ESLint flat config, `strictTypeChecked` + `stylisticTypeChecked`, unicorn, import-x, react-hooks, react-refresh                                                                                 | eslint 10.10.0, typescript-eslint 8.69.0, unicorn 74.0.0, import-x 4.17.1, react-hooks 7.1.1, react-refresh 0.5.6 | `npm run lint` (`--max-warnings=0`)     |
-| Types        | `tsc --noEmit` per project reference, strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + `noImplicitOverride` + `noPropertyAccessFromIndexSignature` + `verbatimModuleSyntax` | 6.0.3                                                                                                             | `npm run typecheck`                     |
-| CSS          | stylelint + `stylelint-config-standard` (Tailwind at-rules allowlisted)                                                                                                                         | 17.15.0 / 40.0.0                                                                                                  | `npm run lint:css` (`--max-warnings=0`) |
-| Dead code    | knip (`--treat-config-hints-as-errors`; **never** `--strict`, see §3.3)                                                                                                                         | 6.34.0                                                                                                            | `npm run deadcode`                      |
-| Cycles       | dpdm (`--exit-code circular:1`)                                                                                                                                                                 | 4.3.0                                                                                                             | `npm run lint:cycles`                   |
-| Duplication  | jscpd                                                                                                                                                                                           | 5.1.2                                                                                                             | `npm run lint:dup`                      |
-| Secrets      | gitleaks (pre-commit `--staged`, `security:secrets` over history, CI over full history)                                                                                                         | 8.30.1 (machine and CI)                                                                                           | `npm run security:secrets`              |
-| Dependencies | `npm audit --audit-level=high`                                                                                                                                                                  | npm 11.19.0                                                                                                       | `npm run security:audit`                |
-| SAST         | semgrep, rulesets `p/default`, `p/typescript`, `p/react`, `p/secrets` (`--config auto` requires telemetry and is not used)                                                                      | 1.174.0 (machine, `pip install semgrep`); CI container pinned by digest                                           | `npm run security:sast`                 |
-| Tests        | Vitest with V8 coverage thresholds                                                                                                                                                              | 4.1.11                                                                                                            | `npm run test`                          |
-| Build        | `vite build`                                                                                                                                                                                    | 8.2.2                                                                                                             | `npm run build`                         |
-| Lighthouse   | `scripts/lighthouse.mjs <milestone> [desktop\|mobile]`: desktop preset and Lighthouse's default phone emulation, budgets from §5.5, signs in through the API for authenticated pages            |
-| Screenshots  | `scripts/screenshots.mjs <milestone> [desktop\|phone\|tablet\|all]`: every screen, light and dark, at 1440×900 in Chromium and on an iPhone 14 and iPad Mini in WebKit                          |
-| Devices      | Playwright projects `desktop-chrome`, `iphone` (WebKit), `ipad` (WebKit), `android` (Chromium): every journey on every device, axe on every page                                                |
-| Red drill    | `scripts/red-drill.mjs`: applies each mutation in `scripts/red-drills.mjs`, runs the test or gate that must go red, restores the file; survivors fail the run (§8 M9)                           |
-| Everything   | `npm run quality` (all gates except `security:sast` and `test:e2e`, which need machine tools; CI runs all three)                                                                                | —                                                                                                                 | fails on any blocking issue             |
+Versions below were checked against `package.json` on 2026-12-01; `package.json`
+and `package-lock.json` are authoritative when they differ.
+
+| Gate         | Tool                                                                                                                                                                                                      | Version                                                                                                           | Command                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Format       | Prettier (+ tailwind class sorting)                                                                                                                                                                       | 3.9.6 / 0.8.1                                                                                                     | `npm run format:check`                  |
+| Lint         | ESLint flat config, `strictTypeChecked` + `stylisticTypeChecked`, unicorn, import-x, react-hooks, react-refresh                                                                                           | eslint 10.15.0, typescript-eslint 8.74.0, unicorn 74.0.0, import-x 4.18.1, react-hooks 7.1.1, react-refresh 0.5.6 | `npm run lint` (`--max-warnings=0`)     |
+| Types        | `tsc --noEmit` per project reference, strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + `noImplicitOverride` + `noPropertyAccessFromIndexSignature` + `verbatimModuleSyntax`           | 6.0.3                                                                                                             | `npm run typecheck`                     |
+| CSS          | stylelint + `stylelint-config-standard` (Tailwind at-rules allowlisted)                                                                                                                                   | official Stylelint git archive `12c034f` (v18 development line, see SECURITY.md history) / 40.0.0                 | `npm run lint:css` (`--max-warnings=0`) |
+| Dead code    | knip (`--treat-config-hints-as-errors`; **never** `--strict`, see §3.3)                                                                                                                                   | 6.34.0                                                                                                            | `npm run deadcode`                      |
+| Cycles       | dpdm (`--exit-code circular:1`)                                                                                                                                                                           | 4.3.0                                                                                                             | `npm run lint:cycles`                   |
+| Duplication  | jscpd                                                                                                                                                                                                     | 5.1.2                                                                                                             | `npm run lint:dup`                      |
+| Secrets      | gitleaks (pre-commit `--staged`, `security:secrets` over history, CI over full history)                                                                                                                   | 8.30.1 (machine and CI)                                                                                           | `npm run security:secrets`              |
+| Dependencies | `npm audit --audit-level=high`                                                                                                                                                                            | npm 11.19.0                                                                                                       | `npm run security:audit`                |
+| SAST         | semgrep, rulesets `p/default`, `p/typescript`, `p/react`, `p/secrets` (`--config auto` requires telemetry and is not used)                                                                                | 1.174.0 (machine, `pip install semgrep`); CI container pinned by digest                                           | `npm run security:sast`                 |
+| Tests        | Vitest with V8 coverage thresholds                                                                                                                                                                        | 4.1.12                                                                                                            | `npm run test`                          |
+| Build        | `vite build`                                                                                                                                                                                              | 8.3.5                                                                                                             | `npm run build`                         |
+| Lighthouse   | `scripts/lighthouse.mjs <milestone> [desktop\|mobile]`: desktop preset and Lighthouse's default phone emulation, budgets from §5.5, signs in through the API for authenticated pages                      |
+| Screenshots  | `scripts/screenshots.mjs <milestone> [desktop\|phone\|tablet\|android\|all]`: every screen, light and dark, at 1440×900 in Chromium, on an iPhone 14 and iPad Mini in WebKit and on a Pixel 7 in Chromium |
+| Devices      | Playwright projects `desktop-chrome`, `iphone` (WebKit), `ipad` (WebKit), `android` (Chromium): every journey on every device, axe on every page                                                          |
+| Red drill    | `scripts/red-drill.mjs`: applies each mutation in `scripts/red-drills.mjs`, runs the test or gate that must go red, restores the file; survivors fail the run (§8 M9)                                     |
+| Everything   | `npm run quality` (all gates except `security:sast` and `test:e2e`, which need machine tools; CI runs all three)                                                                                          | —                                                                                                                 | fails on any blocking issue             |
 
 ### 3.3 Deferred gates
 
-| Gate                        | Reason                                                                                            | Compensating control                                                                                                               | Revisit when                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `eslint-plugin-jsx-a11y`    | Peer `eslint: '^3 … ^9'`; incompatible with ESLint 10.                                            | `@axe-core/playwright` in every UI e2e spec (M1+); Lighthouse Accessibility ≥ 95 at visual milestones.                             | jsx-a11y publishes ESLint 10 support.         |
-| `eslint-plugin-react`       | Peer `eslint: '… ^9.7'`; incompatible with ESLint 10.                                             | TypeScript catches most of what the plugin catches; React 19 runtime warnings for keys are surfaced in tests.                      | plugin publishes ESLint 10 support.           |
-| Coverage inside workerd     | `@vitest/coverage-v8` cannot instrument the Workers pool (`node:inspector` is a stub in workerd). | Worker modules are unit-tested in Node (`*.test.ts`) where coverage is measured; `*.workers.test.ts` verifies runtime wiring only. | Cloudflare adds coverage support to the pool. |
-| `@jsquash/avif` AVIF export | Stretch item; WASM size budget needs measuring.                                                   | PNG/JPEG/WebP exports.                                                                                                             | M5.                                           |
+| Gate                        | Reason                                                                                            | Compensating control                                                                                                               | Revisit when                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `eslint-plugin-jsx-a11y`    | Peer `eslint: '^3 … ^9'`; incompatible with ESLint 10.                                            | `@axe-core/playwright` in every UI e2e spec (M1+); Lighthouse Accessibility ≥ 95 at visual milestones.                             | jsx-a11y publishes ESLint 10 support.               |
+| `eslint-plugin-react`       | Peer `eslint: '… ^9.7'`; incompatible with ESLint 10.                                             | TypeScript catches most of what the plugin catches; React 19 runtime warnings for keys are surfaced in tests.                      | plugin publishes ESLint 10 support.                 |
+| Coverage inside workerd     | `@vitest/coverage-v8` cannot instrument the Workers pool (`node:inspector` is a stub in workerd). | Worker modules are unit-tested in Node (`*.test.ts`) where coverage is measured; `*.workers.test.ts` verifies runtime wiring only. | Cloudflare adds coverage support to the pool.       |
+| `@jsquash/avif` AVIF export | Stretch item; WASM size budget needs measuring.                                                   | PNG/JPEG/WebP exports.                                                                                                             | Owner asks for AVIF output (M5 shipped without it). |
 
 Gate traps found and neutralised during M0 (each would have passed silently):
 
@@ -2295,12 +555,17 @@ also requires ESLint ≥ 10.4.
 
 ### 3.4 Repository layout
 
-Single npm package. Three TypeScript projects share one root so that
+Single npm package (layout refreshed 2026-12-01). TypeScript projects share one root so that
 `src/shared` is type-checked under both the DOM and Workers libraries.
 
 ```
 watermark-pro/
-├── .github/workflows/ci.yml       CI: quality (incl. build) → e2e; semgrep in parallel
+├── .github/workflows/             ci.yml (PRs, also reusable: quality, drift checks, device matrix),
+│                                  deploy.yml (main: CI → audit-ui.yml → migrate/deploy → health),
+│                                  audit-ui.yml (Lighthouse + screenshots), sast.yml (Semgrep; weekly too),
+│                                  native-codecs.yml (native codec diagnostics; manual dispatch,
+│                                  push trigger still names the stale
+│                                  `codex/resolve-video-editor` branch)
 ├── .husky/pre-commit              gitleaks --pre-commit --staged + lint-staged
 ├── e2e/                           Playwright specs (+ axe)
 ├── migrations/                    D1 migrations generated by drizzle-kit (M1)
@@ -2321,14 +586,14 @@ watermark-pro/
 │   └── shared/                    constants, zod schemas, types (no DOM, no Workers globals)
 ├── index.html                     Vite entry
 ├── wrangler.jsonc                 Worker + bindings + assets config
-├── vite.config.ts
+├── vite.config.ts, vite.prerender.config.ts (static locale pages)
 ├── vitest.config.ts               projects: unit-client (jsdom), unit-worker (Node), workers (workerd)
-├── vitest.workers.config.ts
+├── vitest.workers.config.ts, vitest.codecs.config.ts
 ├── playwright.config.ts
 ├── drizzle.config.ts              (M1)
 ├── tsconfig.json                  references only
 ├── tsconfig.base.json             strict compiler options
-├── tsconfig.client.json / tsconfig.worker.json / tsconfig.node.json
+├── tsconfig.client.json / tsconfig.worker.json / tsconfig.node.json / tsconfig.engine-worker.json
 ├── eslint.config.mjs, knip.jsonc, .prettierrc.json, .stylelintrc.json, .jscpd.json
 ├── worker-configuration.d.ts      generated by `wrangler types`; committed
 ├── PLAN.md, README.md, CHANGELOG.md, SECURITY.md, LICENSE
@@ -2350,22 +615,28 @@ watermark-pro/
 
 ## 4. Open questions
 
-| ID  | Question                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Default until answered                                                                        |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Q1  | ~~Email provider?~~ **Answered 2026-09-05: Cloudflare.**                                                                                                                                                                                                                                                                                                                                                                                                                                            | Cloudflare Email Sending behind a provider interface (A6).                                    |
-| Q2  | ~~Is SSO required?~~ **Answered 2026-09-05: no.**                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Out of scope. Better Auth has an SSO plugin if this changes.                                  |
-| Q3  | ~~Retention policy?~~ **Answered 2026-09-05: no auto-delete.**                                                                                                                                                                                                                                                                                                                                                                                                                                      | Per-org storage quota constant; users delete manually.                                        |
-| Q4  | ~~GitHub?~~ **Answered 2026-09-05: yes, public.**                                                                                                                                                                                                                                                                                                                                                                                                                                                   | A2 updated.                                                                                   |
-| Q5  | ~~Cloudflare plan?~~ **Answered 2026-09-05: Free.**                                                                                                                                                                                                                                                                                                                                                                                                                                                 | A13 added; see Q7 and Q8 for the two consequences that need a decision.                       |
-| Q6  | ~~Turnstile?~~ **Answered 2026-09-05: yes.**                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Enabled in M8 behind an env flag; needs site key + secret.                                    |
-| Q7  | ~~Email needs a domain.~~ **Resolved 2026-09-05** (`blowmoney.net` zone) but superseded by Q9: the zone is not authorized for Email Sending.                                                                                                                                                                                                                                                                                                                                                        | —                                                                                             |
-| Q9  | ~~Sender domain for Email Sending.~~ **Resolved 2026-09-06.** Email Sending enabled on `lumafoil.com` (`wrangler email sending enable`); Cloudflare created the `cf-bounce` MX/SPF, DKIM and `_dmarc` records under that subdomain only, so the apex domain's mail is untouched. Sender is `no-reply@lumafoil.com`; delivery verified against the live Worker. Alternatives considered: the already-authorized `projects.blowmoney.net`, or the apex (would add `_dmarc.blowmoney.net` `p=reject`). | —                                                                                             |
-| Q8  | ~~Password hashing on the Free plan.~~ **Resolved 2026-09-05:** the owner upgraded to Workers Paid, so the CPU budget is no longer a constraint.                                                                                                                                                                                                                                                                                                                                                    | M1 uses Better Auth's default password hash and records its measured CPU cost for the record. |
-| Q10 | ~~Tag-driven deploys need `CLOUDFLARE_API_TOKEN` in the repository secrets.~~ **Resolved 2026-09-06.** Token "github-actions watermark-pro deploy" (Workers Scripts, D1, R2, Email Sending: Edit; Account Settings: Read; DNS, Workers Routes, SSL and Certificates: Edit on `blowmoney.net`) created in the dashboard and stored with `CLOUDFLARE_ACCOUNT_ID`; the v1.0.1 Deploy run then passed end to end (gates, migrate, deploy, smoke).                                                       | —                                                                                             |
-| Q11 | ~~Cloud-drive pickers (M16) need vendor app registrations.~~ **Answered 2026-09-06:** the OAuth is user-facing (each user connects their own personal or work Google Drive, OneDrive or Dropbox); the app registrations are made by the implementing agent in Randy's vendor accounts, with the Azure CLI for Microsoft and Chrome Control for Google and Dropbox (`docs/plans/m16-import-and-share.md` part 5). M16 is certified only with all three working.                                      | —                                                                                             |
-| Q12 | ~~Who reviews machine translations (M18)?~~ **Answered 2026-09-06:** nobody; the agent translates, back-translates in a separate pass, compares, retries once, and cuts any language that does not pass (`docs/plans/m18-localisation.md`, "Translation quality process"). **M18 landed 2026-09-08: all twelve languages passed; none cut** (per-language self-QA in `docs/i18n/`, structural enforcement by `catalogues.test.ts`).                                                                 | —                                                                                             |
-| Q13 | ~~May video be dropped if the M17 spike fails?~~ **Answered 2026-09-06: no.** Video ships; the spike only decides codecs and containers per browser (`docs/plans/m17-video-and-pdf.md`, "Codec choice").                                                                                                                                                                                                                                                                                            | —                                                                                             |
-| Q14 | ~~Observability dashboard toggles (M19).~~ **Withdrawn 2026-09-06:** Workers Logs are already enabled in `wrangler.jsonc`; health checks are a cron trigger in the same file. Nothing needs the dashboard.                                                                                                                                                                                                                                                                                          | —                                                                                             |
+| ID  | Question                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Default until answered                                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | ~~Email provider?~~ **Answered 2026-09-05: Cloudflare.**                                                                                                                                                                                                                                                                                                                                                                                                                                            | Cloudflare Email Sending behind a provider interface (A6).                                                                                                                      |
+| Q2  | ~~Is SSO required?~~ **Answered 2026-09-05: no.**                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Out of scope. Better Auth has an SSO plugin if this changes. Since 2026-12-01 OIDC SSO is a conditional enhancement, built only when a team needs it (production-readiness §7). |
+| Q3  | ~~Retention policy?~~ **Answered 2026-09-05: no auto-delete.**                                                                                                                                                                                                                                                                                                                                                                                                                                      | Per-org storage quota constant; users delete manually.                                                                                                                          |
+| Q4  | ~~GitHub?~~ **Answered 2026-09-05: yes, public.**                                                                                                                                                                                                                                                                                                                                                                                                                                                   | A2 updated.                                                                                                                                                                     |
+| Q5  | ~~Cloudflare plan?~~ **Answered 2026-09-05: Free; superseded the same day by Q8 (Workers Paid, A13).**                                                                                                                                                                                                                                                                                                                                                                                              | A13 added; see Q7 and Q8 for the two consequences that need a decision.                                                                                                         |
+| Q6  | ~~Turnstile?~~ **Answered 2026-09-05: yes.**                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Enabled in M8 behind an env flag; needs site key + secret.                                                                                                                      |
+| Q7  | ~~Email needs a domain.~~ **Resolved 2026-09-05** (`blowmoney.net` zone) but superseded by Q9: the zone is not authorized for Email Sending.                                                                                                                                                                                                                                                                                                                                                        | —                                                                                                                                                                               |
+| Q9  | ~~Sender domain for Email Sending.~~ **Resolved 2026-09-06.** Email Sending enabled on `lumafoil.com` (`wrangler email sending enable`); Cloudflare created the `cf-bounce` MX/SPF, DKIM and `_dmarc` records under that subdomain only, so the apex domain's mail is untouched. Sender is `no-reply@lumafoil.com`; delivery verified against the live Worker. Alternatives considered: the already-authorized `projects.blowmoney.net`, or the apex (would add `_dmarc.blowmoney.net` `p=reject`). | —                                                                                                                                                                               |
+| Q8  | ~~Password hashing on the Free plan.~~ **Resolved 2026-09-05:** the owner upgraded to Workers Paid, so the CPU budget is no longer a constraint.                                                                                                                                                                                                                                                                                                                                                    | M1 uses Better Auth's default password hash and records its measured CPU cost for the record.                                                                                   |
+| Q10 | ~~Tag-driven deploys need `CLOUDFLARE_API_TOKEN` in the repository secrets.~~ **Resolved 2026-09-06.** Token "github-actions watermark-pro deploy" (Workers Scripts, D1, R2, Email Sending: Edit; Account Settings: Read; DNS, Workers Routes, SSL and Certificates: Edit on `blowmoney.net`) created in the dashboard and stored with `CLOUDFLARE_ACCOUNT_ID`; the v1.0.1 Deploy run then passed end to end (gates, migrate, deploy, smoke).                                                       | —                                                                                                                                                                               |
+| Q11 | ~~Cloud-drive pickers (M16) need vendor app registrations.~~ **Answered 2026-09-06:** the OAuth is user-facing (each user connects their own personal or work Google Drive, OneDrive or Dropbox); the app registrations are made by the implementing agent in Randy's vendor accounts, with the Azure CLI for Microsoft and Chrome Control for Google and Dropbox (`docs/plans/m16-import-and-share.md` part 5). M16 is certified only with all three working.                                      | —                                                                                                                                                                               |
+| Q12 | ~~Who reviews machine translations (M18)?~~ **Answered 2026-09-06:** nobody; the agent translates, back-translates in a separate pass, compares, retries once, and cuts any language that does not pass (`docs/plans/m18-localisation.md`, "Translation quality process"). **M18 landed 2026-09-08: all twelve languages passed; none cut** (per-language self-QA in `docs/i18n/`, structural enforcement by `catalogues.test.ts`).                                                                 | —                                                                                                                                                                               |
+| Q13 | ~~May video be dropped if the M17 spike fails?~~ **Answered 2026-09-06: no.** Video ships; the spike only decides codecs and containers per browser (`docs/plans/m17-video-and-pdf.md`, "Codec choice").                                                                                                                                                                                                                                                                                            | —                                                                                                                                                                               |
+| Q14 | ~~Observability dashboard toggles (M19).~~ **Withdrawn 2026-09-06.** Workers Logs and traces were later disabled in `wrangler.jsonc` (2026-09-09: platform log enrichment kept bearer request paths; SECURITY.md); application diagnostics stay in D1 and the health check remains a cron trigger in the same file. Nothing needs the dashboard.                                                                                                                                                    | —                                                                                                                                                                               |
+| Q15 | **OPEN (2026-12-01).** Does the existing Cloudflare Workers Paid plan (A13, $5/month, upgraded 2026-09-05) stay, given the 2026-12-01 decision "no spending until the product is profitable"?                                                                                                                                                                                                                                                                                                       | Unchanged: the plan stays as it is until the owner decides. No new paid service is added.                                                                                       |
+| Q16 | **OPEN (2026-12-01).** Keep or drop the Codex-era scope items that are recorded only in the private 2026-10-04 checkpoint and are absent from `production-readiness.md`: opt-in private AI support triage/fix/PR/protected hotfix release, first-party support tickets, job/account/promotional notifications, 10%/20% paid referrals, private donations with two lifetime invites, and private GitHub sync.                                                                                        | Not scheduled. Patch backups stay in the private checkpoints; nothing is ported until the owner decides.                                                                        |
+| Q17 | **OPEN (2026-12-01).** Final paid-plan shape: Starter ($4) plus Free/Pro/Team as coded on the unmerged `codex/lumafoil-integration` branch, or the Free/Pro ($9)/Team ($24) catalogue in `src/shared/plans.ts` on `main`? `docs/plans/public-billing.md` currently states both.                                                                                                                                                                                                                     | `main` keeps Free/Pro/Team capacity records only; no public plan opens before the owner's hand test (2026-11-30).                                                               |
+| Q18 | **OPEN (2026-12-01).** Tag 2.0.0? `package.json` says 2.0.0 and CHANGELOG has a `[2.0.0] - 2026-09-10` heading, but no `v2.0.0` tag or release exists and M19 is not certified.                                                                                                                                                                                                                                                                                                                     | Treat 2.0.0 as an untagged candidate. Do not tag until the owner decides and the M19 checklist allows it.                                                                       |
+| Q19 | ~~Is the feature freeze lifted?~~ **Answered 2026-12-01: yes.** The owner agreed the enhancement list in `docs/plans/production-readiness.md` §7 (free versions only).                                                                                                                                                                                                                                                                                                                              | The "feature expansion remains held/frozen" notes in the history log and in M19 notes are superseded.                                                                           |
+| Q20 | ~~Localisation follow-up referenced from M18 and `docs/i18n/README.md`.~~ **Recorded 2026-12-01:** locale-aware date/number/size formatting and the empty `errors` catalogue (English error and limit messages) are open defects in `production-readiness.md` §2. English-only Worker emails remain as listed in M18 and `docs/i18n/README.md`.                                                                                                                                                     | Fix them as defects; they are not deferred indefinitely.                                                                                                                        |
 
 ---
 
@@ -2375,22 +646,26 @@ The dated [side-by-side comparison](docs/competitor-research.md#side-by-side-fea
 records Lumafoil alongside the reviewed products. Vendor evidence was reviewed
 on 2026-09-08; the Lumafoil column and this gap list were reconciled on
 2026-09-10. This list records unfinished implementation and verification. An
-unknown competitor capability is not treated as absent; the existing invite-only
-access decision remains in effect.
+unknown competitor capability is not treated as absent. Updated 2026-12-01: the
+starter gallery shipped (18 included presets in `src/shared/watermark-templates.ts`),
+camera RAW input is in scope (owner, 2026-11-30), and current scheduling lives in
+`docs/plans/production-readiness.md` §5 and §7.
 
-| Area                    | Missing capability or unresolved proof                                                                                                                   | Status                                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Photo formats           | HEIC, camera RAW, TIFF and PSD input; retained animated-GIF output                                                                                       | Missing; codec implementation, license review and target-browser output proof remain.        |
-| Presets and type        | Curated starter-preset gallery, custom-font import and dedicated exact numeric placement controls                                                        | Missing; saved/imported presets, bundled fonts and direct canvas manipulation already exist. |
-| Metadata and fidelity   | Complete IPTC editing, an equivalent ICC/color-managed workflow and WebP metadata preservation                                                           | Missing; existing EXIF/GPS/density handling has narrower scope.                              |
-| Advanced PDF            | Encrypted/password-protected PDF processing, page ranges and document/page macros                                                                        | Missing; current processing applies supported marks within the documented file/page limits.  |
-| Stronger authentication | App-native MFA/passkeys                                                                                                                                  | Missing; provider policies do not establish an application-wide second-factor guarantee.     |
-| Scale and integration   | Final 500-photo throughput/peak-memory proof, codec/device and audio/video-sync evidence, current offline/cloud-provider and populated-recovery matrices | Partial or unverified; existing focused tests do not establish market-wide equivalence.      |
+| Area                    | Missing capability or unresolved proof                                                                                                                   | Status                                                                                                                                                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Photo formats           | HEIC, camera RAW, TIFF and PSD input; retained animated-GIF output                                                                                       | Missing. Camera RAW (Canon, Nikon, Sony, Fujifilm, OM/Olympus, Panasonic, Pentax, Samsung, DNG) is in scope since 2026-11-30, not built; TIFF/PSD and Safari-only HEIC are agreed enhancements (production-readiness §7). |
+| Presets and type        | ~~Curated starter-preset gallery~~ (shipped: 18 included presets), custom-font import and dedicated exact numeric placement controls                     | Custom fonts and numeric placement missing; saved/imported presets, included presets, bundled fonts and direct canvas manipulation exist.                                                                                 |
+| Metadata and fidelity   | Complete IPTC editing, an equivalent ICC/color-managed workflow and WebP metadata preservation                                                           | Missing; existing EXIF/GPS/density handling has narrower scope.                                                                                                                                                           |
+| Advanced PDF            | Encrypted/password-protected PDF processing, page ranges and document/page macros                                                                        | Missing; current processing applies supported marks within the documented file/page limits.                                                                                                                               |
+| Stronger authentication | App-native MFA/passkeys                                                                                                                                  | Missing; provider policies do not establish an application-wide second-factor guarantee.                                                                                                                                  |
+| Scale and integration   | Final 500-photo throughput/peak-memory proof, codec/device and audio/video-sync evidence, current offline/cloud-provider and populated-recovery matrices | Partial or unverified; existing focused tests do not establish market-wide equivalence.                                                                                                                                   |
 
 The README's dated capability statement records shared feature categories and
 these limits. Complete implementation of a narrow feature does not imply full
 release certification or matched competitor performance/output quality. The
-owner-excluded public guest editor remains outside this invite-only launch.
+owner-excluded public guest editor remains outside scope. Public sign-up and paid
+plans were decided on 2026-10-01 but stay closed to outside users until the owner
+has hand-tested the app (2026-11-30).
 
 ---
 
@@ -2399,8 +674,10 @@ owner-excluded public guest editor remains outside this invite-only launch.
 ### 5.1 Request flow
 
 1. Browser loads the SPA from Workers Static Assets. `not_found_handling` is
-   `single-page-application`; `run_worker_first` is `["/api/*"]` so only API
-   paths invoke the Worker and everything else is served from the asset store.
+   `single-page-application`; `run_worker_first` is
+   `["/api/*", "/", "/privacy", "/terms"]` (`wrangler.jsonc`), so API paths and
+   the pre-rendered locale-aware public pages invoke the Worker and everything
+   else is served from the asset store.
 2. `/api/auth/*` is handled by Better Auth. Sessions are HttpOnly, Secure,
    SameSite=Lax cookies. CSRF protection is Hono's `csrf` middleware plus Better
    Auth's origin checks.
@@ -2477,13 +754,17 @@ Organizations are the tenancy boundary. Roles inside an organization:
 
 Permissions are declared once with Better Auth's `createAccessControl` in
 `src/worker/auth/permissions.ts` and enforced by middleware. A platform-level
-`admin` role (Better Auth admin plugin) can list, ban, and impersonate users
-for support; impersonation is audit-logged.
+site role model (migration `0012`) is one anchored Owner, appointed Admins and
+ordinary Users; Owner and Admins can list and ban non-owner users through the
+Better Auth admin plugin, and those actions are audit-logged. Impersonation is
+disabled (`/admin/impersonate-user` is refused in
+`src/worker/auth/invitation-admission.ts`).
 
 ### 5.4 Security controls
 
 - Secure headers on every response (CSP `default-src 'self'`, `frame-ancestors 'none'`,
-  `object-src 'none'`, HSTS, `Referrer-Policy: strict-origin-when-cross-origin`,
+  `object-src 'none'`, HSTS, `Referrer-Policy: strict-origin` (cloud
+  authorization callbacks use `no-referrer`),
   `Permissions-Policy` denying camera/microphone/geolocation).
 - Startup validation of every binding and variable with Zod; the Worker refuses
   requests with a 500 and a logged reason if configuration is invalid.
@@ -2503,9 +784,11 @@ Accepted residual risks (re-evaluated in M8):
   primitives position popovers with `style` attributes, and CSS Level 3
   `style-src-attr` is not yet universally honoured. Scripts remain strictly
   self-hosted; inline styles cannot exfiltrate data on their own. Tracked in §9.
-- `blowmoney.net` hosts other properties besides this app. Cookies are scoped
-  to `lumafoil.com` (no `Domain` attribute), HSTS is set on the
-  subdomain only, and nothing served from the apex is trusted by the app.
+- ~~`blowmoney.net` hosts other properties besides this app.~~ Closed
+  2026-09-10: the app moved to the `lumafoil.com` apex
+  (`docs/verification/m19/domain-migration.md`). HSTS now carries
+  `includeSubDomains` on the apex, cookies carry no `Domain` attribute, and no
+  other property shares the origin.
 
 ### 5.5 Performance budgets
 
@@ -2685,7 +968,7 @@ green. No milestone starts before the previous one is certified.
 
 ### M10 — Parity with the market — certified 2026-09-06
 
-- **Goal:** close the table-stakes gaps that `docs/competitor-research.md` (eZy Watermark, Watermarkly, Visual Watermark, iWatermark+, uMark, three Android apps) found on 2026-09-06, and add the differentiators phone users of eZy Watermark expect. Pricing is out of scope: the product stays free.
+- **Goal:** close the table-stakes gaps that `docs/competitor-research.md` (eZy Watermark, Watermarkly, Visual Watermark, iWatermark+, uMark, three Android apps) found on 2026-09-06, and add the differentiators phone users of eZy Watermark expect. Pricing is out of scope: the product stays free. (Superseded 2026-10-01: the owner decided on public Free and paid plans, kept closed to outside users until the owner's hand test — §1 and `docs/plans/public-billing.md`.)
 - **Scope as built, in the planned order:**
   1. **Ink colour.** `contrast` has a third mode, `colour` (`#rrggbb` validated by `HEX_COLOUR_PATTERN`, outline strength). `engine/contrast.ts` resolves every mode to a `fill`, an outline strength and a light/dark `variant` from the ink's own luminance (`hexLuminance`), so the outline, shadow and box take the opposite tone. The style panel offers Auto / Light / Dark / Colour with a native colour input ("Ink colour"); the default ink is the brand violet.
   2. **Multi-line text and a box.** Text marks hold up to four lines (`MAX_TEXT_LINES`; the designer's textarea trims extra line breaks); `render.ts` measures the widest line and lays lines out at 1.15 em pitch, and the aspect used for placement follows the line count. `style.backdrop { enabled, opacity }` draws a rounded box behind text and symbol marks in the tone opposite the ink, with the shadow off while it is drawn ("Box behind the mark", "Box opacity").
@@ -2708,7 +991,9 @@ green. No milestone starts before the previous one is certified.
 
 ### M11–M19 — the feature series and the performance milestone (planned 2026-09-06)
 
-Randy's direction on 2026-09-06: implement every feature the market research found missing, exceed the competitors, and do the performance work last so nothing is optimised twice. Each milestone has a full specification under `docs/plans/` written for an implementing agent; `docs/plans/README.md` is the runbook (order, the per-milestone loop, repository facts, drill writing, known traps). The entries below are the index and the tick-boxes; the specs are the contract. Certify each before starting the next; bump the minor version per milestone; M19 is 2.0.0. Three rules from Randy govern the series: newer parity research supersedes any older statement in this plan (`docs/plans/README.md`, "Precedence"); every milestone passes a UX check for simplicity ("Simple by default") before certification; and (from 2026-09-06/07) the e2e, Lighthouse and screenshot audits are deferred from M12–M18 to M19, because they cost more wall-clock than the feature code, e2e risks a :5173 collision with Randy's other work, and M19 owns the performance budgets and the visual record. Each milestone still runs `npm run quality`, `security:sast`, and the red drill (whose own e2e entries manage their own web server); it lists the screens and flows it introduced under "Deferred audits" in `docs/plans/m19-performance.md` for M19 to capture and budget in one pass. Never kill a process to free :5173 — it may be Randy's; defer or ask (see §9).
+Status vocabulary (2026-12-01): **implemented** (code on `main`), **certified** (every checklist box ticked with evidence), **tagged** (a `v*` tag and GitHub release exist), **deployed** (the code is in the production build). M11–M18 are implemented and their code is in production (`172128c` contains every tag through `v1.10.0`); M19 is in progress. Open gaps for all of them are in `docs/plans/production-readiness.md`. The local origin is :5273 (moved off :5173 on 2026-09-07); read the :5173 mentions below as :5273. The "certify each before starting the next" rule below describes how M11–M18 were run; M19 is the open milestone, and the owner lifted the feature freeze on 2026-12-01 (§4 Q19).
+
+Randy's direction on 2026-09-06: implement every feature the market research found missing, exceed the competitors, and do the performance work last so nothing is optimised twice. Each milestone has a full specification under `docs/plans/` written for an implementing agent; `docs/plans/README.md` is the runbook (order, the per-milestone loop, repository facts, drill writing, known traps). The entries below are the index and the tick-boxes; the specs are the contract. Certify each before starting the next; bump the minor version per milestone; M19 is 2.0.0. Three rules from Randy govern the series: newer parity research supersedes any older statement in this plan (`docs/plans/README.md`, "Precedence"); every milestone passes a UX check for simplicity ("Simple by default") before certification; and (from 2026-09-06/07) the e2e, Lighthouse and screenshot audits are deferred from M12–M18 to M19, because they cost more wall-clock than the feature code, e2e risks a :5173 (now :5273) collision with Randy's other work, and M19 owns the performance budgets and the visual record. Each milestone still runs `npm run quality`, `security:sast`, and the red drill (whose own e2e entries manage their own web server); it lists the screens and flows it introduced under "Deferred audits" in `docs/plans/m19-performance.md` for M19 to capture and budget in one pass. Never kill a process to free :5273 — it may be Randy's; defer or ask (see §9).
 
 ### M11 — Photo adjustments and orientation — certified 2026-09-07 — `docs/plans/m11-photo-adjustments.md`
 
@@ -2720,9 +1005,9 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   - [x] `adjustPixels` 447 ms for a 12 MP Noir (logged in the browser test); bugs logged in §8
   - [x] UX pass: the three-step path is unchanged; orientation and adjustments sit in the existing Crop and a new Adjust tab; every control has a plain label and a reset; on a phone the Adjust panel shows the filter strip then the sliders, no jargon
   - [x] 1.3.0 tagged, deployed, released (live at lumafoil.com, 2026-09-07)
-- **Note (2026-09-07):** M11 ran the full audit suite. From M12 the e2e, Lighthouse and screenshot audits are deferred to M19 (they cost more than the feature code, e2e risks a :5173 collision, and M19 owns the budgets); see the runbook and §5.5.
+- **Note (2026-09-07):** M11 ran the full audit suite. From M12 the e2e, Lighthouse and screenshot audits are deferred to M19 (they cost more than the feature code, e2e risks a port collision on :5273, and M19 owns the budgets); see the runbook and §5.5.
 
-### M12 — Mark engine: arc text, letter spacing, effects, shapes, frame, random placement, full icon library, emoji (planned) — `docs/plans/m12-mark-engine.md`
+### M12 — Mark engine: arc text, letter spacing, effects, shapes, frame, random placement, full icon library, emoji — implemented, tagged v1.4.0, deployed 2026-09-07; not certified (one box open) — `docs/plans/m12-mark-engine.md`
 
 - **Scope:** text `letterSpacing`/`curve`/`effect` (solid, outline, emboss, engrave); a fifth mark kind `shape` (rectangle, rounded, ellipse, line); `Transform.border` frame; placement mode `random` seeded per photo; an Emoji glyph group. **Carried forward** (not shipped in M12, moved to the icon/UX backlog for a later milestone; recorded here so nothing is lost): search over all 1,790 lucide icons, the editor "Shuffle" button that re-seeds a random layout, and the "Any character" free-input glyph. The curated icon catalogue plus the 96-glyph Emoji group covers the common need; the random _mode_ ships, only its one-tap re-roll is deferred.
 - **Certification checklist:**
@@ -2732,17 +1017,17 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   - [ ] `/app/library/new` initial JS growth ≤ 5 kB gz — measured at M19 with the other bundle budgets (deferred audits)
   - [x] 1.4.0 tagged, deployed, released (live at lumafoil.com, 2026-09-07)
 
-### M13 — Metadata: EXIF tokens, keep/strip policy, capture date, DPI (certified 2026-09-07) — `docs/plans/m13-metadata.md`
+### M13 — Metadata: EXIF tokens, keep/strip policy, capture date, DPI — implemented, tagged v1.5.0, deployed; certified 2026-09-07, one UX box reopened 2026-12-01 — `docs/plans/m13-metadata.md`
 
 - **Scope:** `exifr` 7.1.3 reads camera fields in the browser; tokens `{taken}`, `{camera}`, `{lens}`, `{iso}`, `{aperture}`, `{shutter}`, `{focal}`, `{location}`, `{index}`, `{count}`, `{width}`, `{height}`; `{date}` prefers the capture date; export policy strip (default) / keep except location / keep, implemented as in-place edits of the source Exif block (orientation reset to 1, GPS IFD zeroed, pixel dimensions rewritten) written into JPEG (APP1 + JFIF density) and PNG (`eXIf`/`iTXt`/`pHYs`) output; DPI preserved. WebP is always stripped. A byte engine (`src/client/engine/metadata/{crc32,segments,exif-edit,write}.ts`) does the writing; `photo-metadata.ts` reads the fields. PhotoMetadata lives in the shared `src/shared/metadata.ts` (the reader, the token resolver and the byte editors all need it, and shared code cannot import client code — precedence over the spec's file placement).
 - **Certification checklist:**
   - [x] gates: `npm run quality` green (471 tests — 460 unit/browser + 11 workerd; coverage 94.0 % statements, 85.25 % branches, 92.7 % functions, 94.0 % lines; dedup clean; build passes). `security:sast` 0 findings (267 rules / 399 files). Non-e2e red drill 58 of 58 red, incl. eight M13 drills — GPS survives keep-except-location, orientation not reset, strip still copies Exif, APP1 before APP0, DPI dropped on strip, PNG CRC not recomputed, `{date}` ignores capture date, empty token left in place (`docs/red-drill/2026-09-07.md`).
   - [x] fuzz test in place and green: 400 random mutations of a JPEG and a PNG fixture through the scanners, none throws (`fuzz.test.ts`).
   - [x] e2e, Lighthouse and screenshots deferred to M19 (Export-tab metadata policy group and the designer token menu added to its "Deferred audits" list).
-  - [x] UX pass: the three-step path is unchanged; the metadata policy is a labelled radio group with one-line help under the format in both the editor Export tab and the bulk output settings; tokens are discovered through an "Insert detail" menu, not a jargon dump, and the `{location}` GPS caveat is spelled out in the field hint.
+  - [ ] UX pass (reopened 2026-12-01: the token menu labels it "Location (GPS)", but no field hint warns that `{location}` prints the GPS position; production-readiness §2): the three-step path is unchanged; the metadata policy is a labelled radio group with one-line help under the format in both the editor Export tab and the bulk output settings; tokens are discovered through an "Insert detail" menu, not a jargon dump, and the `{location}` GPS caveat is spelled out in the field hint.
   - [x] 1.5.0 tagged, deployed, released
 
-### M14 — Bulk power: folders, renaming, pause, batch report (certified 2026-09-07) — `docs/plans/m14-bulk-power.md`
+### M14 — Bulk power: folders, renaming, pause, batch report — certified 2026-09-07, tagged v1.6.0/v1.6.1, deployed — `docs/plans/m14-bulk-power.md`
 
 - **Scope delivered:** folder input and folder drag-and-drop with the tree preserved in the ZIP (`folders.ts` — `collectImages`, `readEntries`, `zipPath`); output file-name patterns (`names.ts` — `resolveNamePattern`, tokens `{name}`/`{index}`/`{count}`/`{date}`/`{preset}`/`{width}`/`{height}`, sanitised, empty refused); pause/resume on the queue (`JobQueue.pause`/`resume`, `QueueSnapshot.isPaused`); a CSV batch report (`report.ts`, quoted escaping); the photo list capped at 60 rows with "Show all". The bulk job input is typed (`BulkJobInput`) and EXIF is read in a pool of four when files are added.
 - **Delivered in 1.6.1** (was carried forward from the M14 core; "if it was planned i want it"): the **per-photo override** and the desktop **watch folder**. The override opens one batch photo in the editor's embedded mode (`Editor` `embedded` prop, `override-dialog.tsx`); "Apply to this photo" mutates that job's `override` and calls `queue.rerun(id)`, "Apply to all photos" reuses the edits across the batch, "Remove override" restores the batch settings, and the row wears a "Custom" badge. The override decision is factored into pure helpers (`marksForJob`/`transformForJob`/`outputSizeForJob`) unit-tested in jsdom. The watch folder (`watch.ts` scanner + `watch-folder.tsx`, File System Access API, desktop only) picks an input and output folder and watermarks new photos into the output while the page is open; it renders nothing where the API is absent. The scanner is tested against in-memory fake handles and the component is driven in jsdom with a stubbed directory picker.
@@ -2753,7 +1038,7 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   - [x] UX pass: the three-step path is unchanged; "Add a folder" sits beside "Add photos", the name pattern shows a live example, Pause/Resume replace Cancel while running, and "Download report" appears with the ZIP button after a batch settles.
   - [x] 1.6.0 tagged, deployed, released; 1.6.1 (override + watch folder) tagged, deployed, released
 
-### M15 — Preset files, logo tools, invisible mark (certified 2026-09-07) — `docs/plans/m15-presets-logos-invisible.md`
+### M15 — Preset files, logo tools, invisible mark — certified 2026-09-07, tagged v1.7.0, deployed — `docs/plans/m15-presets-logos-invisible.md`
 
 - **Scope delivered:** `.wmp.json` preset export/import with logos embedded, validated client-side by the shared `presetFileSchema` (reusing `watermarkSpecSchema`/`presetNameSchema`) and uploaded through the audited asset/watermark routes with a name-collision rename (`src/shared/preset-file.ts`, `src/client/lib/preset-file.ts`, `components/presets/import-dialog.tsx`, library page Export/Import); logo background removal (corner-seeded flood fill with tolerance + one-pixel feather) and transparent-margin trim before upload (`lib/logo-cleanup.ts` pure + `lib/logo-prepare-pipeline.ts` decisions + `designer/logo-prepare.tsx` panel); an invisible LSB mark in PNG exports — a two-phase seeded walk with a CRC, PNG-only (rejected for lossy in `encodeCanvas`), embedded in `applyWatermark` before encode (`engine/invisible.ts` pure, `engine/encode.ts` guard, `engine/pipeline.ts` pass), with editor + bulk toggles (default = workspace name) and a `/app/verify` page plus a gallery "Check a photo" entry (`components/verify/verify-tool.tsx`, `lib/read-invisible.ts`).
 - **Built with parallel Opus-4.8 subagents** (Randy's 2026-09-07 multi-milestone directive): the disjoint pure cores (preset-file, logo-cleanup, invisible) and the library/designer UI cluster were built by agents owning non-overlapping files; the integrator wired every shared file (`constants.ts`, `encode.ts`, `pipeline.ts`, editor/bulk/gallery, routes) and certified.
@@ -2763,12 +1048,12 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   - [x] Lighthouse and screenshots deferred to M19 (Import dialog, logo-prepare panel, `/app/verify` added to its list).
   - [x] 1.7.0 tagged, deployed, released
 
-### M16 — Import and share surfaces (certified 2026-09-07; autonomous phase 1.8.0, cloud pickers 1.8.1, cloud read+write 1.8.2) — `docs/plans/m16-import-and-share.md`
+### M16 — Import and share surfaces — certified 2026-09-07, tagged v1.8.0/v1.8.1/v1.8.2, deployed — `docs/plans/m16-import-and-share.md`
 
 - **Scope delivered (autonomous phase, 1.8.0):** import from a URL through a Worker proxy with an SSRF policy (`src/worker/url-policy.ts` — https only, no credentials, no IP-literal/decimal/hex or internal hosts, redirects re-checked; `routes/imports.ts` — `photo:['upload']` gated, per-address `IMPORT_RATE_LIMITER` binding, size cap by declared length AND streamed bytes, byte-sniffed, 15 s timeout, audited by host); camera capture on phones (`lib/capture.ts` + `components/import/take-photo-button.tsx`, the `capture` file-input attribute, not getUserMedia — Permissions-Policy `camera=()` correctly left as is); Android Web Share Target (`public/share-target-sw.js` scoped to `/share-target` + `lib/shared-files.ts`); desktop file handling (`lib/launch-files.ts` + `main.tsx` launchQueue); `/privacy` + `/terms` pages generated from SECURITY.md facts, linked from the landing footer. Correctness catches applied: reused `photo:['upload']` (the spec's `photo:['create']` does not exist); extended the existing `/api/config`/`publicConfigSchema` rather than a new route (for the OAuth phase). Built with parallel Opus-4.8 agents on disjoint client files; the integrator owned the worker slice + all shared files + certification.
 - **Scope delivered (cloud pickers, 1.8.1):** all three OAuth apps were registered in Randy's vendor accounts by the agent driving the consoles through the chrome-control MCP (Randy authorised this in place of the "held for Randy" plan): Google Cloud project `watermark-pro-508000` (Auth Platform branding, a Web OAuth client, a Picker API key restricted to the Picker API and the `lumafoil.com` + `localhost:5273` referrers, the `drive.file` scope); a Microsoft Entra SPA app (any tenant + personal accounts, `Files.Read` delegated, SPA redirects `…/oauth/microsoft`); a Dropbox scoped app (Chooser domains `lumafoil.com` + `localhost`). The five resulting **public** identifiers live under `env.production` in `wrangler.jsonc` (and `.dev.vars` for local dev), reach the browser through `GET /api/config` (`publicConfigSchema` + `src/worker/env.ts`, validated optional), and gate the buttons via `configuredProviders` (`src/client/lib/imports/source.ts`). Pickers: Google Picker + GIS (`lib/imports/google-picker.ts`), Dropbox Chooser drop-in (`dropbox-chooser.ts`), OneDrive through bundled MSAL (`@azure/msal-browser` 5.21.0 after the M19 refresh, §3.1) + Microsoft Graph with an in-app browse dialog (`onedrive.ts` + `components/import/onedrive-dialog.tsx`). Shared: `download.ts` (`toImageFile`), `CloudImportButtons` wired into the editor (first photo) and bulk (all photos); CSP origins + `Cross-Origin-Opener-Policy: same-origin-allow-popups` in `public/_headers` (§9). Built with parallel Opus-4.8 agents on the three disjoint picker modules; the integrator owned the shared menu, wiring, CSP, config plumbing, tests, and certification.
-  - **MSAL decision:** bundled as a pinned dependency (Randy's choice), not CDN-loaded — so `script-src` needs no Microsoft origin.
-  - **Known follow-ups (not blocking):** the Google app is in **Testing** (owner + test users can use the Picker in production; general availability needs Publishing, which a stale "config incomplete" console flag currently blocks — `drive.file` is non-sensitive so no verification is required once it publishes). Dropbox is in **Development** (the Chooser still works on the allowed domains); the Microsoft app shows an "unverified publisher" consent notice (users can still consent to delegated `Files.Read`).
+  - **MSAL decision:** bundled as a pinned dependency (Randy's choice), not CDN-loaded — so `script-src` needs no Microsoft origin. (Superseded in M19, 2026-09-12: cloud connections use same-origin server OAuth callbacks with encrypted refresh credentials; MSAL and the browser token flows were removed.)
+  - **Known follow-ups (not blocking; superseded — the Google app was published with 1.8.2, see the checklist below; Dropbox production approval and Microsoft publisher verification remain open in production-readiness §4):** the Google app is in **Testing** (owner + test users can use the Picker in production; general availability needs Publishing, which a stale "config incomplete" console flag currently blocks — `drive.file` is non-sensitive so no verification is required once it publishes). Dropbox is in **Development** (the Chooser still works on the allowed domains); the Microsoft app shows an "unverified publisher" consent notice (users can still consent to delegated `Files.Read`).
 - **Certification checklist:**
   - [x] autonomous-phase gates: `npm run quality` green (632 + 12 tests; 85.41 % branches; build passes; dedup + knip clean). `security:sast` 0 findings. Non-e2e red drill green incl. four M16 drills — IP-literal host allowed, redirect hop not re-checked, streamed size cap not enforced, fetched bytes not sniffed.
   - [x] Lighthouse and screenshots deferred to M19 (import buttons, `/privacy`, `/terms` added to its list; M19 confirms best practices ≥ 95 once the picker origins land).
@@ -2776,29 +1061,29 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   - [x] cloud read+write (1.8.2): the Google app is **published to production** (any Google account; no verification — `drive.file` is non-sensitive), the OneDrive app was **re-registered on the correct Microsoft account** with `Files.ReadWrite`, and Dropbox gained `files.content.write` + a PKCE redirect. Save-to-cloud writes the watermarked photos into a "Lumafoil" folder from the editor's export panel (`google-drive-save.ts` reuses the picker's shared `acquireGoogleDriveToken`; `dropbox-save.ts` runs a browser PKCE flow; `onedrive.ts` `saveToOneDrive` PUTs through Graph) and the bulk results block, via the shared `CloudSaveButtons`. CSP `connect-src` gained the write hosts (§9). `npm run quality` green (714 + 12 tests; 85.37 % branches; build passes; dup + knip clean); `security:sast` 0 findings; non-e2e red drill green.
   - [x] cloud pickers (1.8.1): three OAuth apps registered (agent-driven via chrome-control); pickers wired into the editor and bulk; `npm run quality` green (674 + 12 tests; 85.39 % branches; build passes; dedup + knip clean); `security:sast` 0 findings on the new modules; non-e2e red drill green. The SDK/popup glue cannot be unit-tested (jsdom has no vendor SDK), so the picker modules are coverage-excluded (§9) with their pure decisions tested in `download.ts`/`source.ts` and each module's URL/response mappers; a hands-on production check plus Lighthouse/screenshots stay with the M19 audit list.
 
-### M17 — Video and PDF watermarking (planned) — `docs/plans/m17-video-and-pdf.md`
+### M17 — Video and PDF watermarking — implemented, tagged v1.9.0 (2026-09-08), deployed; not certified — `docs/plans/m17-video-and-pdf.md`
 
 - **Scope:** M17.0 spike (WebCodecs + `mediabunny`, Chromium local and CI, a WebKit probe and Randy's iPhone by hand) that decides codecs and containers per browser, not whether video ships; a Video tool (MP4/WebM/MOV up to 2 GB / 10 min / 4K, fixed placement from a sampled frame, audio passthrough, bitrate ladder, worker-based); a Documents tool (PDF via `pdf-lib`, marks rasterised per page size, tiling, limits).
-- **Delivered (1.9.0):** the M17.0 spike proved the WebCodecs + `mediabunny` 1.55.5 pipeline (encode → decode → mark every frame → re-encode, plus an audio round-trip) green in Chromium locally and in CI before any product code; once the real transcoder covered the same ground the throwaway spike test was removed (§8). A **Video** tool (`/app/video`, sidebar + menu, not the phone tab bar) drops one MP4/WebM/MOV, bounds it before decoding (`probe.ts`, `MAX_VIDEO_BYTES`/`MAX_VIDEO_SECONDS`/`MAX_VIDEO_SIDE`), picks the best encodable codec + container up front (`plan.ts` + `capabilities.ts`, shown as "Saves as MP4 (H.264)"), and transcodes in a dedicated Web Worker (`worker.ts` + `worker-client.ts` + `transcode.ts`): the engine's `composeMark` runs on every frame with placement and contrast computed once from the first frame, audio is copied through when it fits the container else re-encoded (AAC/Opus at `AUDIO_REENCODE_BITRATE`) else dropped with a note, progress shows a frame count + ETA, and Cancel resolves with a `CancelledError` while closing every `VideoSample`. A **Documents** tool (`/app/documents`) marks every page of up to 50 PDFs with `pdf-lib`: the ticked layers are rasterised once per distinct page size at `PDF_RASTER_DPI` (`pdf/raster.ts`, canvas), smart placement falls back to a bottom-right anchor over the blank page, and `pdf/watermark-pdf.ts` embeds each raster once, draws it on every page, refuses encrypted PDFs, enforces `MAX_PDF_PAGES`, and keeps the Info dictionary with `Producer`/`ModDate` set. The bulk and documents tools now share `PresetChecklist` + `selectedSpecs`. Built with two parallel Opus-4.8 subagents on the disjoint video and PDF surfaces; the integrator owned the shared constants, the nav/route/chunk/coverage wiring, and certification.
+- **Delivered (1.9.0):** the M17.0 spike proved the WebCodecs + `mediabunny` 1.55.5 pipeline (encode → decode → mark every frame → re-encode, plus an audio round-trip) green in Chromium locally and in CI before any product code; once the real transcoder covered the same ground the throwaway spike test was removed (§8). A **Video** tool (`/app/video`, sidebar + menu, not the phone tab bar) drops one MP4/WebM/MOV, bounds it before decoding (`probe.ts`, `MAX_VIDEO_BYTES`/`MAX_VIDEO_SECONDS`/`MAX_VIDEO_SIDE`), picks the best encodable codec + container up front (`plan.ts` + `capabilities.ts`, shown as "Saves as MP4 (H.264)"), and transcodes in a dedicated Web Worker (`worker.ts` + `worker-client.ts` + `transcode.ts`): the engine's `composeMark` runs on every frame with placement and contrast computed once from the first frame, audio is copied through when it fits the container else re-encoded (AAC/Opus at `AUDIO_REENCODE_BITRATE`) else dropped with a note, progress shows a frame count (correction 2026-12-01: no ETA is shown — `estimateRemainingMs` in `video/plan.ts` is used only by its test; production-readiness §2), and Cancel resolves with a `CancelledError` while closing every `VideoSample`. A **Documents** tool (`/app/documents`) marks every page of up to 50 PDFs with `pdf-lib`: the ticked layers are rasterised once per distinct page size at `PDF_RASTER_DPI` (`pdf/raster.ts`, canvas), smart placement falls back to a bottom-right anchor over the blank page, and `pdf/watermark-pdf.ts` embeds each raster once, draws it on every page, refuses encrypted PDFs, enforces `MAX_PDF_PAGES`, and keeps the Info dictionary with `Producer`/`ModDate` set. The bulk and documents tools now share `PresetChecklist` + `selectedSpecs`. Built with two parallel Opus-4.8 subagents on the disjoint video and PDF surfaces; the integrator owned the shared constants, the nav/route/chunk/coverage wiring, and certification.
 - **Certification checklist:**
   - [x] spike result in §8; `npm run quality` green (coverage 93.79 % stmts / 85.77 % branches / 91.79 % funcs / 93.74 % lines; build emits isolated `video` 363 kB and `pdf` 420 kB chunks); `security:sast` 0 findings over 406 files; the full non-e2e red drill is all red including the seven new M17 drills. Lighthouse, screenshots and the e2e video/documents journeys are deferred to M19 (`/app/video`, `/app/documents` added to its list).
   - [~] the 60 s 1080p transcode-under-2×-real-time timing and the manual iPhone/WebKit encode check are deferred to the M19 performance-and-device audit pass (they need the M19 perf harness and Randy's phone; the pipeline's correctness is proven by the browser transcode tests).
-  - [ ] 1.9.0 tagged, deployed, released
-- **Carried forward (recorded here):** free-drag "Custom" video placement is not wired — the Video tool offers Smart + the four corners + Center; placement is computed from the first decoded frame rather than the 1 s frame (a single decode pass with a clean frame-close invariant), which satisfies the fixed-placement requirement. Both are noted for a later refinement.
+  - [x] 1.9.0 tagged and released (tag `v1.9.0`, GitHub release 2026-09-08); the code is in production as part of the 2026-09-13 deploy (`172128c`)
+- **Carried forward (recorded here; update 2026-12-01: dragging the video mark to a free position is done, per production-readiness §6):** free-drag "Custom" video placement is not wired — the Video tool offers Smart + the four corners + Center; placement is computed from the first decoded frame rather than the 1 s frame (a single decode pass with a clean frame-close invariant), which satisfies the fixed-placement requirement. Both are noted for a later refinement.
 
-### M18 — Localisation (planned) — `docs/plans/m18-localisation.md`
+### M18 — Localisation — implemented, tagged v1.10.0 (2026-09-08), deployed; not certified — `docs/plans/m18-localisation.md`
 
 - **Scope:** `i18next` + `react-i18next`, twelve languages (en, es, de, fr, it, pt-BR, nl, ja, ko, zh-Hans, ru, ar) with a glossary, typed catalogue keys, lazy per-language bundles, saved preference (`user.locale`) and browser detection, RTL through logical Tailwind utilities with a lint guard, locale-aware dates/numbers/sizes and `{date}` stamps; gates: `no-literal-string`, catalogue completeness test, `i18n:check` in `quality`. Translations are produced and checked by the agent (translate, back-translate, compare, retry once, cut the language if it fails). Worker-rendered email text stays English (§4).
 - **Delivered (1.10.0):** the whole client is localised into **all twelve** languages — none was cut. Every user-visible string in `src/client/**/*.tsx` comes from the i18next catalogue (`src/client/locales/en/common.json`, 849 keys nested by area, typed via `i18n/resources.d.ts`); the `i18next/no-literal-string` ESLint gate (`eslint-plugin-i18next`, jsx-text-only, brand + `·` exempt, tests exempt) blocks a hard-coded string. Detection is saved preference → `navigator.languages` → English (`i18n/detect.ts`), the choice persists to `localStorage` and, when signed in, to the `user.locale` column via `PATCH /api/me`; `<html lang/dir>` follows the locale and Arabic sets `dir="rtl"`. The eleven non-English catalogues were each produced and self-checked by an Opus-4.8 agent against `locales/GLOSSARY.md`, with plural forms for the locale's `Intl.PluralRules` categories (ja/ko/zh-Hans `other`; de/nl/en `one/other`; es/fr/it/pt-BR add `many`; ru `one/few/many/other`; ar all six). `catalogues.test.ts` enforces, for every locale, en's key set, non-empty values, placeholder/`<Trans>`-tag parity, and complete plural forms; `i18n:check` (`scripts/i18n-extract.mjs`, in `quality`) forbids dead/missing keys. RTL: a committed one-off codemod (`scripts/logical-utilities.mjs`) swapped physical Tailwind utilities for logical ones, the `watermark-rtl/no-physical-utilities` rule keeps them out, directional icons flip with `rtl:-scale-x-100`, and the editor overlays + centred modals keep physical geometry (§9). Built with two serial phases (the string extraction across ~90 components, then eleven parallel translation agents on disjoint locale files) plus the RTL sweep; the integrator owned the i18n runtime, the gates, the completeness test, the glossary and certification.
 - **Certification checklist:**
   - [x] gates incl. `i18n:check` and `no-literal-string`; six of the seven M18 drills red (hard-coded string, missing key, dropped placeholder, unsupported saved locale, RTL not applied, physical utility) — the seventh (`{date}` ignores the locale) is deferred with the locale-aware formatting below. Lighthouse and the `en`/`ar` screenshots at three widths are deferred to M19 (added to its list).
   - [x] all twelve languages passed the completeness test (`catalogues.test.ts`, 45 checks) and the per-language self-QA (recorded in `docs/i18n/`); **none cut**.
-  - [ ] 1.10.0 tagged, deployed, released
-- **Carried forward (deferred to a localisation follow-up, recorded here and in §4):** locale-aware date/number/size formatting (`format-date.ts`, `format-bytes.ts`, `resolveTextTokens` for `{date}`/`{time}`/`{taken}`) still uses the browser default rather than the active locale — changing it churns rendered strings across many tests, so it is a focused follow-up; full **error-message** localisation (`lib/errors.ts` code→`errors.<code>` key, and Worker-rendered verification/invitation email text) stays English for now; the `e2e/locale.spec.ts` journey and the `ar` screenshots go with the M19 audit pass. Attribute strings (`aria-label`/`title`/`placeholder`) were extracted voluntarily during the sweep but are not gate-enforced (the gate is jsx-text-only to avoid flagging SVG attributes). The `ui/sheet.tsx` slide-in keyframe direction is CSS, not a utility, and is not yet mirrored.
+  - [x] 1.10.0 tagged and released (tag `v1.10.0`, GitHub release 2026-09-08); the code is in production as part of the 2026-09-13 deploy (`172128c`)
+- **Carried forward (deferred to a localisation follow-up, recorded here and in §4 Q20):** locale-aware date/number/size formatting (`format-date.ts`, `format-bytes.ts`, `resolveTextTokens` for `{date}`/`{time}`/`{taken}`) still uses the browser default rather than the active locale — changing it churns rendered strings across many tests, so it is a focused follow-up; full **error-message** localisation (`lib/errors.ts` code→`errors.<code>` key, and Worker-rendered verification/invitation email text) stays English for now; the `e2e/locale.spec.ts` journey and the `ar` screenshots go with the M19 audit pass. Attribute strings (`aria-label`/`title`/`placeholder`) were extracted voluntarily during the sweep but are not gate-enforced (the gate is jsx-text-only to avoid flagging SVG attributes). The `ui/sheet.tsx` slide-in keyframe direction is CSS, not a utility, and is not yet mirrored.
 
-### M19 — Performance and production hardening (planned) — `docs/plans/m19-performance.md`
+### M19 — Performance and production hardening — in progress; 2.0.0 is an untagged candidate (§4 Q18) — `docs/plans/m19-performance.md`
 
-- **Current owner additions (2026-09-12, in progress):** complete the mobile
+- **Owner additions (2026-09-12; shipped and deployed 2026-09-12 with migrations 0016/0017 — see the history log, "Earlier Release Evidence"):** complete the mobile
   tools pass as a single change: uniform compact type tabs, real loaded font
   names in the dropdown, a plain readable selected-font name, no font-count or
   category headings, an integrated symbol/detail insertion toolbar, themed range controls,
@@ -2812,7 +1097,7 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   saved content. Durable provider credentials must be encrypted server-side and
   bound to the authenticated account; every folder/content operation retains
   workspace authorization and offline/reconnect isolation. These cloud/folder
-  additions are requested work, not shipped capabilities at this checkpoint.
+  additions were requested work at the time of writing; they shipped on 2026-09-12.
   The tools pass also includes New to start a fresh unsaved watermark and a
   name dialog on Save. Manage access belongs in the user menu under the active
   workspace. Owners must be able to grant View/Edit through a share invitation
@@ -2832,7 +1117,7 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   edits must synchronize after reconnection. Account, sharing, and member/admin
   changes remain online. The updated M19 specification owns this requirement;
   shell caching alone does not satisfy it. Current scan and failed baseline gates
-  are recorded in `docs/verification/m19/readiness.md`. Project-owned processes
+  are recorded in `docs/verification/m19/readiness.md` (historical 2026-09-08 baseline). Project-owned processes
   may be stopped after identity verification; other projects must be untouched.
 - **Visual scope (2026-09-08):** Randy also requested a landing-page and app UI/UX
   polish pass, rejected purple, and suggested `#C86B82`. The design uses rose,
@@ -2860,8 +1145,8 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   domain cutover completed; unchecked performance, interactive provider,
   screenshot/update-flow and tag/release items remain unchecked.
   This is the historical 2026-09-10 deployment checkpoint; it does not describe
-  the pending 2026-09-12 bundle. Its current evidence and remaining release gates
-  are recorded in §1 and `docs/verification/m19/quality.md`.
+  the 2026-09-12 bundle, which has since been deployed. Its evidence and remaining release gates
+  are recorded in the history log (`docs/history/plan-log-2026-09-to-2026-10.md`) and `docs/verification/m19/quality.md`; current status is in STATUS.md.
 - **Role and UI correction (2026-09-10):** the owner clarified that the global
   model is one immutable Owner, initially zero Admins, and ordinary Users;
   Owner/Admin may manage non-owner roles while Admin can never alter the Owner.
@@ -2871,7 +1156,7 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
   glass reference visibly, adds a searchable font dropdown, provider marks,
   redesigned import panels, grouped preset actions, and direct mouse/touch/
   keyboard canvas manipulation in the designer and editor.
-- **Navigation and account organization (implemented, 2026-09-10):** the workspace
+- **Navigation and account organization (implemented, 2026-09-10; names, order and the Shares page superseded by UI-03 on 2026-09-13, §1):** the workspace
   primary rail contains Library, Editor, Bulk, Video, Documents, Gallery and
   Shares. Standard Users enter the Editor directly and have no dashboard;
   Owners and Admins retain a compact Overview for aggregate account and service
@@ -2959,6 +1244,11 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
     - Still to do: run the prerender in the deploy before upload (orchestrated at
       the 2.0.0 cut); e2e landing coverage; the bundle-budget gate can then be
       wired into `quality` for the `/` surface.
+    - Update (verified 2026-12-01): `scripts/build.mjs` now runs the prerender
+      build and `scripts/prerender.mjs` on every build, so the deploy uploads
+      pre-rendered pages, and it runs `scripts/bundle-budget.mjs`, which
+      `quality` reaches through `npm run build`. E2E landing coverage is not
+      re-verified here.
   - **§4 offline (service worker done; offline-editor journey with §2).** A
     root-scope `public/sw.js` (registered in production from `main.tsx`) caches
     hashed `/assets/` cache-first and navigations network-first with a cached
@@ -3047,6 +1337,8 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
     needs the §1 prerender / public-entry split, not only the §3 diet. The
     budget gate is therefore **not yet wired into `quality`** (it would fail);
     it is wired once the surfaces are split and under budget.
+    Update (verified 2026-12-01): wired — `scripts/build.mjs` runs
+    `scripts/bundle-budget.mjs` and `quality` runs the build.
 
 ---
 
@@ -3063,6 +1355,10 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
 ---
 
 ## 8. Gate verification log
+
+No entries were recorded after M11. The UX-pass and log entries for M12–M18
+are open work (production-readiness §4); this is noted here on 2026-12-01 so the
+gap is not mistaken for a clean record.
 
 Every gate must be seen to fail on a case it exists to catch.
 
@@ -3300,41 +1596,40 @@ history is deliberately removed. See
 
 Every suppression, `@ts-expect-error`, cast, or config loosening. Empty is the goal.
 
-| Location                                                        | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Remove when                                                                                                                       |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/lib/pdfjs-assets.ts`                                   | One-line `unicorn/no-this-outside-of-class` suppression on `this.emitFile`                                                                                                                                                                                                                                                                                                                                                                                                                                          | Vite binds the generated-bundle hook to its `PluginContext`. The supported asset-emission API requires this context; directly mutating generated bundle internals would bypass its accounting. All locally served PDF worker/font/decoder assets use this single emission call.                                                                                                                                                                                                                          | Remove if Vite provides an explicit context argument.                                                                             |
-| `package-lock.json`                                             | `cross-spawn` 7.1.2 installed inside the seven-day `min-release-age`                                                                                                                                                                                                                                                                                                                                                                                                                                                | Critical advisory GHSA-ghv9-86vm-4v8m with no eligible fix until 2026-12-06. Reviewed 2026-12-01: publisher `satazor` (sole maintainer, also published 7.0.6), dependencies unchanged, no install scripts, diff limited to cmd.exe escaping, tarball `lib/` identical to upstream tag `v7.1.2`.                                                                                                                                                                                                          | Self-expiring on 2026-12-06, when 7.1.2 passes the policy; nothing to undo.                                                       |
-| `public/_headers`                                               | `style-src 'unsafe-inline'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | UI primitives set inline `style` attributes; see §5.4.                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Radix/Base UI ship nonce or CSS-only positioning, or `style-src-attr` is universally supported.                                   |
-| `eslint.config.mjs`                                             | `unicorn/prevent-abbreviations` and `unicorn/name-replacements` off                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Cloudflare (`env`) and React (`props`) vocabulary is short by API design; the rules generate churn against vendor names.                                                                                                                                                                                                                                                                                                                                                                                 | Never; documented choice.                                                                                                         |
-| `eslint.config.mjs`                                             | `unicorn/single-line-block-comment-style` off                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | One-line `/** */` is still JSDoc and feeds editor hover text.                                                                                                                                                                                                                                                                                                                                                                                                                                            | Never; documented choice.                                                                                                         |
-| `eslint.config.mjs`                                             | `unicorn/prefer-global-this` off for `src/client/**`                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `globalThis` lacks `Window` members in TypeScript; obeying the rule is a hard type error in browser code.                                                                                                                                                                                                                                                                                                                                                                                                | TypeScript types `globalThis` as `Window` in DOM projects.                                                                        |
-| `eslint.config.mjs`                                             | `unicorn/filename-case` and `react-refresh/only-export-components` off for `src/client/routes/**`                                                                                                                                                                                                                                                                                                                                                                                                                   | TanStack Router file naming (`__root.tsx`, `$id.tsx`) and the required `Route` export.                                                                                                                                                                                                                                                                                                                                                                                                                   | Router changes its conventions.                                                                                                   |
-| `eslint.config.mjs`                                             | `no-magic-numbers` off for `src/shared/constants.ts`, tests, e2e, and `*.config.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                 | Constants must be assigned literals; assertion values are the meaning; config tables read better inline.                                                                                                                                                                                                                                                                                                                                                                                                 | Never; documented choice.                                                                                                         |
-| `eslint.config.mjs`                                             | `@typescript-eslint/no-confusing-void-expression` with `ignoreArrowShorthand`                                                                                                                                                                                                                                                                                                                                                                                                                                       | `onClick={() => setOpen(true)}` is the React handler idiom; the other cases of the rule stay on.                                                                                                                                                                                                                                                                                                                                                                                                         | Never; documented choice.                                                                                                         |
-| `eslint.config.mjs`                                             | `@typescript-eslint/only-throw-error` allows `Response`                                                                                                                                                                                                                                                                                                                                                                                                                                                             | TanStack Router signals redirects by throwing `Response` objects.                                                                                                                                                                                                                                                                                                                                                                                                                                        | Router offers a non-throwing redirect API.                                                                                        |
-| `eslint.config.mjs`                                             | test files, `test-support/**`, `e2e/**`, `scripts/**` may use magic numbers, non-null assertions, `beforeEach` fixture assignment, devDependencies                                                                                                                                                                                                                                                                                                                                                                  | Test and tooling idioms; production code keeps the strict set.                                                                                                                                                                                                                                                                                                                                                                                                                                           | —                                                                                                                                 |
-| `eslint.config.mjs`                                             | `import-x/core-modules: ['cloudflare:workers', 'cloudflare:test']` and knip `ignoreDependencies: ['cloudflare']`                                                                                                                                                                                                                                                                                                                                                                                                    | workerd virtual modules have no package on disk.                                                                                                                                                                                                                                                                                                                                                                                                                                                         | knip/import-x learn the `cloudflare:` scheme.                                                                                     |
-| `tsconfig.base.json`                                            | `skipLibCheck: true`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Type-checking third-party `.d.ts` is slow and fails on bugs we cannot fix.                                                                                                                                                                                                                                                                                                                                                                                                                               | Never; documented choice.                                                                                                         |
-| `vitest.config.ts`                                              | Coverage excludes only test/support files, generated route data, the application/auth/Zod startup seams, dedicated engine/video Worker entries, and workerd-only database/service bindings.                                                                                                                                                                                                                                                                                                                         | M19 counter evidence disproved the old claim that browser coverage cannot instrument canvas, provider, PDF, locale and main-thread video code. Those exclusions were removed on 2026-09-09. Executable coverage includes TypeScript/TSX; raw JSON/CSS remain asset validation and rendered-UI concerns. Existing global 90/90/90/85 floors are unchanged. Remaining startup seams have browser/build proof; dedicated Worker and D1 binding paths have actual browser-message/workerd integration proof. | Retire each remaining exception when its separate execution context becomes instrumentable; never exclude ordinary untested code. |
-| `src/worker/test-support/*.ts`                                  | `{} as never` binding placeholders and one `as unknown as` for the migration binding                                                                                                                                                                                                                                                                                                                                                                                                                                | Test-only stand-ins for Cloudflare bindings the memory adapter never touches.                                                                                                                                                                                                                                                                                                                                                                                                                            | —                                                                                                                                 |
-| `src/client/lib/zod-config.ts`                                  | Zod `jitless: true`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Avoids the `new Function` probe that strict CSP reports; costs the JIT fast path on a client that parses tiny payloads.                                                                                                                                                                                                                                                                                                                                                                                  | Zod stops probing under CSP.                                                                                                      |
-| `src/client/video/worker.ts`, `transcode.browser.test.ts` (M17) | one `self as unknown as VideoWorkerScope` cast; two `@typescript-eslint/unbound-method` disables in the test                                                                                                                                                                                                                                                                                                                                                                                                        | mediabunny's public types reference DOM-only types (`HTMLCanvasElement`), so the video worker is type-checked under the DOM lib, not the WebWorker lib the engine worker uses; the dedicated-worker globals are reached through one asserted scope, as `main.tsx` does for the launch queue. The test disables capture `VideoSampleSink.prototype.samples` and `Output.prototype.cancel` to spy on frame-closing and cancellation, each re-invoked with `.apply(this)`. No `any`/`!`/`@ts-ignore`.       | mediabunny publishes WebWorker-lib-safe types.                                                                                    |
-| `wrangler.jsonc`                                                | `compatibility_date` held at 2026-08-22                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Newest date the Workers pool's workerd accepts (pool 0.22.0).                                                                                                                                                                                                                                                                                                                                                                                                                                            | Pool ships a newer workerd; bump both.                                                                                            |
-| `eslint.config.mjs`                                             | `no-magic-numbers` off for `src/client/**/catalogue.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Font and symbol catalogues are literal data tables; the numbers (font weights) are the data.                                                                                                                                                                                                                                                                                                                                                                                                             | Never; documented choice.                                                                                                         |
-| `eslint.config.mjs`                                             | `no-magic-numbers` off for `src/client/engine/metadata/**`                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Byte-format code (JPEG segments, PNG chunks, TIFF/Exif edits): the marker bytes, chunk-type codes and field offsets are the file format itself; naming every `+2`/`+4` offset would obscure rather than clarify. Same rationale as `catalogue.ts`.                                                                                                                                                                                                                                                       | Never; documented choice.                                                                                                         |
-| `segments.ts`, `exif-fixtures.ts`                               | `eslint-disable unicorn/prefer-https` on the XMP APP1 identifier                                                                                                                                                                                                                                                                                                                                                                                                                                                    | The XMP segment identifier is literally `http://ns.adobe.com/xap/1.0/\0`, an XML namespace fixed by the Adobe XMP spec (not a fetched URL); https would not match the bytes cameras write.                                                                                                                                                                                                                                                                                                               | Never; the format defines it.                                                                                                     |
-| `src/client/engine/metadata/write.ts`                           | `new Blob([bytes] as BlobPart[])`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `Uint8Array<ArrayBufferLike>` is a valid `BlobPart` at runtime but not under the lib.dom generic in TS 6; the cast bridges it, as in `zip.ts`.                                                                                                                                                                                                                                                                                                                                                           | lib.dom widens `BlobPart` to accept `ArrayBufferLike`-backed views.                                                               |
-| `knip.jsonc`                                                    | `ignoreDependencies` pattern for `@fontsource/*` and `@fontsource-variable/*`                                                                                                                                                                                                                                                                                                                                                                                                                                       | Fonts are reached through `import.meta.glob`, which knip cannot follow; `catalogue.audit.test.ts` checks every catalogue entry against the installed package and `preview.browser.test.ts` loads each one, so an unused package still fails a gate.                                                                                                                                                                                                                                                      | knip follows `import.meta.glob`.                                                                                                  |
-| `package.json`                                                  | `quality` omits `security:sast`, `test:e2e`, and the audits                                                                                                                                                                                                                                                                                                                                                                                                                                                         | They need machine tools (semgrep, browsers, Chrome); CI runs sast and e2e unconditionally, audits run at UI milestones.                                                                                                                                                                                                                                                                                                                                                                                  | —                                                                                                                                 |
-| `public/_headers`                                               | `script-src` and `frame-src` allow `https://challenges.cloudflare.com`                                                                                                                                                                                                                                                                                                                                                                                                                                              | Cloudflare Turnstile loads its widget script and challenge frame from that origin; there is no self-hosted alternative. Only that host, only those two directives.                                                                                                                                                                                                                                                                                                                                       | Turnstile is dropped or Cloudflare serves it from the zone.                                                                       |
-| `public/_headers`                                               | `script-src` allows `https://static.cloudflareinsights.com`, `connect-src` allows `https://cloudflareinsights.com`                                                                                                                                                                                                                                                                                                                                                                                                  | The `blowmoney.net` zone has Cloudflare Web Analytics "automatic setup" on, which injects an SRI-pinned, cookie-less beacon into every HTML response; without the allowance it is blocked and logs a CSP error on every page. Turning the injection off is a dashboard setting on the zone.                                                                                                                                                                                                              | Automatic setup is disabled on the zone; then remove both entries.                                                                |
-| `public/_headers`                                               | `script-src`/`frame-src`/`connect-src` allow the M16 cloud-import picker origins: Google (`apis.google.com`, `accounts.google.com`, `docs.google.com`, `www.googleapis.com`), Dropbox (`www.dropbox.com`, `*.dropboxusercontent.com`, and for save `api.dropboxapi.com` + `content.dropboxapi.com`), OneDrive (`login.microsoftonline.com`, `graph.microsoft.com`, and the download/upload hosts `*.files.1drv.com`, `*.up.1drv.com`, `my.microsoftpersonalcontent.com`, `*.sharepoint.com`, `*-my.sharepoint.com`) | Each picker loads its vendor SDK and downloads the chosen files from these hosts; there is no self-hosted alternative. A picker is offered only when its keys are configured, but the CSP allowances are static. Origins move with `src/shared/constants.ts` and the per-provider modules.                                                                                                                                                                                                               | A picker is dropped, or Cloudflare serves the SDK from the zone.                                                                  |
-| `src/client/lib/imports/dropbox-save.ts`                        | one `eslint-disable-next-line unicorn/prefer-code-point` on the `Dropbox-API-Arg` escaper                                                                                                                                                                                                                                                                                                                                                                                                                           | The header value must be ASCII, and the escaper walks UTF-16 **code units** on purpose so a surrogate pair becomes the two `\uXXXX` escapes JSON understands; `codePointAt` would emit one out-of-range code point and break the escape.                                                                                                                                                                                                                                                                 | Never; the byte-exact escaping is the point.                                                                                      |
-| `public/_headers`                                               | `Cross-Origin-Opener-Policy` relaxed from `same-origin` to `same-origin-allow-popups`                                                                                                                                                                                                                                                                                                                                                                                                                               | All three M16 pickers hand their result back through a popup's `window.opener` (Google GIS token, Dropbox Chooser, MSAL sign-in); a bare `same-origin` COOP nulls the opener and the picker hangs. `allow-popups` still blocks a cross-origin openee from referencing this window.                                                                                                                                                                                                                       | The pickers move to a non-popup flow, or are removed.                                                                             |
-| `npm audit`                                                     | 4 moderate advisories accepted (esbuild GHSA-67mh-4wv8-2f99 via `drizzle-kit`'s bundled esbuild)                                                                                                                                                                                                                                                                                                                                                                                                                    | Development-only dependency; the advisory concerns esbuild's dev server accepting cross-origin requests, which this project never runs. The gate is `--audit-level=high`; the review action fails pull requests at high.                                                                                                                                                                                                                                                                                 | `drizzle-kit` ships a patched esbuild.                                                                                            |
-| `src/client/bulk/folders.ts`, `bulk-tool.tsx`                   | `file as { webkitRelativePath?: string }` and `event.dataTransfer.items as DataTransferItemList \| undefined`                                                                                                                                                                                                                                                                                                                                                                                                       | lib.dom types both as always present, but `webkitRelativePath` is absent in jsdom and `items`/`webkitGetAsEntry` are absent on browsers without folder-drop support; the casts let the runtime-optional value be checked.                                                                                                                                                                                                                                                                                | lib.dom types these File System / drag APIs as optional.                                                                          |
-| `eslint.config.mjs` (M18 RTL)                                   | `watermark-rtl/no-physical-utilities` off for the editor overlays (`crop-overlay.tsx`, `mark-overlay.tsx`), for any line carrying a `physical: geometry` comment (the seven centred modals' `left-1/2`), and for `src/client/**/*.test.tsx`                                                                                                                                                                                                                                                                         | The overlays position handles by literal pointer/keyboard pixel geometry, and the centred modals' `left-1/2` pairs with a physical `-translate-x-1/2` — neither pointer coordinates nor `translate` are mirrored by `dir`, so both keep the physical utility and centre correctly in LTR and RTL. Test `.tsx` files assert on the physical class strings a component renders (including the overlays' geometry), so the shipped-component gate does not apply to them.                                   | Never for the geometry cases; the test exemption goes if the rule is taught to skip assertion strings.                            |
-| `scripts/vendor-fonts.py` HTTPS download                        | `nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected` on the connection call only                                                                                                                                                                                                                                                                                                                                                                                               | The rule flags every HTTPSConnection call. The helper supplies `ssl.create_default_context()`, enforces exact HTTPS hosts, rejects credentials/ports/redirects, and has positive/negative tests that assert hostname and certificate verification. Primary rule and Python documentation are linked in `docs/verification/m19/creative-library.md`.                                                                                                                                                      | Remove when the rule recognizes an explicit verified TLS context or the canonical downloader changes.                             |
-| `scripts/vendor-stickers.py` HTTPS download                     | `nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected` on the connection call only                                                                                                                                                                                                                                                                                                                                                                                               | Same audited TLS boundary as the font downloader; required fixed GitHub hosts only. Default certificate trust remains enforced and redirects are refused. No global scanner configuration is disabled.                                                                                                                                                                                                                                                                                                   | Remove when the rule recognizes an explicit verified TLS context or the canonical downloader changes.                             |
-| `scripts/vendor-stickers.py` Git blob identity                  | `nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1` on the Git object calculation only                                                                                                                                                                                                                                                                                                                                                                                          | Git's pinned tree supplies SHA-1 object names, so replacing this algorithm would break identity comparison. `usedforsecurity=False` states its purpose; SHA-256 still records downloaded asset integrity. A fixed independent `git hash-object` oracle tests the calculation; no SHA-1 test suppression exists. See the creative-library evidence and linked Git format documentation.                                                                                                                   | Remove if the source repository migrates to SHA-256 object names or this Git identity comparison is retired.                      |
-| `eslint.config.mjs` generated task files                        | `temp/**` directory exclusion                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Isolated test state, disposable red-drill checkouts and scanner mirrors belong under the ignored temporary directory. Linting repeated repo mirrors exhausted the 4 GiB Node heap. Canonical source remains outside this directory, and the independent publication gate forbids publishing it.                                                                                                                                                                                                          | Retain while tooling uses this generated directory; never place product source there.                                             |
+| Location                                                        | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Remove when                                                                                                                       |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/lib/pdfjs-assets.ts`                                   | One-line `unicorn/no-this-outside-of-class` suppression on `this.emitFile`                                                                                                                                                                                                                                                                                                                                                                                             | Vite binds the generated-bundle hook to its `PluginContext`. The supported asset-emission API requires this context; directly mutating generated bundle internals would bypass its accounting. All locally served PDF worker/font/decoder assets use this single emission call.                                                                                                                                                                                                                          | Remove if Vite provides an explicit context argument.                                                                             |
+| `package-lock.json`                                             | `cross-spawn` 7.1.2 installed inside the seven-day `min-release-age`                                                                                                                                                                                                                                                                                                                                                                                                   | Critical advisory GHSA-ghv9-86vm-4v8m with no eligible fix until 2026-12-06. Reviewed 2026-12-01: publisher `satazor` (sole maintainer, also published 7.0.6), dependencies unchanged, no install scripts, diff limited to cmd.exe escaping, tarball `lib/` identical to upstream tag `v7.1.2`.                                                                                                                                                                                                          | Self-expiring on 2026-12-06, when 7.1.2 passes the policy; nothing to undo.                                                       |
+| `public/_headers`                                               | `style-src 'unsafe-inline'`                                                                                                                                                                                                                                                                                                                                                                                                                                            | UI primitives set inline `style` attributes; see §5.4.                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Radix/Base UI ship nonce or CSS-only positioning, or `style-src-attr` is universally supported.                                   |
+| `eslint.config.mjs`                                             | `unicorn/prevent-abbreviations` and `unicorn/name-replacements` off                                                                                                                                                                                                                                                                                                                                                                                                    | Cloudflare (`env`) and React (`props`) vocabulary is short by API design; the rules generate churn against vendor names.                                                                                                                                                                                                                                                                                                                                                                                 | Never; documented choice.                                                                                                         |
+| `eslint.config.mjs`                                             | `unicorn/single-line-block-comment-style` off                                                                                                                                                                                                                                                                                                                                                                                                                          | One-line `/** */` is still JSDoc and feeds editor hover text.                                                                                                                                                                                                                                                                                                                                                                                                                                            | Never; documented choice.                                                                                                         |
+| `eslint.config.mjs`                                             | `unicorn/prefer-global-this` off for `src/client/**`                                                                                                                                                                                                                                                                                                                                                                                                                   | `globalThis` lacks `Window` members in TypeScript; obeying the rule is a hard type error in browser code.                                                                                                                                                                                                                                                                                                                                                                                                | TypeScript types `globalThis` as `Window` in DOM projects.                                                                        |
+| `eslint.config.mjs`                                             | `unicorn/filename-case` and `react-refresh/only-export-components` off for `src/client/routes/**`                                                                                                                                                                                                                                                                                                                                                                      | TanStack Router file naming (`__root.tsx`, `$id.tsx`) and the required `Route` export.                                                                                                                                                                                                                                                                                                                                                                                                                   | Router changes its conventions.                                                                                                   |
+| `eslint.config.mjs`                                             | `no-magic-numbers` off for `src/shared/constants.ts`, tests, e2e, and `*.config.ts`                                                                                                                                                                                                                                                                                                                                                                                    | Constants must be assigned literals; assertion values are the meaning; config tables read better inline.                                                                                                                                                                                                                                                                                                                                                                                                 | Never; documented choice.                                                                                                         |
+| `eslint.config.mjs`                                             | `@typescript-eslint/no-confusing-void-expression` with `ignoreArrowShorthand`                                                                                                                                                                                                                                                                                                                                                                                          | `onClick={() => setOpen(true)}` is the React handler idiom; the other cases of the rule stay on.                                                                                                                                                                                                                                                                                                                                                                                                         | Never; documented choice.                                                                                                         |
+| `eslint.config.mjs`                                             | `@typescript-eslint/only-throw-error` allows `Response`                                                                                                                                                                                                                                                                                                                                                                                                                | TanStack Router signals redirects by throwing `Response` objects.                                                                                                                                                                                                                                                                                                                                                                                                                                        | Router offers a non-throwing redirect API.                                                                                        |
+| `eslint.config.mjs`                                             | test files, `test-support/**`, `e2e/**`, `scripts/**` may use magic numbers, non-null assertions, `beforeEach` fixture assignment, devDependencies                                                                                                                                                                                                                                                                                                                     | Test and tooling idioms; production code keeps the strict set.                                                                                                                                                                                                                                                                                                                                                                                                                                           | —                                                                                                                                 |
+| `eslint.config.mjs`                                             | `import-x/core-modules: ['cloudflare:workers', 'cloudflare:test']` and knip `ignoreDependencies: ['cloudflare']`                                                                                                                                                                                                                                                                                                                                                       | workerd virtual modules have no package on disk.                                                                                                                                                                                                                                                                                                                                                                                                                                                         | knip/import-x learn the `cloudflare:` scheme.                                                                                     |
+| `tsconfig.base.json`                                            | `skipLibCheck: true`                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Type-checking third-party `.d.ts` is slow and fails on bugs we cannot fix.                                                                                                                                                                                                                                                                                                                                                                                                                               | Never; documented choice.                                                                                                         |
+| `vitest.config.ts`                                              | Coverage excludes only test/support files, generated route data, the application/auth/Zod startup seams, dedicated engine/video Worker entries, and workerd-only database/service bindings.                                                                                                                                                                                                                                                                            | M19 counter evidence disproved the old claim that browser coverage cannot instrument canvas, provider, PDF, locale and main-thread video code. Those exclusions were removed on 2026-09-09. Executable coverage includes TypeScript/TSX; raw JSON/CSS remain asset validation and rendered-UI concerns. Existing global 90/90/90/85 floors are unchanged. Remaining startup seams have browser/build proof; dedicated Worker and D1 binding paths have actual browser-message/workerd integration proof. | Retire each remaining exception when its separate execution context becomes instrumentable; never exclude ordinary untested code. |
+| `src/worker/test-support/*.ts`                                  | `{} as never` binding placeholders and one `as unknown as` for the migration binding                                                                                                                                                                                                                                                                                                                                                                                   | Test-only stand-ins for Cloudflare bindings the memory adapter never touches.                                                                                                                                                                                                                                                                                                                                                                                                                            | —                                                                                                                                 |
+| `src/client/lib/zod-config.ts`                                  | Zod `jitless: true`                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Avoids the `new Function` probe that strict CSP reports; costs the JIT fast path on a client that parses tiny payloads.                                                                                                                                                                                                                                                                                                                                                                                  | Zod stops probing under CSP.                                                                                                      |
+| `src/client/video/worker.ts`, `transcode.browser.test.ts` (M17) | one `self as unknown as VideoWorkerScope` cast; two `@typescript-eslint/unbound-method` disables in the test                                                                                                                                                                                                                                                                                                                                                           | mediabunny's public types reference DOM-only types (`HTMLCanvasElement`), so the video worker is type-checked under the DOM lib, not the WebWorker lib the engine worker uses; the dedicated-worker globals are reached through one asserted scope, as `main.tsx` does for the launch queue. The test disables capture `VideoSampleSink.prototype.samples` and `Output.prototype.cancel` to spy on frame-closing and cancellation, each re-invoked with `.apply(this)`. No `any`/`!`/`@ts-ignore`.       | mediabunny publishes WebWorker-lib-safe types.                                                                                    |
+| `wrangler.jsonc`                                                | `compatibility_date` held at 2026-08-22                                                                                                                                                                                                                                                                                                                                                                                                                                | Newest date the Workers pool's workerd accepts (pool 0.22.0).                                                                                                                                                                                                                                                                                                                                                                                                                                            | Pool ships a newer workerd; bump both.                                                                                            |
+| `eslint.config.mjs`                                             | `no-magic-numbers` off for `src/client/**/catalogue.ts`                                                                                                                                                                                                                                                                                                                                                                                                                | Font and symbol catalogues are literal data tables; the numbers (font weights) are the data.                                                                                                                                                                                                                                                                                                                                                                                                             | Never; documented choice.                                                                                                         |
+| `eslint.config.mjs`                                             | `no-magic-numbers` off for `src/client/engine/metadata/**`                                                                                                                                                                                                                                                                                                                                                                                                             | Byte-format code (JPEG segments, PNG chunks, TIFF/Exif edits): the marker bytes, chunk-type codes and field offsets are the file format itself; naming every `+2`/`+4` offset would obscure rather than clarify. Same rationale as `catalogue.ts`.                                                                                                                                                                                                                                                       | Never; documented choice.                                                                                                         |
+| `segments.ts`, `exif-fixtures.ts`                               | `eslint-disable unicorn/prefer-https` on the XMP APP1 identifier                                                                                                                                                                                                                                                                                                                                                                                                       | The XMP segment identifier is literally `http://ns.adobe.com/xap/1.0/\0`, an XML namespace fixed by the Adobe XMP spec (not a fetched URL); https would not match the bytes cameras write.                                                                                                                                                                                                                                                                                                               | Never; the format defines it.                                                                                                     |
+| `src/client/engine/metadata/write.ts`                           | `new Blob([bytes] as BlobPart[])`                                                                                                                                                                                                                                                                                                                                                                                                                                      | `Uint8Array<ArrayBufferLike>` is a valid `BlobPart` at runtime but not under the lib.dom generic in TS 6; the cast bridges it, as in `zip.ts`.                                                                                                                                                                                                                                                                                                                                                           | lib.dom widens `BlobPart` to accept `ArrayBufferLike`-backed views.                                                               |
+| `knip.jsonc`                                                    | `ignoreDependencies` pattern for `@fontsource/*` and `@fontsource-variable/*`                                                                                                                                                                                                                                                                                                                                                                                          | Fonts are reached through `import.meta.glob`, which knip cannot follow; `catalogue.audit.test.ts` checks every catalogue entry against the installed package and `preview.browser.test.ts` loads each one, so an unused package still fails a gate.                                                                                                                                                                                                                                                      | knip follows `import.meta.glob`.                                                                                                  |
+| `package.json`                                                  | `quality` omits `security:sast`, `test:e2e`, and the audits                                                                                                                                                                                                                                                                                                                                                                                                            | They need machine tools (semgrep, browsers, Chrome); CI runs sast and e2e unconditionally, audits run at UI milestones.                                                                                                                                                                                                                                                                                                                                                                                  | —                                                                                                                                 |
+| `public/_headers`                                               | `script-src` and `frame-src` allow `https://challenges.cloudflare.com`                                                                                                                                                                                                                                                                                                                                                                                                 | Cloudflare Turnstile loads its widget script and challenge frame from that origin; there is no self-hosted alternative. Only that host, only those two directives.                                                                                                                                                                                                                                                                                                                                       | Turnstile is dropped or Cloudflare serves it from the zone.                                                                       |
+| `public/_headers`                                               | `script-src 'wasm-unsafe-eval'`                                                                                                                                                                                                                                                                                                                                                                                                                                        | Self-hosted PDF.js compiles its sandboxed image and colour decoders as WebAssembly (`public/_headers` comment). This permits WebAssembly compilation only; general JavaScript `eval` stays forbidden and every script stays self-hosted. Row added 2026-12-01; the allowance predates it.                                                                                                                                                                                                                | No shipped code compiles WebAssembly.                                                                                             |
+| `public/_headers`                                               | Cloud-storage origins (CSP copied 2026-12-01): `script-src` `https://apis.google.com`; `frame-src` `https://docs.google.com`, `https://accounts.google.com`; `connect-src` `https://www.googleapis.com`, `https://*.dropboxusercontent.com`, `https://api.dropboxapi.com`, `https://content.dropboxapi.com`, `https://graph.microsoft.com`, `https://*.files.1drv.com`, `https://*.up.1drv.com`, `https://my.microsoftpersonalcontent.com`, `https://*.sharepoint.com` | Google Picker loads its script from `apis.google.com` and renders in `docs.google.com`; browser file bytes go directly to each provider's media endpoints, and OneDrive download/upload hosts differ between personal and work accounts (`public/_headers` comment). OAuth runs through same-origin server callbacks, so no Dropbox or Microsoft script origin is allowed. Origins move with `src/shared/constants.ts` and the per-provider modules.                                                     | A provider is dropped, or file transfer moves behind the Worker.                                                                  |
+| `src/client/lib/imports/dropbox-save.ts`                        | one `eslint-disable-next-line unicorn/prefer-code-point` on the `Dropbox-API-Arg` escaper                                                                                                                                                                                                                                                                                                                                                                              | The header value must be ASCII, and the escaper walks UTF-16 **code units** on purpose so a surrogate pair becomes the two `\uXXXX` escapes JSON understands; `codePointAt` would emit one out-of-range code point and break the escape.                                                                                                                                                                                                                                                                 | Never; the byte-exact escaping is the point.                                                                                      |
+| `public/_headers`                                               | `Cross-Origin-Opener-Policy` relaxed from `same-origin` to `same-origin-allow-popups`                                                                                                                                                                                                                                                                                                                                                                                  | The cloud pickers hand their result back through a popup's `window.opener` (`public/_headers` comment, 2026-12-01; the earlier Google GIS token, Dropbox Chooser and MSAL sign-in flows were replaced by server OAuth callbacks); a bare `same-origin` COOP nulls the opener and the picker hangs. `allow-popups` still blocks a cross-origin openee from referencing this window.                                                                                                                       | The pickers move to a non-popup flow, or are removed.                                                                             |
+| `src/client/bulk/folders.ts`, `bulk-tool.tsx`                   | `file as { webkitRelativePath?: string }` and `event.dataTransfer.items as DataTransferItemList \| undefined`                                                                                                                                                                                                                                                                                                                                                          | lib.dom types both as always present, but `webkitRelativePath` is absent in jsdom and `items`/`webkitGetAsEntry` are absent on browsers without folder-drop support; the casts let the runtime-optional value be checked.                                                                                                                                                                                                                                                                                | lib.dom types these File System / drag APIs as optional.                                                                          |
+| `eslint.config.mjs` (M18 RTL)                                   | `watermark-rtl/no-physical-utilities` off for the editor overlays (`crop-overlay.tsx`, `mark-overlay.tsx`), for any line carrying a `physical: geometry` comment (the seven centred modals' `left-1/2`), and for `src/client/**/*.test.tsx`                                                                                                                                                                                                                            | The overlays position handles by literal pointer/keyboard pixel geometry, and the centred modals' `left-1/2` pairs with a physical `-translate-x-1/2` — neither pointer coordinates nor `translate` are mirrored by `dir`, so both keep the physical utility and centre correctly in LTR and RTL. Test `.tsx` files assert on the physical class strings a component renders (including the overlays' geometry), so the shipped-component gate does not apply to them.                                   | Never for the geometry cases; the test exemption goes if the rule is taught to skip assertion strings.                            |
+| `scripts/vendor-fonts.py` HTTPS download                        | `nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected` on the connection call only                                                                                                                                                                                                                                                                                                                                                  | The rule flags every HTTPSConnection call. The helper supplies `ssl.create_default_context()`, enforces exact HTTPS hosts, rejects credentials/ports/redirects, and has positive/negative tests that assert hostname and certificate verification. Primary rule and Python documentation are linked in `docs/verification/m19/creative-library.md`.                                                                                                                                                      | Remove when the rule recognizes an explicit verified TLS context or the canonical downloader changes.                             |
+| `scripts/vendor-stickers.py` HTTPS download                     | `nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected` on the connection call only                                                                                                                                                                                                                                                                                                                                                  | Same audited TLS boundary as the font downloader; required fixed GitHub hosts only. Default certificate trust remains enforced and redirects are refused. No global scanner configuration is disabled.                                                                                                                                                                                                                                                                                                   | Remove when the rule recognizes an explicit verified TLS context or the canonical downloader changes.                             |
+| `scripts/vendor-stickers.py` Git blob identity                  | `nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1` on the Git object calculation only                                                                                                                                                                                                                                                                                                                                             | Git's pinned tree supplies SHA-1 object names, so replacing this algorithm would break identity comparison. `usedforsecurity=False` states its purpose; SHA-256 still records downloaded asset integrity. A fixed independent `git hash-object` oracle tests the calculation; no SHA-1 test suppression exists. See the creative-library evidence and linked Git format documentation.                                                                                                                   | Remove if the source repository migrates to SHA-256 object names or this Git identity comparison is retired.                      |
+| `eslint.config.mjs` generated task files                        | `temp/**` directory exclusion                                                                                                                                                                                                                                                                                                                                                                                                                                          | Isolated test state, disposable red-drill checkouts and scanner mirrors belong under the ignored temporary directory. Linting repeated repo mirrors exhausted the 4 GiB Node heap. Canonical source remains outside this directory, and the independent publication gate forbids publishing it.                                                                                                                                                                                                          | Retain while tooling uses this generated directory; never place product source there.                                             |
