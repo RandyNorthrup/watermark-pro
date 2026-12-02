@@ -9,12 +9,11 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { GuidanceCard } from './guidance-card'
-import { GuidanceQueue } from './guidance-queue'
-import { PRODUCT_TOUR_STEPS, subscribeProductTour } from './product-tour'
 import { guidanceClaimResponseSchema } from '../../../shared/guidance'
 import { fetchJson } from '../../lib/api'
 import { captureOfflineGeneration, currentOfflineUser } from '../../lib/offline-context'
+import { GuidanceQueue } from './guidance-queue'
+import { PRODUCT_TOUR_STEPS, subscribeProductTour } from './product-tour'
 
 const GuidanceCard = lazy(async () => {
   const module = await import('./guidance-card')

@@ -3,8 +3,8 @@ import { Popover } from 'radix-ui'
 import { type CSSProperties, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { type GooeyDestination, GooeyTrigger } from './shell-triggers'
 import { GOOEY_NAVIGATION } from '../../shared/constants'
+import { type GooeyDestination, GooeyTrigger } from './shell-triggers'
 
 function animation(index: number, count: number, direction: 'ltr' | 'rtl'): CSSProperties {
   const angle =

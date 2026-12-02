@@ -3,7 +3,6 @@ import { AlertDialog, Dialog } from 'radix-ui'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ShareDialog } from './share-dialog'
 import type { PhotoDto } from '../../../shared/api'
 import { formatBytes } from '../../lib/format-bytes'
 import { formatDateTime } from '../../lib/format-date'
@@ -11,6 +10,7 @@ import { photoFileUrl } from '../../lib/gallery'
 import { useWorkspaceMedia } from '../../lib/use-workspace-media'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
+import { ShareDialog } from './share-dialog'
 
 export interface GalleryDeleteDialogProps {
   count: number

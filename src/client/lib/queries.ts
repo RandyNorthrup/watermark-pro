@@ -1,8 +1,5 @@
 import { type QueryClient, queryOptions } from '@tanstack/react-query'
 
-import { ApiRequestError, fetchJson, isTransportFailure } from './api'
-import { loadAuthClient } from './load-auth-client'
-import { captureOfflineGeneration, captureOfflineOwner } from './offline-context'
 import { auditListResponseSchema, publicConfigSchema } from '../../shared/api-core'
 import type { BootstrapSnapshot } from '../../shared/bootstrap'
 import { HTTP_STATUS } from '../../shared/constants'
@@ -12,6 +9,9 @@ import {
   shellRoleSchema,
   shellSessionSchema,
 } from '../../shared/shell-cache'
+import { ApiRequestError, fetchJson, isTransportFailure } from './api'
+import { loadAuthClient } from './load-auth-client'
+import { captureOfflineGeneration, captureOfflineOwner } from './offline-context'
 
 /**
  * Query definitions shared by route loaders and components. Better Auth

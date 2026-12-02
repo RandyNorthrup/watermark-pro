@@ -3,8 +3,6 @@ import { ChevronRight, Folder, FolderInput, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FolderPicker } from './folder-picker'
-import { NewFolderDialog } from './new-folder-dialog'
 import type { FolderDto, FolderKind } from '../../../shared/folders'
 import { deferredComponent } from '../../lib/deferred-component'
 import { describeError } from '../../lib/errors'
@@ -14,6 +12,8 @@ import { captureOfflineOwner } from '../../lib/offline-context'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { DeferredDialog } from '../ui/deferred-dialog'
+import { FolderPicker } from './folder-picker'
+import { NewFolderDialog } from './new-folder-dialog'
 
 /** The same compact location bar serves Library and Gallery at desktop and phone widths. */
 export function FolderBrowser({

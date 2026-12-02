@@ -3,12 +3,6 @@ import { AlertDialog, Dialog } from 'radix-ui'
 import { type ReactElement, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type {
-  DeleteFolderDialogProps,
-  EditFolderDialogProps,
-  MoveItemsDialogProps,
-} from './folder-browser'
-import { FolderPicker } from './folder-picker'
 import { FOLDER_POLICY, folderNameKey, folderNameSchema } from '../../../shared/folders'
 import { describeError } from '../../lib/errors'
 import { updateFolder } from '../../lib/folders'
@@ -17,6 +11,12 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Field } from '../ui/field'
 import { Input } from '../ui/input'
+import type {
+  DeleteFolderDialogProps,
+  EditFolderDialogProps,
+  MoveItemsDialogProps,
+} from './folder-browser'
+import { FolderPicker } from './folder-picker'
 
 /** Renaming or moving one folder, loaded by `EditFolderDialog` on first use and mounted open. */
 export function EditFolderDialogBody({

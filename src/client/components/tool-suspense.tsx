@@ -1,8 +1,8 @@
 import { type ReactNode, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Spinner } from './ui/spinner'
 import { useHasPainted } from '../lib/use-after-paint'
+import { Spinner } from './ui/spinner'
 
 /**
  * Holds a lazily loaded tool's place under the page heading (`tool-modules.ts`)

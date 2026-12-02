@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { SampleScene } from './sample-scene'
 import { SAMPLE_SCENE_PATH, SAMPLE_SCENE_ROUTES } from '../../shared/constants'
+import { SampleScene } from './sample-scene'
 
 const APP_ROUTES = '../routes/app/'
 const byName = (first: string, second: string) => first.localeCompare(second)

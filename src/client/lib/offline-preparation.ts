@@ -1,11 +1,4 @@
 /** Download the active workspace's editing data before promising offline readiness. */
-import { cachedWorkspaceJson } from './offline-cache'
-import { cachedWorkspaceJson } from './offline-cache'
-import { offlineUserId } from './offline-context'
-import { offlineRecordKey, readOfflineRecord } from './offline-database'
-import { loadWorkspaceMedia } from './offline-media'
-import { workspaceCacheReconciliation } from './offline-reconciliation'
-import { yieldToMain } from './yield-to-main'
 import {
   assetListResponseSchema,
   photoListResponseSchema,
@@ -13,6 +6,12 @@ import {
 } from '../../shared/api'
 import { watermarkListResponseSchema } from '../../shared/api-watermark'
 import { folderListSchema } from '../../shared/folders'
+import { cachedWorkspaceJson } from './offline-cache'
+import { offlineUserId } from './offline-context'
+import { offlineRecordKey, readOfflineRecord } from './offline-database'
+import { loadWorkspaceMedia } from './offline-media'
+import { workspaceCacheReconciliation } from './offline-reconciliation'
+import { yieldToMain } from './yield-to-main'
 
 /** Gallery media is retained when opened or saved; preset logos are prepared eagerly. */
 export async function prepareWorkspaceOffline(organizationId: string): Promise<void> {

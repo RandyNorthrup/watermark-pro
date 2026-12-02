@@ -28,8 +28,6 @@ import { Card } from '../ui/card'
 import { DeferredDialog } from '../ui/deferred-dialog'
 import { Input } from '../ui/input'
 import { Spinner } from '../ui/spinner'
-import { ManageLinksDialog } from './manage-links-dialog'
-import { ShareDialog } from './share-dialog'
 
 const manageLinksDialog = deferredComponent(async () => {
   const { ManageLinksDialog } = await import('./manage-links-dialog')

@@ -3,7 +3,6 @@ import { Dialog } from 'radix-ui'
 import { type ReactElement, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { NewFolderDialogProps } from './new-folder-dialog'
 import { FOLDER_POLICY, folderNameSchema } from '../../../shared/folders'
 import { describeError } from '../../lib/errors'
 import { createFolder } from '../../lib/folders'
@@ -12,6 +11,7 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Field } from '../ui/field'
 import { Input } from '../ui/input'
+import type { NewFolderDialogProps } from './new-folder-dialog'
 
 /** The new-folder dialog itself, loaded by `NewFolderDialog` on first use and mounted open. */
 export function NewFolderDialogBody({

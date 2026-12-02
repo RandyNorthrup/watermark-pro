@@ -27,6 +27,14 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ADMIN_SECTIONS, adminSearchSchema, type AdminSection } from '../../shared/admin-sections'
+import type { ActiveOrganization, SessionData } from '../lib/auth-client'
+import { cn } from '../lib/cn'
+import { deferredComponent } from '../lib/deferred-component'
+import { hasOfflineDatabase } from '../lib/offline-context'
+import { offlineStatus, subscribeOfflineStatus } from '../lib/offline-status'
+import { isPlatformAdmin } from '../lib/platform-admin'
+import { useIsIdle } from '../lib/use-after-paint'
 import { BrandMark } from './brand-mark'
 import { GooeyNavigation } from './gooey-navigation'
 import { LanguageMenu } from './language-menu'
@@ -39,14 +47,6 @@ import {
 import { SupportPrompt } from './support-prompt'
 import { ThemeToggle } from './theme-toggle'
 import { useDeferredOverlay } from './ui/deferred-overlay'
-import { ADMIN_SECTIONS, adminSearchSchema, type AdminSection } from '../../shared/admin-sections'
-import type { ActiveOrganization, SessionData } from '../lib/auth-client'
-import { cn } from '../lib/cn'
-import { deferredComponent } from '../lib/deferred-component'
-import { hasOfflineDatabase } from '../lib/offline-context'
-import { offlineStatus, subscribeOfflineStatus } from '../lib/offline-status'
-import { isPlatformAdmin } from '../lib/platform-admin'
-import { useIsIdle } from '../lib/use-after-paint'
 
 const OfflinePanel = lazy(async () => {
   const module = await import('./offline-panel')

@@ -4,6 +4,12 @@ import { Plus } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { type ActiveOrganization, authClient } from '../lib/auth-client'
+import { cn } from '../lib/cn'
+import { describeError } from '../lib/errors'
+import { captureOfflineOwner } from '../lib/offline-context'
+import { offlineStatus, subscribeOfflineStatus } from '../lib/offline-status'
+import { resetShellQueries } from '../lib/queries'
 import { WorkspaceOfflineNote, WorkspaceTrigger } from './shell-triggers'
 import { useFirstItemHandOff } from './ui/deferred-overlay'
 import {
@@ -14,12 +20,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import { type ActiveOrganization, authClient } from '../lib/auth-client'
-import { cn } from '../lib/cn'
-import { describeError } from '../lib/errors'
-import { captureOfflineOwner } from '../lib/offline-context'
-import { offlineStatus, subscribeOfflineStatus } from '../lib/offline-status'
-import { resetShellQueries } from '../lib/queries'
 
 /**
  * The workspace switcher's menu, loaded by the app shell the first time
