@@ -1,8 +1,13 @@
 name: Static analysis
 
-# Called by PR CI and protected-main deployment at the caller's commit.
+# Called by PR CI and protected-main deployment at the caller's commit. The
+# weekly run rescans main so rules published since the last merge still reach
+# unchanged code; CodeQL's default setup keeps its own weekly schedule.
 on:
   workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
 
 permissions:
   contents: read

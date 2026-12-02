@@ -39,6 +39,10 @@ what was planned; superseded entries stay.
   2026-12-01) is memory exhaustion through unbounded automatic pong replies.
   miniflare pins `ws` 8.21.0 exactly, so a root override pins 8.23.0 (published
   2026-11-12, inside the release-age policy) for miniflare and puppeteer-core.
+- **Semgrep also rescans main weekly.** `sast.yml` keeps running inside PR CI
+  and the main deployment, and now also runs every Monday and on demand, so
+  rules published after the last merge still reach unchanged code. CodeQL's
+  default setup already scans main on push and weekly.
 - **Audit proxies cannot be pointed at another host (CodeQL 1, 2).** Both
   already refused a request target whose origin differed from the configured
   gate. Requests are now built from the configured upstream's host, port and
