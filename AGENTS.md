@@ -6,28 +6,52 @@ machine-wide instructions from this repository.
 
 ## Read first
 
-1. `PLAN.md` — decisions, milestones, certification checklists, tracked escape
-   hatches. A milestone is not done until its checklist is green.
-2. `CHANGELOG.md` — what actually shipped. Update it in the same change as the
+1. `STATUS.md` — where the project stands right now: main and production,
+   the deploy blocker, open PRs, where unmerged work lives, binding owner
+   decisions and local setup. Update it whenever work pauses or a PR merges.
+2. `docs/plans/production-readiness.md` — the single backlog of open work and
+   the enhancements the owner agreed on 2026-12-01.
+3. `PLAN.md` — decisions, open questions (§4), milestones, certification
+   checklists, tracked escape hatches. A milestone is not done until its
+   checklist is green.
+4. `CHANGELOG.md` — what actually shipped. Update it in the same change as the
    code.
-3. `SECURITY.md` — controls the project commits to.
+5. `SECURITY.md` — controls the project commits to.
 
 ## Workflow
 
-- Work milestone by milestone in the order given in `PLAN.md` §6. Do not start
-  the next milestone before the current one is certified.
+- M11–M18 were worked in the order given in `PLAN.md` §6 and are implemented;
+  M19 is the open milestone. Take work from
+  `docs/plans/production-readiness.md`. The owner lifted the feature freeze on
+  2026-12-01 by agreeing its §7 enhancement list. Never tick a certification
+  box or call a milestone certified without the evidence its checklist names.
 - Before adding a dependency: check its peer ranges against what is installed
   (`npm info <pkg> peerDependencies`), pin the exact version, and record the
   decision in `PLAN.md` §3.1 with the source of the verification.
 - Run `npm run quality` before declaring anything done. Run `npm run test:e2e`
   and `npm run security:sast` for UI and security-relevant changes, and
-  `npm run audit:lighthouse` plus `npm run audit:screenshots` when certifying a
-  UI milestone.
+  `npm run audit:lighthouse` (desktop), `npm run audit:lighthouse -- m19 mobile`
+  (the current release blocker) plus `npm run audit:screenshots` when
+  certifying UI work.
 - Never pass `--legacy-peer-deps`, never use `--no-verify`, never lower a
   coverage threshold or disable a rule to get green. Fix the code.
 - If a gate cannot run on your machine, say so explicitly. A gate reported as
   passing when it was never executed is the single failure this project is
   designed to prevent.
+
+## Environment and binding decisions
+
+- Run local gates under Node 24 (`.nvmrc`; `package.json` `engines` requires
+  > =24.15.0 and `.npmrc` sets `engine-strict`). `npm run quality` also needs
+  > Python 3 on `PATH` (`test:assets`), gitleaks 8.30.1 and actionlint 1.7.12;
+  > `npm run security:sast` needs Semgrep 1.174.0.
+- `vite dev` and `vite preview` serve `http://localhost:5273`, the only origin
+  the same-origin guard accepts locally.
+- Binding owner decisions (details in `STATUS.md` and `PLAN.md` §1/§4): paid
+  plans and public sign-up stay closed to outside users until the owner has
+  hand-tested the app and says to open them, behind an owner-only switch
+  (2026-11-30); no spending until the product is profitable, so free tiers and
+  licence-compatible open source only (2026-12-01); budgets are never lowered.
 
 ## UI invariants
 
@@ -45,8 +69,8 @@ machine-wide instructions from this repository.
 
 - After three failed CI runs on a PR, stop the incremental patch/push loop.
   Review the complete change, its interfaces, latest failures, upstream behavior
-  and whether the tests prove the requested behavior. This applies to the current
-  video PR immediately; changing a commit does not reset the failure count.
+  and whether the tests prove the requested behavior. Changing a commit does not
+  reset the failure count.
 - Before another CI attempt, record the proven root cause, unnecessary complexity
   to remove, one coherent corrective change and its regression proof in the
   verification receipt. For a CI-only failure, document the matching reproduction
