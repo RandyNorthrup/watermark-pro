@@ -13,7 +13,7 @@ Decisions and milestones: [PLAN.md](PLAN.md).
   Dependabot alerts are open.
 - Milestones: M11–M18 implemented (latest tags `v1.9.0` and `v1.10.0`, both
   with GitHub releases); M19 in progress. `package.json` says 2.0.0, but no
-  `v2.0.0` tag exists: treat it as an untagged candidate (PLAN §4 Q18).
+  `v2.0.0` tag exists: it is tagged when certified and deployed (PLAN §4 Q18).
 - Production (`lumafoil.com`): last deployed 2026-09-13 from source `172128c`.
   D1 is at migration 0017. Migrations 0018–0023 are on `main` and pending in
   production; a dry run against a production export passed on 2026-11-07. A
@@ -60,8 +60,11 @@ Budgets are never lowered. PR #49 is the current attempt.
 - The feature freeze is lifted: the owner agreed the enhancement list in
   production-readiness §7 on 2026-12-01.
 - Camera RAW input (Canon, Nikon, Sony, Fujifilm and others) is in scope; not built.
-- Still open (PLAN §4 Q15–Q18): the $5/month Workers Paid plan under "no
-  spend", Codex-era scope items, the final paid-plan shape, tagging 2.0.0.
+- Answered 2026-12-01 (PLAN §4 Q15–Q18): the $5/month Workers Paid plan stays;
+  plans are Free / Starter $4 / Pro $9 / Team $24; support tickets and
+  notifications are kept, paid referrals wait for open paid plans, AI support
+  automation and donations are dropped; `v2.0.0` is tagged when certified and
+  deployed.
 
 ## Local setup
 

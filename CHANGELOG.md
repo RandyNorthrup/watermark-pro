@@ -69,6 +69,11 @@ what was planned; superseded entries stay.
   the M19 dated sections and ledger) carry a "Historical — superseded by …"
   banner instead of being rewritten. The `[2.0.0]` heading below gained a note
   that no tag exists.
+- **Open owner questions answered.** The Workers Paid plan stays; paid plans
+  are Free / Starter / Pro / Team; support tickets and notifications are kept,
+  paid referrals wait for open paid plans, AI support automation and donations
+  are dropped; `v2.0.0` is tagged when certified and deployed (PLAN §4
+  Q15–Q18, STATUS.md).
 
 ### Production readiness backlog — 2026-12-01
 
