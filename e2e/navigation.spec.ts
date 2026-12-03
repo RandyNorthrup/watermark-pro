@@ -93,6 +93,9 @@ test('expands the navigation bullet, restores focus and closes after routing', a
   }
   await navigateTo(page, 'Videos')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Videos')
+  // The heading paints before the tool's code arrives (PLAN.md §5.5); wait for
+  // the workspace itself before measuring its layout.
+  await expect(page.locator('.studio-workspace')).toBeVisible()
   await expectAccessible(page)
   const studioColumns = await page.evaluate<string>(
     `(() => {

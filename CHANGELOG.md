@@ -174,7 +174,8 @@ what was planned; superseded entries stay.
   the list is drawn in React's interruptible background pass, the change that
   took Bulk's median from 676 ms to about 250 ms. The gallery's selection
   controls and these lists appear one interruptible render later; tests wait
-  for them. Workspace access (members) stays synchronous: its deferred copy
+  for them, and the navigation journey now waits for the video workspace
+  itself rather than only the page heading, which paints first. Workspace access (members) stays synchronous: its deferred copy
   caught up after a click and cleared the "Link copied." confirmation.
 
 ### Tool imports skip what their layout loaded — 2026-12-01
