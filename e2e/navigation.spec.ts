@@ -17,6 +17,9 @@ test('expands the navigation bullet, restores focus and closes after routing', a
     .toBe(true)
   const viewport = page.viewportSize()
   if (viewport === null) throw new Error('Navigation layout proof requires a fixed viewport')
+  // The shell and its navigation paint before the editor's tool code arrives
+  // ("Loading tools", PLAN.md §5.5); wait for the toolbox before measuring.
+  await expect(page.locator('[data-toolbox-scroll]')).toBeAttached()
   const columns = await page.evaluate<string>(
     `(() => {
       const toolbox = document.querySelector('[data-toolbox-scroll]');
