@@ -7,6 +7,14 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### actions/upload-artifact 7.0.2 — 2026-12-02
+
+- **Dependabot #32.** The new pin is the signed `v7.0.2` release commit
+  (`cf430e0`, published 2026-10-07). It was added to the repository's Actions
+  allowlist beside 7.0.1 so `main` keeps running during the change, and the
+  policy file now names only 7.0.2; the 7.0.1 entry is removed from the live
+  allowlist once this merges.
+
 ### Stable iPhone journeys in CI — 2026-12-02
 
 - **WebKit (iPhone) e2e runs one journey at a time, in two CI shards.** On a
