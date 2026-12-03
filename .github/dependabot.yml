@@ -13,7 +13,9 @@ updates:
       patch-updates:
         update-types: [patch]
   - package-ecosystem: github-actions
-    directory: /
+    # Composite actions pin actions too; each pin must stay on the allowlist
+    # in .github/repository-policy.json (scripts/ci-policy.test.mjs).
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: weekly
       day: monday
