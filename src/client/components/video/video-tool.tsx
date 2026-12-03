@@ -43,9 +43,10 @@ import {
   type VideoPose,
 } from '../../video/motion'
 import {
-  describeAudio,
+  audioSummary,
   fitVideoSize,
   planAudio,
+  outputNames,
   progressFraction,
   scaleVideoBitrate,
   type TranscodePlan,
@@ -83,6 +84,13 @@ interface VideoToolProps {
   canCreatePresets?: boolean | undefined
 }
 /** Capability-gated inline video editing, with the same timestamp poses in playback and export. */
+/** Catalogue keys for the audio summary under the export settings. */
+const AUDIO_SUMMARY_KEYS = {
+  none: 'video.audio.none',
+  copy: 'video.audio.copy',
+  reencode: 'video.audio.reencode',
+} as const
+
 export function VideoTool(props: VideoToolProps) {
   const { t } = useTranslation()
   const capability = useVideoCapability()
@@ -620,7 +628,12 @@ function VideoWorkbench({
               />
             )}
             <div className="studio-viewer-meta">
-              <p>{capability.label}</p>
+              <p>
+                {t(
+                  'video.output.savesAs',
+                  outputNames(capability.videoCodec, capability.container),
+                )}
+              </p>
               {video === null ? null : (
                 <p>
                   {t('video.studio.pictureMeta', {
@@ -706,7 +719,9 @@ function VideoWorkbench({
                     <p className="text-xs text-ink-muted">
                       {requiresAudioEncoder
                         ? t('video.studio.audioRequired')
-                        : describeAudio(originalAudio)}
+                        : t(AUDIO_SUMMARY_KEYS[audioSummary(originalAudio).key], {
+                            codec: audioSummary(originalAudio).codec,
+                          })}
                     </p>
                   )}
                   {canShareFiles(`video/${capability.container}`) ? (

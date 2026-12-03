@@ -231,24 +231,21 @@ export function estimateRemainingMs(
   return (elapsedMs / done) * (total - done)
 }
 
-/** The line the UI shows before starting, e.g. "Saves as MP4 (H.264)". */
-export function describeOutput(codec: VideoCodec, container: VideoContainer): string {
-  return `Saves as ${CONTAINER_LABELS[container]} (${VIDEO_CODEC_LABELS[codec]})`
+/** Names for the "Saves as {{container}} ({{codec}})" line; product names, not translated. */
+export function outputNames(
+  codec: VideoCodec,
+  container: VideoContainer,
+): { container: string; codec: string } {
+  return { container: CONTAINER_LABELS[container], codec: VIDEO_CODEC_LABELS[codec] }
 }
 
-/** A one-line summary of what happens to the audio, for the UI. */
-export function describeAudio(audio: AudioPlan): string {
-  switch (audio.mode) {
-    case 'none': {
-      return 'No audio track.'
-    }
-    case 'copy': {
-      return `Audio copied without re-encoding (${AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)]}).`
-    }
-    case 'reencode': {
-      return `Audio re-encoded to ${AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)]}.`
-    }
-  }
+/** What happens to the audio: which audio summary to show, and the codec name it names. */
+export function audioSummary(audio: AudioPlan): {
+  key: 'none' | 'copy' | 'reencode'
+  codec: string
+} {
+  if (audio.mode === 'none') return { key: 'none', codec: '' }
+  return { key: audio.mode, codec: AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)] }
 }
 
 /** Narrows a copied/re-encoded codec to the two this product labels; others read as their id. */

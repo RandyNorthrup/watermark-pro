@@ -7,6 +7,15 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Video output and audio lines translated — 2026-12-02
+
+- **"Saves as MP4 (H.264)" and the audio summary are in the interface
+  language.** Both were English sentences built in `video/plan.ts`; the
+  container, video and audio codec names stay as data (`outputNames`,
+  `audioSummary`) and the sentences live in the catalogues
+  (`video.output.savesAs`, `video.audio.none|copy|reencode`) in all 12
+  languages. English wording is unchanged.
+
 ### Documentation brought up to date — 2026-12-01
 
 - **`STATUS.md` is the place to resume.** A short root file records main and

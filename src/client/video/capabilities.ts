@@ -10,7 +10,6 @@ import {
   audioCodecForContainer,
   chooseVideoCodec,
   containerForCodec,
-  describeOutput,
   type VideoContainer,
 } from './plan'
 
@@ -23,8 +22,6 @@ export interface VideoCapabilitySupported {
   audioCodec: AudioCodec
   /** Whether that audio codec can actually be encoded here (else audio is dropped). */
   canEncodeAudio: boolean
-  /** "Saves as MP4 (H.264)" and the like. */
-  label: string
 }
 
 export interface VideoCapabilityUnsupported {
@@ -57,7 +54,6 @@ export async function detectVideoCapability(): Promise<VideoCapability> {
     container,
     audioCodec,
     canEncodeAudio: canEncodeAudioTrack,
-    label: describeOutput(videoCodec, container),
   }
 }
 

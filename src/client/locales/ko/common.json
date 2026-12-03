@@ -941,6 +941,14 @@
       "timing": "타이밍",
       "transform": "변형",
       "invalidEdit": "이 편집은 다른 클립과 겹치거나 타임라인 제한을 초과합니다. 시작 시간, 소스 구간 또는 트랙을 변경하세요."
+    },
+    "output": {
+      "savesAs": "{{container}}({{codec}})로 저장"
+    },
+    "audio": {
+      "none": "오디오 트랙이 없습니다.",
+      "copy": "오디오를 다시 인코딩하지 않고 복사합니다({{codec}}).",
+      "reencode": "오디오를 {{codec}}(으)로 다시 인코딩합니다."
     }
   },
   "documents": {

@@ -941,6 +941,14 @@
       "timing": "时间",
       "transform": "变换",
       "invalidEdit": "此编辑会与其他片段重叠或超出时间轴限制。请更改开始时间、源素材区间或轨道。"
+    },
+    "output": {
+      "savesAs": "保存为 {{container}}（{{codec}}）"
+    },
+    "audio": {
+      "none": "无音轨。",
+      "copy": "音频直接复制，不重新编码（{{codec}}）。",
+      "reencode": "音频将重新编码为 {{codec}}。"
     }
   },
   "documents": {

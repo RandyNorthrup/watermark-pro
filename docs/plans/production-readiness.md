@@ -34,7 +34,7 @@ Owner decisions that bind this list:
 ## 2. Defects and missing promised behaviour
 
 - Saved account language is never applied at sign-in (`user.locale` is stored, never read). Fixed by PR #50 (open); strike when it merges.
-- Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), "Saves as …", the audio description, dates, sizes and `{date}` stamps (browser locale). The literal-string lint skips `.ts`.
+- Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), dates, sizes and `{date}` stamps (browser locale). The literal-string lint skips `.ts`.
 - English Title Case forced onto 94–113 strings each in ru, fr, es, it, pt-BR and nl (commit `0d764ec`).
 - Video export progress has no frame count or ETA (`estimateRemainingMs` unused).
 - Emoji marks still offer Colour; "Emoji keep their own colours" never shown. Emoji group has 94 of the planned 96.
