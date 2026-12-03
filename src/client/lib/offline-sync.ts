@@ -6,7 +6,7 @@ import { type WatermarkDto, watermarkDtoSchema } from '../../shared/api-watermar
 import { HTTP_STATUS } from '../../shared/constants'
 import { SYNC_OPERATION_HEADER } from '../../shared/sync'
 import { ApiRequestError, fetchJson, sendNoContent } from './api'
-import { authClient } from './auth-client'
+import { loadAuthClient } from './load-auth-client'
 import {
   captureOfflineOwner,
   currentOfflineUser,
@@ -164,6 +164,8 @@ async function drain(queryClient: QueryClient): Promise<void> {
   if (!isConnected()) {
     return
   }
+  // The auth client loads with the first check, not with the offline panel at boot.
+  const authClient = await loadAuthClient()
   const session = await authClient.getSession()
   owner.assertCurrent()
   if (session.error !== null || session.data?.user.id !== userId) {
