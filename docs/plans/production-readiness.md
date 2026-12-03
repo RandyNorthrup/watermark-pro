@@ -58,6 +58,14 @@ discriminated-union options, or a memoised builder per module); mount only the
 visible editor tool panel and designer tab; avoid Radix `Presence` on content
 that is never animated; split large list renders across frames.
 
+Runner speed dominates single measurements: paired runs on 2026-12-03 put
+the unchanged audit page at 424 ms on a runner with benchmark index 2281 and
+147 ms on one with 4180. Compare changes only between runs on runners of
+similar speed, ideally dispatched together. Lighthouse's throttling guide
+recommends a higher CPU multiplier for hosts above its high-end-desktop bracket
+(1500–2000), so calibrating the multiplier to these runners would make the
+audit stricter, not easier.
+
 To re-measure: rebase branch `diag/ci-traces` (it adds
 `TRACE_DUMP_DIR` trace capture and limits the audit to chosen pages), dispatch
 `audit-ui.yml` on it, build the same commit locally with

@@ -101,6 +101,7 @@ import { TakePhotoButton } from '../import/take-photo-button'
 import { UrlImportDialog } from '../import/url-import-dialog'
 import { PresetTemplates } from '../presets/preset-templates'
 import { SampleScene } from '../sample-scene'
+import { AfterFirstCommit } from '../ui/after-first-commit'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
@@ -1149,82 +1150,85 @@ function EditorSession({
                 </Tabs.Trigger>
               ))}
             </Tabs.List>
-            <Tabs.Content value="presets" className="outline-none">
-              <PresetTemplates
-                onChoose={(template) => {
-                  draft.change(template.spec)
-                  setActiveLayerId('draft')
-                  setTool('watermark')
-                }}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="saved" className="outline-none">
-              <PresetPanel
-                organizationId={organizationId}
-                canCreate={canCreatePresets}
-                layers={document.layers}
-                activeLayerId={activeLayer?.id ?? null}
-                onAddPreset={addPreset}
-                onNewPreset={() => {
-                  setActiveLayerId('draft')
-                  setTool('watermark')
-                }}
-                onSelectLayer={(layerId) => {
-                  setActiveLayerId(layerId)
-                  setTool('watermark')
-                }}
-                onRemoveLayer={removeLayer}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="watermark" className="outline-none">
-              <WatermarkPanel
-                key={designerSession}
-                organizationId={organizationId}
-                canCreate={canCreatePresets}
-                draftSpec={draft.value}
-                undo={undo}
-                redo={redo}
-                canUndo={canUndoCurrent}
-                canRedo={canRedoCurrent}
-                layers={document.layers}
-                activeLayerId={activeLayer?.id ?? null}
-                onAddPreset={addPreset}
-                onSpecChange={changeActiveSpec}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="crop" className="flex flex-col gap-4 outline-none">
-              <OrientationControls
-                orientation={document.orientation}
-                onChange={changeOrientation}
-                showStraighten
-              />
-              <CropPanel
-                source={cropBaseSize}
-                crop={document.crop}
-                aspectId={aspectId}
-                onAspectChange={setAspectId}
-                onCropChange={(next) => {
-                  commit({ crop: next })
-                }}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="adjust" className="flex flex-col gap-4 outline-none">
-              <AdjustPanel
-                adjust={document.adjust}
-                onChange={changeAdjust}
-                photoFile={photo?.file ?? null}
-              />
-              <FrameControls border={document.border} onChange={changeBorder} />
-            </Tabs.Content>
-            <Tabs.Content value="resize" className="outline-none">
-              <ResizePanel
-                base={cropBase}
-                resize={document.resize}
-                onResizeChange={(next) => {
-                  commit({ resize: next })
-                }}
-              />
-            </Tabs.Content>
+            {/* The tool panels render after the canvas and tabs have committed. */}
+            <AfterFirstCommit>
+              <Tabs.Content value="presets" className="outline-none">
+                <PresetTemplates
+                  onChoose={(template) => {
+                    draft.change(template.spec)
+                    setActiveLayerId('draft')
+                    setTool('watermark')
+                  }}
+                />
+              </Tabs.Content>
+              <Tabs.Content value="saved" className="outline-none">
+                <PresetPanel
+                  organizationId={organizationId}
+                  canCreate={canCreatePresets}
+                  layers={document.layers}
+                  activeLayerId={activeLayer?.id ?? null}
+                  onAddPreset={addPreset}
+                  onNewPreset={() => {
+                    setActiveLayerId('draft')
+                    setTool('watermark')
+                  }}
+                  onSelectLayer={(layerId) => {
+                    setActiveLayerId(layerId)
+                    setTool('watermark')
+                  }}
+                  onRemoveLayer={removeLayer}
+                />
+              </Tabs.Content>
+              <Tabs.Content value="watermark" className="outline-none">
+                <WatermarkPanel
+                  key={designerSession}
+                  organizationId={organizationId}
+                  canCreate={canCreatePresets}
+                  draftSpec={draft.value}
+                  undo={undo}
+                  redo={redo}
+                  canUndo={canUndoCurrent}
+                  canRedo={canRedoCurrent}
+                  layers={document.layers}
+                  activeLayerId={activeLayer?.id ?? null}
+                  onAddPreset={addPreset}
+                  onSpecChange={changeActiveSpec}
+                />
+              </Tabs.Content>
+              <Tabs.Content value="crop" className="flex flex-col gap-4 outline-none">
+                <OrientationControls
+                  orientation={document.orientation}
+                  onChange={changeOrientation}
+                  showStraighten
+                />
+                <CropPanel
+                  source={cropBaseSize}
+                  crop={document.crop}
+                  aspectId={aspectId}
+                  onAspectChange={setAspectId}
+                  onCropChange={(next) => {
+                    commit({ crop: next })
+                  }}
+                />
+              </Tabs.Content>
+              <Tabs.Content value="adjust" className="flex flex-col gap-4 outline-none">
+                <AdjustPanel
+                  adjust={document.adjust}
+                  onChange={changeAdjust}
+                  photoFile={photo?.file ?? null}
+                />
+                <FrameControls border={document.border} onChange={changeBorder} />
+              </Tabs.Content>
+              <Tabs.Content value="resize" className="outline-none">
+                <ResizePanel
+                  base={cropBase}
+                  resize={document.resize}
+                  onResizeChange={(next) => {
+                    commit({ resize: next })
+                  }}
+                />
+              </Tabs.Content>
+            </AfterFirstCommit>
             {embedded === undefined && tool === 'export' ? (
               <section aria-label={t('editor.exportImage')} className="outline-none">
                 <ExportPanel
