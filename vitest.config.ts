@@ -97,9 +97,10 @@ export default defineConfig({
         // Dedicated Web Worker entries remain outside the page's V8 profiler.
         // Main-thread canvas, provider, media and locale modules are included;
         // the M19 counter audit disproved their earlier blanket exclusions.
-        // Both worker entries have real browser message/output tests instead.
+        // Each worker entry has real browser message/output tests instead.
         'src/client/engine/worker.ts',
         'src/client/video/worker.ts',
+        'src/client/raw/raw-worker.ts',
         // D1 and binding wiring that only executes inside workerd. Covered
         // functionally by the `workers` project, which cannot report coverage.
         'src/worker/db/**',
