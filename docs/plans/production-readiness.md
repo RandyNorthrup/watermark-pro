@@ -37,6 +37,7 @@ Owner decisions that bind this list:
 - Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), "Saves as …" and the audio description (dates, sizes and date stamps follow the interface language since 2026-12-02). The literal-string lint skips `.ts`.
 - Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), dates, sizes and `{date}` stamps (browser locale). The literal-string lint skips `.ts`.
 - English Title Case forced onto 94–113 strings each in ru, fr, es, it, pt-BR and nl (commit `0d764ec`).
+- Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), "Saves as …", the audio description, dates, sizes and `{date}` stamps (browser locale). The literal-string lint skips `.ts`.
 - Video export progress has no frame count or ETA (`estimateRemainingMs` unused).
 - Emoji marks still offer Colour; "Emoji keep their own colours" never shown. Emoji group has 94 of the planned 96.
 - `{location}` token has no GPS warning in its hint, though certification claims it.

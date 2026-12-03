@@ -85,6 +85,17 @@ what was planned; superseded entries stay.
   (`video.output.savesAs`, `video.audio.none|copy|reencode`) in all 12
   languages. English wording is unchanged.
 
+### Sentence case in six languages — 2026-12-02
+
+- **French, Spanish, Italian, Brazilian Portuguese, Dutch and Russian labels
+  use their languages' sentence case.** English-style Title Case had been
+  applied to every word of 92–109 labels per language (commit `0d764ec`, e.g.
+  "Ajouter Des Fichiers", "Пакетная Обработка"). Only labels whose every word
+  was capitalised changed; the first word, words after a full stop, colon,
+  middle dot or dash, acronyms (GPS, PDF, QR), brands (Lumafoil, Google Drive,
+  Dropbox, OneDrive) and plan names keep their capitals. German keeps its noun
+  capitals; the other languages have no letter case.
+
 ### Documentation brought up to date — 2026-12-01
 
 - **`STATUS.md` is the place to resume.** A short root file records main and
