@@ -123,6 +123,13 @@ what was planned; superseded entries stay.
   seven-day policy). The regenerated `worker-configuration.d.ts` carries the
   newer runtime types; typecheck and the 86 workerd tests pass.
 
+### security.txt — 2026-12-02
+
+- **`/.well-known/security.txt` (RFC 9116)** names the security email and
+  GitHub private reporting, the canonical URL and the policy. A `test:ci` check
+  fails when the file is under 30 days from its `Expires` date, so it is
+  renewed instead of quietly lapsing.
+
 ### Camera RAW photos — 2026-12-02
 
 - **Canon, Nikon, Sony, Fujifilm and other camera RAW files open in the
