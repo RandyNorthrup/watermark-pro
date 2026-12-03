@@ -41,6 +41,15 @@ async function solidJpeg(colour: string, width = WIDTH, height = HEIGHT): Promis
   return new Uint8Array(await blob.arrayBuffer())
 }
 
+/** A decode of the synthetic mosaic: full size, dark on the left, bright on the right. */
+async function expectDecodedGradient(converted: File): Promise<void> {
+  const bitmap = await createImageBitmap(converted)
+  expect([bitmap.width, bitmap.height]).toEqual([WIDTH, HEIGHT])
+  const [left] = await pixelAt(converted, 2, HEIGHT / 2)
+  const [right] = await pixelAt(converted, WIDTH - 3, HEIGHT / 2)
+  expect(right).toBeGreaterThan((left ?? 0) + 100)
+}
+
 describe('camera RAW conversion', () => {
   it('decodes the sensor data when there is no full-size preview', async () => {
     const converted = await convertRawFile(
@@ -49,11 +58,7 @@ describe('camera RAW conversion', () => {
     expect(converted.name).toBe('IMG_0001.jpg')
     expect(converted.type).toBe('image/jpeg')
     expect(converted.lastModified).toBe(1_700_000_000_000)
-    const bitmap = await createImageBitmap(converted)
-    expect([bitmap.width, bitmap.height]).toEqual([WIDTH, HEIGHT])
-    const [left] = await pixelAt(converted, 2, HEIGHT / 2)
-    const [right] = await pixelAt(converted, WIDTH - 3, HEIGHT / 2)
-    expect(right).toBeGreaterThan((left ?? 0) + 100)
+    await expectDecodedGradient(converted)
   })
 
   it("uses the camera's own preview when it is full size", async () => {
@@ -76,11 +81,7 @@ describe('camera RAW conversion', () => {
     const converted = await convertRawFile(
       dngFile(buildDng({ width: WIDTH, height: HEIGHT, previewJpeg: preview, ...CAMERA })),
     )
-    const bitmap = await createImageBitmap(converted)
-    expect([bitmap.width, bitmap.height]).toEqual([WIDTH, HEIGHT])
-    const [left] = await pixelAt(converted, 2, HEIGHT / 2)
-    const [right] = await pixelAt(converted, WIDTH - 3, HEIGHT / 2)
-    expect(right).toBeGreaterThan((left ?? 0) + 100)
+    await expectDecodedGradient(converted)
   })
 
   it('carries the camera fields into the JPEG for tokens and the metadata policy', async () => {

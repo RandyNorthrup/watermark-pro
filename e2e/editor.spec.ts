@@ -9,6 +9,7 @@ import rasterize from 'sharp'
 import {
   createWorkspace,
   downloadBytes,
+  downloadEditorExport,
   expect,
   expectAccessible,
   navigateTo,
@@ -229,12 +230,7 @@ test('filters and rotates a photo, and exports the turned result', async ({ page
   await page.getByRole('button', { name: 'Rotate right' }).click()
   await expectRendered(page, /Photo with the crop frame/)
 
-  await page.getByRole('button', { name: 'Save Image' }).click()
-  await page.getByRole('combobox', { name: 'Format' }).click()
-  await page.getByRole('option', { name: 'PNG' }).click()
-  const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download' }).click()
-  const download = await downloadPromise
+  const download = await downloadEditorExport(page, 'PNG')
   const bytes = await downloadBytes(download)
   expect(bytes.subarray(1, 4).toString('ascii')).toBe('PNG')
   expect(pngSize(bytes)).toEqual({ width: 640, height: 960 })

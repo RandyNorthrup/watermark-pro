@@ -12,6 +12,7 @@ import { DEFAULT_TEXT_SPEC } from '../src/shared/watermark'
 import { PREVIEW_ORIGIN } from './preview'
 import {
   downloadBytes,
+  downloadEditorExport,
   expect,
   expectAccessible,
   expectActiveWorkspace,
@@ -53,12 +54,7 @@ test('a camera RAW photo opens in the editor and exports watermarked', async ({
   await expect(page.getByText(/RAW file couldn't be read|isn't supported yet/)).toHaveCount(0)
   await expectAccessible(page)
 
-  await page.getByRole('button', { name: 'Save Image' }).click()
-  await page.getByRole('combobox', { name: 'Format' }).click()
-  await page.getByRole('option', { name: 'PNG' }).click()
-  const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download' }).click()
-  const download = await downloadPromise
+  const download = await downloadEditorExport(page, 'PNG')
   expect(download.suggestedFilename()).toMatch(/^IMG_0001/)
   const bytes = await downloadBytes(download)
   expect(pngSize(bytes)).toEqual({ width: WIDTH, height: HEIGHT })
