@@ -47,7 +47,18 @@ or re-do a language: copy `en/common.json`, translate with the glossary, keep th
 plural categories `Intl.PluralRules(<locale>)` lists, add the code to
 `SUPPORTED_LOCALES` (`src/shared/locales.ts`), and run `npm run quality`.
 
-## Not yet localised (deferred; see PLAN §4)
+## Known issues (2026-12-01)
+
+Tracked in [production-readiness §2](../plans/production-readiness.md#2-defects-and-missing-promised-behaviour):
+
+- English Title Case was forced onto 94–113 strings each in `ru`, `fr`, `es`,
+  `it`, `pt-BR` and `nl` (commit `0d764ec`).
+- The `errors` catalogue is empty, so error and limit messages appear in
+  English in every language.
+- The saved account language (`user.locale`) is not applied at sign-in on
+  `main`; PR #50 fixes this and is not merged yet.
+
+## Not yet localised (open; see production-readiness §2 and PLAN §4 Q20)
 
 - Date, number and file-size **formatting** follows the browser default, not the
   active locale (a focused follow-up: `format-date.ts`, `format-bytes.ts`,

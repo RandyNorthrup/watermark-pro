@@ -4,6 +4,11 @@ Measured with `npm run test:browser` (`src/client/engine/benchmark.browser.test.
 in headless Chromium on the development machine. Re-run and append a row when
 the engine changes.
 
+**Baseline only (checked 2026-12-01).** These are the 2026-09-06 rows. The
+engine changed in M11, M12 and M17 without new rows, and the 500-photo
+throughput and peak-memory, 60 s 1080p transcode and iPhone encode benchmarks
+are open ([production-readiness §3](plans/production-readiness.md#3-missing-tests-and-evidence)).
+
 ## Watermark engine throughput
 
 Synthetic 4000×3000 image (gradient plus a bright disc), text mark with

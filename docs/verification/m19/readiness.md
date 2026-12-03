@@ -1,5 +1,7 @@
 # M19 takeover and readiness review — 2026-09-08
 
+> **Historical — superseded by [STATUS.md](../../../STATUS.md) and [production-readiness.md](../../plans/production-readiness.md)** (2026-12-01). This is the 2026-09-08 takeover baseline, not a current scan.
+
 Source inspected: `8a94fbdf9d091c9afca4b2a7d33c0e55ea60a88a`, initially clean.
 Runtime observed on Windows: Node 24.20.0, npm 11.19.0, Python 3.14.0.
 Reviewed the root instructions, PLAN, CHANGELOG, SECURITY, M19 specification,

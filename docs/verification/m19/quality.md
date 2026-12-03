@@ -1,6 +1,8 @@
 # Integrated quality verification
 
-## Current Deployment Checkpoint — 2026-09-13
+> **Historical — superseded by [STATUS.md](../../../STATUS.md)** (2026-12-01). These are dated quality runs up to 2026-09-13; none of them describes current `main`.
+
+## Deployment Checkpoint — 2026-09-13 (historical)
 
 The subsequent canonical `npm run quality` completed with exit 0 on the integrated
 cloud/upload and conservative gate-transport corrections. It passed 2,789

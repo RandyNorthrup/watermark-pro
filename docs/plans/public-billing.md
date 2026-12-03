@@ -1,32 +1,15 @@
 # Public plans, private membership and trust gates — M19
 
-Atomic-seat preparation, 2026-10-04: the new isolated candidate above merged
-capacity main `4e7dce7` retains historical/private rosters and fences new member
-inserts. It has no executable proof or public activation. Its missing generated
-0021 metadata requires review. The final Starter and Free media policy below
-remains required; capacity source CI does not certify this seat delta.
-
-Restack scope, 2026-10-04: this branch prepares only original workspace-capacity
-source above main `8354602`. Its original Free/Pro/Team limits are a foundation,
-not the later confirmed Starter/media launch implementation. Final requirements
-remain Starter USD 4 monthly, five Free image admissions per UTC day, no Free
-Video/Bulk and one-page Free PDFs. Historical all-tools-Free wording below is
-superseded for launch. Provider and branch status below is dated evidence;
-fresh owned installation and reviewed generated 0020 metadata now exist, but
-no payment, public activation or new runtime certification has occurred here.
-
-Status: design and research completed on 2026-10-01. Human-verification runtime
-source `b908155` passed full quality, SAST and four-device browser gates on
-2026-10-02 in draft PR #12. Private cohort/two-invite runtime and its final
-documentation head passed all seven exact-commit CI jobs, including the expanded
-140-journey device matrix. Recent credential proof passed complete local quality
-before its final save/export warning. Final wording passed focused/catalogue
-checks and all four dedicated browser/axe journeys with reviewed actual captures;
-runtime `77f6a9a` then passed canonical quality, SAST and all 144 journeys in
-exact-commit CI `37009328785`. Workspace storage capacity is under verification on
-`codex/plan-entitlements`; its storage-capacity source `fdd55f2` now passed all
-seven hosted jobs, including 144 browser/axe journeys. Creation/seat gates and payment reconciliation remain
-open. Public registration and subscriptions have not shipped.
+Status (2026-12-01): private membership (PR #21), recent credential proof (#22),
+human verification (#20), workspace storage capacity (#24), seats (#25) and
+creation limits (#26) are merged on `main` and not yet deployed (production runs
+the 2026-09-13 build; see [STATUS.md](../../STATUS.md)). Stripe billing, public
+self-sign-up, the Starter tier and Free media limits are coded only on the
+unmerged `codex/lumafoil-integration` branch; porting is tracked in
+[production-readiness §5](production-readiness.md#5-features-not-yet-built).
+Paid plans and public sign-up stay closed to outside users until the owner says
+to open them. The dated status paragraphs that used to open this file are in
+[docs/history/public-billing-status-2026-10.md](../history/public-billing-status-2026-10.md).
 
 ## Owner decisions
 
@@ -40,12 +23,27 @@ accounts receive no private invitation rights. Private membership and donations
 are absent from public marketing; donations remain available to private members.
 Site admission never grants access to the inviter's workspace.
 
+Later owner decisions:
+
+- 2026-11-30: paid plans and public sign-up stay closed to outside users until
+  the owner has hand-tested the app and says to open them. Billing must ship
+  with an owner-only switch, not just absent secrets, and the landing page must
+  not show prices while plans are closed.
+- 2026-12-01: no spending until the product is profitable; free tiers and
+  licence-compatible open source only.
+
 The owner specifically requires user privacy, prevention of abuse, and gates that
 verify humans and control trust. A solved challenge, verified email or successful
 payment is not evidence that a person is safe to receive another user's data.
 Authorization remains explicit and separate from those signals.
 
 ## Selected launch plans
+
+Two plan shapes are on record and the final one is an open owner decision
+(`PLAN.md` §4 Q17): the Free/Pro/Team table below, which matches
+`src/shared/plans.ts` on `main`, and the later Starter (USD 4) plus Free media
+limits (five Free image admissions per UTC day, no Free Video/Bulk, one-page
+Free PDFs) coded on `codex/lumafoil-integration`.
 
 | Plan | Monthly USD | Cloud allowance                                                                         | Membership and sharing                                             |
 | ---- | ----------: | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -97,9 +95,11 @@ and contracted support that Lumafoil has not implemented.
 
 The account country, negotiated Stripe fees, tax registrations and actual
 operating/support costs remain unverified. The existing CLI's test key is expired
-and its live key is rejected. A Stripe connection was offered; products, prices,
-portal configuration and webhook registration have not been created. Live billing
-cannot be certified until the intended account and its rates are read back.
+and its live key is rejected. A Stripe connection was offered. (Update 2026-12-01: this
+2026-10-01 statement that no products or prices existed is superseded;
+provider-side account and catalogue state is kept in the owner's private
+checkpoint, not in this repository.) Live billing cannot be certified until
+the intended account and its rates are read back.
 
 Illustrative US standard domestic-card model uses
 [Stripe Payments](https://stripe.com/us/pricing) at 2.9% + $0.30 and
@@ -234,8 +234,9 @@ account, not whichever account a local CLI profile happens to select. Read back
 and pin the actual account identifier and mode before provisioning any catalog,
 webhook, Checkout or portal resource. The first renewed CLI login reached an
 unrelated account; only sanitized account metadata was read, and no provider
-resources or payments were created. New-account Dashboard authentication remains
-pending. Official Stripe Codex plugin installation was verified on 2026-10-02;
+resources or payments were created. (The later note that new-account Dashboard
+authentication was pending is superseded; see the private checkpoint.) Official
+Stripe Codex plugin installation was verified on 2026-10-02;
 installation is not proof of an authenticated Lumafoil connection. Local service
 credentials are owner-readable only and remain outside the public repository.
 
@@ -296,6 +297,9 @@ deletion; content deletion and financial retention must be distinguished clearly
       from private membership and explicit workspace access.
 - [ ] Enforce plan quotas atomically on uploads, asset writes, offline replay,
       shared workspace creation, member acceptance and competing requests.
+      Partly done on `main` (2026-12-01): storage on uploads and asset writes
+      (#24), member acceptance (#25) and shared workspace creation (#26) are
+      enforced atomically in D1; paid-plan entitlements from billing are not.
 - [x] Implement and certify session-bound recent credential proof, protecting
       sensitive custom APIs and auth-plugin seams; email verification, renewal
       and client session updates cannot refresh the proof.
@@ -324,20 +328,11 @@ deletion; content deletion and financial retention must be distinguished clearly
       renewal, cancellation, failed payment and tenant-isolation behavior.
 - [ ] Pass all M19 Lighthouse/screenshot release gates before production deploy.
 
-Human-verification implementation checks are complete for runtime source
-`b908155`; its draft PR remains unmerged. Private/public cohort boundaries and atomic two-new-invitation grants are
-verified for `08834df` in workflow `36992631513`. All 140 browser/axe cases
-ultimately passed; the unrelated iPhone gallery case used the existing retry.
-Recent credential proof is certified for runtime `77f6a9a`; three unrelated
-device journeys used existing retries and all new credential cases passed first
-attempts. Next implement authoritative plan quotas and payment state.
-Stripe account authentication remains unconfirmed; no catalog or charge has been
-created. Video/navigation regressions and full M19 release audits remain open.
-No later milestone is started.
+Human verification merged as PR #20, private membership as #21 and recent
+credential proof as #22 (2026-10-03/04); see the history file named above for
+the dated CI receipts.
 
 ### Video restack boundary — 2026-10-04
 
-The existing video/navigation/native-clock change is prepared separately above
-protected recent-auth source. It preserves this plan and all current cohort,
-human, credential and field protections; no quota/payment activation follows.
-Original clock proof is narrower than full current-source release certification.
+Superseded: the video/navigation change merged as `ff40994` on 2026-10-04. The
+original note is in the history file named above.

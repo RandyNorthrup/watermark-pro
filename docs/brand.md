@@ -68,7 +68,9 @@ Do not claim perfect protection, unremovable marks, guaranteed ownership,
 unlimited formats, market leadership, universal offline operation, or security
 certification without matching evidence. Do not invent customer counts,
 testimonials, partnerships, or uptime. Invite-only access is a launch policy,
-not a paid tier or a scarcity promotion.
+not a paid tier or a scarcity promotion. Paid plans were decided on 2026-10-01
+but stay closed to outside users until the owner's hand test (2026-11-30); the
+landing page must not show prices while they are closed.
 
 ## Provider content
 
@@ -86,8 +88,11 @@ work to their private workspace, and create sharing links for selected files.
 **Terms:** https://lumafoil.com/terms
 
 **Support mailbox:** support@lumafoil.com. Shared mailbox provisioning and actual
-inbound/outbound delivery were verified on 2026-09-08. Public policy URL and
-provider submission checks remain part of the domain cutover evidence.
+inbound/outbound delivery were verified on 2026-09-08. The domain cutover to
+`lumafoil.com` completed on 2026-09-10
+([evidence](verification/m19/domain-migration.md)); remaining provider approvals
+(Microsoft publisher verification, Dropbox production approval) are tracked in
+production-readiness §4.
 
 **Source:** https://github.com/RandyNorthrup/watermark-pro — current repository URL;
 the footer follows this real URL until a repository rename is actually completed.

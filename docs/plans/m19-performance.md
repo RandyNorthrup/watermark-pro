@@ -1,5 +1,7 @@
 # M19 — Performance and production hardening
 
+> **Historical — superseded by [STATUS.md](../../STATUS.md) and [production-readiness.md](production-readiness.md)** (2026-12-01) for status and open work. The dated sections and the JSON quality ledger below are historical: they stop before the October merges (PRs #20–#26, `ff40994`), describe a Windows workstation, cite `readiness.md` as a current scan (it is the 2026-09-08 baseline), say every user may invite (superseded by the 0018 private cohort), and list a 27-route inventory (the Lighthouse matrix now has 36 surfaces). Budgets: `PLAN.md` §5.5 governs where it differs from the targets table here (for example a single mobile FCP limit of 2.2 s).
+
 ## Goal
 
 ### Video/native restack scoped verification — 2026-10-04

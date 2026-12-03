@@ -1,5 +1,7 @@
 # M16 — Import and share surfaces: camera, URL, share target, file handling, cloud drives
 
+> **Historical — superseded by the shipped M16/M19 implementation** (2026-12-01): cloud connections now use same-origin server OAuth callbacks with encrypted, account-owned refresh credentials, not the browser MSAL/GIS/Chooser token flows or "no client secret" design below. See SECURITY.md and `docs/verification/m19/cloud-storage.md`; open items are in production-readiness.md.
+
 ## Goal
 
 eZy imports from the camera, the camera roll, Google Drive, Facebook and

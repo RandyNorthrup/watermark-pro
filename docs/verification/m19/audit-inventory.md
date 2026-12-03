@@ -1,5 +1,7 @@
 # M19 page and screenshot inventory reconciliation
 
+> **Historical — superseded by [production-readiness.md §3](../../plans/production-readiness.md#3-missing-tests-and-evidence)** (2026-12-01): the UI has changed since this 2026-09-12 set (video editor, navigation, account), so a fresh screenshot set is required.
+
 ## Final consolidated screenshot evidence — 2026-09-12
 
 All **752 required combinations** are present: the 47 canonical surfaces from

@@ -1,9 +1,11 @@
 # Feature plans M11–M19: how to work them
 
-These documents are written for an implementing agent (Claude Opus 4.8 in
-Claude Code, on Randy's workstation) that has not seen this repository
-before. Read them in this order: `AGENTS.md`, `CLAUDE.md`, `PLAN.md` §1–§5
-and §7, this file, then the milestone you are on. Every milestone here has
+These documents were written for an implementing agent that has not seen this
+repository before (originally Claude Code on Randy's Windows workstation; the
+workstation is now macOS, so Windows-specific notes below are historical). Read
+them in this order: `STATUS.md`, `AGENTS.md`, `CLAUDE.md`, `PLAN.md` §1–§5 and
+§7, this file, then the milestone you are on. M11–M18 are implemented and M19
+is in progress; open work is in `docs/plans/production-readiness.md`. Every milestone here has
 one file, `docs/plans/mNN-*.md`, that is the full specification: behaviour,
 data model, algorithms, files, tests, red drills, docs, security notes and
 the certification checklist. `PLAN.md` §6 carries the short entry and the
@@ -12,7 +14,11 @@ tick-boxes; tick them there.
 Goal of the whole series (Randy, 2026-09-06): implement every feature the
 market research in `docs/competitor-research.md` found missing, then exceed
 the competitors, then and only then do the performance milestone (M19), so
-nothing is optimised twice. Pricing is out of scope; the product stays free.
+nothing is optimised twice. Pricing was out of scope when this series was
+written; the owner later decided on paid plans (PLAN.md, 2026-10-01, see
+`docs/plans/public-billing.md`), kept closed to outside users until the owner
+has tested by hand. What remains open across every milestone, and the agreed
+enhancements, are tracked in `docs/plans/production-readiness.md`.
 
 ## Precedence: research beats older plan text
 
@@ -43,7 +49,7 @@ every milestone includes the "UX pass" below.
   else is under a "More" disclosure (`<details>`-style, remembered per
   panel in `localStorage`) or a secondary tab. On a phone, at most seven
   controls are visible in a panel above the fold.
-- One primary action per screen (the filled violet button); secondary
+- One primary action per screen (the filled rose action button, `#A94965`; purple was rejected, see `docs/brand.md`); secondary
   actions are outlined or ghost; destructive actions are confirmed.
 - Plain words. Labels are nouns or verbs a photographer would use
   ("Straighten", "Frame", "Keep camera data"); each new control has a
@@ -126,11 +132,9 @@ peerDependencies license`, confirm the peer range against what is
 7. Certification, in this order, all on the final tree:
    1. `npm run quality` (format, lint, css, types, dead code, cycles, dup,
       secrets, audit, all Vitest projects with coverage, build)
-   2. semgrep: `npm run security:sast`. On Randy's machine the `semgrep`
-      launcher is not on `PATH` and its shim cannot find `pysemgrep`, so call
-      the engine directly:
-      `"%APPDATA%\Python\Python314\Scripts\pysemgrep.exe" scan --config p/default --config p/typescript --config p/react --config p/secrets --error --metrics=off`
-      (exit 0 = clean).
+   2. semgrep: `npm run security:sast` (Semgrep 1.174.0). The script uses the
+      `semgrep` launcher when it is on `PATH` and otherwise the Python
+      package's `pysemgrep` entry point, so no direct engine call is needed.
    3. `node scripts/red-drill.mjs` (every drill; report lands in
       `docs/red-drill/<local date>.md`). The drill's own e2e entries spin up a
       Playwright web server on :5273; that is the drill managing its own
@@ -138,7 +142,8 @@ peerDependencies license`, confirm the peer range against what is
       be Randy's (see `PLAN.md` §9 / the never-stop-processes rule); defer or
       ask instead. (The local origin moved off :5173 to :5273 on 2026-09-07 to
       stop colliding with Randy's other project, which holds :5173.)
-   4. **e2e, Lighthouse and screenshots are deferred to M19** (Randy,
+   4. _(Historical: applied to M12–M18. M19 is now active, so e2e, Lighthouse
+      and screenshots are required again.)_ **e2e, Lighthouse and screenshots are deferred to M19** (Randy,
       2026-09-06/07): they cost more wall-clock than the feature code, e2e
       risks a port collision with Randy's other work, and M19 owns the
       performance budgets and the visual record. Do **not** run
@@ -227,9 +232,10 @@ fitLongestSide }`.
 - Screenshots and Lighthouse scripts sign up their own users and create
   their own data; `scripts/lighthouse.mjs` proxies the preview through
   `scripts/lib/compressing-proxy.mjs` for brotli. Budgets are in `PLAN.md`
-  §5.5; until M19 they stay at desktop 90/95/95 and mobile 85/95/95, and a
-  page that drops below them blocks certification of the milestone that
-  caused it.
+  §5.5: desktop ≥ 95 / 100 / ≥ 95 and mobile ≥ 90 / 100 / ≥ 95 with the
+  numeric FCP/LCP/TBT/CLS limits listed there (the earlier desktop 90/95/95 and
+  mobile 85/95/95 applied until M19 raised them). A page that drops below them
+  blocks certification. Run mobile with `npm run audit:lighthouse -- m19 mobile`.
 
 ## Writing a drill
 
@@ -258,10 +264,11 @@ it costs a minute; prefer a unit or browser drill when one exists.
   same-origin guard accepts (it moved off :5173 on 2026-09-07 so it no longer
   collides with Randy's other project on :5173). Playwright starts its own
   preview on :5273 with `--strictPort`; if something already holds it
-  (`Get-NetTCPConnection -LocalPort 5273` in PowerShell), **do not kill it** —
-  defer or ask (never-stop-processes rule).
+  (`lsof -i :5273` on macOS, `Get-NetTCPConnection -LocalPort 5273` in
+  PowerShell), **do not kill it** — defer or ask (never-stop-processes rule).
 - Playwright's Windows WebKit has no `OffscreenCanvas` and no
-  `navigator.share`; Linux WebKit in CI has both. Code paths must work in
+  `navigator.share`; Linux WebKit in CI has both. (macOS WebKit was not
+  re-checked for this note.) Code paths must work in
   both; tests must not assume either.
 - The Bash tool used by Claude Code mangles backslashes and `\n` inside
   heredocs. Write files with the Write/Edit tools, not `cat <<EOF`.

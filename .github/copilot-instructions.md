@@ -1,19 +1,9 @@
 # Copilot instructions
 
-This repository follows the rules in `AGENTS.md`; read it and `PLAN.md` before
-suggesting changes. In brief:
+This repository follows the rules in `AGENTS.md`. Before suggesting changes,
+read `STATUS.md` (current state, binding owner decisions and local setup), then
+`AGENTS.md`, which names everything else to read, including the backlog in
+`docs/plans/production-readiness.md`.
 
-- Milestones are worked in the order given in `PLAN.md` §6 and certified
-  before moving on.
-- `npm run quality` must pass. Never suggest lowering coverage thresholds,
-  disabling lint rules, `any`, non-null assertions, `@ts-ignore`, or
-  `--legacy-peer-deps`.
-- Dependencies are pinned exactly after checking peer ranges, and recorded in
-  `PLAN.md` §3.1.
-- No dead code, no magic literals outside `src/shared/constants.ts`, no silent
-  fallbacks, no mock data outside tests.
-- Every input is validated with a Zod schema from `src/shared`; every response
-  carries the security headers.
-- TypeScript `erasableSyntaxOnly` is on: no enums, namespaces, or parameter
-  properties.
-- Update `CHANGELOG.md` with every meaningful change.
+The rules are kept only in `AGENTS.md` so that agent instruction files cannot
+drift apart. Do not restate or relax them here.

@@ -1,39 +1,51 @@
 # CLAUDE.md
 
-Project-local instructions for Claude Code. The full rule set lives in
-[AGENTS.md](AGENTS.md); read it first, then `PLAN.md`. This file only adds what
-is specific to working in this repository from Claude Code.
+Project-local instructions for Claude Code. Start with [STATUS.md](STATUS.md)
+(current state; update it whenever work pauses or a PR merges), then the full
+rule set in [AGENTS.md](AGENTS.md), which names everything else to read. This
+file only adds what is specific to working in this repository from Claude Code;
+where it and AGENTS.md overlap, AGENTS.md wins.
 
 ## Commands you will use most
 
 ```bash
 npm run quality          # every local gate; must pass before "done"
 npm run test:e2e         # Playwright + axe against the production build
-npm run security:sast    # semgrep (needs semgrep on PATH)
-npm run audit:lighthouse # UI milestones: desktop budgets against `npm run preview`
-npm run audit:screenshots# UI milestones: every screen, light and dark
+npm run security:sast    # Semgrep 1.174.0 (semgrep on PATH, or the Python package)
+npm run audit:lighthouse # desktop budgets against `npm run preview`
+npm run audit:lighthouse -- m19 mobile # mobile budgets: the current release blocker
+npm run audit:screenshots # every screen, light and dark
 npm run cf-typegen       # after editing wrangler.jsonc; commit the result
 npm run db:generate      # after editing src/worker/db/schema.ts
 npm run db:migrate:local # apply migrations to the local D1 database
 npm run dev              # local dev server on :5273 (needs .dev.vars + migrations)
 ```
 
-## Non-negotiables
+The full rules (workflow, code standards, testing, security, documentation,
+binding owner decisions) are in AGENTS.md. This file is loaded into every
+Claude Code session automatically and AGENTS.md is not, so the highest-stakes
+rules are mirrored here; if they ever differ, AGENTS.md wins and this list must
+be corrected:
 
-- Follow `PLAN.md` milestone order and certify each milestone before the next.
-- Pin dependency versions exactly after checking peer ranges; record in
-  `PLAN.md` §3.1.
-- No `any`, `!`, `@ts-ignore`, blanket disables, lowered thresholds, or
-  `--legacy-peer-deps`. Escape hatches need an inline reason and a `PLAN.md`
-  §9 row.
+- `npm run quality` passes before anything is called done; report gate results
+  faithfully, including gates that did not run.
+- Pin dependency versions exactly after checking peer ranges (PLAN.md §3.1);
+  `.npmrc` keeps `min-release-age=7`.
+- No `any`, `!`, `@ts-ignore`, blanket disables, lowered thresholds or budgets,
+  or `--legacy-peer-deps`; any escape hatch needs an inline reason and a
+  PLAN.md §9 row.
 - No dead code, no magic literals outside `src/shared/constants.ts`, no silent
   fallbacks, no mock data outside tests.
-- Update `CHANGELOG.md` and, when decisions change, `PLAN.md` in the same
-  change as the code.
-- Report gate results faithfully. If a gate did not run, say so.
+- Update CHANGELOG.md (and PLAN.md when decisions change, STATUS.md when state
+  changes) in the same change as the code.
+- No spending: free tiers and licence-compatible open source only; paid plans
+  and public sign-up stay closed until the owner says otherwise.
 
 ## Repository quirks worth knowing
 
+- Run local gates under Node 24 (`.nvmrc`; `engines` >=24.15.0 with
+  `engine-strict`). `quality` also needs Python 3 on `PATH` (`test:assets`),
+  gitleaks 8.30.1 and actionlint 1.7.12.
 - `knip` must run without `--strict` (knip 6 turns that into production mode
   and analyses almost nothing). The `deadcode` script is already correct.
 - `compatibility_date` in `wrangler.jsonc` must stay within what

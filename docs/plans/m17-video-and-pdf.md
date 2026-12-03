@@ -1,5 +1,7 @@
 # M17 — Video and PDF watermarking
 
+> **Historical — superseded by the multitrack video editor** (`ff40994`, [docs/video-editor.md](../video-editor.md)) for video: the single-video "drop or pick one video" tool below was replaced. The PDF part still describes the Documents tool. Open items are in production-readiness.md.
+
 ## Goal
 
 Watermarkly (web) and iWatermark+ watermark video in the same app; eZy,

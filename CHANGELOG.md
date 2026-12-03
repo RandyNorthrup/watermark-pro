@@ -7,6 +7,83 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Documentation brought up to date — 2026-12-01
+
+- **`STATUS.md` is the place to resume.** A short root file records main and
+  production state, the deploy blocker, open PRs, where unmerged work lives,
+  binding owner decisions and local setup, with the rule to update it whenever
+  work pauses or a PR merges. AGENTS.md, CLAUDE.md, the Copilot and Cursor rule
+  files, the README "Project status" link and the PR template point to it.
+  CLAUDE.md, the Copilot instructions and the Cursor rule now point to AGENTS.md
+  instead of restating its rules, and AGENTS.md gained the Node 24 / Python /
+  :5273 environment, the mobile Lighthouse command and the binding owner
+  decisions. The "current video PR" sentence and the strict "certify before the
+  next milestone" wording were replaced by the current M19 state.
+- **PLAN.md history moved, not deleted.** The 2026-10-01..04 restack log and the
+  superseded "Consolidated Completion Backlog", "Active goal", "Current Release
+  Evidence" and "Earlier Release Evidence" sections moved verbatim to
+  `docs/history/plan-log-2026-09-to-2026-10.md`. §1 now opens with the product
+  summary, the 2026-10-01 paid-plan, 2026-11-30 closed-until-hand-test and
+  2026-12-01 no-spend decisions, and the production state.
+- **PLAN.md reconciled with the code.** Milestone headings use one vocabulary
+  (implemented / certified / tagged / deployed); the v1.9.0 and v1.10.0 boxes
+  are ticked (tags and releases exist); the M13 `{location}` GPS-hint UX box is
+  unticked and the M17 "frame count + ETA" claim corrected (no ETA is shown).
+  `run_worker_first`, the referrer policy, impersonation (disabled), the
+  `blowmoney.net` residual risk, :5173 references, the prerender and
+  bundle-budget wiring, §3.2 tool versions, the §3.4 layout and workflows, the
+  broken pdfjs-dist table row and the removed MSAL row were corrected. §9 lost
+  the Web Analytics and `npm audit` rows, got the current cloud-storage CSP and
+  COOP reasons, and gained the missing `'wasm-unsafe-eval'` row. §4 records
+  four OPEN owner decisions (Q15 Workers Paid plan under "no spend", Q16
+  Codex-era scope items, Q17 final paid-plan shape, Q18 tagging 2.0.0) and the
+  answered feature-freeze and localisation questions; Q5, Q14 and Q2 were
+  corrected.
+- **SECURITY.md and the threat model say what is deployed.** Controls added
+  after the 2026-09-13 deploy (private membership, recent credential proof,
+  workspace capacity/seats/creation, mandatory Turnstile, multitrack video) are
+  marked "on main, not yet deployed". Dependency status is the 2026-12-01 result
+  (`npm audit` 0, no open code-scanning or Dependabot alerts); the old audit and
+  CI receipts moved verbatim to
+  `docs/history/security-receipts-2026-10-to-2026-11.md`. New entries cover URL
+  import (SSRF), the share-target service worker, preset import, the watch
+  folder and the invisible mark (not a security control). The dev route is
+  `/api/dev/promote-site-owner`; quotas are per-workspace plan quotas. The
+  threat model gained the cloud OAuth, URL-import, Worker-first page,
+  share-target and cron boundaries and lost the resolved esbuild risk.
+- **Operations and account docs.** The runbook has a "Next production deploy"
+  checklist (0018–0023, the 0023 duplicate-key preflight, a pointer to the
+  private pre-merge record) and no longer calls 0018/0019 unmerged; the Stripe
+  note points to the private checkpoint instead of claiming sign-up is pending.
+  Self-hosting states that production requires Turnstile keys and lists the
+  cloud secrets; private-accounts describes the 0018 two-admission budget; CI/CD
+  cites the current Lighthouse result.
+- **Plans and supporting docs.** `public-billing.md` opens with a short status
+  (old paragraphs in `docs/history/public-billing-status-2026-10.md`), records
+  the 2026-11-30 and 2026-12-01 decisions and both plan shapes pending Q17;
+  `docs/plans/README.md`, competitor research, brand, benchmarks and the i18n
+  README were corrected; `production-readiness.md` gained a "Production deploy"
+  row and the current Dependabot, red-drill and locale state. Superseded records
+  (`ci-release-gates.md`, `readiness.md`, `audit-inventory.md`,
+  `red-drill-manifest.md`, `parallel-ci.md`, `quality.md`, the M16/M17 specs and
+  the M19 dated sections and ledger) carry a "Historical — superseded by …"
+  banner instead of being rewritten. The `[2.0.0]` heading below gained a note
+  that no tag exists.
+- **Open owner questions answered.** The Workers Paid plan stays; paid plans
+  are Free / Starter / Pro / Team; support tickets and notifications are kept,
+  paid referrals wait for open paid plans, AI support automation and donations
+  are dropped; `v2.0.0` is tagged when certified and deployed (PLAN §4
+  Q15–Q18, STATUS.md).
+
+### Production readiness backlog — 2026-12-01
+
+- **One list of what is still open.** `docs/plans/production-readiness.md`
+  records the 2026-12-01 audit of every milestone plan against the code and
+  tests (failing gates, defects, missing tests and evidence, manual
+  certification, unbuilt features, documentation drift) and the agreed
+  free-only enhancements. `docs/plans/README.md` no longer says the product
+  stays free.
+
 ### Dependency maintenance — 2026-12-01
 
 - **Prerender page map renamed for react-refresh 0.5.8.** The plugin's
@@ -1903,6 +1980,10 @@ executed results are stated above and retained in the verification receipts.
   longer keep reading the previous route-loader organization.
 
 ## [2.0.0] - 2026-09-10
+
+_Note (2026-12-01): no `v2.0.0` tag or GitHub release exists; treat this
+section as an untagged 2.0.0 candidate. Whether to tag is open (PLAN.md §4
+Q18)._
 
 M19 is the production-readiness release for Lumafoil. Source and local evidence
 live under [docs/verification/m19](docs/verification/m19/); provider and domain

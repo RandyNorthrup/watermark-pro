@@ -18,7 +18,7 @@
   ·
   <a href="docs/self-hosting.md">Self-host</a>
   ·
-  <a href="PLAN.md">Project status</a>
+  <a href="STATUS.md">Project status</a>
   ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -43,12 +43,14 @@
 
 > [!IMPORTANT]
 > [lumafoil.com](https://lumafoil.com) is live and invitation-only. Source is
-> available for self-hosting under the MIT license. Deployment is not the same as
-> final release certification: Google Picker wiring, the complete current UI
-> screenshot/axe and Lighthouse matrices, two-deployment offline upgrade proof,
-> hardware-dependent encoding checks, and the final release tag remain open. See
-> [PLAN.md](PLAN.md) and the [M19 verification record](docs/verification/m19/quality.md)
-> for current evidence.
+> available for self-hosting under the MIT license. Production lags `main`: it
+> was last deployed on 2026-09-13 (D1 at migration 0017), so the October work on
+> `main`, including the multitrack video editor, is not live yet. Deploys stop at
+> the mobile Lighthouse audit (19 of 36 surfaces pass; Total Blocking Time is
+> above 150 ms on app pages). Google Picker wiring, a fresh screenshot/axe set,
+> two-deployment offline upgrade proof, hardware-dependent encoding checks and the
+> final release tag also remain open. See [STATUS.md](STATUS.md) and
+> [production readiness §1](docs/plans/production-readiness.md#1-release-blockers-gates-that-fail-today).
 
 ## What Lumafoil does
 
@@ -94,8 +96,8 @@ changed.
   unavailable encoder produces an explicit error. The exact original AAC clock
   correction passed 18 Linux WebKit checks, including library waveform decoding.
   [Native verification evidence](docs/verification/m19/video-editor-2026-10-01.md)
-  distinguishes that original-source result from this unmerged restack's still
-  required full quality, native, device and release certification.
+  distinguishes that original-source result from the merged multitrack editor's
+  still-required full device and release certification.
 - **Accessibility:** responsive controls, keyboard paths, axe checks, and
   light/dark themes exist. Lumafoil does not claim complete WCAG certification
   while the current full UI matrix and contrast review remain open.
@@ -163,18 +165,19 @@ docs/         Plans, evidence, operations, threat model, and screenshots
 | `npm run test:e2e`          | Four-profile Playwright journeys with axe checks                                                           |
 | `npm run security:sast`     | Semgrep security and correctness rulesets                                                                  |
 | `npm run test:drill`        | Deliberate-failure drills proving named gates turn red                                                     |
-| `npm run audit:lighthouse`  | Desktop/mobile performance and accessibility budgets                                                       |
+| `npm run audit:lighthouse`  | Desktop performance and accessibility budgets; add `-- m19 mobile` for the mobile budgets                  |
 | `npm run audit:screenshots` | English/Arabic, light/dark, responsive screenshot and axe inventory                                        |
 
 `npm run quality` is necessary but does not include every release gate. Hosted
 PRs targeting `main` automatically run quality, Semgrep and the full device
 matrix. Main merges run those gates plus complete UI release audits before
 production deployment. Required PR/check protection also applies to the owner.
-Local quality needs Gitleaks 8.30.1 and actionlint 1.7.12; SAST needs
-Semgrep 1.174.0. See [CI/CD](docs/ci-cd.md) for
-repository controls and deployment boundaries. Never infer a pass from an
-unexecuted command—verification receipts and open work live in
-[PLAN.md](PLAN.md).
+Local quality needs Python 3 on `PATH` (for `test:assets`), Gitleaks 8.30.1
+and actionlint 1.7.12; SAST needs Semgrep 1.174.0. See [CI/CD](docs/ci-cd.md)
+for repository controls and deployment boundaries. Never infer a pass from an
+unexecuted command. Open work lives in
+[production-readiness.md](docs/plans/production-readiness.md); decisions and
+milestones in [PLAN.md](PLAN.md).
 
 ## Privacy and security
 
@@ -194,14 +197,17 @@ security problem.
 
 ## Documentation
 
-| Document                             | Use it for                                                         |
-| ------------------------------------ | ------------------------------------------------------------------ |
-| [PLAN.md](PLAN.md)                   | Current milestones, decisions, open gates, and evidence boundaries |
-| [CHANGELOG.md](CHANGELOG.md)         | Changes that actually shipped                                      |
-| [Self-hosting](docs/self-hosting.md) | Fresh instance setup and production configuration                  |
-| [Runbook](docs/runbook.md)           | Deploy, backup, rollback, and incident operations                  |
-| [Threat model](docs/threat-model.md) | Assets, trust boundaries, mitigations, and residual risks          |
-| [SECURITY.md](SECURITY.md)           | Supported versions, controls, and vulnerability reporting          |
+| Document                                                   | Use it for                                                      |
+| ---------------------------------------------------------- | --------------------------------------------------------------- |
+| [STATUS.md](STATUS.md)                                     | Resume here: main, production, deploy blocker and open PRs      |
+| [Production readiness](docs/plans/production-readiness.md) | Every open item and the agreed enhancements                     |
+| [PLAN.md](PLAN.md)                                         | Decisions, open questions, milestones and escape hatches        |
+| [CHANGELOG.md](CHANGELOG.md)                               | Changes that actually shipped                                   |
+| [Self-hosting](docs/self-hosting.md)                       | Fresh instance setup and production configuration               |
+| [Runbook](docs/runbook.md)                                 | Deploy, backup, rollback, and incident operations               |
+| [CI/CD](docs/ci-cd.md)                                     | Pull request checks, automatic deploy and repository protection |
+| [Threat model](docs/threat-model.md)                       | Assets, trust boundaries, mitigations, and residual risks       |
+| [SECURITY.md](SECURITY.md)                                 | Supported versions, controls, and vulnerability reporting       |
 
 ## License
 
