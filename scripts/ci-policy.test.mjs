@@ -41,7 +41,8 @@ test('the required aggregate rejects each failed, skipped, cancelled or absent p
       'DESKTOP_RESULT',
       'IPHONE_1_RESULT',
       'IPHONE_2_RESULT',
-      'IPAD_RESULT',
+      'IPAD_1_RESULT',
+      'IPAD_2_RESULT',
       'ANDROID_RESULT',
     ].map((key) => [key, 'success']),
   )

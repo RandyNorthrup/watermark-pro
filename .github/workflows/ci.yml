@@ -59,13 +59,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # WebKit (iPhone) runs one test at a time (playwright.config.ts) so a
+        # WebKit (iPhone, iPad) runs one test at a time (playwright.config.ts) so a
         # 4-vCPU runner is not starved; two shards keep it inside the timeout.
         include:
           - { project: desktop-chrome, shard: 1/1, receipt: desktop_chrome }
           - { project: iphone, shard: 1/2, receipt: iphone_1 }
           - { project: iphone, shard: 2/2, receipt: iphone_2 }
-          - { project: ipad, shard: 1/1, receipt: ipad }
+          - { project: ipad, shard: 1/2, receipt: ipad_1 }
+          - { project: ipad, shard: 2/2, receipt: ipad_2 }
           - { project: android, shard: 1/1, receipt: android }
     # Unique output names preserve one success receipt from every matrix child.
     # A missing/skipped child cannot be mistaken for a complete green matrix.
@@ -73,7 +74,8 @@ jobs:
       desktop_chrome: ${{ steps.verify.outputs.desktop_chrome }}
       iphone_1: ${{ steps.verify.outputs.iphone_1 }}
       iphone_2: ${{ steps.verify.outputs.iphone_2 }}
-      ipad: ${{ steps.verify.outputs.ipad }}
+      ipad_1: ${{ steps.verify.outputs.ipad_1 }}
+      ipad_2: ${{ steps.verify.outputs.ipad_2 }}
       android: ${{ steps.verify.outputs.android }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -119,10 +121,11 @@ jobs:
           DESKTOP_RESULT: ${{ needs.e2e-device.outputs.desktop_chrome }}
           IPHONE_1_RESULT: ${{ needs.e2e-device.outputs.iphone_1 }}
           IPHONE_2_RESULT: ${{ needs.e2e-device.outputs.iphone_2 }}
-          IPAD_RESULT: ${{ needs.e2e-device.outputs.ipad }}
+          IPAD_1_RESULT: ${{ needs.e2e-device.outputs.ipad_1 }}
+          IPAD_2_RESULT: ${{ needs.e2e-device.outputs.ipad_2 }}
           ANDROID_RESULT: ${{ needs.e2e-device.outputs.android }}
         run: |
-          for gate in QUALITY_RESULT SAST_RESULT MATRIX_RESULT DESKTOP_RESULT IPHONE_1_RESULT IPHONE_2_RESULT IPAD_RESULT ANDROID_RESULT; do
+          for gate in QUALITY_RESULT SAST_RESULT MATRIX_RESULT DESKTOP_RESULT IPHONE_1_RESULT IPHONE_2_RESULT IPAD_1_RESULT IPAD_2_RESULT ANDROID_RESULT; do
             if [[ "${!gate}" != success ]]; then
               printf '::error::%s did not succeed (%s). Every device is required.\n' "$gate" "${!gate}"
               exit 1

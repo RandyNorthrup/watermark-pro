@@ -47,9 +47,9 @@ export default defineConfig({
     },
     // WebKit on a 4-vCPU CI runner starves when two journeys (each with up to
     // three engine workers) run at once: elements never settle and pages close.
-    // One at a time; CI splits the project into two shards instead.
+    // One at a time; CI splits each WebKit project into two shards instead.
     { name: 'iphone', use: { ...devices['iPhone 14'] }, workers: 1 },
-    { name: 'ipad', use: { ...devices['iPad Mini'] } },
+    { name: 'ipad', use: { ...devices['iPad Mini'] }, workers: 1 },
     {
       name: 'android',
       use: { ...devices['Pixel 7'], permissions: CHROMIUM_PERMISSIONS },

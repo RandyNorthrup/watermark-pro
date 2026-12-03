@@ -7,6 +7,16 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Stable iPad journeys in CI — 2026-12-03
+
+- **iPad (WebKit) e2e also runs one journey at a time, in two shards**, as
+  iPhone has since #57. With two concurrent journeys the 4-vCPU runner was
+  starved here too: on 2026-12-03 a one-page PDF was still "Rendering preview"
+  after 10 s in `documents.spec.ts` (passed on retry), and the editor's tool
+  code was still downloading when `navigation.spec.ts` measured the layout. That
+  test now waits for the toolbox before measuring. The required aggregate check
+  demands both iPad shards' receipts.
+
 ### Status and backlog brought up to date — 2026-12-03
 
 - `STATUS.md`, `docs/plans/production-readiness.md` and `docs/i18n/README.md`
