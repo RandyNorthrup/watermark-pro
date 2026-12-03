@@ -70,7 +70,7 @@
     "security:publication:build": "node scripts/publication-scan.mjs --built",
     "test:publication": "node --test scripts/publication.test.mjs scripts/scanner-result.test.mjs",
     "test:assets": "python scripts/test-vendor-downloads.py && python scripts/test-prepare-d1-restore.py",
-    "test:ci": "node --test scripts/ci-policy.test.mjs scripts/github-policy.test.mjs",
+    "test:ci": "node --test scripts/ci-policy.test.mjs scripts/github-policy.test.mjs scripts/security-txt.test.mjs",
     "github:verify": "node scripts/github-policy.mjs",
     "postinstall": "node scripts/patch-mediabunny.mjs",
     "test:codecs": "node scripts/patch-mediabunny.mjs && vitest run --config vitest.codecs.config.ts",
