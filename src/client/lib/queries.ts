@@ -10,7 +10,7 @@ import {
   shellSessionSchema,
 } from '../../shared/shell-cache'
 import { ApiRequestError, fetchJson, isTransportFailure } from './api'
-import { authClient } from './auth-client'
+import { loadAuthClient } from './load-auth-client'
 import { captureOfflineGeneration, captureOfflineOwner } from './offline-context'
 
 /**
@@ -37,6 +37,7 @@ export const sessionQueryOptions = queryOptions({
   queryFn: async () => {
     const generation = captureOfflineGeneration()
     try {
+      const authClient = await loadAuthClient()
       const result = await authClient.getSession()
       generation.assertCurrent()
       const response = unwrap('/api/auth/get-session', result)
@@ -50,15 +51,18 @@ export const sessionQueryOptions = queryOptions({
 
 export const organizationsQueryOptions = queryOptions({
   queryKey: ['organizations'],
-  queryFn: async () =>
-    shellOrganizationsSchema.parse(
+  queryFn: async () => {
+    const authClient = await loadAuthClient()
+    return shellOrganizationsSchema.parse(
       unwrap('/api/auth/organization/list', await authClient.organization.list()) ?? [],
-    ),
+    )
+  },
 })
 
 export const activeOrganizationQueryOptions = queryOptions({
   queryKey: ['organization', 'active'],
   queryFn: async () => {
+    const authClient = await loadAuthClient()
     const result = unwrap(
       '/api/auth/organization/get-full-organization',
       await authClient.organization.getFullOrganization(),
@@ -70,6 +74,7 @@ export const activeOrganizationQueryOptions = queryOptions({
 export const activeMemberRoleQueryOptions = queryOptions({
   queryKey: ['organization', 'active', 'role'],
   queryFn: async () => {
+    const authClient = await loadAuthClient()
     const result = unwrap(
       '/api/auth/organization/get-active-member-role',
       await authClient.organization.getActiveMemberRole(),

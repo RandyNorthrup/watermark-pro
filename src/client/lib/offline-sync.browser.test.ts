@@ -17,8 +17,9 @@ import {
   offlineOperations,
   pendingOperations,
 } from './offline-database'
+import { refreshOfflineStatus } from './offline-pending'
 import { offlineStatus } from './offline-status'
-import { installOfflineSync, refreshOfflineStatus, synchronizeOfflineWork } from './offline-sync'
+import { installOfflineSync, synchronizeOfflineWork } from './offline-sync'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
 

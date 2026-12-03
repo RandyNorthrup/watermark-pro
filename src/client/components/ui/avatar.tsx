@@ -1,4 +1,4 @@
-import { Avatar as RadixAvatar } from 'radix-ui'
+import { useState } from 'react'
 
 import { cn } from '../../lib/cn'
 import { initialsOf } from '../../lib/initials'
@@ -9,20 +9,32 @@ interface AvatarProps {
   className?: string
 }
 
+/**
+ * Circular user badge that renders a plain image with an initials fallback,
+ * keeping Radix primitives off the authenticated application shell (PLAN.md §5.5).
+ */
 export function Avatar({ name, image, className }: AvatarProps) {
+  const [failedImage, setFailedImage] = useState<string | null>(null)
+  const hasImage = image !== null && image !== undefined && image !== '' && failedImage !== image
   return (
-    <RadixAvatar.Root
+    <span
       className={cn(
         'inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-xs font-semibold text-brand-800 dark:bg-brand-900/60 dark:text-brand-100',
         className,
       )}
     >
-      {image === null || image === undefined ? null : (
-        <RadixAvatar.Image src={image} alt="" className="size-full object-cover" />
+      {hasImage ? (
+        <img
+          src={image}
+          alt=""
+          className="size-full object-cover"
+          onError={() => {
+            setFailedImage(image)
+          }}
+        />
+      ) : (
+        <span aria-hidden="true">{initialsOf(name)}</span>
       )}
-      <RadixAvatar.Fallback delayMs={0} aria-hidden="true">
-        {initialsOf(name)}
-      </RadixAvatar.Fallback>
-    </RadixAvatar.Root>
+    </span>
   )
 }

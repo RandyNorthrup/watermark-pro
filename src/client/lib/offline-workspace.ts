@@ -8,7 +8,7 @@ import {
 import { captureOfflineOwner, offlineUserId } from './offline-context'
 import { commitOfflineChange, offlineOperations } from './offline-database'
 import type { OfflineChange, PendingOperation } from './offline-model'
-import { refreshOfflineStatus } from './offline-sync'
+import { refreshOfflineStatus } from './offline-pending'
 
 async function saveChange(
   organizationId: string,

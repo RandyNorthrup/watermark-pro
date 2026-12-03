@@ -3,12 +3,13 @@ import { Link } from '@tanstack/react-router'
 import { Image, LayoutGrid, List, Stamp, Table2 } from 'lucide-react'
 import {
   lazy,
+  type ReactNode,
   Suspense,
+  useDeferredValue,
   useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
-  type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -45,7 +46,7 @@ import { Spinner } from '../ui/spinner'
 import { RecentThumbnail } from './recent-thumbnail'
 
 const Viewer = lazy(async () => {
-  const module = await import('../gallery/gallery')
+  const module = await import('../gallery/gallery-dialogs')
   return { default: module.GalleryLightbox }
 })
 const VIEW_ICONS = { thumbnails: LayoutGrid, list: List, details: Table2 }
@@ -81,7 +82,9 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
   const userId = currentOfflineUser()
   const historyOptions = recentWorkQueryOptions(organizationId)
   const viewOptions = recentViewQueryOptions()
-  const history = useQuery(historyOptions)
+  // Rendered from a deferred copy: query results reach React through an external
+  // store that always renders synchronously (PLAN.md §5.5).
+  const history = useDeferredValue(useQuery(historyOptions))
   const preference = useQuery(viewOptions)
   const sync = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
   const [search, setSearch] = useState('')

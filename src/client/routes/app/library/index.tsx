@@ -13,7 +13,7 @@ import {
   Type,
   Upload,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AssetDto } from '../../../../shared/api'
@@ -22,18 +22,20 @@ import { folderSearchSchema } from '../../../../shared/client-search'
 import { LOGO_CONTENT_TYPES } from '../../../../shared/constants'
 import type { WatermarkSpec } from '../../../../shared/watermark'
 import { FolderBrowser, MoveItemsDialog } from '../../../components/folders/folder-browser'
-import { ImportDialog } from '../../../components/presets/import-dialog'
 import { RecentWork } from '../../../components/recent-work/recent-work'
 import { Alert } from '../../../components/ui/alert'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { buttonVariants } from '../../../components/ui/button-variants'
 import { Card } from '../../../components/ui/card'
+import { DeferredDialog } from '../../../components/ui/deferred-dialog'
 import { Spinner } from '../../../components/ui/spinner'
 import { useActiveOrganization } from '../../../lib/active-organization'
+import { deferredComponent } from '../../../lib/deferred-component'
 import { downloadBlob } from '../../../lib/download'
 import { describeError } from '../../../lib/errors'
 import { movePresets } from '../../../lib/folders'
+import { formatMediumDate } from '../../../lib/format-date'
 import {
   assetFileUrl,
   assetsQueryOptions,
@@ -42,10 +44,15 @@ import {
   watermarksQueryOptions,
 } from '../../../lib/library'
 import { loadWorkspaceMedia } from '../../../lib/offline-media'
-import { buildPresetFile, type ExportLogo } from '../../../lib/preset-file'
+import type { ExportLogo } from '../../../lib/preset-file'
 import { readActiveMemberRole } from '../../../lib/queries'
 import { canRole } from '../../../lib/roles'
 import { SHAPE_CATALOGUE } from '../../../shapes/catalogue'
+
+const importDialog = deferredComponent(async () => {
+  const { ImportDialog } = await import('../../../components/presets/import-dialog')
+  return ImportDialog
+})
 
 export const Route = createFileRoute('/app/library/')({
   validateSearch: folderSearchSchema,
@@ -54,8 +61,6 @@ export const Route = createFileRoute('/app/library/')({
 })
 
 const KIND_ICONS = { text: Type, symbol: Stamp, shape: Shapes, image: Image, qr: QrCode } as const
-
-const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
 /** Characters of an ISO timestamp that make up the `YYYY-MM-DD` date stamp. */
 const DATE_STAMP_LENGTH = 10
@@ -151,6 +156,7 @@ async function buildExportBlob(
       bytes,
     })
   }
+  const { buildPresetFile } = await import('../../../lib/preset-file')
   const file = buildPresetFile(
     presets.map((preset) => ({ name: preset.name, spec: preset.spec })),
     logos,
@@ -223,16 +229,20 @@ function LibraryPage() {
             </Link>
           ) : null}
           {canManage ? (
-            <ImportDialog
-              organizationId={organization.id}
-              existingNames={items.map((preset) => preset.name)}
-              folderId={folderId}
-              trigger={
-                <Button type="button" variant="secondary">
+            <DeferredDialog
+              dialog={importDialog}
+              props={{
+                organizationId: organization.id,
+                existingNames: items.map((preset) => preset.name),
+                folderId,
+                initialOpen: true,
+              }}
+              trigger={(triggerProps) => (
+                <Button type="button" variant="secondary" {...triggerProps}>
                   <Upload aria-hidden="true" className="size-4" />
                   {t('library.importPresets')}
                 </Button>
-              }
+              )}
             />
           ) : null}
           {canManage ? (
@@ -271,7 +281,6 @@ function LibraryPage() {
       <section aria-label={t('library.heading')}>
         <PresetList
           query={presets}
-          items={items}
           folderId={folderId}
           organizationId={organization.id}
           canManage={canManage}
@@ -285,7 +294,6 @@ function LibraryPage() {
 }
 
 interface PresetListProps {
-  items: WatermarkDto[]
   folderId: string | null
   query: ReturnType<typeof useQuery<WatermarkDto[]>>
   organizationId: string
@@ -293,9 +301,15 @@ interface PresetListProps {
   onExport: (preset: WatermarkDto) => void
 }
 
+/**
+ * The preset cards render from a deferred copy of the query: its result reaches
+ * React through TanStack Query's external store, whose updates always render
+ * synchronously, so drawing every card on that update was one long task on a
+ * phone. The deferred copy keeps the update to this list's loading state and
+ * draws the cards in React's interruptible background pass (PLAN.md §5.5).
+ */
 function PresetList({
-  query,
-  items,
+  query: current,
   folderId,
   organizationId,
   canManage,
@@ -303,6 +317,8 @@ function PresetList({
 }: PresetListProps) {
   const { t } = useTranslation()
   const [qrOnly, setQrOnly] = useState(false)
+  const query = useDeferredValue(current)
+  const items = (query.data ?? []).filter((preset) => preset.folderId === folderId)
   if (query.isPending) {
     return <Spinner className="size-6" label={t('library.loadingPresets')} />
   }
@@ -471,7 +487,7 @@ function PresetCard({ preset, organizationId, canManage, onExport }: PresetCardP
           </span>
           <span aria-hidden="true">·</span>
           <time dateTime={preset.updatedAt}>
-            {t('library.updated', { date: dateFormatter.format(new Date(preset.updatedAt)) })}
+            {t('library.updated', { date: formatMediumDate(new Date(preset.updatedAt)) })}
           </time>
         </div>
         {remove.isError ? <Alert tone="error">{describeError(remove.error)}</Alert> : null}

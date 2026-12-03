@@ -26,14 +26,20 @@ export interface TextLayout extends Size {
   glyphs: PositionedGlyph[]
 }
 
-const segmenter = new Intl.Segmenter('und', { granularity: 'grapheme' })
+/**
+ * Built on first use: constructing the first Segmenter loads ICU break data
+ * (tens of milliseconds on a phone), which would otherwise run while every
+ * page that imports the render pipeline evaluates its modules.
+ */
+const graphemes: { segmenter?: Intl.Segmenter } = {}
 /** Binary search reaches well below a screen pixel even at maximum export dimensions. */
 const RADIUS_STEPS = 32
 const RADIUS_CLEARANCE = 0.001
 
 /** Keeps emoji sequences, flags and combining marks together. */
 export function clustersOf(line: string): string[] {
-  return [...segmenter.segment(line)].map((entry) => entry.segment)
+  graphemes.segmenter ??= new Intl.Segmenter('und', { granularity: 'grapheme' })
+  return [...graphemes.segmenter.segment(line)].map((entry) => entry.segment)
 }
 
 function measure(ctx: Canvas2D, text: string): MeasuredGlyph {

@@ -1,72 +1,52 @@
 import { useQuery } from '@tanstack/react-query'
 import { Languages } from 'lucide-react'
+import { type ButtonHTMLAttributes, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { type Locale, SUPPORTED_LOCALES } from '../../shared/locales'
-import { setLocale, useLocale } from '../i18n'
-import { saveLocale } from '../lib/locale-api'
-import { captureOfflineGeneration } from '../lib/offline-context'
+import { deferredComponent } from '../lib/deferred-component'
 import { sessionQueryOptions } from '../lib/queries'
 import { Button } from './ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu'
+import { useDeferredOverlay } from './ui/deferred-overlay'
+
+const { Component: LanguageDropdown, preload: preloadDropdown } = deferredComponent(async () => {
+  const { LanguageDropdown: dropdown } = await import('./language-dropdown')
+  return dropdown
+})
+
+function LanguageTrigger(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  const { t } = useTranslation()
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label={t('language.menuLabel')}
+      {...props}
+    >
+      <Languages aria-hidden />
+    </Button>
+  )
+}
 
 /**
- * Picks the interface language (M18). Shows every supported locale by its
- * native name; choosing one applies immediately, persists to `localStorage`,
- * and updates `<html lang>`/`dir`. Signed-in callers additionally save it to the
- * account. Reached from the app chrome and the signed-out landing/auth pages,
- * so the account save only runs when there is a session.
+ * Picks the interface language (M18), from the app chrome and the signed-out
+ * landing/auth pages; the account save only runs when there is a session. The
+ * menu itself loads when someone first reaches for the trigger
+ * (`useDeferredOverlay`); a closed menu had cost every sign-in page 32 kB gzip
+ * of route code (PLAN.md §5.5).
  */
 export function LanguageMenu() {
-  const { t } = useTranslation()
-  const active = useLocale()
   const { data: session } = useQuery(sessionQueryOptions)
+  const { opening, triggerProps } = useDeferredOverlay(preloadDropdown, 'menu')
 
-  async function choose(locale: Locale): Promise<void> {
-    // Bind the user's action before a catalogue download can yield to an
-    // account change. Public/local language choices need no private owner.
-    const account =
-      session === undefined || session === null
-        ? null
-        : {
-            userId: session.user.id,
-            sessionId: session.session.id,
-            ...captureOfflineGeneration(),
-          }
-    await setLocale(locale)
-    if (account !== null) {
-      try {
-        await saveLocale(locale, account)
-      } catch {
-        // The language already switched locally and is saved in localStorage;
-        // the account copy is best-effort and retried on the next change.
-      }
-    }
-  }
-
+  if (opening === null) return <LanguageTrigger {...triggerProps} />
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" aria-label={t('language.menuLabel')}>
-          <Languages aria-hidden />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" landmarkLabel={t('language.menuLabel')}>
-        {SUPPORTED_LOCALES.map((locale) => (
-          <DropdownMenuItem
-            key={locale.code}
-            onSelect={() => void choose(locale.code)}
-            aria-current={locale.code === active}
-          >
-            {locale.name}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Suspense fallback={<LanguageTrigger aria-haspopup="menu" aria-expanded={false} aria-busy />}>
+      <LanguageDropdown
+        trigger={<LanguageTrigger />}
+        session={session}
+        isKeyboardOpen={opening.isKeyboardOpen}
+      />
+    </Suspense>
   )
 }

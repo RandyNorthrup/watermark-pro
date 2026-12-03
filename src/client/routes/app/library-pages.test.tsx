@@ -27,6 +27,17 @@ vi.mock('../../lib/download', () => ({ downloadBlob: vi.fn() }))
 
 const client = fakeAuth
 
+async function openNewLogoTab(user: ReturnType<typeof userEvent.setup>) {
+  seedOwnerWorkspace(client())
+  const api = installLibraryApi({ assets: [] })
+  renderApp('/app/library/new')
+  await screen.findByRole('heading', { level: 1 })
+  // The designer loads after the page heading paints.
+  await screen.findByLabelText('Watermark name')
+  await user.click(screen.getByRole('tab', { name: 'Logo' }))
+  return api
+}
+
 beforeEach(() => {
   installFakeAuth()
   resetFakePreview()
@@ -218,7 +229,7 @@ describe('preset designer', () => {
     const api = installLibraryApi({ watermarks: [makeWatermark()] })
     const { router } = renderApp('/app/library/new?kind=qr')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('New QR code')
-    await user.type(screen.getByLabelText('Watermark name'), 'Portfolio QR')
+    await user.type(await screen.findByLabelText('Watermark name'), 'Portfolio QR')
     await user.clear(screen.getByLabelText('QR code content'))
     await user.paste('https://example.com/portfolio')
     await user.click(screen.getByRole('button', { name: 'Save watermark' }))
@@ -264,6 +275,8 @@ describe('preset designer', () => {
     const api = installLibraryApi()
     const { router } = renderApp('/app/library/new')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('New watermark')
+    // The designer loads after the page heading paints.
+    await screen.findByLabelText('Watermark name')
     expect(await screen.findByRole('img', { name: /Watermark preview/ })).toBeInTheDocument()
     expect(screen.getByText('Placed bottom right, dark ink.')).toBeInTheDocument()
 
@@ -315,6 +328,8 @@ describe('preset designer', () => {
     installLibraryApi()
     renderApp('/app/library/new')
     await screen.findByRole('heading', { level: 1 })
+    // The designer loads after the page heading paints.
+    await screen.findByLabelText('Watermark name')
     await user.clear(screen.getByRole('textbox', { name: 'Text' }))
     await user.type(screen.getByRole('textbox', { name: 'Text' }), 'Draft text')
 
@@ -348,6 +363,8 @@ describe('preset designer', () => {
     const api = installLibraryApi({ assets: [makeAsset()] })
     renderApp('/app/library/new')
     await screen.findByRole('heading', { level: 1 })
+    // The designer loads after the page heading paints.
+    await screen.findByLabelText('Watermark name')
     await user.click(screen.getByRole('tab', { name: 'Logo' }))
     expect(await screen.findByRole('button', { name: 'Logo Brand mark' })).toBeInTheDocument()
     expect(screen.getByText('Choose or upload a logo to see the preview.')).toBeInTheDocument()
@@ -388,11 +405,7 @@ describe('preset designer', () => {
       vi.fn(() => Promise.resolve({ width: 96, height: 48, close: vi.fn() })),
     )
     const user = userEvent.setup({ applyAccept: false })
-    seedOwnerWorkspace(client())
-    const api = installLibraryApi({ assets: [] })
-    renderApp('/app/library/new')
-    await screen.findByRole('heading', { level: 1 })
-    await user.click(screen.getByRole('tab', { name: 'Logo' }))
+    const api = await openNewLogoTab(user)
 
     await user.upload(
       screen.getByLabelText('Upload a logo file'),
@@ -416,11 +429,7 @@ describe('preset designer', () => {
 
   it('saves a drawn signature as a logo and selects it', async () => {
     const user = userEvent.setup()
-    seedOwnerWorkspace(client())
-    const api = installLibraryApi({ assets: [] })
-    renderApp('/app/library/new')
-    await screen.findByRole('heading', { level: 1 })
-    await user.click(screen.getByRole('tab', { name: 'Logo' }))
+    const api = await openNewLogoTab(user)
     await user.click(screen.getByRole('button', { name: 'Draw a signature' }))
     const dialog = await screen.findByRole('dialog', { name: 'Draw a signature' })
     // jsdom has no layout: give the pad its drawn size so pointer positions map onto it.
@@ -484,6 +493,8 @@ describe('preset designer', () => {
     })
     renderApp('/app/library/new')
     await screen.findByRole('heading', { level: 1 })
+    // The designer loads after the page heading paints.
+    await screen.findByLabelText('Watermark name')
     await user.click(screen.getByRole('tab', { name: 'Logo' }))
     await user.click(await screen.findByRole('button', { name: 'Delete logo Brand mark' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('This item is still in use.')
@@ -495,6 +506,8 @@ describe('preset designer', () => {
     const api = installLibraryApi({ watermarks: [makeWatermark()] })
     const { router, unmount } = renderApp('/app/library/wm-1')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Studio signature')
+    // The designer loads after the page heading paints.
+    await screen.findByLabelText('Watermark name')
     expect(screen.getByLabelText('Watermark name')).toHaveValue('Studio signature')
     await user.clear(screen.getByLabelText('Watermark name'))
     await user.type(screen.getByLabelText('Watermark name'), 'Renamed')
@@ -506,6 +519,8 @@ describe('preset designer', () => {
     client().state.user = VIEWER
     renderApp('/app/library/wm-1')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Renamed')
+    // The designer loads after the page heading paints.
+    await screen.findByLabelText('Watermark name')
     expect(screen.getByText('Read-only view.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument()
   })

@@ -21,6 +21,8 @@ interface ShareDialogProps {
   photoIds: readonly string[]
   /** Suggested title, for example the photo's name. */
   defaultTitle: string
+  /** Deferred triggers mount the dialog already open on first press. */
+  initialOpen?: boolean
   trigger: ReactNode
 }
 
@@ -38,7 +40,13 @@ export function ShareDialog(props: ShareDialogProps) {
   return <ShareDialogSession key={props.organizationId} {...props} />
 }
 
-function ShareDialogSession({ organizationId, photoIds, defaultTitle, trigger }: ShareDialogProps) {
+function ShareDialogSession({
+  organizationId,
+  photoIds,
+  defaultTitle,
+  initialOpen = false,
+  trigger,
+}: ShareDialogProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const account = useMemo(
@@ -60,7 +68,7 @@ function ShareDialogSession({ organizationId, photoIds, defaultTitle, trigger }:
     })),
     { value: 'never', label: t('gallery.expiry.never') },
   ]
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(initialOpen)
   const [title, setTitle] = useState(defaultTitle)
   const [expiry, setExpiry] = useState<ExpiryChoice>('7')
   const [outcome, setOutcome] = useState<'shared' | 'copied' | null>(null)

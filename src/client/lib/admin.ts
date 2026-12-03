@@ -11,9 +11,9 @@ import {
   adminOrganizationListSchema,
   auditListResponseSchema,
 } from '../../shared/api'
-import { canManageSite, siteRoleSchema, type AssignableSiteRole } from '../../shared/site-roles'
+import { siteRoleSchema, type AssignableSiteRole } from '../../shared/site-roles'
 import { ApiRequestError, fetchJson } from './api'
-import { authClient } from './auth-client'
+import { loadAuthClient } from './load-auth-client'
 
 export const ADMIN_USER_PAGE_SIZE = 50
 
@@ -31,11 +31,6 @@ export const adminUserSchema = z.object({
 export type AdminUser = z.infer<typeof adminUserSchema>
 
 const userListSchema = z.object({ users: z.array(adminUserSchema), total: z.number() })
-
-/** Site management comes from the account role, never workspace ownership. */
-export function isPlatformAdmin(user: { role?: string | null | undefined }): boolean {
-  return canManageSite(user.role)
-}
 
 export const ADMIN_QUERY_KEY = ['admin'] as const
 
@@ -56,6 +51,7 @@ export function adminUsersQueryOptions(search: string) {
   return queryOptions({
     queryKey: [...ADMIN_QUERY_KEY, 'users', search],
     queryFn: async () => {
+      const authClient = await loadAuthClient()
       const data = unwrap(
         '/api/auth/admin/list-users',
         await authClient.admin.listUsers({
@@ -109,19 +105,23 @@ export const adminHealthQueryOptions = queryOptions({
 })
 
 export async function banUser(userId: string, reason: string): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap('/api/auth/admin/ban-user', await authClient.admin.banUser({ userId, banReason: reason }))
 }
 
 export async function unbanUser(userId: string): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap('/api/auth/admin/unban-user', await authClient.admin.unbanUser({ userId }))
 }
 
 /** Site ownership is never an assignable role. The server also protects the owner target. */
 export async function setUserRole(userId: string, role: AssignableSiteRole): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap('/api/auth/admin/set-role', await authClient.admin.setRole({ userId, role }))
 }
 
 export async function revokeUserSessions(userId: string): Promise<void> {
+  const authClient = await loadAuthClient()
   unwrap(
     '/api/auth/admin/revoke-user-sessions',
     await authClient.admin.revokeUserSessions({ userId }),

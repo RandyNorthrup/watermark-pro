@@ -16,6 +16,8 @@ interface ImportDialogProps {
   folderId?: string | null
   /** Preset names already in the library, so clashes can be renamed on import. */
   existingNames: readonly string[]
+  /** Deferred triggers mount the dialog already open on first press. */
+  initialOpen?: boolean
   trigger: ReactNode
 }
 
@@ -35,12 +37,13 @@ export function ImportDialog({
   organizationId,
   folderId = null,
   existingNames,
+  initialOpen = false,
   trigger,
 }: ImportDialogProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const inputId = useId()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(initialOpen)
   const [parsed, setParsed] = useState<PresetFile | null>(null)
   const [selected, setSelected] = useState<boolean[]>([])
   const [parseError, setParseError] = useState<string | null>(null)

@@ -71,7 +71,8 @@ describe('gallery page', () => {
       await release.promise
     })
     await waitFor(() => expect(screen.getByTestId('usage-summary')).toHaveTextContent('1 photo ·'))
-    expect(screen.getByRole('button', { name: 'Select all' })).toBeEnabled()
+    // The grid and its selection controls render in the deferred pass.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Select all' })).toBeEnabled())
     expect(screen.getByRole('progressbar', { name: 'Storage used' })).toHaveAttribute('value')
   })
 

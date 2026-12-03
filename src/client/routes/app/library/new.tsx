@@ -2,9 +2,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { newPresetSearchSchema } from '../../../../shared/client-search'
-import { SAMPLE_SCENE_PATH } from '../../../../shared/constants'
 import { watermarkTemplate } from '../../../../shared/watermark-templates'
-import { WatermarkDesigner } from '../../../components/designer/watermark-designer'
+import { SampleScene } from '../../../components/sample-scene'
+import { watermarkDesigner } from '../../../components/tool-modules'
+import { ToolSuspense } from '../../../components/tool-suspense'
 import { Alert } from '../../../components/ui/alert'
 import { useActiveOrganization } from '../../../lib/active-organization'
 import { readActiveMemberRole } from '../../../lib/queries'
@@ -13,7 +14,6 @@ import { blankSpec, defaultSpecFor } from '../../../lib/spec-edit'
 
 export const Route = createFileRoute('/app/library/new')({
   validateSearch: newPresetSearchSchema,
-  staticData: { preloadImages: [SAMPLE_SCENE_PATH] },
   loader: async ({ context }) => await readActiveMemberRole(context.queryClient),
   component: NewPresetPage,
 })
@@ -42,20 +42,28 @@ function NewPresetPage() {
         </h1>
         <p className="mt-1 text-sm text-ink-muted">{t('library.newPresetSubtitle')}</p>
       </header>
-      <WatermarkDesigner
-        key={template?.id ?? kind ?? 'text'}
-        organizationId={organization.id}
-        initialSpec={
-          template?.spec ?? (kind === 'qr' ? defaultSpecFor('qr', blankSpec()) : undefined)
+      <ToolSuspense
+        pending={
+          <div className="flex min-h-64 w-full items-center justify-center overflow-hidden rounded-card border border-line bg-[repeating-conic-gradient(var(--color-line)_0%_25%,transparent_0%_50%)] bg-[length:20px_20px]">
+            <SampleScene className="max-h-[70vh] w-full object-contain" />
+          </div>
         }
-        initialName={template === undefined ? undefined : t(template.label)}
-        initialFolderId={folderId ?? null}
-        canManage
-        canManageLogos
-        onSaved={(saved) => {
-          void navigate({ to: '/app/library', search: { folderId: saved.folderId ?? undefined } })
-        }}
-      />
+      >
+        <watermarkDesigner.Component
+          key={template?.id ?? kind ?? 'text'}
+          organizationId={organization.id}
+          initialSpec={
+            template?.spec ?? (kind === 'qr' ? defaultSpecFor('qr', blankSpec()) : undefined)
+          }
+          initialName={template === undefined ? undefined : t(template.label)}
+          initialFolderId={folderId ?? null}
+          canManage
+          canManageLogos
+          onSaved={(saved) => {
+            void navigate({ to: '/app/library', search: { folderId: saved.folderId ?? undefined } })
+          }}
+        />
+      </ToolSuspense>
     </div>
   )
 }

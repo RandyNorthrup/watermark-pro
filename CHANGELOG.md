@@ -98,6 +98,16 @@ what was planned; superseded entries stay.
   and failed `only-export-components` on Dependabot PR #46. It is now
   `publicPageComponents`; no behaviour change.
 
+### Red drills re-anchored — 2026-12-01
+
+- **Eight drifted drills find their code again.** Letter spacing, curve,
+  pause, CSV quoting, video every-frame marks, PDF last page, the RTL physical
+  utility and the iPhone menu button each searched for a line that had since
+  been rewritten, so the drill runner stopped as stale. Each now targets the
+  current line, and the curve drill moved to `curved-text.browser.test.ts`
+  because `text-layout.test.ts` no longer covers curves. Then the full suite
+  ran: 94 of 94 drills went red (`docs/red-drill/2026-12-01.md`).
+
 ### Scan findings — 2026-12-01
 
 - **Hono 4.13.16.** Closes Dependabot alerts 50–59. The Worker uses `csrf()`,
@@ -152,6 +162,165 @@ what was planned; superseded entries stay.
   anchored (`on…`, `href`, `xlink:href`; CodeQL 7). CodeQL 9–11 flag dedicated
   workers, whose messages come only from the page that created them and carry
   an empty `origin`; they are dismissed as false positives.
+
+### Data lists render in the interruptible pass — 2026-12-02
+
+- **Library, gallery, admin users, account, recent work and the editor's
+  preset list render query results from a deferred copy.** TanStack
+  Query delivers results through an external store, whose updates React always
+  renders synchronously, so each page drew its whole list in one long task when
+  data arrived (46–180 ms per page in CI traces, before the 4× throttle). With
+  `useDeferredValue` the synchronous update touches only the loading state and
+  the list is drawn in React's interruptible background pass, the change that
+  took Bulk's median from 676 ms to about 250 ms. The gallery's selection
+  controls and these lists appear one interruptible render later; tests wait
+  for them, and the navigation journey now waits for the video workspace
+  itself rather than only the page heading, which paints first. Workspace access (members) stays synchronous: its deferred copy
+  caught up after a click and cleared the "Link copied." confirmation.
+
+### Tool imports skip what their layout loaded — 2026-12-01
+
+- **About a fifth fewer preload links per tool page.** The router renders a
+  page only inside its layout, but fetches both chunks side by side, so the
+  import graph alone never showed the signed-in layout as loaded when a tool
+  loads. The lazy-preload filter now credits each chunk with what every
+  importer had loaded plus its parent layout's files
+  (`fileRouteLayouts` in `scripts/lib/lazy-preloads.ts`). Tool imports drop
+  from 76/74/79/80/57 links (editor, documents, video, bulk, designer) to
+  59/57/62/63/44. CI traces showed these appends costing about 30 ms per tool
+  page before the 4× throttle. A grouped-chunk alternative was measured and
+  rejected: it pulled shared code into the shell (232.5 kB against 140 kB).
+
+### Locale cookie off the boot path — 2026-12-01
+
+- **Boot no longer reads `document.cookie`.** CI CPU traces of the mobile audit
+  showed the first cookie read inside language detection waiting 13–60 ms on
+  the browser's cookie store on about half of all app-page runs. Detection now
+  uses the saved choice, then the browser's languages. A choice made on the
+  no-script landing, which can only set the cookie, is adopted after the first
+  paint through the asynchronous Cookie Store API (or a deferred
+  `document.cookie` read where it is missing), and only when the device has no
+  saved choice.
+
+### Mobile boot blocking time — 2026-11-07
+
+- **Startup runs as short tasks.** Router construction, the route-code and image
+  requests, and the session check with the first render now run in separate
+  main-thread tasks (`src/client/lib/yield-to-main.ts`), and the first render is
+  a React transition so it yields between components. The 2026-11-07 deploy run's
+  UI audit measured 600–750 ms mobile Total Blocking Time on every page that
+  boots the application against the 150 ms budget, so this is the first step,
+  not the fix. Budgets are unchanged.
+- **The first render waits for the route load.** React renders a
+  `useSyncExternalStore` update synchronously even inside a transition, so a
+  route load finishing after mount rendered the whole page in one blocking task
+  (about 230 ms on a throttled phone trace for the sign-in page). The router now
+  commits its matches before React mounts; the static skeleton stays painted
+  until then.
+- **Less work inside startup tasks.** The root route's not-found page loads on
+  demand like every other page, taking it and the button-variant helpers out of
+  the application shell (139.2 kB of the 140 kB gzip budget; `main` had 71 bytes
+  of margin). Date formatters are created on first use instead of while a
+  page's code evaluates (the first one loads locale data: 41 ms in one library
+  trace). A fresh document's first render skips the router's scroll reset, which
+  only forced a full layout inside the commit; reloads and history traversals
+  still restore scroll positions.
+- **Closed chrome overlays load on first intent.** The language menu, account
+  menu, workspace switcher, phone navigation sheet and floating desktop
+  navigation render plain announced triggers (`ui/deferred-overlay.ts`); each
+  real Radix menu, sheet or popover loads on hover, focus or press and mounts
+  already open, focusing the first item when opened from the keyboard. The
+  sign-in and sign-up pages' route code fell from 96.8 to 64.3 kB gzip and the
+  authenticated shell's from 109.9 to 73.7 kB. The e2e and screenshot navigation
+  helpers now wait for the menu, sheet or rail they open before reading it, and
+  before asserting that a destination is absent.
+- **Tool pages paint their heading before their tool loads.** The image,
+  documents, video, bulk and watermark-designer tools load beside their routes
+  (`components/tool-modules.ts`): the page paints its heading with a labelled
+  spinner first and the tool's download starts after that paint, so the page's
+  own code is not competing with the tool's for bandwidth. The image editor's
+  loading view is its own first frame, the sample scene in its preview area.
+  Those pages' critical path fell from 250–290 kB to 78–92 kB gzip; their
+  largest paint (the heading text, or the editor's sample scene) had waited for
+  the whole tool.
+- **Closed folder dialogs load on first intent.** Creating, renaming, moving,
+  deleting and batch-moving folders now render plain triggers via
+  `ui/deferred-dialog.tsx` (`folders/folder-dialogs.tsx`,
+  `folders/new-folder-dialog-body.tsx`) and load Radix Dialog / AlertDialog
+  only when opened.
+- **Shell background work and remaining closed dialogs stay off initial paint (2026-11-30).**
+  `Avatar` renders a native image/initials badge instead of Radix Avatar;
+  `AppShell` waits for an idle window (`lib/use-after-paint.ts`) before mounting
+  background offline sync/preparation (or immediately when the sync popover is
+  opened) and `FirstUseGuidance`, which now lazy-loads its Radix popover card
+  and coalesces `MutationObserver` checks on `requestAnimationFrame`;
+  `prepareWorkspaceOffline` yields between steps (`yieldToMain`); `ToolSuspense`
+  mounts deferred tools inside a React transition; `PresetThumbnail` waits for
+  first paint before spawning preview workers; closed dialogs on Library
+  (`ImportDialog` + lazy export bundle builder), Gallery (`ManageLinksDialog`,
+  `ShareDialog`, `GalleryDeleteDialogBody`, `GalleryLightbox`) and Admin
+  (`AdminBanDialogBody`) load on first use; Account, SocialAuth and Admin load
+  Better Auth via `loadAuthClient()`; `/app/library/new` paints its
+  `<SampleScene />` preview before loading `WatermarkDesigner`, and the Editor
+  placeholder matches the fitted preview container height so the rendered frame
+  does not supersede it as LCP.
+- **The text layout's grapheme segmenter is built on first use (2026-12-01).**
+  `engine/text-layout.ts` constructed `Intl.Segmenter` while its module
+  evaluated; the first Segmenter loads ICU break data, so every page that
+  imports the render pipeline (bulk, documents, video, editor, designer,
+  library previews) paid it inside the tool chunk's evaluation task: 61 ms of
+  one 281 ms task in a local mobile trace of `/app/bulk`. UI audit 46569844035
+  (`befbd94`) left mobile at 23/36 pages; desktop 36/36.
+- **Bulk and the editor's preset panel mount from a deferred preset list
+  (2026-12-01).** A CPU-sampled CI trace showed Bulk's largest blocking task
+  (105 ms): TanStack Query delivers the loaded presets through an external
+  store, whose updates React always renders synchronously, and `PresetGate`
+  mounted the whole tool on that update. It now renders from
+  `useDeferredValue(query)`, so the store update re-renders only the gate and
+  the tool mounts in React's interruptible background pass.
+- **Lazy imports link fewer modules (2026-12-01).** Vite's preload helper
+  appends a `<link rel=modulepreload>` for every file in a lazy import's static
+  closure that it has not linked yet; each append is synchronous main-thread
+  work, 70–130 ms on a tool page in a local mobile trace (`appendChild` under
+  the helper). `scripts/lib/lazy-preloads.ts` records the client chunk graph
+  and drops dependencies already loaded by the entry or the importing chunk,
+  and lazily used `lucide-react` icons share one `icons` chunk instead of one
+  chunk per icon: the Bulk tool import goes from 97 hinted files to 80, the
+  others similarly, for 15 kB more in the shared icon chunk.
+- **Scene routes paint the sample scene from the static skeleton (2026-12-01).**
+  The Editor and New Watermark pages' largest paint is the sample scene, but its
+  `<img>` only existed after the application bundle downloaded, ran and
+  rendered: CI measured about 2.7 s mobile LCP, of which over 1 s was element
+  render delay after the image had arrived. The build's route map
+  (`scripts/lib/route-preloads.ts`) now marks `SAMPLE_SCENE_ROUTES`; on those
+  URLs its inline controller preloads the scene and, once the HTML is parsed,
+  paints it inside `#wm-skeleton`, sized like the editor's preview area so the
+  page's own copy is never a later, larger paint. `lib/preload.ts` and the
+  routes' `staticData.preloadImages` are removed; `SAMPLE_PHOTO_WIDTH` and
+  `SAMPLE_PHOTO_HEIGHT` move to `shared/constants`. A local mobile trace now
+  reports the skeleton's scene as the LCP element at first paint on
+  `editor-watermark`, `private-editor-empty` and `designer-new`.
+- **The auth client loads with the first request that needs it.** Signed-in
+  pages start from the bootstrap snapshot, so `lib/queries.ts` imports Better
+  Auth inside its query functions (`lib/load-auth-client.ts`, also used by the
+  members page's invitation actions) and the chrome's site-admin check lives in
+  `lib/platform-admin.ts`, apart from the administration API. The shared
+  authenticated route code fell from 73.7 to 54.9 kB gzip. The offline status
+  recount moved to `lib/offline-pending.ts`, so saving locally no longer loads
+  the synchronization code and the auth client; the library, gallery and
+  members pages' critical path fell by 17 kB each.
+- **The metric-matched Inter fallback also names Liberation Sans and Arimo.**
+  `local()` matches exact installed font names, so the Arial-based fallback never
+  applied on Linux or ChromeOS, where Arial's metric-compatible equivalents ship
+  instead; the sign-up form with an invitation shifted 0.033 (budget 0.02) when
+  Inter arrived.
+- **Each Lighthouse trace runs in a new browser.** The audit reused one renderer
+  across a page's five runs, so Lighthouse's debugger attach walked the earlier
+  runs' leftover heap inside the measured load, adding an "unattributable" 400–690
+  ms simulated task to about half of all mobile runs, including prerendered pages
+  that run no application script, while V8's warm compilation cache hid the cold
+  start a visitor pays. Budgets and run counts are unchanged. Audit run
+  `42423811769` (before this change) passed 36/36 desktop and 5/36 mobile surfaces.
 
 ### Security remediation — 2026-11-06
 

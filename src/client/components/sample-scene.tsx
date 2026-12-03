@@ -1,6 +1,5 @@
-import { SAMPLE_SCENE_PATH } from '../../shared/constants'
+import { SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH, SAMPLE_SCENE_PATH } from '../../shared/constants'
 import { cn } from '../lib/cn'
-import { SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH } from '../lib/sample-photo'
 
 interface SampleSceneProps {
   className?: string
@@ -11,8 +10,8 @@ interface SampleSceneProps {
  * first frame arrives. It is what that frame shows anyway (minus the mark),
  * and an image paints with the page and counts as the largest paint, which
  * a spinner or a canvas would not; on a phone that is a second or two. The
- * routes that show it list it in `staticData.preloadImages`, so the request
- * starts at boot rather than when the page mounts.
+ * routes that show it list it in `ROUTE_FIRST_PAINT_IMAGES`, so the HTML's
+ * route map requests it before the application code has downloaded.
  */
 export function SampleScene({ className }: SampleSceneProps) {
   return (

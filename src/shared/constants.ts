@@ -84,6 +84,19 @@ export const SENSITIVE_AUTH_PATHS = [
 /** Editor-sized derivative of the licensed coast photograph used on the landing page. */
 export const SAMPLE_SCENE_PATH = '/sample-scene-v2.jpg'
 
+/** The sample scene's pixel size, declared on every `<img>` that shows it. */
+export const SAMPLE_PHOTO_WIDTH = 960
+export const SAMPLE_PHOTO_HEIGHT = 640
+
+/**
+ * App routes whose first paint is the sample scene, keyed by their file under
+ * `src/client/routes/app/` (without `.tsx`). The build marks them in the HTML
+ * route map, whose inline controller requests the scene alongside the route's
+ * code and paints it inside the static skeleton, so the page's largest paint
+ * does not wait for the application bundle to download, run and render.
+ */
+export const SAMPLE_SCENE_ROUTES: readonly string[] = ['editor', 'library/new']
+
 export const MIN_CANVAS_ZOOM_PERCENT = 1
 export const MAX_CANVAS_ZOOM_PERCENT = 400
 export const CANVAS_ZOOM_STEP_PERCENT = 5

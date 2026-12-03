@@ -18,7 +18,7 @@ import {
   type Locale,
   LOCALE_STORAGE_KEY,
 } from '../../shared/locales'
-import { detectLocale, writeLocaleCookie } from './detect'
+import { detectLocale, readLocaleCookieAsync, readStoredLocale, writeLocaleCookie } from './detect'
 
 const NAMESPACE = 'common'
 
@@ -94,6 +94,24 @@ export function initI18n(
 ): Promise<void> {
   initState.promise ??= runInit(locale, catalogues)
   return initState.promise
+}
+
+/**
+ * Adopts a language chosen on the no-script landing, which can only set the
+ * cookie: runs after the first paint, and only when this device has no saved
+ * choice, so boot never waits on the cookie store. Resolves with the adopted
+ * locale, or null when nothing changed.
+ */
+export async function adoptCookieLocale(): Promise<Locale | null> {
+  if (readStoredLocale() !== null) {
+    return null
+  }
+  const fromCookie = await readLocaleCookieAsync()
+  if (fromCookie === null || fromCookie === i18next.language) {
+    return null
+  }
+  await setLocale(fromCookie)
+  return fromCookie
 }
 
 /** Switches the active locale, loading its catalogue first, and updates `<html>`. */

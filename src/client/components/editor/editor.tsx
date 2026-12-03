@@ -21,6 +21,7 @@ import {
   type CSSProperties,
   type DragEvent,
   useCallback,
+  useDeferredValue,
   useEffect,
   useReducer,
   useRef,
@@ -41,6 +42,8 @@ import {
   DEFAULT_CANVAS_ZOOM_PERCENT,
   MAX_CANVAS_ZOOM_PERCENT,
   MIN_CANVAS_ZOOM_PERCENT,
+  SAMPLE_PHOTO_HEIGHT,
+  SAMPLE_PHOTO_WIDTH,
 } from '../../../shared/constants'
 import { type WatermarkSpec, watermarkSpecSchema } from '../../../shared/watermark'
 import {
@@ -87,7 +90,6 @@ import { captureOfflineOwner } from '../../lib/offline-context'
 import { readPhotoMetadata } from '../../lib/photo-metadata'
 import { publicConfigQueryOptions } from '../../lib/queries'
 import { noteRecentWork } from '../../lib/recent-work-events'
-import { SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH } from '../../lib/sample-photo'
 import { shareFile } from '../../lib/share-file'
 import { blankSpec, withPlacement, withStyle } from '../../lib/spec-edit'
 import { baseName, SAMPLE_FILE_NAME } from '../../lib/spec-tokens'
@@ -112,6 +114,7 @@ import { FrameControls } from './frame-controls'
 import { MarkOverlay, type MarkGesture, type MarkPatch } from './mark-overlay'
 import { OrientationControls } from './orientation-controls'
 import { PresetPanel } from './preset-panel'
+import { PREVIEW_GRID_CLASS, PREVIEW_REGION_CLASS, SAMPLE_PREVIEW_CLASS } from './preview-layout'
 import { ResizePanel } from './resize-panel'
 import { useCanvasGestures } from './use-canvas-gestures'
 import { useRenderer } from './use-renderer'
@@ -228,7 +231,7 @@ function PendingPreview({ hasPhoto }: { hasPhoto: boolean }) {
   return hasPhoto ? (
     <Spinner className="size-6" label={t('editor.renderingPreview')} />
   ) : (
-    <SampleScene className="max-h-[42svh] lg:max-h-[70vh] lg:max-w-none" />
+    <SampleScene className={SAMPLE_PREVIEW_CLASS} />
   )
 }
 
@@ -341,7 +344,9 @@ function EditorSession({
   const [isCanvasGridVisible, setIsCanvasGridVisible] = useState(false)
   const [isSnappingToGrid, setIsSnappingToGrid] = useState(false)
   const [canvasGridSpacing, setCanvasGridSpacing] = useState(DEFAULT_CANVAS_GRID_SPACING_PX)
-  const presets = useQuery(watermarksQueryOptions(organizationId))
+  // Rendered from a deferred copy: query results reach React through an external
+  // store that always renders synchronously (PLAN.md §5.5).
+  const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
   const publicConfig = useQuery(publicConfigQueryOptions)
 
   const sourceSize = photo?.size ?? SAMPLE_SIZE
@@ -986,9 +991,9 @@ function EditorSession({
             event.preventDefault()
           }}
           onDrop={onDrop}
-          className="app-scroll-region relative h-[50svh] min-h-64 touch-none overflow-auto rounded-card border border-line bg-[repeating-conic-gradient(var(--color-line)_0%_25%,transparent_0%_50%)] bg-[length:20px_20px] lg:h-[calc(100svh-18rem)] lg:min-h-96"
+          className={PREVIEW_REGION_CLASS}
         >
-          <div className="grid h-max min-h-full w-max min-w-full place-items-center p-3">
+          <div className={PREVIEW_GRID_CLASS}>
             {result === null ? (
               <PendingPreview hasPhoto={photo !== null} />
             ) : (

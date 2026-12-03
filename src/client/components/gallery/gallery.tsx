@@ -1,29 +1,17 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import {
-  CheckSquare,
-  Download,
-  FileSearch,
-  Images,
-  Search,
-  Share2,
-  Square,
-  Trash2,
-  X,
-} from 'lucide-react'
-import { AlertDialog, Dialog } from 'radix-ui'
-import { useDeferredValue, useId, useMemo, useState } from 'react'
+import { CheckSquare, FileSearch, Images, Search, Share2, Square, Trash2 } from 'lucide-react'
+import { lazy, Suspense, useDeferredValue, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { PhotoDto } from '../../../shared/api'
+import { deferredComponent } from '../../lib/deferred-component'
 import { describeError } from '../../lib/errors'
 import { movePhotos } from '../../lib/folders'
 import { formatBytes } from '../../lib/format-bytes'
-import { dateTimeFormatter } from '../../lib/format-date'
 import {
   deletePhotos,
   galleryQueryKey,
-  photoFileUrl,
   photosQueryOptions,
   photoThumbnailUrl,
   storageUsageQueryOptions,
@@ -37,10 +25,26 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
 import { Card } from '../ui/card'
+import { DeferredDialog } from '../ui/deferred-dialog'
 import { Input } from '../ui/input'
 import { Spinner } from '../ui/spinner'
-import { ManageLinksDialog } from './manage-links-dialog'
-import { ShareDialog } from './share-dialog'
+
+const manageLinksDialog = deferredComponent(async () => {
+  const { ManageLinksDialog } = await import('./manage-links-dialog')
+  return ManageLinksDialog
+})
+const shareDialog = deferredComponent(async () => {
+  const { ShareDialog } = await import('./share-dialog')
+  return ShareDialog
+})
+const photoDeletionDialog = deferredComponent(async () => {
+  const { GalleryDeleteDialogBody } = await import('./gallery-dialogs')
+  return GalleryDeleteDialogBody
+})
+const GalleryLightbox = lazy(async () => {
+  const module = await import('./gallery-dialogs')
+  return { default: module.GalleryLightbox }
+})
 
 interface GalleryProps {
   organizationId: string
@@ -75,7 +79,11 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
     }),
     [presetFilter, deferredSearch, folderId],
   )
-  const photos = useInfiniteQuery(photosQueryOptions(organizationId, filters))
+  // The grid renders from a deferred copy: query results arrive through
+  // TanStack Query's external store, whose updates always render synchronously,
+  // so drawing every thumbnail on that update was one long task on a phone. The
+  // deferred copy draws the grid in React's interruptible pass (PLAN.md §5.5).
+  const photos = useDeferredValue(useInfiniteQuery(photosQueryOptions(organizationId, filters)))
   const usage = useQuery(storageUsageQueryOptions(organizationId))
   const presets = useQuery(watermarksQueryOptions(organizationId))
   const canDelete = canRole(role, { photo: ['delete'] })
@@ -121,7 +129,17 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap justify-end gap-2">
         {canShare ? (
-          <ManageLinksDialog key={organizationId} organizationId={organizationId} />
+          <DeferredDialog
+            key={organizationId}
+            dialog={manageLinksDialog}
+            props={{ organizationId, initialOpen: true }}
+            trigger={(triggerProps) => (
+              <Button type="button" variant="secondary" {...triggerProps}>
+                <Share2 aria-hidden="true" className="size-4" />
+                {t('shares.heading')}
+              </Button>
+            )}
+          />
         ) : null}
         <Link
           to="/app/verify"
@@ -226,21 +244,26 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
               {t(hasAllSelected ? 'gallery.clearSelection' : 'gallery.selectAll')}
             </Button>
             {canShare ? (
-              <ShareDialog
-                organizationId={organizationId}
-                photoIds={[...selected]}
-                defaultTitle={t('gallery.photoCount', { count: selected.size })}
-                trigger={
+              <DeferredDialog
+                dialog={shareDialog}
+                props={{
+                  organizationId,
+                  photoIds: [...selected],
+                  defaultTitle: t('gallery.photoCount', { count: selected.size }),
+                  initialOpen: true,
+                }}
+                trigger={(triggerProps) => (
                   <Button
                     type="button"
                     variant="secondary"
                     size="sm"
                     disabled={selected.size === 0}
+                    {...triggerProps}
                   >
                     <Share2 aria-hidden="true" className="size-4" />
                     {t('gallery.share')} {selected.size === 0 ? '' : String(selected.size)}
                   </Button>
-                }
+                )}
               />
             ) : null}
             {canDelete ? (
@@ -369,19 +392,23 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
         </Button>
       ) : null}
 
-      <GalleryLightbox
-        organizationId={organizationId}
-        photo={open}
-        canDelete={canDelete}
-        canShare={canShare}
-        isDeleting={remove.isPending}
-        onClose={() => {
-          setOpen(null)
-        }}
-        onDelete={(photo) => {
-          remove.mutate([photo.id])
-        }}
-      />
+      {open === null ? null : (
+        <Suspense fallback={null}>
+          <GalleryLightbox
+            organizationId={organizationId}
+            photo={open}
+            canDelete={canDelete}
+            canShare={canShare}
+            isDeleting={remove.isPending}
+            onClose={() => {
+              setOpen(null)
+            }}
+            onDelete={(photo) => {
+              remove.mutate([photo.id])
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }
@@ -410,158 +437,21 @@ interface DeleteDialogProps {
 function DeleteDialog({ count, isPending, onConfirm }: DeleteDialogProps) {
   const { t } = useTranslation()
   return (
-    <AlertDialog.Root>
-      <AlertDialog.Trigger asChild>
-        <Button type="button" variant="danger" size="sm" disabled={count === 0 || isPending}>
+    <DeferredDialog
+      dialog={photoDeletionDialog}
+      props={{ count, onConfirm }}
+      trigger={(triggerProps) => (
+        <Button
+          type="button"
+          variant="danger"
+          size="sm"
+          disabled={count === 0 || isPending}
+          {...triggerProps}
+        >
           <Trash2 aria-hidden="true" className="size-4" />
           {t('gallery.delete')} {count === 0 ? '' : String(count)}
         </Button>
-      </AlertDialog.Trigger>
-      <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <AlertDialog.Content
-          // physical: geometry: the delete-confirm dialog is centred — left-1/2 pairs with -translate-x-1/2
-          className="fixed top-1/2 left-1/2 z-50 w-[min(90vw,24rem)] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface-raised p-6 shadow-card"
-        >
-          <AlertDialog.Title className="text-lg font-semibold">
-            {t('gallery.deleteConfirmTitle', { count })}
-          </AlertDialog.Title>
-          <AlertDialog.Description className="mt-2 text-sm text-ink-muted">
-            {t('gallery.deleteConfirmBody')}
-          </AlertDialog.Description>
-          <div className="mt-6 flex justify-end gap-2">
-            <AlertDialog.Cancel asChild>
-              <Button type="button" variant="secondary">
-                {t('gallery.cancel')}
-              </Button>
-            </AlertDialog.Cancel>
-            <AlertDialog.Action asChild>
-              <Button type="button" variant="danger" onClick={onConfirm}>
-                {t('gallery.delete')}
-              </Button>
-            </AlertDialog.Action>
-          </div>
-        </AlertDialog.Content>
-      </AlertDialog.Portal>
-    </AlertDialog.Root>
-  )
-}
-
-interface LightboxProps {
-  organizationId: string
-  photo: PhotoDto | null
-  canDelete: boolean
-  canShare: boolean
-  isDeleting: boolean
-  onClose: () => void
-  onDelete: (photo: PhotoDto) => void
-}
-
-export function GalleryLightbox({
-  organizationId,
-  photo,
-  canDelete,
-  canShare,
-  isDeleting,
-  onClose,
-  onDelete,
-}: LightboxProps) {
-  const { t } = useTranslation()
-  const photoUrl = useWorkspaceMedia(
-    organizationId,
-    photo === null ? null : photoFileUrl(organizationId, photo.id),
-  )
-  return (
-    <Dialog.Root
-      open={photo !== null}
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose()
-        }
-      }}
-    >
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/70" />
-        <Dialog.Content className="fixed inset-4 z-50 flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-4 shadow-card md:inset-10">
-          {photo === null ? null : (
-            <>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <Dialog.Title className="truncate text-lg font-semibold">
-                    {photo.name}
-                  </Dialog.Title>
-                  <Dialog.Description className="text-xs text-ink-muted">
-                    {photo.presetName === null
-                      ? t('gallery.lightboxMeta', {
-                          width: photo.width,
-                          height: photo.height,
-                          size: formatBytes(photo.size),
-                          date: dateTimeFormatter.format(new Date(photo.createdAt)),
-                        })
-                      : t('gallery.lightboxMetaWithPreset', {
-                          width: photo.width,
-                          height: photo.height,
-                          size: formatBytes(photo.size),
-                          preset: photo.presetName,
-                          date: dateTimeFormatter.format(new Date(photo.createdAt)),
-                        })}
-                  </Dialog.Description>
-                </div>
-                <Dialog.Close asChild>
-                  <Button type="button" variant="ghost" size="icon" aria-label={t('gallery.close')}>
-                    <X aria-hidden="true" className="size-4" />
-                  </Button>
-                </Dialog.Close>
-              </div>
-              {/* Actions on their own row so a long file name never squeezes them, or vice versa, on a phone. */}
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={photoUrl}
-                  download={photo.name}
-                  className={buttonVariants({ variant: 'secondary', size: 'sm' })}
-                >
-                  <Download aria-hidden="true" className="size-4" />
-                  {t('gallery.download')}
-                </a>
-                {canShare ? (
-                  <ShareDialog
-                    organizationId={organizationId}
-                    photoIds={[photo.id]}
-                    defaultTitle={photo.name}
-                    trigger={
-                      <Button type="button" variant="secondary" size="sm">
-                        <Share2 aria-hidden="true" className="size-4" />
-                        {t('gallery.share')}
-                      </Button>
-                    }
-                  />
-                ) : null}
-                {canDelete ? (
-                  <Button
-                    type="button"
-                    variant="danger"
-                    size="sm"
-                    isPending={isDeleting}
-                    onClick={() => {
-                      onDelete(photo)
-                    }}
-                  >
-                    <Trash2 aria-hidden="true" className="size-4" />
-                    {t('gallery.delete')}
-                  </Button>
-                ) : null}
-              </div>
-              <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md bg-[repeating-conic-gradient(var(--color-line)_0%_25%,transparent_0%_50%)] bg-[length:20px_20px]">
-                <img
-                  src={photoUrl}
-                  alt={photo.name}
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
-            </>
-          )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+      )}
+    />
   )
 }

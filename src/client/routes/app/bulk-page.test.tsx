@@ -142,7 +142,7 @@ describe('bulk page', () => {
     if (saveActions === null) throw new Error('Gallery save actions missing')
     await user.click(within(saveActions).getByRole('button', { name: 'Destination Folder' }))
     await user.click(screen.getByRole('button', { name: 'New Folder' }))
-    const folderDialog = screen.getByRole('dialog', { name: 'New Folder' })
+    const folderDialog = await screen.findByRole('dialog', { name: 'New Folder' })
     await user.type(
       within(folderDialog).getByRole('textbox', { name: 'Folder Name' }),
       'Deliveries',

@@ -373,16 +373,16 @@ export const DRILLS = [
   {
     name: 'Text: letter spacing ignored',
     file: 'src/client/engine/text-layout.ts',
-    find: '  const gap = spacing * fontSize',
-    replace: '  const gap = 0',
+    find: '        ? straightLine(ctx, text, spacing * fontSize)',
+    replace: '        ? straightLine(ctx, text, 0)',
     ...browser('src/client/engine/text-layout.browser.test.ts'),
   },
   {
     name: 'Text: curve flattened',
     file: 'src/client/engine/text-layout.ts',
-    find: '  if (curve === 0) {\n    return { width: runWidth, height: block }',
-    replace: '  if (curve === 0 || true) {\n    return { width: runWidth, height: block }',
-    ...unitClient('src/client/engine/text-layout.test.ts'),
+    find: '      curve === 0\n        ? straightLine',
+    replace: '      curve === 0 || curve !== 0\n        ? straightLine',
+    ...browser('src/client/engine/curved-text.browser.test.ts'),
   },
   {
     name: 'Shape: ellipse drawn as a rectangle',
@@ -497,14 +497,14 @@ export const DRILLS = [
   {
     name: 'Pause: new jobs still start while paused',
     file: 'src/client/bulk/queue.ts',
-    find: 'if (this.#isPaused || isAborted(this.#controller.signal)) {',
-    replace: 'if (isAborted(this.#controller.signal)) {',
+    find: 'if (this.#isPaused || isAborted(controller.signal)) {',
+    replace: 'if (isAborted(controller.signal)) {',
     ...unitClient('src/client/bulk/queue.test.ts'),
   },
   {
     name: 'Report: errors with commas break the CSV',
     file: 'src/client/bulk/report.ts',
-    find: String.raw`const NEEDS_QUOTING = /[",\r\n]/`,
+    find: String.raw`const NEEDS_QUOTING = /[",;\r\n]/`,
     replace: 'const NEEDS_QUOTING = /(?!)/',
     ...unitClient('src/client/bulk/report.test.ts'),
   },
@@ -606,9 +606,8 @@ export const DRILLS = [
   {
     name: 'Video: mark drawn on the first frame only',
     file: 'src/client/video/transcode.ts',
-    find: '    for (const mark of marks) {\n      composeMark(ctx, size, map, mark)\n    }',
-    replace:
-      '    if (index === 0) {\n      for (const mark of marks) {\n        composeMark(ctx, size, map, mark)\n      }\n    }',
+    find: '    for (const [markIndex, mark] of marks.entries()) {',
+    replace: '    for (const [markIndex, mark] of (index === 0 ? marks : []).entries()) {',
     ...browser('src/client/video/transcode.browser.test.ts'),
   },
   {
@@ -622,8 +621,8 @@ export const DRILLS = [
   {
     name: 'PDF: last page unmarked',
     file: 'src/client/pdf/watermark-pdf.ts',
-    find: 'for (const page of pages) {',
-    replace: 'for (const page of pages.slice(0, -1)) {',
+    find: 'for (const [index, page] of pages.entries()) {',
+    replace: 'for (const [index, page] of pages.slice(0, -1).entries()) {',
     ...unitClient('src/client/pdf/watermark-pdf.test.ts'),
   },
   {
@@ -651,8 +650,8 @@ export const DRILLS = [
   {
     name: 'i18n: physical utility slips in',
     file: 'src/client/components/app-shell.tsx',
-    find: 'className="ms-auto flex items-center gap-2"',
-    replace: 'className="ms-auto ml-2 flex items-center gap-2"',
+    find: 'row-start-1 ms-auto flex items-center gap-2',
+    replace: 'row-start-1 ms-auto ml-2 flex items-center gap-2',
     ...gate('lint', /\d+ problems?/),
   },
   {
@@ -722,10 +721,10 @@ export const DRILLS = [
   },
   {
     name: 'E2E (iPhone): phone menu button missing',
-    file: 'src/client/components/app-shell.tsx',
-    find: '<Button type="button" variant="ghost" size="icon" aria-label={t(\'shell.menu\')}>',
+    file: 'src/client/components/shell-triggers.tsx',
+    find: '<Button type="button" variant="ghost" size="icon" aria-label={t(\'shell.menu\')} {...props}>',
     replace:
-      '<Button type="button" variant="ghost" size="icon" aria-label={t(\'shell.menuDescription\')}>',
+      '<Button type="button" variant="ghost" size="icon" aria-label={t(\'shell.menuDescription\')} {...props}>',
     ...e2e('iphone', 'e2e/library.spec.ts'),
   },
   {
@@ -739,9 +738,9 @@ export const DRILLS = [
   },
   {
     name: 'E2E: editor no longer preloads its first paint at boot',
-    file: 'src/client/routes/app/editor.tsx',
-    find: '  staticData: { preloadImages: [SAMPLE_SCENE_PATH] },\n',
-    replace: '  staticData: { preloadImages: [] },\n',
+    file: 'src/shared/constants.ts',
+    find: "export const SAMPLE_SCENE_ROUTES: readonly string[] = ['editor', 'library/new']\n",
+    replace: "export const SAMPLE_SCENE_ROUTES: readonly string[] = ['library/new']\n",
     ...e2e('desktop-chrome', 'e2e/editor.spec.ts'),
   },
 ]

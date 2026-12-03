@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { KeyRound } from 'lucide-react'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { accountSearchSchema } from '../../../shared/client-search'
@@ -17,8 +18,8 @@ import { Button } from '../../components/ui/button'
 import { Card } from '../../components/ui/card'
 import { useActiveOrganization } from '../../lib/active-organization'
 import { ApiRequestError } from '../../lib/api'
-import { authClient } from '../../lib/auth-client'
 import { describeError } from '../../lib/errors'
+import { loadAuthClient } from '../../lib/load-auth-client'
 
 export const Route = createFileRoute('/app/account')({
   validateSearch: accountSearchSchema,
@@ -43,9 +44,12 @@ function AccountPage() {
   const organization = useActiveOrganization()
   const { session } = Route.useRouteContext()
   const { error } = Route.useSearch()
-  const accounts = useQuery({
+  // Rendered from a deferred copy: query results reach React through an external
+  // store that always renders synchronously (PLAN.md §5.5).
+  const liveAccounts = useQuery({
     queryKey: ['linked-accounts', session.user.id],
     queryFn: async () => {
+      const authClient = await loadAuthClient()
       const result = await authClient.listAccounts()
       if (result.error !== null)
         throw new ApiRequestError(
@@ -56,6 +60,7 @@ function AccountPage() {
       return result.data
     },
   })
+  const accounts = useDeferredValue(liveAccounts)
   return (
     <div className="flex w-full flex-col gap-6">
       <header className="flex items-center gap-4">

@@ -231,7 +231,7 @@ describe('editor page', () => {
           vi.fn().mockResolvedValue(undefined),
         ),
       )
-      expect(readSize).toHaveBeenCalledWith(stale)
+      await waitFor(() => expect(readSize).toHaveBeenCalledWith(stale))
       if (change === 'unmount') view.unmount()
       else if (change === 'switch') setOfflineUser('different-account')
       else {

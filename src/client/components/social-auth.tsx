@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { loginSearchSchema } from '../../shared/client-search'
 import { INVITATION_HEADER } from '../../shared/invitation'
-import { authClient } from '../lib/auth-client'
 import { describeAuthError, describeError } from '../lib/errors'
+import { loadAuthClient } from '../lib/load-auth-client'
 import { ACCOUNT_CHANGED_EVENT } from '../lib/offline-account'
 import {
   clearPendingInvitation,
@@ -55,6 +55,7 @@ export function SocialAuth({
     const admission = invitation ?? pendingInvitation()
     if (mode === 'sign-in' && admission !== undefined) rememberInvitation(admission)
     try {
+      const authClient = await loadAuthClient()
       const redirect = loginSearchSchema.parse({ redirect: callbackURL }).redirect ?? '/app'
       const result =
         mode === 'link'

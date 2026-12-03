@@ -4,9 +4,6 @@
  */
 import { SAMPLE_SCENE_PATH } from '../../shared/constants'
 
-export const SAMPLE_PHOTO_WIDTH = 960
-export const SAMPLE_PHOTO_HEIGHT = 640
-
 /** Decode a fresh bitmap because renderers take ownership and close it. */
 export async function createSamplePhoto(): Promise<ImageBitmap> {
   const response = await fetch(SAMPLE_SCENE_PATH)

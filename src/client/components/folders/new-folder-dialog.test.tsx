@@ -32,7 +32,7 @@ it('keeps creation pending until the selected folder navigation has committed', 
   )
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'New Folder' }))
-  const dialog = screen.getByRole('dialog')
+  const dialog = await screen.findByRole('dialog')
   await user.type(within(dialog).getByRole('textbox', { name: 'Folder Name' }), 'Client Deliveries')
   const save = within(dialog).getByRole('button', { name: 'Save' })
   await user.click(save)
