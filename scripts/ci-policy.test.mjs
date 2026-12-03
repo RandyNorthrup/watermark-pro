@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
@@ -92,4 +92,48 @@ test('both production guards reject non-main refs, stale commits and failed API 
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
+})
+
+/** Every remote action a workflow or composite action runs, as `owner/repo@ref`. */
+async function remoteActionPins() {
+  const github = new URL('../.github/', import.meta.url)
+  const workflowNames = await readdir(new URL('workflows/', github))
+  const actionNames = await readdir(new URL('actions/', github))
+  const workflows = workflowNames
+    .filter((name) => name.endsWith('.yml'))
+    .map((name) => `workflows/${name}`)
+  const actions = actionNames.map((name) => `actions/${name}/action.yml`)
+  const pins = new Map()
+  for (const file of [...workflows, ...actions]) {
+    const source = await readFile(new URL(file, github), 'utf8')
+    for (const [, reference] of source.matchAll(/^\s*(?:-\s+)?uses:\s*([^\s#]+)/gm)) {
+      if (!reference.startsWith('./')) pins.set(reference, file)
+    }
+  }
+  return pins
+}
+
+test('every remote action is pinned to a full SHA that the Actions allowlist permits', async () => {
+  const policy = JSON.parse(
+    await readFile(new URL('../.github/repository-policy.json', import.meta.url), 'utf8'),
+  )
+  const selected = policy.endpoints.find(({ path: endpoint }) =>
+    endpoint.endsWith('/actions/permissions/selected-actions'),
+  )
+  assert.ok(selected, 'The policy must state the selected-actions allowlist')
+  const allowed = new Set(selected.expected.patterns_allowed)
+  const pins = await remoteActionPins()
+  assert.ok(pins.size > 0, 'No remote actions found; the scan is broken')
+  for (const [reference, file] of pins) {
+    assert.match(
+      reference,
+      /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/,
+      `${file}: ${reference} is not SHA-pinned`,
+    )
+    // A pin outside the allowlist does not fail a pull request: GitHub refuses
+    // to start the workflow (Deploy showed "startup_failure" after #31).
+    assert.ok(allowed.has(reference), `${file}: ${reference} is not on the Actions allowlist`)
+  }
+  for (const pattern of allowed)
+    assert.ok(pins.has(pattern), `Allowlist entry ${pattern} is no longer used; remove it`)
 })

@@ -7,13 +7,27 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
-### actions/upload-artifact 7.0.2 — 2026-12-02
+### Deploy could not start; Actions pins checked against the allowlist — 2026-12-03
 
-- **Dependabot #32.** The new pin is the signed `v7.0.2` release commit
-  (`cf430e0`, published 2026-10-07). It was added to the repository's Actions
-  allowlist beside 7.0.1 so `main` keeps running during the change, and the
-  policy file now names only 7.0.2; the 7.0.1 entry is removed from the live
-  allowlist once this merges.
+- **Every Deploy since 2026-12-03 01:42 UTC ended in `startup_failure`.**
+  Dependabot #31 moved `actions/setup-node` to 7.1.0 (`949feb2`) in
+  `audit-ui.yml` only. The repository allows only listed, SHA-pinned actions,
+  and that pin was not listed, so GitHub refused to start the Deploy workflow
+  that calls the UI audit. Pull-request CI never runs the UI audit, so nothing
+  failed on the pull request. The pin (the signed `v7.1.0` release commit) was
+  added to the live allowlist on 2026-12-03, and the composite
+  `setup-node-gitleaks` action moved to the same pin, so one setup-node version
+  is used everywhere.
+- **`actions/upload-artifact` 7.0.2 (Dependabot #32).** The new pin is the
+  signed `v7.0.2` release commit (`cf430e0`, published 2026-10-07).
+- **New check (`test:ci`):** every remote `uses:` in a workflow or composite
+  action must be a full commit SHA listed in `.github/repository-policy.json`,
+  and every listed entry must still be used. The policy file now names only
+  checkout 7.0.1, setup-node 7.1.0 and upload-artifact 7.0.2. The older 7.0.0
+  and 7.0.1 entries stay on the live allowlist until this merges, then are
+  removed so `npm run github:verify` matches the live settings.
+- **Dependabot also updates the composite actions** in `.github/actions/*`,
+  not only the workflows, so a bump cannot split the pins again.
 
 ### Stable iPhone journeys in CI — 2026-12-02
 
