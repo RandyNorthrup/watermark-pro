@@ -13,7 +13,7 @@ import {
   Type,
   Upload,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AssetDto } from '../../../../shared/api'
@@ -281,7 +281,6 @@ function LibraryPage() {
       <section aria-label={t('library.heading')}>
         <PresetList
           query={presets}
-          items={items}
           folderId={folderId}
           organizationId={organization.id}
           canManage={canManage}
@@ -295,7 +294,6 @@ function LibraryPage() {
 }
 
 interface PresetListProps {
-  items: WatermarkDto[]
   folderId: string | null
   query: ReturnType<typeof useQuery<WatermarkDto[]>>
   organizationId: string
@@ -303,9 +301,15 @@ interface PresetListProps {
   onExport: (preset: WatermarkDto) => void
 }
 
+/**
+ * The preset cards render from a deferred copy of the query: its result reaches
+ * React through TanStack Query's external store, whose updates always render
+ * synchronously, so drawing every card on that update was one long task on a
+ * phone. The deferred copy keeps the update to this list's loading state and
+ * draws the cards in React's interruptible background pass (PLAN.md §5.5).
+ */
 function PresetList({
-  query,
-  items,
+  query: current,
   folderId,
   organizationId,
   canManage,
@@ -313,6 +317,8 @@ function PresetList({
 }: PresetListProps) {
   const { t } = useTranslation()
   const [qrOnly, setQrOnly] = useState(false)
+  const query = useDeferredValue(current)
+  const items = (query.data ?? []).filter((preset) => preset.folderId === folderId)
   if (query.isPending) {
     return <Spinner className="size-6" label={t('library.loadingPresets')} />
   }

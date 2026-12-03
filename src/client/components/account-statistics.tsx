@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { accountStatsQueryOptions } from '../lib/accounts'
@@ -17,7 +18,9 @@ const METRIC_LABELS = {
 /** Counts are returned by a platform-admin-only API and never requested by other users. */
 export function AccountStatistics() {
   const { t } = useTranslation()
-  const stats = useQuery(accountStatsQueryOptions)
+  // Rendered from a deferred copy: query results reach React through an external
+  // store that always renders synchronously (PLAN.md §5.5).
+  const stats = useDeferredValue(useQuery(accountStatsQueryOptions))
   if (stats.isError) return <Alert tone="error">{describeError(stats.error)}</Alert>
   return (
     <dl aria-busy={stats.isPending} className="grid grid-cols-2 gap-3 lg:grid-cols-4">

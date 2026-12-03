@@ -79,7 +79,11 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
     }),
     [presetFilter, deferredSearch, folderId],
   )
-  const photos = useInfiniteQuery(photosQueryOptions(organizationId, filters))
+  // The grid renders from a deferred copy: query results arrive through
+  // TanStack Query's external store, whose updates always render synchronously,
+  // so drawing every thumbnail on that update was one long task on a phone. The
+  // deferred copy draws the grid in React's interruptible pass (PLAN.md §5.5).
+  const photos = useDeferredValue(useInfiniteQuery(photosQueryOptions(organizationId, filters)))
   const usage = useQuery(storageUsageQueryOptions(organizationId))
   const presets = useQuery(watermarksQueryOptions(organizationId))
   const canDelete = canRole(role, { photo: ['delete'] })

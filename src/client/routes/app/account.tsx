@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { KeyRound } from 'lucide-react'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { accountSearchSchema } from '../../../shared/client-search'
@@ -43,7 +44,9 @@ function AccountPage() {
   const organization = useActiveOrganization()
   const { session } = Route.useRouteContext()
   const { error } = Route.useSearch()
-  const accounts = useQuery({
+  // Rendered from a deferred copy: query results reach React through an external
+  // store that always renders synchronously (PLAN.md §5.5).
+  const liveAccounts = useQuery({
     queryKey: ['linked-accounts', session.user.id],
     queryFn: async () => {
       const authClient = await loadAuthClient()
@@ -57,6 +60,7 @@ function AccountPage() {
       return result.data
     },
   })
+  const accounts = useDeferredValue(liveAccounts)
   return (
     <div className="flex w-full flex-col gap-6">
       <header className="flex items-center gap-4">

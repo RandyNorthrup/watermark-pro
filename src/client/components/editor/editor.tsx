@@ -21,6 +21,7 @@ import {
   type CSSProperties,
   type DragEvent,
   useCallback,
+  useDeferredValue,
   useEffect,
   useReducer,
   useRef,
@@ -343,7 +344,9 @@ function EditorSession({
   const [isCanvasGridVisible, setIsCanvasGridVisible] = useState(false)
   const [isSnappingToGrid, setIsSnappingToGrid] = useState(false)
   const [canvasGridSpacing, setCanvasGridSpacing] = useState(DEFAULT_CANVAS_GRID_SPACING_PX)
-  const presets = useQuery(watermarksQueryOptions(organizationId))
+  // Rendered from a deferred copy: query results reach React through an external
+  // store that always renders synchronously (PLAN.md §5.5).
+  const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
   const publicConfig = useQuery(publicConfigQueryOptions)
 
   const sourceSize = photo?.size ?? SAMPLE_SIZE

@@ -163,6 +163,20 @@ what was planned; superseded entries stay.
   workers, whose messages come only from the page that created them and carry
   an empty `origin`; they are dismissed as false positives.
 
+### Data lists render in the interruptible pass — 2026-12-02
+
+- **Library, gallery, admin users, account, recent work and the editor's
+  preset list render query results from a deferred copy.** TanStack
+  Query delivers results through an external store, whose updates React always
+  renders synchronously, so each page drew its whole list in one long task when
+  data arrived (46–180 ms per page in CI traces, before the 4× throttle). With
+  `useDeferredValue` the synchronous update touches only the loading state and
+  the list is drawn in React's interruptible background pass, the change that
+  took Bulk's median from 676 ms to about 250 ms. The gallery's selection
+  controls and these lists appear one interruptible render later; tests wait
+  for them. Workspace access (members) stays synchronous: its deferred copy
+  caught up after a click and cleared the "Link copied." confirmation.
+
 ### Tool imports skip what their layout loaded — 2026-12-01
 
 - **About a fifth fewer preload links per tool page.** The router renders a

@@ -116,7 +116,9 @@ function UsersPanel({ selfId }: { selfId: string }) {
   const searchId = useId()
   const [search, setSearch] = useState('')
   const deferredSearch = useDeferredValue(search.trim())
-  const users = useQuery(adminUsersQueryOptions(deferredSearch))
+  // Rows render from a deferred copy: query results reach React through an
+  // external store that always renders synchronously (PLAN.md §5.5).
+  const users = useDeferredValue(useQuery(adminUsersQueryOptions(deferredSearch)))
   return (
     <div className="flex flex-col gap-4">
       <div className="flex max-w-md flex-col gap-1.5">
