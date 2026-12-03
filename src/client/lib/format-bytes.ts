@@ -4,18 +4,30 @@ import { appLocale } from './app-locale'
 const BYTES_PER_KILOBYTE = 1024
 const BYTES_PER_GIGABYTE = BYTES_PER_KILOBYTE * BYTES_PER_MEGABYTE
 
-function unitFormat(
-  value: number,
-  unit: 'gigabyte' | 'megabyte' | 'kilobyte',
-  digits: number,
-): string {
-  return new Intl.NumberFormat(appLocale(), {
-    style: 'unit',
-    unit,
-    unitDisplay: 'short',
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(value)
+type SizeUnit = 'gigabyte' | 'megabyte' | 'kilobyte'
+
+/**
+ * One formatter per unit, precision and interface language. Building an
+ * `Intl.NumberFormat` loads locale data; lists format a size per row, and a new
+ * formatter per call cost the Gallery details view tens of milliseconds.
+ */
+const formatters = new Map<string, Intl.NumberFormat>()
+
+function unitFormat(value: number, unit: SizeUnit, digits: number): string {
+  const locale = appLocale()
+  const key = `${unit}|${String(digits)}|${locale ?? ''}`
+  let formatter = formatters.get(key)
+  if (formatter === undefined) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: 'unit',
+      unit,
+      unitDisplay: 'short',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
+    formatters.set(key, formatter)
+  }
+  return formatter.format(value)
 }
 
 /**
