@@ -96,6 +96,20 @@ describe('per-photo override', () => {
     const source = { width: 800, height: 600 }
     expect(transformForJob(custom, source, BASE)).toEqual(documentTransform(override))
     expect(outputSizeForJob(custom, source, { ...BASE, fitLongestSide: 200 })).toEqual(source)
+    // The override's resize and frame count, as they do when it renders: a
+    // 16 × 16 photo enlarged to 64 × 64 with a 6 px frame is 76 × 76.
+    const enlarged: BulkJobInput = {
+      ...plain,
+      override: {
+        ...override,
+        resize: { width: 64, height: 64 },
+        border: { width: 0.1, colour: '#ffffff' },
+      },
+    }
+    expect(outputSizeForJob(enlarged, { width: 16, height: 16 }, BASE)).toEqual({
+      width: 76,
+      height: 76,
+    })
     expect(outputSizeForJob(plain, source, { ...BASE, fitLongestSide: 400 })).toEqual({
       width: 400,
       height: 300,

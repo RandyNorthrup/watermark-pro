@@ -7,6 +7,44 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Review fixes for the polish batch — 2026-12-03
+
+- **Bulk's invisible-mark size check counts a photo's own adjustments.** A
+  photo adjusted in Bulk ("Adjust") was checked at its original size, so a
+  small photo enlarged by its adjustment was refused although the finished
+  image had room. The finished size is now worked out with the same arithmetic
+  the renderer uses (`engine/output-size.ts`, shared by the pipeline and Bulk);
+  a browser test proves the rendered size equals the prediction for turns,
+  straightening, crops, resizes and frames. The `{width}` and `{height}` tokens
+  of adjusted photos now give the finished size too.
+- **The account's saved language is retried if it could not be loaded.** If
+  the language file failed to download at sign-in, the session was still
+  marked as handled and the saved language was never applied. The session is
+  now remembered only once the language is in place.
+- **Previews follow a language switch.** `{date}`, `{time}` and `{taken}`
+  stamps follow the interface language, but the preview was not redrawn when
+  only the language changed, so it could show the old language while export
+  used the new one. The page language is also set before the switch is
+  announced, so anything redrawn reads the new language.
+
+### Stable iPad journeys in CI — 2026-12-03
+
+- **iPad (WebKit) e2e also runs one journey at a time, in two shards**, as
+  iPhone has since #57. With two concurrent journeys the 4-vCPU runner was
+  starved here too: on 2026-12-03 a one-page PDF was still "Rendering preview"
+  after 10 s in `documents.spec.ts` (passed on retry), and the editor's tool
+  code was still downloading when `navigation.spec.ts` measured the layout. That
+  test now waits for the toolbox before measuring. The required aggregate check
+  demands both iPad shards' receipts.
+
+### Status and backlog brought up to date — 2026-12-03
+
+- `STATUS.md`, `docs/plans/production-readiness.md` and `docs/i18n/README.md`
+  now describe `main` after #32, #46, #49, #54, #57 and #61: the fixed defects,
+  merged pull requests and shipped RAW input are struck, three duplicated
+  backlog lines left by merging the batch are removed, and the only open pull
+  request is #10.
+
 ### Deploy could not start; Actions pins checked against the allowlist — 2026-12-03
 
 - **Every Deploy since 2026-12-03 01:42 UTC ended in `startup_failure`.**
@@ -23,9 +61,9 @@ what was planned; superseded entries stay.
 - **New check (`test:ci`):** every remote `uses:` in a workflow or composite
   action must be a full commit SHA listed in `.github/repository-policy.json`,
   and every listed entry must still be used. The policy file now names only
-  checkout 7.0.1, setup-node 7.1.0 and upload-artifact 7.0.2. The older 7.0.0
-  and 7.0.1 entries stay on the live allowlist until this merges, then are
-  removed so `npm run github:verify` matches the live settings.
+  checkout 7.0.1, setup-node 7.1.0 and upload-artifact 7.0.2. After #32
+  merged, the older 7.0.0 and 7.0.1 entries were removed from the live
+  allowlist and `npm run github:verify` passed (13 of 13 endpoints).
 - **Dependabot also updates the composite actions** in `.github/actions/*`,
   not only the workflows, so a bump cannot split the pins again.
 
@@ -39,6 +77,133 @@ what was planned; superseded entries stay.
   The `iphone` project now has `workers: 1`, and CI runs it as shards 1/2 and
   2/2 so each stays well inside the 30-minute job limit. The required
   aggregate check demands both shards' receipts. Other devices are unchanged.
+
+### Breached passwords refused in production — 2026-12-02
+
+- **New passwords are checked against Have I Been Pwned in production**
+  (Better Auth's `haveIBeenPwned` plugin on sign-up, password change and
+  reset). Only the first five characters of the password's SHA-1 leave the
+  Worker (k-anonymity, padded responses). A breached password is refused with
+  "This password has appeared in a data breach…"; if the service cannot be
+  reached the request fails rather than skipping the check. Development and
+  tests keep it off so they never depend on an outside service; a Node test
+  turns it on against a stubbed range API (refused, accepted, fails closed,
+  nothing sent when off). The privacy page's account section discloses the
+  check in all 12 languages.
+
+### Invisible mark wording and Bulk capacity — 2026-12-02
+
+- **Verify's "Invisible mark found" title is translated** (it was the one
+  hard-coded English string on that page).
+- **The export hint says plainly what the mark survives:** saving as PNG and
+  nothing else; JPEG or WebP copies, resizing, cropping and screenshots remove
+  it. M15 specified this honesty paragraph; the hint had been cut to "Survives
+  PNG only."
+- **Bulk checks each photo's capacity before drawing.** A photo too small for
+  the invisible message now fails with a translated explanation ("too small to
+  carry the invisible message…") instead of the engine's English "needs N
+  pixels" text (`canCarryInvisibleMark`, `CodedJobError`, `JobState.errorCode`).
+
+### Dates, sizes and date stamps follow the interface language — 2026-12-02
+
+- **List dates, file sizes and the `{date}`, `{time}` and `{taken}` stamps use
+  the chosen interface language.** They used the browser's language (dates and
+  stamps) or fixed English units (sizes), so a German interface on an English
+  browser showed "Jul 4, 2026" and "1.5 MB". Formatting now reads the language
+  `i18n/index.ts` sets on `<html lang>` (`appLocale`), caches one formatter per
+  format and language, and passes the language into token resolution
+  (`TextTokenContext.locale`). Sizes keep their binary multiples.
+
+### Video output and audio lines translated — 2026-12-02
+
+- **"Saves as MP4 (H.264)" and the audio summary are in the interface
+  language.** Both were English sentences built in `video/plan.ts`; the
+  container, video and audio codec names stay as data (`outputNames`,
+  `audioSummary`) and the sentences live in the catalogues
+  (`video.output.savesAs`, `video.audio.none|copy|reencode`) in all 12
+  languages. English wording is unchanged.
+
+### Sentence case in six languages — 2026-12-02
+
+- **French, Spanish, Italian, Brazilian Portuguese, Dutch and Russian labels
+  use their languages' sentence case.** English-style Title Case had been
+  applied to every word of 92–109 labels per language (commit `0d764ec`, e.g.
+  "Ajouter Des Fichiers", "Пакетная Обработка"). Only labels whose every word
+  was capitalised changed; the first word, words after a full stop, colon,
+  middle dot or dash, acronyms (GPS, PDF, QR), brands (Lumafoil, Google Drive,
+  Dropbox, OneDrive) and plan names keep their capitals. German keeps its noun
+  capitals; the other languages have no letter case.
+
+### Dependency maintenance — 2026-12-02
+
+- **wrangler 4.168.0** (Dependabot #11, published 2026-11-24, inside the
+  seven-day policy). The regenerated `worker-configuration.d.ts` carries the
+  newer runtime types; typecheck and the 86 workerd tests pass.
+
+### security.txt — 2026-12-02
+
+- **`/.well-known/security.txt` (RFC 9116)** names the security email and
+  GitHub private reporting, the canonical URL and the policy. A `test:ci` check
+  fails when the file is under 30 days from its `Expires` date, so it is
+  renewed instead of quietly lapsing.
+
+### Polish from the 2026-12-01 audit
+
+- **The location token warns before it is inserted.** "Insert detail" now
+  says, under Location (GPS), that it shows where the photo was taken; the
+  M13 certification claimed this warning but the menu never showed it.
+- **Emoji marks explain their colours.** Under Contrast, an emoji symbol shows
+  that emoji keep their own colours and the ink only tints the outline and
+  shadow (the colour control stays, because it still sets those).
+- **Video export shows the time left.** Once a few percent is done and two
+  seconds have passed, the progress bar shows "About N minutes left" (or
+  seconds, in steps of five), from the pace so far (`exportTimeLeft`,
+  `remainingForDisplay`, `VIDEO_ETA`). M17 promised an ETA that the tool never
+  displayed. All new text is translated into the 12 interface languages.
+
+### Camera RAW photos — 2026-12-02
+
+- **Canon, Nikon, Sony, Fujifilm and other camera RAW files open in the
+  editor and Bulk.** CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, PEF, SRW, DNG and
+  the other formats FlashRaw reads are converted on the device in a dedicated
+  worker (FlashRaw 0.5.0, WASM): the camera's own full-size preview when the
+  file has one (Canon and Nikon: a few milliseconds), otherwise a decode of the
+  sensor data with the camera's white balance and colour matrix (Sony's
+  previews are 1616×1080, so Sony files are decoded; 3–7 s for 24–45 MP on a
+  laptop). Touch devices decode frames above 24 MP at half size to stay within
+  memory. The result continues as a JPEG with the same base name and a compact
+  Exif block built from the parsed camera fields (`buildExif`), so `{camera}`,
+  `{iso}`, `{taken}` and the metadata policy work as for any photo. Tested on
+  real Canon 5D Mark II (CR2), Canon R6 Mark III (CR3), Nikon D850 (NEF), Sony
+  A7 III (ARW) and Fujifilm X-T3 (RAF) files, by a browser test on synthetic
+  DNGs through both paths, and by an e2e journey. The decoder is not part of
+  the offline install; the first RAW photo needs a connection.
+- **Review fixes before merge (2026-12-03).** Four gaps found in review, each
+  now covered by a test: Bulk's "Adjust" dialog opened a RAW photo as "not an
+  image" (it now converts the photo the same way the batch does); one damaged
+  RAW in a selection kept every photo out of the batch (its metadata read now
+  yields nothing, as a damaged JPEG's does, and the file fails on its own); the
+  watch folder skipped RAW files, which carry no image MIME type (they are now
+  admitted by extension); and a failed decoder download stuck until the app was
+  reloaded (the next RAW photo now retries it). Global branch coverage dipped
+  to 84.83% because `raw-worker.ts` runs where V8 coverage cannot see it; like
+  the engine and video worker entries it is excluded and proven by browser
+  tests instead.
+
+### Data lists render in the interruptible pass — 2026-12-02
+
+- **Library, gallery, admin users, account, recent work and the editor's
+  preset list render query results from a deferred copy.** TanStack
+  Query delivers results through an external store, whose updates React always
+  renders synchronously, so each page drew its whole list in one long task when
+  data arrived (46–180 ms per page in CI traces, before the 4× throttle). With
+  `useDeferredValue` the synchronous update touches only the loading state and
+  the list is drawn in React's interruptible background pass, the change that
+  took Bulk's median from 676 ms to about 250 ms. The gallery's selection
+  controls and these lists appear one interruptible render later; tests wait
+  for them, and the navigation journey now waits for the video workspace
+  itself rather than only the page heading, which paints first. Workspace access (members) stays synchronous: its deferred copy
+  caught up after a click and cleared the "Link copied." confirmation.
 
 ### Documentation brought up to date — 2026-12-01
 
@@ -117,41 +282,6 @@ what was planned; superseded entries stay.
   free-only enhancements. `docs/plans/README.md` no longer says the product
   stays free.
 
-### Dependency maintenance — 2026-12-02
-
-- **wrangler 4.168.0** (Dependabot #11, published 2026-11-24, inside the
-  seven-day policy). The regenerated `worker-configuration.d.ts` carries the
-  newer runtime types; typecheck and the 86 workerd tests pass.
-
-### Camera RAW photos — 2026-12-02
-
-- **Canon, Nikon, Sony, Fujifilm and other camera RAW files open in the
-  editor and Bulk.** CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, PEF, SRW, DNG and
-  the other formats FlashRaw reads are converted on the device in a dedicated
-  worker (FlashRaw 0.5.0, WASM): the camera's own full-size preview when the
-  file has one (Canon and Nikon: a few milliseconds), otherwise a decode of the
-  sensor data with the camera's white balance and colour matrix (Sony's
-  previews are 1616×1080, so Sony files are decoded; 3–7 s for 24–45 MP on a
-  laptop). Touch devices decode frames above 24 MP at half size to stay within
-  memory. The result continues as a JPEG with the same base name and a compact
-  Exif block built from the parsed camera fields (`buildExif`), so `{camera}`,
-  `{iso}`, `{taken}` and the metadata policy work as for any photo. Tested on
-  real Canon 5D Mark II (CR2), Canon R6 Mark III (CR3), Nikon D850 (NEF), Sony
-  A7 III (ARW) and Fujifilm X-T3 (RAF) files, by a browser test on synthetic
-  DNGs through both paths, and by an e2e journey. The decoder is not part of
-  the offline install; the first RAW photo needs a connection.
-- **Review fixes before merge (2026-12-03).** Four gaps found in review, each
-  now covered by a test: Bulk's "Adjust" dialog opened a RAW photo as "not an
-  image" (it now converts the photo the same way the batch does); one damaged
-  RAW in a selection kept every photo out of the batch (its metadata read now
-  yields nothing, as a damaged JPEG's does, and the file fails on its own); the
-  watch folder skipped RAW files, which carry no image MIME type (they are now
-  admitted by extension); and a failed decoder download stuck until the app was
-  reloaded (the next RAW photo now retries it). Global branch coverage dipped
-  to 84.83% because `raw-worker.ts` runs where V8 coverage cannot see it; like
-  the engine and video worker entries it is excluded and proven by browser
-  tests instead.
-
 ### Dependency maintenance — 2026-12-01
 
 - **Prerender page map renamed for react-refresh 0.5.8.** The plugin's
@@ -159,6 +289,16 @@ what was planned; superseded entries stay.
   `PUBLIC_PAGES` map in `src/client/prerender.tsx` read as a local component
   and failed `only-export-components` on Dependabot PR #46. It is now
   `publicPageComponents`; no behaviour change.
+
+### Saved language follows the account — 2026-12-01
+
+- **The account's language now applies at sign-in.** `PATCH /api/me` saved the
+  chosen language, but the client's session schema dropped the field, so it
+  never followed the user to another device. The session now keeps `locale`
+  (validated against the supported codes), and the signed-in layout applies it
+  the first time each session is seen on a device
+  (`src/client/lib/account-locale.ts`). Later choices on that device are saved
+  to the account by the language menu, so the account copy never undoes them.
 
 ### Red drills re-anchored — 2026-12-01
 
@@ -224,21 +364,6 @@ what was planned; superseded entries stay.
   anchored (`on…`, `href`, `xlink:href`; CodeQL 7). CodeQL 9–11 flag dedicated
   workers, whose messages come only from the page that created them and carry
   an empty `origin`; they are dismissed as false positives.
-
-### Data lists render in the interruptible pass — 2026-12-02
-
-- **Library, gallery, admin users, account, recent work and the editor's
-  preset list render query results from a deferred copy.** TanStack
-  Query delivers results through an external store, whose updates React always
-  renders synchronously, so each page drew its whole list in one long task when
-  data arrived (46–180 ms per page in CI traces, before the 4× throttle). With
-  `useDeferredValue` the synchronous update touches only the loading state and
-  the list is drawn in React's interruptible background pass, the change that
-  took Bulk's median from 676 ms to about 250 ms. The gallery's selection
-  controls and these lists appear one interruptible render later; tests wait
-  for them, and the navigation journey now waits for the video workspace
-  itself rather than only the page heading, which paints first. Workspace access (members) stays synchronous: its deferred copy
-  caught up after a click and cleared the "Link copied." confirmation.
 
 ### Tool imports skip what their layout loaded — 2026-12-01
 

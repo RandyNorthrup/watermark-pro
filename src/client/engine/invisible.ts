@@ -162,6 +162,13 @@ export function invisibleCapacity(width: number, height: number): number {
   return Math.max(0, Math.min(availableBytes, MAX_INVISIBLE_MESSAGE_LENGTH))
 }
 
+/** Whether `message` fits an invisible mark in a `width` x `height` image. */
+export function canCarryInvisibleMark(width: number, height: number, message: string): boolean {
+  const byteLength = utf8.encode(message).length
+  const requiredBits = (OVERHEAD_BYTES + byteLength) * BITS_PER_BYTE
+  return byteLength <= invisibleCapacity(width, height) && requiredBits <= width * height
+}
+
 /**
  * Embeds `message` into `data` in place. Throws `RangeError` if the UTF-8
  * message exceeds what the grid can hold.

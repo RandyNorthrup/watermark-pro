@@ -212,6 +212,7 @@
       "shutter": "셔터 속도",
       "focal": "초점 거리",
       "location": "위치 (GPS)",
+      "locationWarning": "사진을 찍은 위치가 표시됩니다. 공유하기 전에 확인하세요.",
       "index": "사진 번호",
       "count": "사진 수",
       "width": "너비",
@@ -310,6 +311,7 @@
       "colour": "색상",
       "colourDescription": "직접 정한 잉크 색상",
       "autoHint": "잉크는 마크 아래 영역에 맞춰 밝은색과 어두운색 사이에서 전환되며, 배경 색조가 너무 비슷할 때만 외곽선이 추가됩니다.",
+      "emojiHint": "이모지는 고유한 색을 유지하며, 잉크는 윤곽선과 그림자에만 적용됩니다.",
       "ink": "잉크",
       "inkLight": "밝은 잉크",
       "inkDark": "어두운 잉크",
@@ -556,7 +558,7 @@
       "choosePng": "픽셀에 메시지를 숨기려면 PNG를 선택하세요.",
       "invisibleMessage": "보이지 않는 메시지",
       "tooLong": "{{width}}×{{height}} 사진에 너무 깁니다 ({{capacity}}바이트까지 가능).",
-      "invisibleHint": "픽셀에 숨겨지며 검증에서 읽을 수 있습니다. PNG에서만 유지됩니다.",
+      "invisibleHint": "픽셀 속에 숨겨져 있으며 확인에서 읽을 수 있습니다. PNG로 저장할 때만 유지되며, JPEG나 WebP 사본, 크기 조정, 자르기, 스크린샷으로 지워집니다. 원본과 다시 인코딩된 사본을 구분하는 데 사용하세요.",
       "renderNote": "{{width}} × {{height}} px{{lossless}}. 브라우저에서 전체 해상도로 렌더링됩니다{{share}}.",
       "losslessClause": "; PNG는 무손실",
       "shareClause": "; 공유하면 이 기기의 사진, 메시지 또는 모든 앱으로 전송됩니다",
@@ -615,6 +617,7 @@
     "quality": "품질",
     "invisibleMark": "보이지 않는 마크",
     "invisibleMessage": "보이지 않는 메시지",
+    "invisibleTooSmall": "이 사진은 보이지 않는 메시지를 담기에 너무 작습니다. 메시지를 줄이거나 보이지 않는 워터마크를 끄세요.",
     "choosePng": "모든 사진에 메시지를 숨기려면 PNG를 선택하세요.",
     "size": {
       "label": "크기",
@@ -872,7 +875,10 @@
     "unsupportedBody": "이 브라우저는 동영상을 인코딩할 수 없습니다. Chrome, Edge 또는 Safari 17 이상에서 가능합니다.",
     "addVideo": "동영상 추가",
     "transcodingProgress": "트랜스코딩 진행 상황",
-    "progress": {},
+    "progress": {
+      "minutesLeft_other": "약 {{count}}분 남음",
+      "secondsLeft_other": "약 {{count}}초 남음"
+    },
     "cancel": "취소",
     "share": "공유",
     "quality": "품질",
@@ -943,6 +949,14 @@
       "timing": "타이밍",
       "transform": "변형",
       "invalidEdit": "이 편집은 다른 클립과 겹치거나 타임라인 제한을 초과합니다. 시작 시간, 소스 구간 또는 트랙을 변경하세요."
+    },
+    "output": {
+      "savesAs": "{{container}}({{codec}})로 저장"
+    },
+    "audio": {
+      "none": "오디오 트랙이 없습니다.",
+      "copy": "오디오를 다시 인코딩하지 않고 복사합니다({{codec}}).",
+      "reencode": "오디오를 {{codec}}(으)로 다시 인코딩합니다."
     }
   },
   "documents": {
@@ -980,6 +994,7 @@
     },
     "checkPng": "PNG 확인",
     "checking": "확인 중…",
+    "found": "보이지 않는 워터마크를 찾았습니다",
     "noneFound": "이 사진에서 보이지 않는 마크를 찾지 못했습니다."
   },
   "errors": {},
@@ -1138,7 +1153,8 @@
       "account": {
         "heading": "회원님의 계정",
         "p1": "새 계정에는 초대와 확인된 이메일이 필요합니다. 비밀번호 또는 설정된 Google/Microsoft로 로그인할 수 있습니다. 기존 계정에는 새 초대가 필요 없습니다. 다른 로그인 수단은 인증된 계정에서 연결해야 합니다.",
-        "p2": "세션은 HttpOnly, SameSite=Lax 쿠키를 사용하며 HTTPS에서는 Secure가 적용됩니다. 비밀번호 재설정 링크는 한 시간 후 만료되고 사용하면 다른 서버 세션을 취소합니다."
+        "p2": "세션은 HttpOnly, SameSite=Lax 쿠키를 사용하며 HTTPS에서는 Secure가 적용됩니다. 비밀번호 재설정 링크는 한 시간 후 만료되고 사용하면 다른 서버 세션을 취소합니다.",
+        "p3": "비밀번호를 정하면 Lumafoil은 데이터 유출로 노출된 비밀번호 공개 목록(Have I Been Pwned)과 대조합니다. 비밀번호의 단방향 해시 중 앞 다섯 글자만 전송되며, 비밀번호와 계정 정보는 Lumafoil 밖으로 나가지 않습니다."
       },
       "analytics": {
         "heading": "쿠키와 외부 서비스",

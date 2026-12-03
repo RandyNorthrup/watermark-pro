@@ -19,9 +19,11 @@ import type { EditorDocument } from '../editor/state'
 import { documentTransform } from '../editor/transform'
 import type { EncodeOptions } from '../engine/encode'
 import { closeInputBitmaps } from '../engine/engine'
+import { canCarryInvisibleMark } from '../engine/invisible'
 import type { Size } from '../engine/layout'
 import type { RawMetadata } from '../engine/metadata/segments'
 import { orientedSize } from '../engine/orient'
+import { transformedOutputSize } from '../engine/output-size'
 import type { Border, Transform } from '../engine/pipeline'
 import { seedFor } from '../engine/random'
 import type { MarkResources } from '../lib/mark-resources'
@@ -29,7 +31,7 @@ import { baseName, specForPhoto } from '../lib/spec-tokens'
 import { isRawFile } from '../raw/raw-files'
 import type { VideoQuality, VideoResolution } from '../video/plan'
 import { resolveNamePattern } from './names'
-import { CancelledError, isAborted } from './queue'
+import { CancelledError, CodedJobError, isAborted } from './queue'
 import type { WorkerPool } from './worker-pool'
 
 /** Position of a photo within a batch, for the `{index}` and `{count}` tokens. */
@@ -129,13 +131,19 @@ export function transformForJob(
     : documentTransform(input.override)
 }
 
-/** The output size (for the `{width}`/`{height}` tokens) for one job. */
+/**
+ * The finished size of one job, before rendering: for the `{width}`/`{height}`
+ * tokens and the invisible-mark capacity check. An override's crop, resize and
+ * frame count, as they do when it renders.
+ */
 export function outputSizeForJob(
   input: BulkJobInput,
   sourceSize: Size,
   settings: BulkSettings,
 ): Size {
-  return input.override === null ? bulkOutputSize(sourceSize, settings) : sourceSize
+  return input.override === null
+    ? bulkOutputSize(sourceSize, settings)
+    : transformedOutputSize(sourceSize, documentTransform(input.override))
 }
 
 export interface BulkResult {
@@ -196,6 +204,17 @@ export class BulkProcessor {
     const source = await decode(file)
     const sourceSize = { width: source.width, height: source.height }
     const outputSize = outputSizeForJob(input, sourceSize, settings)
+    const invisible = settings.output.invisible
+    if (
+      invisible !== undefined &&
+      !canCarryInvisibleMark(outputSize.width, outputSize.height, invisible.message)
+    ) {
+      source.close()
+      throw new CodedJobError(
+        'invisibleTooSmall',
+        `${file.name} is too small for an invisible mark with this message`,
+      )
+    }
     const inputs = await this.#resources.resolve(
       marksForJob(input, specs).map((spec) =>
         specForPhoto(spec, file, {

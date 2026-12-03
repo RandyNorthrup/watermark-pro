@@ -213,6 +213,7 @@
       "shutter": "Verschlusszeit",
       "focal": "Brennweite",
       "location": "Standort (GPS)",
+      "locationWarning": "Zeigt, wo das Foto aufgenommen wurde. Vor dem Teilen prüfen.",
       "index": "Fotonummer",
       "count": "Fotoanzahl",
       "width": "Breite",
@@ -311,6 +312,7 @@
       "colour": "Farbe",
       "colourDescription": "Eine eigene Tintenfarbe",
       "autoHint": "Die Tinte wechselt zwischen hell und dunkel, passend zum Bereich unter der Markierung, und ein Umriss wird nur hinzugefügt, wenn der Hintergrund farblich zu ähnlich ist.",
+      "emojiHint": "Emojis behalten ihre eigenen Farben; die Tinte färbt nur Kontur und Schatten.",
       "ink": "Tinte",
       "inkLight": "Helle Tinte",
       "inkDark": "Dunkle Tinte",
@@ -557,7 +559,7 @@
       "choosePng": "Wählen Sie PNG, um eine Nachricht in den Pixeln zu verbergen.",
       "invisibleMessage": "Unsichtbare Nachricht",
       "tooLong": "Zu lang für ein Foto mit {{width}}×{{height}} (Platz für {{capacity}} Bytes).",
-      "invisibleHint": "In den Pixeln verborgen und unter „Prüfen“ lesbar. Bleibt nur bei PNG erhalten.",
+      "invisibleHint": "In den Pixeln versteckt und unter Prüfen lesbar. Sie übersteht nur das Speichern als PNG: JPEG- oder WebP-Kopien, Skalieren, Zuschneiden und Bildschirmfotos entfernen sie. Damit unterscheiden Sie Ihre Originale von neu kodierten Kopien.",
       "renderNote": "{{width}} × {{height}} px{{lossless}}. In Ihrem Browser in voller Auflösung gerendert{{share}}.",
       "losslessClause": "; PNG ist verlustfrei",
       "shareClause": "; Teilen sendet es an Fotos, Nachrichten oder eine beliebige App auf diesem Gerät",
@@ -619,6 +621,7 @@
     "quality": "Qualität",
     "invisibleMark": "Unsichtbare Markierung",
     "invisibleMessage": "Unsichtbare Nachricht",
+    "invisibleTooSmall": "Dieses Foto ist zu klein für die unsichtbare Nachricht. Kürzen Sie die Nachricht oder schalten Sie die unsichtbare Markierung aus.",
     "choosePng": "Wählen Sie PNG, um in jedem Foto eine Nachricht zu verbergen.",
     "size": {
       "label": "Größe",
@@ -884,7 +887,12 @@
     "unsupportedBody": "Ihr Browser kann kein Video codieren. Chrome, Edge oder Safari 17 und neuer können es.",
     "addVideo": "Video hinzufügen",
     "transcodingProgress": "Transkodierungsfortschritt",
-    "progress": {},
+    "progress": {
+      "minutesLeft_one": "Noch etwa {{count}} Minute",
+      "minutesLeft_other": "Noch etwa {{count}} Minuten",
+      "secondsLeft_one": "Noch etwa {{count}} Sekunde",
+      "secondsLeft_other": "Noch etwa {{count}} Sekunden"
+    },
     "cancel": "Abbrechen",
     "share": "Teilen",
     "quality": "Qualität",
@@ -955,6 +963,14 @@
       "timing": "Zeitbereich",
       "transform": "Transformation",
       "invalidEdit": "Diese Änderung würde einen anderen Clip überlappen oder die Zeitleistengrenzen überschreiten. Wähle eine andere Startzeit, einen anderen Quellbereich oder eine andere Spur."
+    },
+    "output": {
+      "savesAs": "Speichert als {{container}} ({{codec}})"
+    },
+    "audio": {
+      "none": "Keine Tonspur.",
+      "copy": "Ton ohne Neukodierung übernommen ({{codec}}).",
+      "reencode": "Ton wird nach {{codec}} neu kodiert."
     }
   },
   "documents": {
@@ -992,6 +1008,7 @@
     },
     "checkPng": "PNG prüfen",
     "checking": "Wird geprüft…",
+    "found": "Unsichtbare Markierung gefunden",
     "noneFound": "Keine unsichtbare Markierung in diesem Foto gefunden."
   },
   "errors": {},
@@ -1152,7 +1169,8 @@
       "account": {
         "heading": "Ihr Konto",
         "p1": "Neue Konten benötigen eine Einladung und eine bestätigte E-Mail-Adresse. Melde dich mit Passwort oder eingerichtetem Google-/Microsoft-Zugang an. Bestehende Konten brauchen keine neue Einladung. Weitere Anmeldemethoden müssen im angemeldeten Konto verknüpft werden.",
-        "p2": "Sitzungen verwenden HttpOnly- und SameSite=Lax-Cookies, bei HTTPS mit Secure. Passwort-Reset-Links laufen nach einer Stunde ab und widerrufen bei Verwendung andere Serversitzungen."
+        "p2": "Sitzungen verwenden HttpOnly- und SameSite=Lax-Cookies, bei HTTPS mit Secure. Passwort-Reset-Links laufen nach einer Stunde ab und widerrufen bei Verwendung andere Serversitzungen.",
+        "p3": "Wenn Sie ein Passwort wählen, prüft Lumafoil es gegen eine öffentliche Liste von Passwörtern aus Datenlecks (Have I Been Pwned). Gesendet werden nur die ersten fünf Zeichen eines Einweg-Hashes des Passworts; das Passwort und Ihre Kontodaten verlassen Lumafoil nie."
       },
       "analytics": {
         "heading": "Cookies und externe Dienste",

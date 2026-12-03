@@ -128,7 +128,6 @@ const SUPPORTED: VideoCapability = {
   container: 'mp4',
   audioCodec: 'aac',
   canEncodeAudio: true,
-  label: 'Saves as MP4 (H.264)',
 }
 async function openVideo(value = SUPPORTED) {
   capability.value = value
@@ -491,7 +490,6 @@ describe('inline Video page', () => {
       container: 'webm',
       audioCodec: 'opus',
       canEncodeAudio: false,
-      label: 'Saves as WebM (VP9)',
     })
     await loadVideo(user)
     await user.click(screen.getByRole('tab', { name: 'Output' }))
@@ -509,7 +507,6 @@ describe('inline Video page', () => {
       container: 'webm',
       audioCodec: 'opus',
       canEncodeAudio: false,
-      label: 'Saves as WebM (VP9)',
     })
     vi.mocked(probeVideo).mockResolvedValue({ ...PROBE, audioCodec: 'opus' })
     const output = new Blob(['webm'], { type: 'video/webm' })

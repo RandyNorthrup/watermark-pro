@@ -13,13 +13,15 @@ import {
   chooseVideoCodec,
   containerForCodec,
   DEFAULT_VIDEO_LIMITS,
-  describeAudio,
-  describeOutput,
+  audioSummary,
   estimateRemainingMs,
+  exportTimeLeft,
   fitVideoSize,
   planAudio,
+  outputNames,
   progressFraction,
   scaleVideoBitrate,
+  remainingForDisplay,
 } from './plan'
 
 describe('containerForCodec', () => {
@@ -177,19 +179,35 @@ describe('progress maths', () => {
     expect(estimateRemainingMs(20, 20, 1000)).toBeNull()
     expect(estimateRemainingMs(10, null, 1000)).toBeNull()
   })
+
+  it('waits for a meaningful pace before estimating the time left', () => {
+    expect(exportTimeLeft(1, 100, 10_000)).toBeNull()
+    expect(exportTimeLeft(10, 100, 1000)).toBeNull()
+    expect(exportTimeLeft(10, 100, 10_000)).toBe(90_000)
+    expect(exportTimeLeft(10, null, 10_000)).toBeNull()
+  })
+
+  it('shows whole minutes from one minute up, else seconds in steps of five', () => {
+    expect(remainingForDisplay(90_000)).toEqual({ unit: 'minutes', count: 2 })
+    expect(remainingForDisplay(60_000)).toEqual({ unit: 'minutes', count: 1 })
+    expect(remainingForDisplay(56_000)).toEqual({ unit: 'minutes', count: 1 })
+    expect(remainingForDisplay(42_000)).toEqual({ unit: 'seconds', count: 45 })
+    expect(remainingForDisplay(200)).toEqual({ unit: 'seconds', count: 5 })
+  })
 })
 
 describe('descriptions', () => {
   it('names the output container and codec', () => {
-    expect(describeOutput('avc', 'mp4')).toBe('Saves as MP4 (H.264)')
-    expect(describeOutput('vp9', 'webm')).toBe('Saves as WebM (VP9)')
+    expect(outputNames('avc', 'mp4')).toEqual({ container: 'MP4', codec: 'H.264' })
+    expect(outputNames('vp9', 'webm')).toEqual({ container: 'WebM', codec: 'VP9' })
   })
 
   it('describes each audio outcome', () => {
-    expect(describeAudio({ mode: 'none' })).toMatch(/No audio/)
-    expect(describeAudio({ mode: 'copy', codec: 'aac' })).toMatch(/copied.*AAC/)
-    expect(describeAudio({ mode: 'reencode', codec: 'opus', bitrate: 128_000 })).toMatch(
-      /re-encoded to Opus/,
-    )
+    expect(audioSummary({ mode: 'none' })).toEqual({ key: 'none', codec: '' })
+    expect(audioSummary({ mode: 'copy', codec: 'aac' })).toEqual({ key: 'copy', codec: 'AAC' })
+    expect(audioSummary({ mode: 'reencode', codec: 'opus', bitrate: 128_000 })).toEqual({
+      key: 'reencode',
+      codec: 'Opus',
+    })
   })
 })

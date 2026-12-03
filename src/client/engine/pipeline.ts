@@ -31,14 +31,8 @@ import { markSize, resolvePlacement, type Size, tileCentres } from './layout'
 import { withAssetNotice } from './metadata/asset-notice'
 import type { RawMetadata } from './metadata/segments'
 import { withMetadata } from './metadata/write'
-import {
-  chain,
-  type Matrix,
-  orientedFrame,
-  scaleMatrix,
-  sourceToOriented,
-  translate,
-} from './orient'
+import { chain, type Matrix, scaleMatrix, sourceToOriented, translate } from './orient'
+import { frameOffset, fullFrameCrop } from './output-size'
 import { drawMark, measureAspect, type RenderableMark } from './render'
 
 /** Longest side of the analysis map; small enough to be instant, large enough to see composition. */
@@ -120,15 +114,7 @@ interface OutputGeometry {
 /** Crop, output size and the source-to-frame affine for a transform. */
 function outputGeometry(source: Size, transform: Transform | undefined): OutputGeometry {
   const orientation = transform?.orientation ?? IDENTITY_ORIENTATION
-  const frame = orientedFrame(source, orientation)
-  // Floor the default crop so the sampled region stays inside the straightened
-  // rectangle (no empty corners) and the canvas gets integer dimensions.
-  const crop = transform?.crop ?? {
-    x: 0,
-    y: 0,
-    width: Math.max(1, Math.floor(frame.width)),
-    height: Math.max(1, Math.floor(frame.height)),
-  }
+  const crop = transform?.crop ?? fullFrameCrop(source, orientation)
   if (crop.width <= 0 || crop.height <= 0) {
     throw new RangeError('crop rectangle must have a positive size')
   }
@@ -302,11 +288,8 @@ async function frameCanvas(
   border: Border | undefined,
   backend: CanvasBackend,
 ): Promise<{ canvas: EngineCanvas; offset: number }> {
-  if (border === undefined || border.width <= 0) {
-    return { canvas: photo, offset: 0 }
-  }
-  const offset = Math.round(border.width * Math.min(photo.width, photo.height))
-  if (offset <= 0) {
+  const offset = frameOffset(photo, border)
+  if (border === undefined || offset <= 0) {
     return { canvas: photo, offset: 0 }
   }
   const canvas = backend.createCanvas(photo.width + offset * 2, photo.height + offset * 2)

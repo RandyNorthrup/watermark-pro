@@ -1,0 +1,7 @@
+# Lumafoil security contact (RFC 9116). The full policy is linked below.
+Contact: mailto:support@lumafoil.com
+Contact: https://github.com/RandyNorthrup/watermark-pro/security/advisories/new
+Expires: 2027-06-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://lumafoil.com/.well-known/security.txt
+Policy: https://github.com/RandyNorthrup/watermark-pro/blob/main/SECURITY.md

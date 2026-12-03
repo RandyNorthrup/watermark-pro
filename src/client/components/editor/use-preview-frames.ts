@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 
+import { useLocale } from '../../i18n'
 import { describeError } from '../../lib/errors'
 import type { PreviewRenderer, PreviewResult, RenderOptions, SpecInput } from '../../lib/preview'
 import { PreviewFrames } from '../../lib/preview-frames'
@@ -53,12 +54,15 @@ export function usePreviewFrames(
     }
   }, [rendererRef, identity, isEnabled])
 
+  // `{date}`, `{time}` and `{taken}` stamps follow the interface language, so a
+  // language switch re-renders the preview to match what export will produce.
+  const locale = useLocale()
   const inputKey = JSON.stringify({ specs, options })
   useEffect(() => {
     // This JSON was produced from typed local state immediately above.
     const input = JSON.parse(inputKey) as FrameInput
     queue.current?.request(input)
-  }, [inputKey, identity, isEnabled])
+  }, [inputKey, locale, identity, isEnabled])
 
   const url = state.result?.url
   useEffect(

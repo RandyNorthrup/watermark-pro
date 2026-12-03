@@ -212,6 +212,7 @@
       "shutter": "シャッタースピード",
       "focal": "焦点距離",
       "location": "位置情報（GPS）",
+      "locationWarning": "写真の撮影場所が表示されます。共有する前に確認してください。",
       "index": "写真番号",
       "count": "写真枚数",
       "width": "幅",
@@ -310,6 +311,7 @@
       "colour": "色",
       "colourDescription": "独自のインクの色",
       "autoHint": "マークの下の領域に合わせてインクが明暗を切り替え、背景と色調が近すぎる場合にのみ輪郭を追加します。",
+      "emojiHint": "絵文字は元の色のままです。インクは輪郭と影の色だけを変えます。",
       "ink": "インク",
       "inkLight": "明色インク",
       "inkDark": "暗色インク",
@@ -556,7 +558,7 @@
       "choosePng": "ピクセルにメッセージを埋め込むにはPNGを選択してください。",
       "invisibleMessage": "不可視メッセージ",
       "tooLong": "{{width}}×{{height}} の写真には長すぎます（{{capacity}}バイトまで）。",
-      "invisibleHint": "ピクセルに隠され、「検証」で読み取れます。PNGでのみ保持されます。",
+      "invisibleHint": "ピクセル内に隠され、「確認」で読み取れます。PNGで保存した場合にのみ残ります。JPEGやWebPへの変換、サイズ変更、切り抜き、スクリーンショットで消えます。オリジナルと再エンコードされたコピーの見分けに使ってください。",
       "renderNote": "{{width}} × {{height}} px{{lossless}}。フル解像度でブラウザー内でレンダリングされます{{share}}。",
       "losslessClause": "、PNGは可逆圧縮",
       "shareClause": "、「共有」で写真・メッセージなどこのデバイスの任意のアプリに送信できます",
@@ -615,6 +617,7 @@
     "quality": "画質",
     "invisibleMark": "不可視マーク",
     "invisibleMessage": "不可視メッセージ",
+    "invisibleTooSmall": "この写真は見えない透かしのメッセージを入れるには小さすぎます。メッセージを短くするか、見えない透かしをオフにしてください。",
     "choosePng": "すべての写真にメッセージを埋め込むにはPNGを選択してください。",
     "size": {
       "label": "サイズ",
@@ -872,7 +875,10 @@
     "unsupportedBody": "お使いのブラウザーは動画をエンコードできません。Chrome・Edge・Safari 17以降で利用できます。",
     "addVideo": "動画を追加",
     "transcodingProgress": "変換の進捗",
-    "progress": {},
+    "progress": {
+      "minutesLeft_other": "残り約{{count}}分",
+      "secondsLeft_other": "残り約{{count}}秒"
+    },
     "cancel": "キャンセル",
     "share": "共有",
     "quality": "画質",
@@ -943,6 +949,14 @@
       "timing": "タイミング",
       "transform": "変形",
       "invalidEdit": "この編集では別のクリップと重なるか、タイムラインの制限を超えます。開始時間、素材の範囲、またはトラックを変更してください。"
+    },
+    "output": {
+      "savesAs": "{{container}}（{{codec}}）で保存"
+    },
+    "audio": {
+      "none": "音声トラックはありません。",
+      "copy": "音声は再エンコードせずにコピーされます（{{codec}}）。",
+      "reencode": "音声は{{codec}}に再エンコードされます。"
     }
   },
   "documents": {
@@ -980,6 +994,7 @@
     },
     "checkPng": "PNGを確認",
     "checking": "確認中…",
+    "found": "透かしが見つかりました",
     "noneFound": "この写真に不可視マークは見つかりませんでした。"
   },
   "errors": {},
@@ -1138,7 +1153,8 @@
       "account": {
         "heading": "あなたのアカウント",
         "p1": "新規アカウントには招待と確認済みメールが必要です。パスワード、または設定済みのGoogle/Microsoftでサインインできます。既存アカウントに新しい招待は不要です。別のサインイン方法の追加には、認証済みのアカウントで連携が必要です。",
-        "p2": "セッションにはHttpOnly、SameSite=LaxのCookieを使用し、HTTPSではSecureを付けます。パスワード再設定リンクは1時間で失効し、使用すると他のサーバーセッションを取り消します。"
+        "p2": "セッションにはHttpOnly、SameSite=LaxのCookieを使用し、HTTPSではSecureを付けます。パスワード再設定リンクは1時間で失効し、使用すると他のサーバーセッションを取り消します。",
+        "p3": "パスワードを設定すると、Lumafoilはデータ漏えいで流出したパスワードの公開リスト（Have I Been Pwned）と照合します。送信されるのはパスワードの一方向ハッシュの先頭5文字だけで、パスワードやアカウント情報がLumafoilの外に出ることはありません。"
       },
       "analytics": {
         "heading": "Cookieと外部サービス",

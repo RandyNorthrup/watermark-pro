@@ -151,6 +151,7 @@ export function buildServices(config: ValidatedEnv): Services {
     // The console mailbox cannot be enabled in production (env.ts). This keeps
     // disposable local test users possible without opening production admission.
     canSignUpWithoutInvitation: config.APP_ENV !== 'production' && devMailbox !== undefined,
+    checkBreachedPasswords: config.APP_ENV === 'production',
     ...(config.TURNSTILE_SECRET_KEY !== undefined && {
       captcha: { secretKey: config.TURNSTILE_SECRET_KEY },
     }),

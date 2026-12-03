@@ -71,6 +71,12 @@ export function isRtl(locale: string): boolean {
 export const LOCALE_STORAGE_KEY = 'watermark-pro:locale'
 
 /**
+ * The session whose account language was last applied on this device, so the
+ * saved language wins once per sign-in and never overrides a later local choice.
+ */
+export const ACCOUNT_LOCALE_SESSION_KEY = 'watermark-pro:account-locale-session'
+
+/**
  * Cookie that mirrors an explicitly chosen locale (M19). Unlike `localStorage`,
  * a cookie is sent with the request, so the Worker can serve the prerendered
  * landing in the visitor's language. The name is a cookie token (no `:`).

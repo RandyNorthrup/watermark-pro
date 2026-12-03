@@ -146,6 +146,8 @@ export interface TextTokenContext {
   count?: number
   /** Output pixel size, for `{width}` and `{height}`. */
   output?: { width: number; height: number }
+  /** Interface language for `{date}`, `{time}` and `{taken}`; the runtime default when absent. */
+  locale?: string
 }
 
 /** Decimal places for a printed GPS coordinate. */
@@ -185,9 +187,9 @@ function formatLocation(location: GeoLocation): string {
 }
 
 /** A date and time in the locale's medium/short styles. */
-function formatDateTime(date: Date): string {
-  const day = date.toLocaleDateString(undefined, { dateStyle: 'medium' })
-  const time = date.toLocaleTimeString(undefined, { timeStyle: 'short' })
+function formatDateTime(date: Date, locale: string | undefined): string {
+  const day = date.toLocaleDateString(locale, { dateStyle: 'medium' })
+  const time = date.toLocaleTimeString(locale, { timeStyle: 'short' })
   return `${day} ${time}`
 }
 
@@ -217,9 +219,9 @@ export function resolveTextTokens(text: string, context: TextTokenContext): stri
   const when = meta.takenAt ?? context.date
   const output = context.output ?? null
   const values: Record<TextToken, string> = {
-    '{date}': when.toLocaleDateString(undefined, { dateStyle: 'medium' }),
-    '{time}': when.toLocaleTimeString(undefined, { timeStyle: 'short' }),
-    '{taken}': meta.takenAt === null ? '' : formatDateTime(meta.takenAt),
+    '{date}': when.toLocaleDateString(context.locale, { dateStyle: 'medium' }),
+    '{time}': when.toLocaleTimeString(context.locale, { timeStyle: 'short' }),
+    '{taken}': meta.takenAt === null ? '' : formatDateTime(meta.takenAt, context.locale),
     '{filename}': context.fileName,
     '{camera}': meta.camera ?? '',
     '{lens}': meta.lens ?? '',

@@ -212,6 +212,7 @@
       "shutter": "快门速度",
       "focal": "焦距",
       "location": "位置（GPS）",
+      "locationWarning": "会显示照片的拍摄地点。分享前请确认。",
       "index": "照片编号",
       "count": "照片数量",
       "width": "宽度",
@@ -310,6 +311,7 @@
       "colour": "颜色",
       "colourDescription": "您自定义的墨水颜色",
       "autoHint": "墨水会在浅色与深色之间切换，以适应标记下方的区域；仅当背景色调过于接近时才会添加轮廓。",
+      "emojiHint": "表情符号保留原有颜色；墨色只影响轮廓和阴影。",
       "ink": "墨水",
       "inkLight": "浅色墨水",
       "inkDark": "深色墨水",
@@ -556,7 +558,7 @@
       "choosePng": "选择 PNG 以在像素中隐藏一段信息。",
       "invisibleMessage": "隐形信息",
       "tooLong": "对于 {{width}}×{{height}} 的照片来说太长了（可容纳 {{capacity}} 字节）。",
-      "invisibleHint": "隐藏在像素中，可在“验证”中读取。仅 PNG 格式可保留。",
+      "invisibleHint": "隐藏在像素中，可在“验证”中读取。只有保存为 PNG 时才能保留：JPEG 或 WebP 副本、调整大小、裁剪和截图都会将其移除。用它来区分你的原图和重新编码的副本。",
       "renderNote": "{{width}} × {{height}} px{{lossless}}。在您的浏览器中以全分辨率渲染{{share}}。",
       "losslessClause": "；PNG 为无损格式",
       "shareClause": "；“分享”会将其发送到“照片”“信息”或此设备上的任意应用",
@@ -615,6 +617,7 @@
     "quality": "质量",
     "invisibleMark": "隐形标记",
     "invisibleMessage": "隐形信息",
+    "invisibleTooSmall": "此照片太小，无法容纳隐形信息。请缩短信息或关闭隐形水印。",
     "choosePng": "选择 PNG 以在每张照片中隐藏一段信息。",
     "size": {
       "label": "大小",
@@ -872,7 +875,10 @@
     "unsupportedBody": "您的浏览器无法编码视频。Chrome、Edge 或 Safari 17 及更高版本可以。",
     "addVideo": "添加视频",
     "transcodingProgress": "转码进度",
-    "progress": {},
+    "progress": {
+      "minutesLeft_other": "大约还剩 {{count}} 分钟",
+      "secondsLeft_other": "大约还剩 {{count}} 秒"
+    },
     "cancel": "取消",
     "share": "分享",
     "quality": "质量",
@@ -943,6 +949,14 @@
       "timing": "时间",
       "transform": "变换",
       "invalidEdit": "此编辑会与其他片段重叠或超出时间轴限制。请更改开始时间、源素材区间或轨道。"
+    },
+    "output": {
+      "savesAs": "保存为 {{container}}（{{codec}}）"
+    },
+    "audio": {
+      "none": "无音轨。",
+      "copy": "音频直接复制，不重新编码（{{codec}}）。",
+      "reencode": "音频将重新编码为 {{codec}}。"
     }
   },
   "documents": {
@@ -980,6 +994,7 @@
     },
     "checkPng": "检查 PNG",
     "checking": "正在检查…",
+    "found": "找到了隐形水印",
     "noneFound": "在这张照片中未找到隐形标记。"
   },
   "errors": {},
@@ -1138,7 +1153,8 @@
       "account": {
         "heading": "您的账户",
         "p1": "新账号需要邀请和已验证的邮箱。可以使用密码或已配置的 Google/Microsoft 登录。已有账号不需要新的邀请。添加其他登录方式须在已认证账号中进行关联。",
-        "p2": "会话使用 HttpOnly、SameSite=Lax Cookie，并在 HTTPS 下设置 Secure。密码重置链接一小时后失效，使用后会撤销其他服务器会话。"
+        "p2": "会话使用 HttpOnly、SameSite=Lax Cookie，并在 HTTPS 下设置 Secure。密码重置链接一小时后失效，使用后会撤销其他服务器会话。",
+        "p3": "当你设置密码时，Lumafoil 会将其与数据泄露中暴露的公开密码列表（Have I Been Pwned）进行比对。只会发送密码单向哈希值的前五个字符；密码和你的账户信息从不离开 Lumafoil。"
       },
       "analytics": {
         "heading": "Cookie 与外部服务",

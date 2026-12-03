@@ -105,6 +105,8 @@ export interface TestHarnessOptions {
   rateLimit?: RateLimitStorage | undefined
   /** Replaces the always-allow import limiter, for tests that exercise the 429 path. */
   importLimiter?: ImportLimiter | undefined
+  /** Turns on the production breached-password check; the test stubs the range API. */
+  checkBreachedPasswords?: boolean | undefined
   /** Enables Turnstile with the given secret; verification calls go to `siteVerifyUrl`. */
   captcha?: { secretKey: string; siteVerifyUrl: string; siteKey: string } | undefined
   /** Sets cloud-import picker vars, for tests that assert /api/config publishes them. */
@@ -173,6 +175,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     rateLimit: unlimitedRateLimitStorage,
     rateLimitEnabled: false,
     canSignUpWithoutInvitation: options.invitationOnly !== true,
+    checkBreachedPasswords: options.checkBreachedPasswords === true,
     ...(options.captcha !== undefined && {
       captcha: {
         secretKey: options.captcha.secretKey,

@@ -18,9 +18,11 @@ import {
   MAX_VIDEO_BYTES,
   MAX_VIDEO_SECONDS,
   MAX_VIDEO_SIDE,
+  MILLISECONDS_PER_SECOND,
   VIDEO_BITRATE_LADDER,
   VIDEO_BITRATE_REFERENCE_PIXELS,
   VIDEO_CODEC_PREFERENCE,
+  VIDEO_ETA,
   VIDEO_FIT_HEIGHTS,
 } from '../../shared/constants'
 import type { Size } from '../engine/layout'
@@ -231,24 +233,47 @@ export function estimateRemainingMs(
   return (elapsedMs / done) * (total - done)
 }
 
-/** The line the UI shows before starting, e.g. "Saves as MP4 (H.264)". */
-export function describeOutput(codec: VideoCodec, container: VideoContainer): string {
-  return `Saves as ${CONTAINER_LABELS[container]} (${VIDEO_CODEC_LABELS[codec]})`
+/** Time left for display: whole minutes from one minute up, else seconds in steps. */
+export function remainingForDisplay(ms: number): { unit: 'minutes' | 'seconds'; count: number } {
+  const seconds = ms / MILLISECONDS_PER_SECOND
+  const steppedSeconds =
+    Math.max(1, Math.ceil(seconds / VIDEO_ETA.secondsStep)) * VIDEO_ETA.secondsStep
+  if (steppedSeconds < VIDEO_ETA.secondsPerMinute) {
+    return { unit: 'seconds', count: steppedSeconds }
+  }
+  return { unit: 'minutes', count: Math.ceil(seconds / VIDEO_ETA.secondsPerMinute) }
 }
 
-/** A one-line summary of what happens to the audio, for the UI. */
-export function describeAudio(audio: AudioPlan): string {
-  switch (audio.mode) {
-    case 'none': {
-      return 'No audio track.'
-    }
-    case 'copy': {
-      return `Audio copied without re-encoding (${AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)]}).`
-    }
-    case 'reencode': {
-      return `Audio re-encoded to ${AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)]}.`
-    }
+/** Milliseconds left once the pace is meaningful, else null (see {@link VIDEO_ETA}). */
+export function exportTimeLeft(
+  doneSeconds: number,
+  totalSeconds: number | null,
+  elapsedMs: number,
+): number | null {
+  if (
+    progressFraction(doneSeconds, totalSeconds) < VIDEO_ETA.minFraction ||
+    elapsedMs < VIDEO_ETA.minElapsedMs
+  ) {
+    return null
   }
+  return estimateRemainingMs(doneSeconds, totalSeconds, elapsedMs)
+}
+
+/** Names for the "Saves as {{container}} ({{codec}})" line; product names, not translated. */
+export function outputNames(
+  codec: VideoCodec,
+  container: VideoContainer,
+): { container: string; codec: string } {
+  return { container: CONTAINER_LABELS[container], codec: VIDEO_CODEC_LABELS[codec] }
+}
+
+/** What happens to the audio: which audio summary to show, and the codec name it names. */
+export function audioSummary(audio: AudioPlan): {
+  key: 'none' | 'copy' | 'reencode'
+  codec: string
+} {
+  if (audio.mode === 'none') return { key: 'none', codec: '' }
+  return { key: audio.mode, codec: AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)] }
 }
 
 /** Narrows a copied/re-encoded codec to the two this product labels; others read as their id. */

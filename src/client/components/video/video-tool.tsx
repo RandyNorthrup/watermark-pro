@@ -43,10 +43,13 @@ import {
   type VideoPose,
 } from '../../video/motion'
 import {
-  describeAudio,
+  audioSummary,
+  exportTimeLeft,
   fitVideoSize,
   planAudio,
+  outputNames,
   progressFraction,
+  remainingForDisplay,
   scaleVideoBitrate,
   type TranscodePlan,
   type VideoQuality,
@@ -82,6 +85,19 @@ interface VideoToolProps {
   organizationId: string
   canCreatePresets?: boolean | undefined
 }
+/** Catalogue keys for the export's time-left line, by unit. */
+const TIME_LEFT_KEYS = {
+  minutes: 'video.progress.minutesLeft',
+  seconds: 'video.progress.secondsLeft',
+} as const
+
+/** Catalogue keys for the audio summary under the export settings. */
+const AUDIO_SUMMARY_KEYS = {
+  none: 'video.audio.none',
+  copy: 'video.audio.copy',
+  reencode: 'video.audio.reencode',
+} as const
+
 /** Capability-gated inline video editing, with the same timestamp poses in playback and export. */
 export function VideoTool(props: VideoToolProps) {
   const { t } = useTranslation()
@@ -152,6 +168,7 @@ function VideoWorkbench({
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
+  const [timeLeftMs, setTimeLeftMs] = useState<number | null>(null)
   const [output, setOutput] = useState<{ key: string; blob: Blob } | null>(null)
   const size = video === null ? null : fitVideoSize(video.probe, resolution)
   const specs =
@@ -362,6 +379,7 @@ function VideoWorkbench({
     transcoder.current?.cancel()
     const controller = new AbortController()
     run.current = controller
+    const startedAt = performance.now()
     setProgress(0)
     setError(null)
     const resources = new MarkResources(async (id) => {
@@ -407,8 +425,11 @@ function VideoWorkbench({
         },
         {
           onProgress: (_frames, timestamp) => {
-            if (!controller.signal.aborted)
-              setProgress(progressFraction(timestamp, video.probe.durationSeconds))
+            if (controller.signal.aborted) return
+            setProgress(progressFraction(timestamp, video.probe.durationSeconds))
+            setTimeLeftMs(
+              exportTimeLeft(timestamp, video.probe.durationSeconds, performance.now() - startedAt),
+            )
           },
         },
       )
@@ -423,6 +444,7 @@ function VideoWorkbench({
       if (run.current === controller) {
         run.current = null
         setProgress(null)
+        setTimeLeftMs(null)
       }
     }
   }
@@ -491,6 +513,7 @@ function VideoWorkbench({
     })
   }
   const isRunning = progress !== null
+  const timeLeft = timeLeftMs === null ? null : remainingForDisplay(timeLeftMs)
   return (
     <MediaEditorLayout scene={scene} className="video-studio">
       <div className="studio-toolbar" onDragOver={(event) => event.preventDefault()} onDrop={drop}>
@@ -620,7 +643,12 @@ function VideoWorkbench({
               />
             )}
             <div className="studio-viewer-meta">
-              <p>{capability.label}</p>
+              <p>
+                {t(
+                  'video.output.savesAs',
+                  outputNames(capability.videoCodec, capability.container),
+                )}
+              </p>
               {video === null ? null : (
                 <p>
                   {t('video.studio.pictureMeta', {
@@ -706,7 +734,9 @@ function VideoWorkbench({
                     <p className="text-xs text-ink-muted">
                       {requiresAudioEncoder
                         ? t('video.studio.audioRequired')
-                        : describeAudio(originalAudio)}
+                        : t(AUDIO_SUMMARY_KEYS[audioSummary(originalAudio).key], {
+                            codec: audioSummary(originalAudio).codec,
+                          })}
                     </p>
                   )}
                   {canShareFiles(`video/${capability.container}`) ? (
@@ -763,6 +793,11 @@ function VideoWorkbench({
             max={1}
             className="h-2 min-w-0 flex-1 accent-brand-600"
           />
+          {timeLeft === null ? null : (
+            <span aria-live="polite" className="text-xs text-ink-muted tabular-nums">
+              {t(TIME_LEFT_KEYS[timeLeft.unit], { count: timeLeft.count })}
+            </span>
+          )}
           <Button
             type="button"
             variant="ghost"
