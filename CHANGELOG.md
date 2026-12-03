@@ -7,6 +7,14 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Shared boot cost measured — 2026-12-03
+
+- production-readiness §1a records what every app page still pays at boot
+  after #68–#73 (traces of four light pages): main-chunk evaluation, the
+  remaining Zod schemas and Zod's own setup, the first date formatter, and
+  router setup. A light page meets the 150 ms budget only on fast CI runners;
+  slow runners need about half the shell's boot work removed.
+
 ### Status after the mobile performance work — 2026-12-03
 
 - `STATUS.md` lists #66–#73. The readiness backlog has a new §6c on CI

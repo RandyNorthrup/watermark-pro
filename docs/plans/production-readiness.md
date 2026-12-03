@@ -66,6 +66,18 @@ recommends a higher CPU multiplier for hosts above its high-end-desktop bracket
 (1500–2000), so calibrating the multiplier to these runners would make the
 audit stricter, not easier.
 
+**After #68–#73 (2026-12-03, light pages).** Traces of members, invitations,
+login and dashboard on `main` (run 47219949443) show the cost every page now
+shares. Per run, simulated at 4x: main-chunk evaluation ≈ 45 ms, Zod
+(remaining eager schemas plus Zod's own module setup) ≈ 35 ms, Zod's library
+chunks ≈ 12 ms, the first date formatter's ICU load ≈ 15 ms where dates
+show, router setup ≈ 5 ms; the rest is layout, style and parsing spread thin.
+A light page lands at about the budget on a fast runner (members 149 ms at
+benchmark index 3507) and well over it on a slow one (login 233 ms at 2450).
+Passing on slow runners needs roughly half the shell's boot work: a smaller
+main chunk, the remaining schemas built on first use, and non-visible shell UI
+deferred. editor-watermark passed (136 ms) on a fast runner after #69.
+
 To re-measure: rebase branch `diag/ci-traces` (it adds
 `TRACE_DUMP_DIR` trace capture and limits the audit to chosen pages), dispatch
 `audit-ui.yml` on it, build the same commit locally with
