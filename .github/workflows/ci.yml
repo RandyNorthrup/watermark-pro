@@ -52,19 +52,27 @@ jobs:
           if-no-files-found: error
 
   e2e-device:
-    name: Playwright + axe (${{ matrix.project }})
+    name: Playwright + axe (${{ matrix.project }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [quality, sast]
     strategy:
       fail-fast: false
       matrix:
-        project: [desktop-chrome, iphone, ipad, android]
+        # WebKit (iPhone) runs one test at a time (playwright.config.ts) so a
+        # 4-vCPU runner is not starved; two shards keep it inside the timeout.
+        include:
+          - { project: desktop-chrome, shard: 1/1, receipt: desktop_chrome }
+          - { project: iphone, shard: 1/2, receipt: iphone_1 }
+          - { project: iphone, shard: 2/2, receipt: iphone_2 }
+          - { project: ipad, shard: 1/1, receipt: ipad }
+          - { project: android, shard: 1/1, receipt: android }
     # Unique output names preserve one success receipt from every matrix child.
     # A missing/skipped child cannot be mistaken for a complete green matrix.
     outputs:
       desktop_chrome: ${{ steps.verify.outputs.desktop_chrome }}
-      iphone: ${{ steps.verify.outputs.iphone }}
+      iphone_1: ${{ steps.verify.outputs.iphone_1 }}
+      iphone_2: ${{ steps.verify.outputs.iphone_2 }}
       ipad: ${{ steps.verify.outputs.ipad }}
       android: ${{ steps.verify.outputs.android }}
     steps:
@@ -79,16 +87,18 @@ jobs:
         shell: bash
         env:
           PLAYWRIGHT_PROJECT: ${{ matrix.project }}
+          PLAYWRIGHT_SHARD: ${{ matrix.shard }}
+          RECEIPT: ${{ matrix.receipt }}
         run: |
-          npm run test:e2e -- --project "$PLAYWRIGHT_PROJECT"
-          printf '%s=success\n' "${PLAYWRIGHT_PROJECT//-/_}" >> "$GITHUB_OUTPUT"
+          npm run test:e2e -- --project "$PLAYWRIGHT_PROJECT" --shard "$PLAYWRIGHT_SHARD"
+          printf '%s=success\n' "$RECEIPT" >> "$GITHUB_OUTPUT"
       # The GitHub reporter writes no HTML report; what a failure leaves behind
       # is the trace, screenshot and page snapshot under test-results/.
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: playwright-traces-${{ matrix.project }}
+          name: playwright-traces-${{ matrix.receipt }}
           path: test-results/
           retention-days: 7
 
@@ -107,11 +117,12 @@ jobs:
           SAST_RESULT: ${{ needs.sast.result }}
           MATRIX_RESULT: ${{ needs.e2e-device.result }}
           DESKTOP_RESULT: ${{ needs.e2e-device.outputs.desktop_chrome }}
-          IPHONE_RESULT: ${{ needs.e2e-device.outputs.iphone }}
+          IPHONE_1_RESULT: ${{ needs.e2e-device.outputs.iphone_1 }}
+          IPHONE_2_RESULT: ${{ needs.e2e-device.outputs.iphone_2 }}
           IPAD_RESULT: ${{ needs.e2e-device.outputs.ipad }}
           ANDROID_RESULT: ${{ needs.e2e-device.outputs.android }}
         run: |
-          for gate in QUALITY_RESULT SAST_RESULT MATRIX_RESULT DESKTOP_RESULT IPHONE_RESULT IPAD_RESULT ANDROID_RESULT; do
+          for gate in QUALITY_RESULT SAST_RESULT MATRIX_RESULT DESKTOP_RESULT IPHONE_1_RESULT IPHONE_2_RESULT IPAD_RESULT ANDROID_RESULT; do
             if [[ "${!gate}" != success ]]; then
               printf '::error::%s did not succeed (%s). Every device is required.\n' "$gate" "${!gate}"
               exit 1
