@@ -1166,7 +1166,8 @@
       "account": {
         "heading": "Votre compte",
         "p1": "Les nouveaux comptes exigent une invitation et une adresse e-mail vérifiée. Utilisez un mot de passe ou Google/Microsoft si configurés. Un compte existant ne nécessite pas de nouvelle invitation. Ajouter une méthode de connexion exige une association depuis une session authentifiée.",
-        "p2": "Les sessions utilisent des cookies HttpOnly, SameSite=Lax et Secure sous HTTPS. Les liens de réinitialisation expirent après une heure et révoquent les autres sessions serveur lorsqu’ils sont utilisés."
+        "p2": "Les sessions utilisent des cookies HttpOnly, SameSite=Lax et Secure sous HTTPS. Les liens de réinitialisation expirent après une heure et révoquent les autres sessions serveur lorsqu’ils sont utilisés.",
+        "p3": "Lorsque vous choisissez un mot de passe, Lumafoil le compare à une liste publique de mots de passe exposés lors de fuites de données (Have I Been Pwned). Seuls les cinq premiers caractères d’une empreinte à sens unique du mot de passe sont envoyés ; ni le mot de passe ni les données de votre compte ne quittent Lumafoil."
       },
       "analytics": {
         "heading": "Cookies et services externes",

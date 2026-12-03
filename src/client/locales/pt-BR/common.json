@@ -1166,7 +1166,8 @@
       "account": {
         "heading": "Sua conta",
         "p1": "Novas contas exigem convite e email verificado. Entre com senha ou Google/Microsoft configurados. Contas existentes não precisam de outro convite. Adicionar outro método de entrada exige vinculação em uma sessão autenticada.",
-        "p2": "As sessões usam cookies HttpOnly, SameSite=Lax e Secure em HTTPS. Links de redefinição expiram em uma hora e revogam outras sessões do servidor ao serem usados."
+        "p2": "As sessões usam cookies HttpOnly, SameSite=Lax e Secure em HTTPS. Links de redefinição expiram em uma hora e revogam outras sessões do servidor ao serem usados.",
+        "p3": "Quando você escolhe uma senha, o Lumafoil a compara com uma lista pública de senhas expostas em vazamentos de dados (Have I Been Pwned). Só são enviados os cinco primeiros caracteres de um hash unidirecional da senha; a senha e os dados da sua conta nunca saem do Lumafoil."
       },
       "analytics": {
         "heading": "Cookies e serviços externos",

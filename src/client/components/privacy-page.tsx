@@ -25,7 +25,11 @@ export function PrivacyPage() {
     },
     {
       heading: t('legal.privacy.account.heading'),
-      paragraphs: [t('legal.privacy.account.p1'), t('legal.privacy.account.p2')],
+      paragraphs: [
+        t('legal.privacy.account.p1'),
+        t('legal.privacy.account.p2'),
+        t('legal.privacy.account.p3'),
+      ],
     },
     {
       heading: t('legal.privacy.analytics.heading'),
