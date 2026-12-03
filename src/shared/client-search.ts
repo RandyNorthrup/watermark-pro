@@ -7,7 +7,7 @@ import { invitationIdSchema } from './invitation'
 const authCallbackErrorSchema = z.optional(z.string().check(z.maxLength(MAX_AUTH_ERROR_LENGTH)))
 /** URL parsers strip these bytes anywhere in a URL; reject them before origin checks. */
 const REDIRECT_STRIPPED_CHARACTERS = ['\r', '\n', '\t'] as const
-export const accountSearchSchema = z.object({ error: authCallbackErrorSchema })
+export const accountSearchSchema = z.lazy(() => z.object({ error: authCallbackErrorSchema }))
 const redirectSchema = z.string().check(
   z.maxLength(MAX_AUTH_REDIRECT_LENGTH),
   z.startsWith('/'),
@@ -15,25 +15,33 @@ const redirectSchema = z.string().check(
   z.refine((path) => REDIRECT_STRIPPED_CHARACTERS.every((character) => !path.includes(character))),
 )
 const presetIdSchema = z.string().check(z.minLength(1))
-export const loginSearchSchema = z.object({
-  redirect: z.optional(redirectSchema),
-  invitation: z.optional(invitationIdSchema),
-  error: authCallbackErrorSchema,
-})
-export const checkEmailSearchSchema = z.object({
-  email: z.email('Enter a valid email address').check(z.maxLength(EMAIL_MAX_LENGTH)),
-  invitation: z.optional(invitationIdSchema),
-})
-export const resetPasswordSearchSchema = z.object({
-  token: z.optional(z.string()),
-  error: z.optional(z.string()),
-})
-export const editorSearchSchema = z.object({ preset: z.optional(presetIdSchema) })
-export const folderSearchSchema = z.object({ folderId: z.optional(z.uuid()) })
+export const loginSearchSchema = z.lazy(() =>
+  z.object({
+    redirect: z.optional(redirectSchema),
+    invitation: z.optional(invitationIdSchema),
+    error: authCallbackErrorSchema,
+  }),
+)
+export const checkEmailSearchSchema = z.lazy(() =>
+  z.object({
+    email: z.email('Enter a valid email address').check(z.maxLength(EMAIL_MAX_LENGTH)),
+    invitation: z.optional(invitationIdSchema),
+  }),
+)
+export const resetPasswordSearchSchema = z.lazy(() =>
+  z.object({
+    token: z.optional(z.string()),
+    error: z.optional(z.string()),
+  }),
+)
+export const editorSearchSchema = z.lazy(() => z.object({ preset: z.optional(presetIdSchema) }))
+export const folderSearchSchema = z.lazy(() => z.object({ folderId: z.optional(z.uuid()) }))
 const MAX_TEMPLATE_KEY_LENGTH = 64
 const templateKeySchema = z.string().check(z.minLength(1), z.maxLength(MAX_TEMPLATE_KEY_LENGTH))
-export const newPresetSearchSchema = z.object({
-  kind: z.optional(z.literal('qr')),
-  template: z.optional(templateKeySchema),
-  folderId: z.optional(z.uuid()),
-})
+export const newPresetSearchSchema = z.lazy(() =>
+  z.object({
+    kind: z.optional(z.literal('qr')),
+    template: z.optional(templateKeySchema),
+    folderId: z.optional(z.uuid()),
+  }),
+)

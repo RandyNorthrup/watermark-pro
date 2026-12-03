@@ -28,23 +28,25 @@ export function folderNameKey(name: string): string {
   return name.normalize('NFKC').toLocaleLowerCase('en-US')
 }
 
-export const folderDtoSchema = z.object({
-  id: folderIdSchema,
-  organizationId: accountIdSchema,
-  kind: folderKindSchema,
-  name: folderNameSchema,
-  parentId: folderIdSchema.nullable(),
-  revision: folderRevisionSchema,
-  versionId: folderIdSchema,
-  createdBy: z.nullable(accountIdSchema),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  childCount: z.number().int().nonnegative(),
-  itemCount: z.number().int().nonnegative(),
-})
+export const folderDtoSchema = z.lazy(() =>
+  z.object({
+    id: folderIdSchema,
+    organizationId: accountIdSchema,
+    kind: folderKindSchema,
+    name: folderNameSchema,
+    parentId: folderIdSchema.nullable(),
+    revision: folderRevisionSchema,
+    versionId: folderIdSchema,
+    createdBy: z.nullable(accountIdSchema),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+    childCount: z.number().int().nonnegative(),
+    itemCount: z.number().int().nonnegative(),
+  }),
+)
 export type FolderDto = z.infer<typeof folderDtoSchema>
-export const folderListSchema = z.object({ folders: z.array(folderDtoSchema) })
-export const folderListQuerySchema = z.object({ kind: folderKindSchema })
+export const folderListSchema = z.lazy(() => z.object({ folders: z.array(folderDtoSchema) }))
+export const folderListQuerySchema = z.lazy(() => z.object({ kind: folderKindSchema }))
 export const folderCreateSchema = z.object({
   id: folderIdSchema,
   kind: folderKindSchema,
@@ -66,28 +68,34 @@ const moveItemSchema = z.object({
   expectedFolderRevision: folderRevisionSchema,
   expectedFolderVersionId: folderIdSchema.nullable().default(null),
 })
-export const contentMoveSchema = z
-  .object({
+export const contentMoveSchema = z.lazy(() =>
+  z
+    .object({
+      kind: folderKindSchema,
+      folderId: folderIdSchema.nullable(),
+      items: z.array(moveItemSchema).min(1).max(FOLDER_POLICY.maxMoveItems),
+    })
+    .refine(
+      (input) => new Set(input.items.map((item) => item.id)).size === input.items.length,
+      'Choose each item once',
+    ),
+)
+export const contentPlacementSchema = z.lazy(() =>
+  z.object({
+    id: accountIdSchema,
+    organizationId: accountIdSchema,
     kind: folderKindSchema,
     folderId: folderIdSchema.nullable(),
-    items: z.array(moveItemSchema).min(1).max(FOLDER_POLICY.maxMoveItems),
-  })
-  .refine(
-    (input) => new Set(input.items.map((item) => item.id)).size === input.items.length,
-    'Choose each item once',
-  )
-export const contentPlacementSchema = z.object({
-  id: accountIdSchema,
-  organizationId: accountIdSchema,
-  kind: folderKindSchema,
-  folderId: folderIdSchema.nullable(),
-  folderRevision: folderRevisionSchema,
-  folderVersionId: folderIdSchema,
-})
-export const folderWriteResultSchema = z.object({
-  folder: folderDtoSchema.nullable(),
-  moved: z.array(contentPlacementSchema),
-})
+    folderRevision: folderRevisionSchema,
+    folderVersionId: folderIdSchema,
+  }),
+)
+export const folderWriteResultSchema = z.lazy(() =>
+  z.object({
+    folder: folderDtoSchema.nullable(),
+    moved: z.array(contentPlacementSchema),
+  }),
+)
 export type FolderWriteResult = z.infer<typeof folderWriteResultSchema>
 export type FolderCreate = z.infer<typeof folderCreateSchema>
 export type FolderUpdate = z.infer<typeof folderUpdateSchema>

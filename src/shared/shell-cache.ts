@@ -16,21 +16,23 @@ const displayUserSchema = z.object({
   /** The interface language saved to the account (M18); never free text. */
   locale: z.nullish(localeSchema),
 })
-export const shellSessionSchema = z
-  .object({
-    user: displayUserSchema,
-    session: z.object({
-      id: z.string(),
-      userId: z.string(),
-      activeOrganizationId: z._default(nullableString, null),
-    }),
-  })
-  .check(
-    z.refine(
-      (value) => value.session.userId === value.user.id,
-      'Session account does not match its user.',
+export const shellSessionSchema = z.lazy(() =>
+  z
+    .object({
+      user: displayUserSchema,
+      session: z.object({
+        id: z.string(),
+        userId: z.string(),
+        activeOrganizationId: z._default(nullableString, null),
+      }),
+    })
+    .check(
+      z.refine(
+        (value) => value.session.userId === value.user.id,
+        'Session account does not match its user.',
+      ),
     ),
-  )
+)
 export type ShellSession = z.infer<typeof shellSessionSchema>
 
 const organizationSchema = z.object({
@@ -40,7 +42,7 @@ const organizationSchema = z.object({
   logo: nullishString,
   createdAt: z.coerce.date(),
 })
-export const shellOrganizationsSchema = z.array(organizationSchema)
+export const shellOrganizationsSchema = z.lazy(() => z.array(organizationSchema))
 const memberSchema = z.object({
   id: z.string(),
   organizationId: z.string(),
@@ -68,7 +70,7 @@ export const shellOrganizationSchema = z.extend(organizationSchema, {
   invitations: z.array(invitationSchema),
 })
 export type ShellOrganization = z.infer<typeof shellOrganizationSchema>
-export const shellRoleSchema = z.object({ role: z.string() })
+export const shellRoleSchema = z.lazy(() => z.object({ role: z.string() }))
 const shellCacheInput = z.object({
   version: z.literal(2),
   at: z.number().check(z.nonnegative()),

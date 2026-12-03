@@ -17,16 +17,18 @@ import { loadAuthClient } from './load-auth-client'
 
 export const ADMIN_USER_PAGE_SIZE = 50
 
-export const adminUserSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  email: z.string(),
-  emailVerified: z.boolean(),
-  role: siteRoleSchema,
-  banned: z.boolean().nullish(),
-  banReason: z.string().nullish(),
-  createdAt: z.coerce.date(),
-})
+export const adminUserSchema = z.lazy(() =>
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    role: siteRoleSchema,
+    banned: z.boolean().nullish(),
+    banReason: z.string().nullish(),
+    createdAt: z.coerce.date(),
+  }),
+)
 
 export type AdminUser = z.infer<typeof adminUserSchema>
 

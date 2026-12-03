@@ -14,13 +14,15 @@ export const DEFAULT_RECENT_VIEW: RecentView = 'thumbnails'
 const MAX_RESOURCE_ID_LENGTH = 200
 export const MAX_RECENT_CLOCK_SKEW_MS = 300_000
 
-export const recentActivitySchema = z
-  .object({
-    kind: z.enum(['photo', 'preset']),
-    resourceId: z.string().min(1).max(MAX_RESOURCE_ID_LENGTH),
-    usedAt: z.iso.datetime(),
-  })
-  .strict()
+export const recentActivitySchema = z.lazy(() =>
+  z
+    .object({
+      kind: z.enum(['photo', 'preset']),
+      resourceId: z.string().min(1).max(MAX_RESOURCE_ID_LENGTH),
+      usedAt: z.iso.datetime(),
+    })
+    .strict(),
+)
 export type RecentActivity = z.infer<typeof recentActivitySchema>
 
 export const recentWorkItemSchema = z.discriminatedUnion('kind', [

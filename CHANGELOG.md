@@ -7,6 +7,18 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Schemas built on first use — 2026-12-03
+
+- **84 exported top-level Zod schemas are wrapped in `z.lazy`**, so loading a
+  page no longer constructs every schema its modules declare. Zod schema
+  construction was the largest single module-evaluation cost in mobile traces
+  (production-readiness §1a). Schemas whose structure callers read (`.shape`,
+  `.extend`, `.pick`, `.omit`, `.keyof`, discriminated-union options) stay
+  eager; the convention is in PLAN.md §5.5. Measured on CI: pages audited on
+  runners of similar speed lost 20–82 ms of Total Blocking Time; runner speed
+  varied too much between runs for a precise figure. No behaviour change: 3165
+  unit and browser tests and 86 Workers tests pass unchanged.
+
 ### Mobile blocking time measured; size formatting reuses its formatter — 2026-12-03
 
 - **Where mobile Total Blocking Time goes is now recorded** in

@@ -24,30 +24,34 @@ const unitInterval = z.number().min(0).max(1)
 /** The four quarter-turn values as named data (a union of literals for the schema). */
 const TURNS = { none: 0, quarter: 1, half: 2, threeQuarter: 3 } as const
 
-export const orientationSchema = z.object({
-  /** Quarter turns clockwise. */
-  turns: z.union([
-    z.literal(TURNS.none),
-    z.literal(TURNS.quarter),
-    z.literal(TURNS.half),
-    z.literal(TURNS.threeQuarter),
-  ]),
-  flipX: z.boolean(),
-  flipY: z.boolean(),
-  /** Degrees, clockwise positive, applied after the turns and flips. */
-  straighten: z.number().min(-MAX_STRAIGHTEN_DEGREES).max(MAX_STRAIGHTEN_DEGREES),
-})
+export const orientationSchema = z.lazy(() =>
+  z.object({
+    /** Quarter turns clockwise. */
+    turns: z.union([
+      z.literal(TURNS.none),
+      z.literal(TURNS.quarter),
+      z.literal(TURNS.half),
+      z.literal(TURNS.threeQuarter),
+    ]),
+    flipX: z.boolean(),
+    flipY: z.boolean(),
+    /** Degrees, clockwise positive, applied after the turns and flips. */
+    straighten: z.number().min(-MAX_STRAIGHTEN_DEGREES).max(MAX_STRAIGHTEN_DEGREES),
+  }),
+)
 
 export type Orientation = z.infer<typeof orientationSchema>
 
-export const adjustmentsSchema = z.object({
-  brightness: signedUnit,
-  contrast: signedUnit,
-  saturation: signedUnit,
-  warmth: signedUnit,
-  sepia: unitInterval,
-  vignette: unitInterval,
-})
+export const adjustmentsSchema = z.lazy(() =>
+  z.object({
+    brightness: signedUnit,
+    contrast: signedUnit,
+    saturation: signedUnit,
+    warmth: signedUnit,
+    sepia: unitInterval,
+    vignette: unitInterval,
+  }),
+)
 
 export type Adjustments = z.infer<typeof adjustmentsSchema>
 
