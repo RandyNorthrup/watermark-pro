@@ -7,6 +7,14 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Status and backlog brought up to date — 2026-12-03
+
+- `STATUS.md`, `docs/plans/production-readiness.md` and `docs/i18n/README.md`
+  now describe `main` after #32, #46, #49, #54, #57 and #61: the fixed defects,
+  merged pull requests and shipped RAW input are struck, three duplicated
+  backlog lines left by merging the batch are removed, and the only open pull
+  request is #10.
+
 ### Deploy could not start; Actions pins checked against the allowlist — 2026-12-03
 
 - **Every Deploy since 2026-12-03 01:42 UTC ended in `startup_failure`.**
@@ -23,9 +31,9 @@ what was planned; superseded entries stay.
 - **New check (`test:ci`):** every remote `uses:` in a workflow or composite
   action must be a full commit SHA listed in `.github/repository-policy.json`,
   and every listed entry must still be used. The policy file now names only
-  checkout 7.0.1, setup-node 7.1.0 and upload-artifact 7.0.2. The older 7.0.0
-  and 7.0.1 entries stay on the live allowlist until this merges, then are
-  removed so `npm run github:verify` matches the live settings.
+  checkout 7.0.1, setup-node 7.1.0 and upload-artifact 7.0.2. After #32
+  merged, the older 7.0.0 and 7.0.1 entries were removed from the live
+  allowlist and `npm run github:verify` passed (13 of 13 endpoints).
 - **Dependabot also updates the composite actions** in `.github/actions/*`,
   not only the workflows, so a bump cannot split the pins again.
 

@@ -1,6 +1,6 @@
 # Resume here
 
-Last updated: 2026-12-01. **Update this file whenever work pauses or a PR
+Last updated: 2026-12-03. **Update this file whenever work pauses or a PR
 merges.** It is the entry point for people and AI agents picking the project
 back up. Rules: [AGENTS.md](AGENTS.md). Open work and agreed enhancements:
 [docs/plans/production-readiness.md](docs/plans/production-readiness.md).
@@ -8,9 +8,10 @@ Decisions and milestones: [PLAN.md](PLAN.md).
 
 ## Main and production
 
-- `main`: `47253c2` (PR #48), on top of PR #47, which closed every scan
-  finding. `npm audit` reports 0 vulnerabilities; 0 code-scanning and 0
-  Dependabot alerts are open.
+- `main` holds everything through #61 (polish, translation and security batch),
+  #54 (camera RAW input), #32 (Actions pins), #57 (iPhone CI shards), #49
+  (mobile boot work) and #46 (dependency patches). `npm audit` reports 0
+  vulnerabilities; 0 code-scanning and 0 Dependabot alerts are open.
 - Milestones: M11–M18 implemented (latest tags `v1.9.0` and `v1.10.0`, both
   with GitHub releases); M19 in progress. `package.json` says 2.0.0, but no
   `v2.0.0` tag exists: it is tagged when certified and deployed (PLAN §4 Q18).
@@ -19,25 +20,31 @@ Decisions and milestones: [PLAN.md](PLAN.md).
   production; a dry run against a production export passed on 2026-11-07. A
   private pre-merge record (export, bookmark, dry run) is kept outside the
   repository; see the runbook's "Next production deploy" checklist.
-- So the October work (private membership, recent credential proof, workspace
-  capacity/seats/creation, Turnstile enforcement, multitrack video editor,
-  security fixes #40/#47) is on `main` but **not deployed**.
+- So everything since September (private membership, recent credential proof,
+  workspace capacity/seats/creation, Turnstile enforcement, multitrack video
+  editor, camera RAW, the December polish and security work) is on `main` but
+  **not deployed**.
 
 ## Deploy blocker
 
-Every push to `main` runs Deploy, which stops at the UI audit until every
-Lighthouse budget passes. Last full audit: desktop 36/36, mobile 19/36 (Total
-Blocking Time above 150 ms on app pages; CI runner speed varies a lot).
-Budgets are never lowered. PR #49 is the current attempt.
+Every push to `main` runs Deploy: CI, then the UI audit, then the deploy, which
+stops unless every Lighthouse budget passes. Last full audits: desktop 36/36,
+mobile 19–23 of 36 after #49 (Total Blocking Time above 150 ms on app pages;
+the result moves with CI runner speed). Budgets are never lowered.
+
+From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
+(`startup_failure`): a setup-node pin was missing from the Actions allowlist.
+`test:ci` now checks every pin against `.github/repository-policy.json`.
 
 ## Open pull requests
 
-| PR                              | What                                                                                                                                                        |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #49 `perf/mobile-boot`          | Boot and LCP work for mobile; 8 drifted red drills re-anchored, then a full red-drill run went 94 of 94 red (`docs/red-drill/2026-12-01.md` on that branch) |
-| #50 `fix/account-locale`        | Applies the saved account language at sign-in                                                                                                               |
-| #51 `docs/production-readiness` | Production readiness backlog and this documentation refresh                                                                                                 |
-| #10, #11, #31, #32, #46         | Dependabot updates (#41 and #44 are closed)                                                                                                                 |
+| PR  | What                                                                                                 |
+| --- | ---------------------------------------------------------------------------------------------------- |
+| #10 | eslint-plugin-unicorn 80: about 218 new findings to fix; the asterisk-prefix rule needs a §9 opt-out |
+
+Merging: branch rules require a pull request to be up to date with `main`
+before it merges, and auto-merge is off by policy, so land one PR at a time
+and update the next (`gh pr update-branch <n> --rebase`) after each merge.
 
 ## Unmerged work outside `main`
 
@@ -59,7 +66,8 @@ Budgets are never lowered. PR #49 is the current attempt.
 - Budgets are never lowered.
 - The feature freeze is lifted: the owner agreed the enhancement list in
   production-readiness §7 on 2026-12-01.
-- Camera RAW input (Canon, Nikon, Sony, Fujifilm and others) is in scope; not built.
+- Camera RAW input (Canon, Nikon, Sony, Fujifilm and others) is required; it
+  shipped in #54 (FlashRaw, on the device).
 - Answered 2026-12-01 (PLAN §4 Q15–Q18): the $5/month Workers Paid plan stays;
   plans are Free / Starter $4 / Pro $9 / Team $24; support tickets and
   notifications are kept, paid referrals wait for open paid plans, AI support

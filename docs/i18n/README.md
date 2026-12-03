@@ -47,16 +47,10 @@ or re-do a language: copy `en/common.json`, translate with the glossary, keep th
 plural categories `Intl.PluralRules(<locale>)` lists, add the code to
 `SUPPORTED_LOCALES` (`src/shared/locales.ts`), and run `npm run quality`.
 
-## Known issues (2026-12-01)
+## Known issues (2026-12-03)
 
 Tracked in [production-readiness §2](../plans/production-readiness.md#2-defects-and-missing-promised-behaviour):
 
-- The `errors` catalogue is empty, so error and limit messages appear in
-  English in every language.
-- The saved account language (`user.locale`) is not applied at sign-in on
-  `main`; PR #50 fixes this and is not merged yet.
-
-## Not yet localised (open; see production-readiness §2 and PLAN §4 Q20)
-
-- **Error-message** text (`lib/errors.ts`) and Worker-rendered **email** text stay
-  English.
+- The `errors` catalogue is empty, so error and limit messages, Better Auth
+  error codes (including the breached-password refusal) and Worker-rendered
+  **email** text appear in English in every language (PLAN §4 Q20).

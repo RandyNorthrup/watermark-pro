@@ -6,7 +6,8 @@ proven, the codebase is clean (no warnings, errors, stale gates or open
 vulnerabilities), and the experience is intuitive, fluid and polished on every
 supported device and language. Items move to the CHANGELOG when done; this file
 keeps only what is open. Current state (main, production, open PRs):
-[STATUS.md](../../STATUS.md). Corrected 2026-12-01 after the documentation audit.
+[STATUS.md](../../STATUS.md). Corrected 2026-12-01 after the documentation audit;
+updated 2026-12-03 after #46, #49, #54, #57 and #61 merged.
 
 Owner decisions that bind this list:
 
@@ -14,33 +15,26 @@ Owner decisions that bind this list:
   has hand-tested the app and says to open them (2026-11-30). Billing code must
   ship with an owner-only switch, not just "secrets absent".
 - Budgets are never lowered (PLAN.md 2026-10-01).
-- Camera RAW input is in scope (owner request 2026-11-30) and must cover the
-  major makers: Canon CR2/CR3, Nikon NEF, Sony ARW, Fujifilm RAF, OM/Olympus
-  ORF, Panasonic RW2, Pentax PEF, Samsung SRW and DNG.
+- Camera RAW input must cover the major makers (owner request 2026-11-30):
+  Canon CR2/CR3, Nikon NEF, Sony ARW, Fujifilm RAF, OM/Olympus ORF, Panasonic
+  RW2, Pentax PEF, Samsung SRW and DNG. Shipped in #54; keep that coverage.
 - No spending until the product is profitable (2026-12-01): every item uses a
   free tier or a licence-compatible open-source component. Paid items are
   listed under "Deferred until revenue" and are not started.
 
 ## 1. Release blockers (gates that fail today)
 
-| Item               | State                                                                                                                                                                                                                                                 | Next step                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Production deploy  | Last deployed 2026-09-13 (source `172128c`); D1 at migration 0017, so 0018–0023 are pending. Every Deploy since then stopped at the mobile Lighthouse audit. A dry run of 0018–0023 against a production export passed on 2026-11-07 (private record) | Clear mobile Lighthouse; run the runbook's "Next production deploy" checklist (0023 duplicate-key preflight, fresh export)   |
-| Mobile Lighthouse  | 19/36 pass; Total Blocking Time over 150 ms on app pages, worst on slow CI runners                                                                                                                                                                    | Cut main-thread work per page (unsliced sync renders, preload helper, tool module init); judge medians with `benchmarkIndex` |
-| Red drills         | On `main`, drifted drills no longer find their anchor line, so the runner aborts. PR #49 re-anchors 8 of them, then a full run went 94 of 94 red (`docs/red-drill/2026-12-01.md` on that branch)                                                      | Land #49; point "curve" at a browser test and add drills for `project-transcode.ts` if #49 did not                           |
-| Full device matrix | 4 iPhone tests needed retries; WebKit renderer crash in `library.spec.ts:49` has no known cause                                                                                                                                                       | Reproduce and fix; one green run with no retries                                                                             |
-| Dependabot PRs     | Open: #10, #11, #31, #32, #46. The react-refresh 0.5.8 lint failure on #46 was fixed on `main` by #48; #41 and #44 are closed                                                                                                                         | Rebase, re-run and land or close each                                                                                        |
+| Item              | State                                                                                                                                                                                                                                                 | Next step                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Production deploy | Last deployed 2026-09-13 (source `172128c`); D1 at migration 0017, so 0018–0023 are pending. Every Deploy since then stopped at the mobile Lighthouse audit. A dry run of 0018–0023 against a production export passed on 2026-11-07 (private record) | Clear mobile Lighthouse; run the runbook's "Next production deploy" checklist (0023 duplicate-key preflight, fresh export)   |
+| Mobile Lighthouse | 19–23 of 36 pass after #49 (result moves with runner speed); Total Blocking Time over 150 ms on app pages                                                                                                                                             | Cut main-thread work per page (unsliced sync renders, preload helper, tool module init); judge medians with `benchmarkIndex` |
+| Red drills        | 94 of 94 red on 2026-12-01 (`docs/red-drill/2026-12-01.md`); #54 adds 4 RAW drills                                                                                                                                                                    | Add drills for `video/project-transcode.ts`                                                                                  |
+| Dependabot PRs    | #10 (eslint-plugin-unicorn 80) is open: about 218 new lint findings                                                                                                                                                                                   | Fix the findings; the asterisk-prefix rule needs a documented opt-out (PLAN §9)                                              |
 
 ## 2. Defects and missing promised behaviour
 
-- Saved account language is never applied at sign-in (`user.locale` is stored, never read). Fixed by PR #50 (open); strike when it merges.
-- Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), "Saves as …" and the audio description (dates, sizes and date stamps follow the interface language since 2026-12-02). The literal-string lint skips `.ts`.
-- Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), dates, sizes and `{date}` stamps (browser locale). The literal-string lint skips `.ts`.
-- English Title Case forced onto 94–113 strings each in ru, fr, es, it, pt-BR and nl (commit `0d764ec`).
-- Non-English users see English: error and limit messages (`errors` catalogue is empty, about 269 client `throw new Error` strings), "Saves as …", the audio description, dates, sizes and `{date}` stamps (browser locale). The literal-string lint skips `.ts`.
-- Video export progress has no frame count or ETA (`estimateRemainingMs` unused).
-- Emoji marks still offer Colour; "Emoji keep their own colours" never shown. Emoji group has 94 of the planned 96.
-- `{location}` token has no GPS warning in its hint, though certification claims it.
+- Non-English users see English error and limit messages: the `errors` catalogue is empty (about 269 client `throw new Error` strings), and Better Auth error codes, including the breached-password refusal, are shown in English. The literal-string lint skips `.ts`.
+- Emoji group has 94 of the planned 96.
 - `.heic` is classed as an image by name (`bulk/media-kind.ts`) but cannot be decoded outside Safari.
 - iPhone video dock covers Play at 390×664 (`video-editor-2026-10-01.md`).
 - URL import buffers up to 40 MB instead of streaming; rate limit is per IP, not per user.
@@ -69,7 +63,6 @@ Owner decisions that bind this list:
 
 | Feature                                                                                          | State                                                                                                                  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Camera RAW input (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2)                                        | Researched only                                                                                                        | Lazy WASM decoder in a worker, magic-byte sniffing, all photo entry points, on-device only; candidates libraw-wasm 1.6.0 (ISC), @colorhythm/libraw-wasm 1.1.1 (MIT) — licence, size and maintenance to be verified                                                                                                                                                                                                                                 |
 | Stripe billing and public plans                                                                  | Coded and partly tested on `codex/lumafoil-integration` (c358434 + uncommitted Starter tier)                           | Port feature by feature; renumber migrations from 0024 (0023 is taken on main; production is at 0017 with 0018–0023 pending); drop 0026/0027; dry-run 0029 against a production export; add an owner-only switch; landing page must not show prices while closed                                                                                                                                                                                   |
 | Public self-sign-up                                                                              | Coded and gated off on the integration branch                                                                          | Port with billing                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Free/Starter media limits                                                                        | Partly coded, 3 failing cases unexplained                                                                              | Port after billing                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -138,7 +131,7 @@ vendor pages, standards and papers, not hands-on product tests).
 5. Brand kit (name, handle, logos, colours, fonts) that fills starter templates.
 6. One-tap moving video mark (corner hop) built on keyframe motion; social-size crop presets.
 7. Watermarked share-link delivery: viewers get a burned per-share copy made in the browser; the clean original stays private.
-8. Input formats: RAW (embedded-preview fast path first, then a full decode in a lazy worker: FlashRaw, MIT/Apache, with LibRaw under CDDL as fallback; half-size by default on phones; raw.pixls.us fixtures in tests), TIFF (utif2, MIT), PSD composite (ag-psd, MIT), HEIC through Safari's native decoder only (libheif carries HEVC patent exposure that needs paid legal review).
+8. Input formats: TIFF (utif2, MIT), PSD composite (ag-psd, MIT), HEIC through Safari's native decoder only (libheif carries HEVC patent exposure that needs paid legal review). Camera RAW shipped in #54 (FlashRaw).
 9. Durable invisible mark (Adobe TrustMark, MIT) as an opt-in, lazily loaded spike: encoder needs a TypeScript port and the decoder model exceeds the 25 MiB asset cap, so feasibility is unproven. Keep the LSB mark, relabelled as a fragile tamper check.
 10. Takedown evidence pack (original, timestamps, verify result, audit extract) without legal templates that would need review.
 
@@ -149,14 +142,13 @@ vendor pages, standards and papers, not hands-on product tests).
 3. Self-service account deletion and data export, honouring sole-owner workspaces and R2 cleanup.
 4. Privacy notice completed (controller, lawful bases, retention, rights, transfers, complaints route), subprocessor list, DPA template, "we do not sell or share" statement.
 5. Audit log: paging, CSV/JSON export, database append-only triggers, stated retention.
-6. Breached-password check (k-anonymity; PR open 2026-12-02), `/.well-known/security.txt` (PR open 2026-12-02).
-7. SBOM (CycloneDX) and build provenance attestations, OpenSSF Scorecard, dependency review, signed commits (each new action added to the repository policy allowlist).
-8. External uptime check and alerting on free tiers; scheduled off-platform D1 export plus R2 copies with bucket locks; quarterly D1+R2 restore drill.
-9. Workspace policy to require two-factor; locked brand presets (apply, not edit).
-10. Separate keys for sessions, share links and token encryption, with rotation.
-11. OWASP ASVS 5.0 L2 self-assessment mapped to tests; WCAG 2.2 AA manual pass (VoiceOver, NVDA, TalkBack), accessibility statement and self-written ACR (VPAT 2.5).
-12. SLOs, severity levels, incident communication and postmortem templates; threshold alert email from the health cron.
-13. OIDC SSO with domain verification only when a team needs it (SAML deferred).
+6. SBOM (CycloneDX) and build provenance attestations, OpenSSF Scorecard, dependency review, signed commits (each new action added to the repository policy allowlist).
+7. External uptime check and alerting on free tiers; scheduled off-platform D1 export plus R2 copies with bucket locks; quarterly D1+R2 restore drill.
+8. Workspace policy to require two-factor; locked brand presets (apply, not edit).
+9. Separate keys for sessions, share links and token encryption, with rotation.
+10. OWASP ASVS 5.0 L2 self-assessment mapped to tests; WCAG 2.2 AA manual pass (VoiceOver, NVDA, TalkBack), accessibility statement and self-written ACR (VPAT 2.5).
+11. SLOs, severity levels, incident communication and postmortem templates; threshold alert email from the health cron.
+12. OIDC SSO with domain verification only when a team needs it (SAML deferred).
 
 **Skipped on purpose:** "AI-proof" claims, anti-AI pixel cloaking, watermark removal, right-click blocking, our own reverse-image search, font-count races, self-signed Content Credentials, SCIM (needs interactive transactions D1 lacks), ISO 27001, SIEM streaming.
 
