@@ -22,7 +22,7 @@ describe('video capabilities', () => {
       expect(VIDEO_CODEC_PREFERENCE as readonly string[]).toContain(capability.videoCodec)
       expect(capability.container).toBe(containerForCodec(capability.videoCodec))
       expect(typeof capability.canEncodeAudio).toBe('boolean')
-      expect(capability.label).toMatch(/^Saves as (MP4|WebM) \(/)
+      expect(['mp4', 'webm']).toContain(capability.container)
     },
     DETECT_TIMEOUT_MS,
   )

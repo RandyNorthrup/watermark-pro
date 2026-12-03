@@ -977,6 +977,14 @@
       "timing": "Tempi",
       "transform": "Trasformazione",
       "invalidEdit": "Questa modifica sovrapporrebbe un altro clip o supererebbe i limiti della timeline. Scegli un altro punto di inizio, intervallo sorgente o traccia."
+    },
+    "output": {
+      "savesAs": "Salva come {{container}} ({{codec}})"
+    },
+    "audio": {
+      "none": "Nessuna traccia audio.",
+      "copy": "Audio copiato senza ricodifica ({{codec}}).",
+      "reencode": "Audio ricodificato in {{codec}}."
     }
   },
   "documents": {

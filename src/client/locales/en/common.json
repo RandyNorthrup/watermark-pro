@@ -963,6 +963,14 @@
       "timing": "Timing",
       "transform": "Transform",
       "invalidEdit": "That edit would overlap another clip or exceed the timeline limits. Choose a different start time, source interval, or track."
+    },
+    "output": {
+      "savesAs": "Saves as {{container}} ({{codec}})"
+    },
+    "audio": {
+      "none": "No audio track.",
+      "copy": "Audio copied without re-encoding ({{codec}}).",
+      "reencode": "Audio re-encoded to {{codec}}."
     }
   },
   "documents": {

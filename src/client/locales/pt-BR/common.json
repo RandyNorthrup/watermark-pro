@@ -977,6 +977,14 @@
       "timing": "Tempo",
       "transform": "Transformação",
       "invalidEdit": "Essa edição sobreporia outro clipe ou excederia os limites da linha do tempo. Escolha outro início, intervalo de origem ou faixa."
+    },
+    "output": {
+      "savesAs": "Salva como {{container}} ({{codec}})"
+    },
+    "audio": {
+      "none": "Sem faixa de áudio.",
+      "copy": "Áudio copiado sem recodificação ({{codec}}).",
+      "reencode": "Áudio recodificado para {{codec}}."
     }
   },
   "documents": {

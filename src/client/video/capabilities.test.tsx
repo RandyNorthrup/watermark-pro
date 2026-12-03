@@ -33,7 +33,7 @@ function CapabilityReport() {
   const capability = useVideoCapability()
   if (capability === null) return <p role="status">Checking codecs</p>
   if (!capability.supported) return <p>Unsupported browser</p>
-  return <p>{capability.label}</p>
+  return <p>{`${capability.container} ${capability.videoCodec}`}</p>
 }
 
 describe('video capability detection boundaries', () => {
@@ -59,11 +59,11 @@ describe('video capability detection boundaries', () => {
   })
 
   it.each([
-    ['avc', 'mp4', 'aac', true, 'Saves as MP4 (H.264)', ['avc']],
-    ['vp9', 'webm', 'opus', false, 'Saves as WebM (VP9)', ['avc', 'hevc', 'vp9']],
+    ['avc', 'mp4', 'aac', true, ['avc']],
+    ['vp9', 'webm', 'opus', false, ['avc', 'hevc', 'vp9']],
   ] as const)(
     'selects %s with compatible container/audio and reports actual audio encoder availability',
-    async (videoCodec, container, audioCodec, canEncodeAudioTrack, label, attempts) => {
+    async (videoCodec, container, audioCodec, canEncodeAudioTrack, attempts) => {
       vi.mocked(canEncodeVideo).mockImplementation((codec) => Promise.resolve(codec === videoCodec))
       vi.mocked(canEncodeAudio).mockResolvedValue(canEncodeAudioTrack)
       await expect(detectVideoCapability()).resolves.toEqual({
@@ -72,7 +72,6 @@ describe('video capability detection boundaries', () => {
         container,
         audioCodec,
         canEncodeAudio: canEncodeAudioTrack,
-        label,
       })
       expect(vi.mocked(canEncodeVideo).mock.calls.map(([codec]) => codec)).toEqual(attempts)
       expect(canEncodeAudio).toHaveBeenCalledExactlyOnceWith(audioCodec)
@@ -148,7 +147,7 @@ describe('video capability detection boundaries', () => {
       })
       expect(caught).not.toHaveBeenCalled()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-      expect(screen.queryByText('Saves as MP4 (H.264)')).not.toBeInTheDocument()
+      expect(screen.queryByText('mp4 avc')).not.toBeInTheDocument()
     },
   )
 })

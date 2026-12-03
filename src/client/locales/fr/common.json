@@ -977,6 +977,14 @@
       "timing": "Durée",
       "transform": "Transformation",
       "invalidEdit": "Cette modification chevaucherait un autre clip ou dépasserait les limites de la chronologie. Choisissez un autre début, intervalle source ou une autre piste."
+    },
+    "output": {
+      "savesAs": "Enregistré en {{container}} ({{codec}})"
+    },
+    "audio": {
+      "none": "Aucune piste audio.",
+      "copy": "Audio copié sans réencodage ({{codec}}).",
+      "reencode": "Audio réencodé en {{codec}}."
     }
   },
   "documents": {

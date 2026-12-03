@@ -963,6 +963,14 @@
       "timing": "Timing",
       "transform": "Transformatie",
       "invalidEdit": "Deze bewerking zou een andere clip overlappen of de tijdlijnlimieten overschrijden. Kies een andere starttijd, broninterval of track."
+    },
+    "output": {
+      "savesAs": "Opslaan als {{container}} ({{codec}})"
+    },
+    "audio": {
+      "none": "Geen audiospoor.",
+      "copy": "Audio gekopieerd zonder hercodering ({{codec}}).",
+      "reencode": "Audio opnieuw gecodeerd naar {{codec}}."
     }
   },
   "documents": {

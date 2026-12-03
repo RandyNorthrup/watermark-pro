@@ -963,6 +963,14 @@
       "timing": "Zeitbereich",
       "transform": "Transformation",
       "invalidEdit": "Diese Änderung würde einen anderen Clip überlappen oder die Zeitleistengrenzen überschreiten. Wähle eine andere Startzeit, einen anderen Quellbereich oder eine andere Spur."
+    },
+    "output": {
+      "savesAs": "Speichert als {{container}} ({{codec}})"
+    },
+    "audio": {
+      "none": "Keine Tonspur.",
+      "copy": "Ton ohne Neukodierung übernommen ({{codec}}).",
+      "reencode": "Ton wird nach {{codec}} neu kodiert."
     }
   },
   "documents": {
