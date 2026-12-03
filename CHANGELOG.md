@@ -7,6 +7,17 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Stable iPhone journeys in CI — 2026-12-02
+
+- **WebKit (iPhone) e2e runs one journey at a time, in two CI shards.** On a
+  4-vCPU runner two concurrent WebKit journeys, each with up to three engine
+  workers, starved the browser: Bulk's twenty-photo batch stalled at 14 of 20,
+  menu options and library links never became "stable", and the page was
+  closed mid-test (`library.spec.ts:49`, the crash the audit had no cause for).
+  The `iphone` project now has `workers: 1`, and CI runs it as shards 1/2 and
+  2/2 so each stays well inside the 30-minute job limit. The required
+  aggregate check demands both shards' receipts. Other devices are unchanged.
+
 ### Documentation brought up to date — 2026-12-01
 
 - **`STATUS.md` is the place to resume.** A short root file records main and

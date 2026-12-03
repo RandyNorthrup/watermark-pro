@@ -45,7 +45,10 @@ export default defineConfig({
       name: 'desktop-chrome',
       use: { ...devices['Desktop Chrome'], permissions: CHROMIUM_PERMISSIONS },
     },
-    { name: 'iphone', use: { ...devices['iPhone 14'] } },
+    // WebKit on a 4-vCPU CI runner starves when two journeys (each with up to
+    // three engine workers) run at once: elements never settle and pages close.
+    // One at a time; CI splits the project into two shards instead.
+    { name: 'iphone', use: { ...devices['iPhone 14'] }, workers: 1 },
     { name: 'ipad', use: { ...devices['iPad Mini'] } },
     {
       name: 'android',
