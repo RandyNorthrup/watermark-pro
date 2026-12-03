@@ -1,6 +1,7 @@
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 
+import { PREVIEW_MAX_SIDE } from '../../shared/constants'
 import { DEFAULT_SHAPE_SPEC } from '../../shared/watermark'
 import { processDocument } from './process-document'
 import { PdfReader } from './reader'
@@ -43,6 +44,22 @@ async function pixels(file: File): Promise<ImageData> {
 }
 
 describe('real PDF reader and export', () => {
+  it('draws preview pages at the preview size, not larger, unless asked', async () => {
+    const reader = await PdfReader.open(await fixture())
+    try {
+      const signal = new AbortController().signal
+      for (const page of [1, 2]) {
+        const preview = await reader.render(page, signal)
+        expect(Math.max(preview.pixels.width, preview.pixels.height)).toBe(PREVIEW_MAX_SIDE)
+        const bitmap = await createImageBitmap(preview.file)
+        expect(Math.max(bitmap.width, bitmap.height)).toBe(PREVIEW_MAX_SIDE)
+        bitmap.close()
+      }
+    } finally {
+      await reader.close()
+    }
+  })
+
   it('keeps original searchable content and puts the mark in the displayed bottom-right on every page rotation', async () => {
     const source = await fixture()
     const signal = new AbortController().signal
