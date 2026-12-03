@@ -29,7 +29,13 @@ export interface MarkInput {
 export interface ApplyMessage {
   type: 'apply'
   id: number
-  source: ImageBitmap
+  /**
+   * The photo. Previews send pixel data, which is copied rather than
+   * transferred: transferring an ImageBitmap to a worker intermittently crashed
+   * WebKit's Linux port (3 and 7 of 24 runs on 2026-12-03, none with pixel
+   * data). Engines turn pixel data into a bitmap on their own thread.
+   */
+  source: ImageBitmap | ImageData
   /** Drawn in order; later marks paint over earlier ones. */
   marks: MarkInput[]
   fonts: FontResource[]

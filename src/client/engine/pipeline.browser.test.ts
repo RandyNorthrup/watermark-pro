@@ -6,6 +6,8 @@ import { SHAPE_CATALOGUE } from '../shapes/catalogue'
 import { offscreenBackend } from './canvas'
 import { INK } from './contrast'
 import { EncodeError, encodeCanvas } from './encode'
+import type { WatermarkEngine } from './engine'
+import { LocalEngine } from './local-engine'
 import { orientedFrame } from './orient'
 import { transformedOutputSize } from './output-size'
 import { analyseSource, applyWatermark, prepareCanvas, type Transform } from './pipeline'
@@ -644,6 +646,35 @@ describe('WatermarkWorker', () => {
       expect(worker.busy).toBe(0)
     } finally {
       worker.terminate()
+    }
+  })
+
+  it.each<[string, () => WatermarkEngine]>([
+    ['in the worker', () => new WatermarkWorker()],
+    ['on the calling thread', () => new LocalEngine(offscreenBackend, document.fonts)],
+  ])('draws a pixel-data source exactly as a bitmap, %s, and copies it', async (_, create) => {
+    const engine = create()
+    try {
+      const bitmap = await quadBitmap(120, 80, QUADS)
+      const canvas = new OffscreenCanvas(120, 80)
+      const context = canvas.getContext('2d')
+      if (context === null) throw new Error('No 2D context')
+      context.drawImage(bitmap, 0, 0)
+      const pixels = context.getImageData(0, 0, 120, 80)
+      const request = {
+        marks: [{ spec: textSpec }],
+        fonts: [],
+        output: { format: 'image/png' as const, quality: 1 },
+      }
+      const fromPixels = await engine.apply({ ...request, source: pixels })
+      const fromBitmap = await engine.apply({ ...request, source: bitmap })
+      expect([fromPixels.width, fromPixels.height]).toEqual([120, 80])
+      const [a, b] = [await pixelsOf(fromPixels.blob), await pixelsOf(fromBitmap.blob)]
+      expect(a.data.every((value, index) => value === b.data[index])).toBe(true)
+      // Pixel data is copied, never transferred: the caller keeps its pixels.
+      expect(pixels.data.length).toBe(120 * 80 * 4)
+    } finally {
+      engine.terminate()
     }
   })
 

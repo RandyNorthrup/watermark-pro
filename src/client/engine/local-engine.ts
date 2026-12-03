@@ -11,6 +11,7 @@ import {
   closeInputBitmaps,
   toApplyRequest,
   type WatermarkEngine,
+  withBitmapSource,
 } from './engine'
 import { FontLoader } from './fonts'
 import { applyWatermark } from './pipeline'
@@ -41,7 +42,12 @@ export class LocalEngine implements WatermarkEngine {
         throw new LocalEngineError('watermark engine terminated')
       }
       await this.#fonts.ensure(input.fonts)
-      return await applyWatermark(toApplyRequest(input), this.#backend)
+      const resolved = await withBitmapSource(input)
+      try {
+        return await applyWatermark(toApplyRequest(resolved), this.#backend)
+      } finally {
+        if (resolved.source !== input.source) resolved.source.close()
+      }
     } finally {
       this.#busy -= 1
       closeInputBitmaps(input)

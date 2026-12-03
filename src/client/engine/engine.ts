@@ -8,6 +8,8 @@ import type { ApplyRequest } from './pipeline'
 import type { ApplyDoneMessage, ApplyMessage } from './protocol'
 
 export type ApplyInput = Omit<ApplyMessage, 'type' | 'id'>
+/** An input whose source is already a bitmap, as the pipeline draws it. */
+export type BitmapApplyInput = Omit<ApplyInput, 'source'> & { source: ImageBitmap }
 export type ApplyOutput = Omit<ApplyDoneMessage, 'type' | 'id'>
 
 export interface WatermarkEngine {
@@ -23,7 +25,7 @@ export interface WatermarkEngine {
 }
 
 /** The pipeline request an engine input describes; optional parts stay absent, not undefined. */
-export function toApplyRequest(input: ApplyInput): ApplyRequest {
+export function toApplyRequest(input: BitmapApplyInput): ApplyRequest {
   return {
     source: input.source,
     marks: input.marks.map((mark) => ({
@@ -38,9 +40,22 @@ export function toApplyRequest(input: ApplyInput): ApplyRequest {
   }
 }
 
+/** Whether a source is a bitmap (closable) rather than pixel data. */
+export function isBitmapSource(source: ImageBitmap | ImageData): source is ImageBitmap {
+  return 'close' in source
+}
+
+/** The input with pixel data turned into a bitmap on the calling thread. */
+export async function withBitmapSource(input: ApplyInput): Promise<BitmapApplyInput> {
+  const { source } = input
+  return isBitmapSource(source)
+    ? { ...input, source }
+    : { ...input, source: await createImageBitmap(source) }
+}
+
 /** Releases every bitmap an input carried; engines own them once handed over. */
 export function closeInputBitmaps(input: ApplyInput): void {
-  input.source.close()
+  if (isBitmapSource(input.source)) input.source.close()
   for (const mark of input.marks) {
     mark.image?.close()
   }

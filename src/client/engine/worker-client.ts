@@ -6,6 +6,7 @@ import {
   type ApplyInput,
   type ApplyOutput,
   closeInputBitmaps,
+  isBitmapSource,
   type WatermarkEngine,
 } from './engine'
 import type { ApplyMessage, WorkerResponse } from './protocol'
@@ -71,8 +72,9 @@ export class WatermarkWorker implements WatermarkEngine {
     const id = this.#nextId
     this.#nextId += 1
     const message: ApplyMessage = { type: 'apply', id, ...input }
+    // Pixel data is copied, not transferred (see ApplyMessage.source).
     const transfer: Transferable[] = [
-      input.source,
+      ...(isBitmapSource(input.source) ? [input.source] : []),
       ...input.marks.flatMap((mark) => (mark.image === undefined ? [] : [mark.image])),
     ]
     return new Promise<ApplyOutput>((resolve, reject) => {

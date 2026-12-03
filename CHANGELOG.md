@@ -7,6 +7,27 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### WebKit page crash during preview rendering — 2026-12-03
+
+- **Found the cause of the iPhone/iPad e2e flakes** (`documents.spec.ts:90`,
+  `library.spec.ts:49`): the WebKit page process crashed while the preview
+  handed its photo to the engine worker. Tracing every step on CI put each
+  crash between the request and the worker's first message, every time on the
+  first render after a new subject. Transferring the ImageBitmap was the
+  trigger: with it the journey crashed in 3 and 7 of 24 runs; sending the pixels
+  instead, 0 of 24. On a Mac, WebKit never crashed (40 of 40), so this is
+  WebKit's Linux port, not Safari, but CI must be reliable.
+- **Previews now keep their subject as pixel data** and every render sends the
+  engine a copy; the engine (worker or main thread) turns it into a bitmap on
+  its own thread. The pixels are read once per subject and copied per render
+  (a memory copy, about 5 MB at the 1280-pixel preview size); the subject canvas
+  is no longer kept. Bulk and full-size export still
+  transfer bitmaps; they have not crashed in tests, and are noted in the
+  readiness backlog.
+- Tests: both engines draw pixel data exactly as a bitmap and leave the
+  caller's copy intact; the preview sends pixel data, the same pixels on every
+  render (fails against the old renderer).
+
 ### CI caches browsers and their Ubuntu packages — 2026-12-03
 
 - **The setup action restores Playwright's browsers and the Ubuntu packages

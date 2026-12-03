@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PHOTO_HEIGHT, SAMPLE_PHOTO_WIDTH, SAMPLE_SCENE_PATH } from '../../shared/constants'
 import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../../shared/watermark'
 import { offscreenBackend } from '../engine/canvas'
-import type { WatermarkEngine } from '../engine/engine'
+import { closeInputBitmaps, type WatermarkEngine } from '../engine/engine'
 import { LocalEngine } from '../engine/local-engine'
 import { FONT_CATALOGUE } from '../fonts/catalogue'
 import { loadFont } from '../fonts/load'
@@ -469,7 +469,7 @@ describe('PreviewRenderer', () => {
         if (first?.spec.kind === 'text') {
           seen.push(first.spec.text)
         }
-        input.source.close()
+        closeInputBitmaps(input)
         return Promise.resolve({
           blob: new Blob(),
           width: 1,
@@ -508,6 +508,33 @@ describe('PreviewRenderer', () => {
       expect(seen.at(-1)).toContain('2026')
       await renderer.render(DEFAULT_TEXT_SPEC)
       expect(seen.at(-1)).toBe('© Lumafoil')
+    } finally {
+      renderer.dispose()
+    }
+  })
+
+  it('sends the engine the subject as pixel data, the same pixels on every render', async () => {
+    const sources: (ImageBitmap | ImageData)[] = []
+    const engine: WatermarkEngine = {
+      busy: 0,
+      apply: (input) => {
+        sources.push(input.source)
+        closeInputBitmaps(input)
+        return Promise.resolve({ blob: new Blob(), width: 1, height: 1, marks: [] })
+      },
+      terminate: () => {
+        // Nothing to stop: every apply resolves at once.
+      },
+    }
+    const renderer = new PreviewRenderer(() => Promise.reject(new Error('no logos')), { engine })
+    try {
+      await renderer.setSubject(await logoFile())
+      await renderer.render(DEFAULT_TEXT_SPEC)
+      await renderer.render(DEFAULT_TEXT_SPEC)
+      // A transferred ImageBitmap crashed WebKit's Linux port (ApplyMessage.source).
+      expect(sources).toHaveLength(2)
+      expect(sources.every((source) => source instanceof ImageData)).toBe(true)
+      expect(sources[1]).toBe(sources[0])
     } finally {
       renderer.dispose()
     }
