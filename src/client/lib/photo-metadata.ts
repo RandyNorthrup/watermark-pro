@@ -62,8 +62,16 @@ function locationOf(fields: Record<string, unknown>): PhotoMetadata['location'] 
 
 export async function readPhotoMetadata(file: File): Promise<PhotoMetadata> {
   if (isRawFile(file)) {
-    const { readRawMetadata } = await import('../raw/raw-client')
-    return await readRawMetadata(file)
+    const { readRawMetadata, RawReadError } = await import('../raw/raw-client')
+    try {
+      return await readRawMetadata(file)
+    } catch (error) {
+      // Like malformed EXIF in a JPEG, an unreadable RAW has no metadata here;
+      // opening or converting it reports why, for that file alone, so one bad
+      // RAW never stops a batch from being admitted.
+      if (error instanceof RawReadError) return EMPTY_PHOTO_METADATA
+      throw error
+    }
   }
   const bytes = new Uint8Array(await file.arrayBuffer())
   const raw = file.type === 'image/png' ? extractPngMetadata(bytes) : extractJpegMetadata(bytes)

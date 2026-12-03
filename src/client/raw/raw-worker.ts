@@ -27,6 +27,7 @@ import simdWasm from 'flashraw/wasm/simd?url'
 import { RAW_CONVERSION } from '../../shared/constants'
 import type { ExifFields } from '../engine/metadata/exif-build'
 import type { RawFailure, RawWorkerRequest, RawWorkerResponse } from './protocol'
+import { sharedUntilRejected } from './shared-until-rejected'
 
 interface RawWorkerScope {
   postMessage(message: RawWorkerResponse): void
@@ -34,19 +35,18 @@ interface RawWorkerScope {
 }
 
 const scope = self as unknown as RawWorkerScope
-const runtime: { ready: Promise<unknown> | null } = { ready: null }
 const JPEG = 'image/jpeg'
 
-function ensureRuntime(): Promise<unknown> {
+/** Loads the decoder once; a failed download is retried by the next request. */
+const ensureRuntime = sharedUntilRejected(async () => {
   const isSimd = simdSupported()
-  runtime.ready ??= init({
+  await init({
     simd: isSimd,
     wasm: new URL(isSimd ? simdWasm : scalarWasm, globalThis.location.href),
     threads: false,
     jpegxl: 'never',
   })
-  return runtime.ready
-}
+})
 
 function fieldsOf(metadata: RawMetadata): ExifFields {
   const latitude = metadata.gps?.latitude ?? null

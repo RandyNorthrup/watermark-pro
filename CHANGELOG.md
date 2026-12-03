@@ -140,6 +140,17 @@ what was planned; superseded entries stay.
   A7 III (ARW) and Fujifilm X-T3 (RAF) files, by a browser test on synthetic
   DNGs through both paths, and by an e2e journey. The decoder is not part of
   the offline install; the first RAW photo needs a connection.
+- **Review fixes before merge (2026-12-03).** Four gaps found in review, each
+  now covered by a test: Bulk's "Adjust" dialog opened a RAW photo as "not an
+  image" (it now converts the photo the same way the batch does); one damaged
+  RAW in a selection kept every photo out of the batch (its metadata read now
+  yields nothing, as a damaged JPEG's does, and the file fails on its own); the
+  watch folder skipped RAW files, which carry no image MIME type (they are now
+  admitted by extension); and a failed decoder download stuck until the app was
+  reloaded (the next RAW photo now retries it). Global branch coverage dipped
+  to 84.83% because `raw-worker.ts` runs where V8 coverage cannot see it; like
+  the engine and video worker entries it is excluded and proven by browser
+  tests instead.
 
 ### Dependency maintenance — 2026-12-01
 

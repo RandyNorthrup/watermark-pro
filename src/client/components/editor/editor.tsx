@@ -503,17 +503,17 @@ function EditorSession({
     const live = { current: true }
     void (async () => {
       try {
-        const [size, metadata] = await Promise.all([
-          readImageSize(embeddedFile),
-          readPhotoMetadata(embeddedFile),
-        ])
+        // A RAW batch photo is converted the same way Bulk converts it, so the
+        // adjustment applies to the image the batch actually exports.
+        const file = await photoFileFrom(embeddedFile)
+        const [size, metadata] = await Promise.all([readImageSize(file), readPhotoMetadata(file)])
         if (!live.current) {
           return
         }
-        setPhoto({ file: embeddedFile, size })
-        await setSubject(embeddedFile, metadata)
-      } catch {
-        setPhotoError(t('editor.notAnImage'))
+        setPhoto({ file, size })
+        await setSubject(file, metadata)
+      } catch (error) {
+        if (live.current) setPhotoError(t(photoErrorKey(error)))
       }
     })()
     return () => {
