@@ -134,6 +134,77 @@ what was planned; superseded entries stay.
   Dropbox, OneDrive) and plan names keep their capitals. German keeps its noun
   capitals; the other languages have no letter case.
 
+### Dependency maintenance — 2026-12-02
+
+- **wrangler 4.168.0** (Dependabot #11, published 2026-11-24, inside the
+  seven-day policy). The regenerated `worker-configuration.d.ts` carries the
+  newer runtime types; typecheck and the 86 workerd tests pass.
+
+### security.txt — 2026-12-02
+
+- **`/.well-known/security.txt` (RFC 9116)** names the security email and
+  GitHub private reporting, the canonical URL and the policy. A `test:ci` check
+  fails when the file is under 30 days from its `Expires` date, so it is
+  renewed instead of quietly lapsing.
+
+### Polish from the 2026-12-01 audit
+
+- **The location token warns before it is inserted.** "Insert detail" now
+  says, under Location (GPS), that it shows where the photo was taken; the
+  M13 certification claimed this warning but the menu never showed it.
+- **Emoji marks explain their colours.** Under Contrast, an emoji symbol shows
+  that emoji keep their own colours and the ink only tints the outline and
+  shadow (the colour control stays, because it still sets those).
+- **Video export shows the time left.** Once a few percent is done and two
+  seconds have passed, the progress bar shows "About N minutes left" (or
+  seconds, in steps of five), from the pace so far (`exportTimeLeft`,
+  `remainingForDisplay`, `VIDEO_ETA`). M17 promised an ETA that the tool never
+  displayed. All new text is translated into the 12 interface languages.
+
+### Camera RAW photos — 2026-12-02
+
+- **Canon, Nikon, Sony, Fujifilm and other camera RAW files open in the
+  editor and Bulk.** CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, PEF, SRW, DNG and
+  the other formats FlashRaw reads are converted on the device in a dedicated
+  worker (FlashRaw 0.5.0, WASM): the camera's own full-size preview when the
+  file has one (Canon and Nikon: a few milliseconds), otherwise a decode of the
+  sensor data with the camera's white balance and colour matrix (Sony's
+  previews are 1616×1080, so Sony files are decoded; 3–7 s for 24–45 MP on a
+  laptop). Touch devices decode frames above 24 MP at half size to stay within
+  memory. The result continues as a JPEG with the same base name and a compact
+  Exif block built from the parsed camera fields (`buildExif`), so `{camera}`,
+  `{iso}`, `{taken}` and the metadata policy work as for any photo. Tested on
+  real Canon 5D Mark II (CR2), Canon R6 Mark III (CR3), Nikon D850 (NEF), Sony
+  A7 III (ARW) and Fujifilm X-T3 (RAF) files, by a browser test on synthetic
+  DNGs through both paths, and by an e2e journey. The decoder is not part of
+  the offline install; the first RAW photo needs a connection.
+- **Review fixes before merge (2026-12-03).** Four gaps found in review, each
+  now covered by a test: Bulk's "Adjust" dialog opened a RAW photo as "not an
+  image" (it now converts the photo the same way the batch does); one damaged
+  RAW in a selection kept every photo out of the batch (its metadata read now
+  yields nothing, as a damaged JPEG's does, and the file fails on its own); the
+  watch folder skipped RAW files, which carry no image MIME type (they are now
+  admitted by extension); and a failed decoder download stuck until the app was
+  reloaded (the next RAW photo now retries it). Global branch coverage dipped
+  to 84.83% because `raw-worker.ts` runs where V8 coverage cannot see it; like
+  the engine and video worker entries it is excluded and proven by browser
+  tests instead.
+
+### Data lists render in the interruptible pass — 2026-12-02
+
+- **Library, gallery, admin users, account, recent work and the editor's
+  preset list render query results from a deferred copy.** TanStack
+  Query delivers results through an external store, whose updates React always
+  renders synchronously, so each page drew its whole list in one long task when
+  data arrived (46–180 ms per page in CI traces, before the 4× throttle). With
+  `useDeferredValue` the synchronous update touches only the loading state and
+  the list is drawn in React's interruptible background pass, the change that
+  took Bulk's median from 676 ms to about 250 ms. The gallery's selection
+  controls and these lists appear one interruptible render later; tests wait
+  for them, and the navigation journey now waits for the video workspace
+  itself rather than only the page heading, which paints first. Workspace access (members) stays synchronous: its deferred copy
+  caught up after a click and cleared the "Link copied." confirmation.
+
 ### Documentation brought up to date — 2026-12-01
 
 - **`STATUS.md` is the place to resume.** A short root file records main and
@@ -210,62 +281,6 @@ what was planned; superseded entries stay.
   certification, unbuilt features, documentation drift) and the agreed
   free-only enhancements. `docs/plans/README.md` no longer says the product
   stays free.
-
-### Dependency maintenance — 2026-12-02
-
-- **wrangler 4.168.0** (Dependabot #11, published 2026-11-24, inside the
-  seven-day policy). The regenerated `worker-configuration.d.ts` carries the
-  newer runtime types; typecheck and the 86 workerd tests pass.
-
-### security.txt — 2026-12-02
-
-- **`/.well-known/security.txt` (RFC 9116)** names the security email and
-  GitHub private reporting, the canonical URL and the policy. A `test:ci` check
-  fails when the file is under 30 days from its `Expires` date, so it is
-  renewed instead of quietly lapsing.
-
-### Polish from the 2026-12-01 audit
-
-- **The location token warns before it is inserted.** "Insert detail" now
-  says, under Location (GPS), that it shows where the photo was taken; the
-  M13 certification claimed this warning but the menu never showed it.
-- **Emoji marks explain their colours.** Under Contrast, an emoji symbol shows
-  that emoji keep their own colours and the ink only tints the outline and
-  shadow (the colour control stays, because it still sets those).
-- **Video export shows the time left.** Once a few percent is done and two
-  seconds have passed, the progress bar shows "About N minutes left" (or
-  seconds, in steps of five), from the pace so far (`exportTimeLeft`,
-  `remainingForDisplay`, `VIDEO_ETA`). M17 promised an ETA that the tool never
-  displayed. All new text is translated into the 12 interface languages.
-
-### Camera RAW photos — 2026-12-02
-
-- **Canon, Nikon, Sony, Fujifilm and other camera RAW files open in the
-  editor and Bulk.** CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, PEF, SRW, DNG and
-  the other formats FlashRaw reads are converted on the device in a dedicated
-  worker (FlashRaw 0.5.0, WASM): the camera's own full-size preview when the
-  file has one (Canon and Nikon: a few milliseconds), otherwise a decode of the
-  sensor data with the camera's white balance and colour matrix (Sony's
-  previews are 1616×1080, so Sony files are decoded; 3–7 s for 24–45 MP on a
-  laptop). Touch devices decode frames above 24 MP at half size to stay within
-  memory. The result continues as a JPEG with the same base name and a compact
-  Exif block built from the parsed camera fields (`buildExif`), so `{camera}`,
-  `{iso}`, `{taken}` and the metadata policy work as for any photo. Tested on
-  real Canon 5D Mark II (CR2), Canon R6 Mark III (CR3), Nikon D850 (NEF), Sony
-  A7 III (ARW) and Fujifilm X-T3 (RAF) files, by a browser test on synthetic
-  DNGs through both paths, and by an e2e journey. The decoder is not part of
-  the offline install; the first RAW photo needs a connection.
-- **Review fixes before merge (2026-12-03).** Four gaps found in review, each
-  now covered by a test: Bulk's "Adjust" dialog opened a RAW photo as "not an
-  image" (it now converts the photo the same way the batch does); one damaged
-  RAW in a selection kept every photo out of the batch (its metadata read now
-  yields nothing, as a damaged JPEG's does, and the file fails on its own); the
-  watch folder skipped RAW files, which carry no image MIME type (they are now
-  admitted by extension); and a failed decoder download stuck until the app was
-  reloaded (the next RAW photo now retries it). Global branch coverage dipped
-  to 84.83% because `raw-worker.ts` runs where V8 coverage cannot see it; like
-  the engine and video worker entries it is excluded and proven by browser
-  tests instead.
 
 ### Dependency maintenance — 2026-12-01
 
@@ -349,21 +364,6 @@ what was planned; superseded entries stay.
   anchored (`on…`, `href`, `xlink:href`; CodeQL 7). CodeQL 9–11 flag dedicated
   workers, whose messages come only from the page that created them and carry
   an empty `origin`; they are dismissed as false positives.
-
-### Data lists render in the interruptible pass — 2026-12-02
-
-- **Library, gallery, admin users, account, recent work and the editor's
-  preset list render query results from a deferred copy.** TanStack
-  Query delivers results through an external store, whose updates React always
-  renders synchronously, so each page drew its whole list in one long task when
-  data arrived (46–180 ms per page in CI traces, before the 4× throttle). With
-  `useDeferredValue` the synchronous update touches only the loading state and
-  the list is drawn in React's interruptible background pass, the change that
-  took Bulk's median from 676 ms to about 250 ms. The gallery's selection
-  controls and these lists appear one interruptible render later; tests wait
-  for them, and the navigation journey now waits for the video workspace
-  itself rather than only the page heading, which paints first. Workspace access (members) stays synchronous: its deferred copy
-  caught up after a click and cleared the "Link copied." confirmation.
 
 ### Tool imports skip what their layout loaded — 2026-12-01
 
