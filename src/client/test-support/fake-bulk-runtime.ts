@@ -7,7 +7,7 @@ import {
   type BulkResult,
   type BulkSettings,
 } from '../bulk/processor'
-import { CancelledError } from '../bulk/queue'
+import { CancelledError, CodedJobError } from '../bulk/queue'
 import type { BulkRuntime } from '../bulk/runtime'
 import { baseName } from '../lib/spec-tokens'
 
@@ -23,8 +23,8 @@ interface RunRecord {
 
 /**
  * Replacement for `bulk/runtime` in jsdom. Jobs resolve on the next macrotask
- * unless the file name says otherwise: `fail-*` rejects, `slow-*` waits for
- * the abort signal or `releaseSlow()`.
+ * unless the file name says otherwise: `fail-*` rejects, `tiny-*` is too small
+ * for an invisible mark, `slow-*` waits for the abort signal or `releaseSlow()`.
  */
 export const runs: RunRecord[] = []
 export const disposed = { count: 0 }
@@ -90,7 +90,11 @@ export function createBulkRuntime(): BulkRuntime {
             height: hasDimensions ? FAKE_HEIGHT : null,
           })
         }
-        if (input.file.name.startsWith('fail-')) {
+        if (input.file.name.startsWith('tiny-') && settings.output.invisible !== undefined) {
+          setTimeout(() => {
+            reject(new CodedJobError('invisibleTooSmall', `${input.file.name} is too small`))
+          }, 0)
+        } else if (input.file.name.startsWith('fail-')) {
           setTimeout(() => {
             reject(new Error(`cannot decode ${input.file.name}`))
           }, 0)

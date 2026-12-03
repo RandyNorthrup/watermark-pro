@@ -40,7 +40,6 @@ Owner decisions that bind this list:
 - Emoji marks still offer Colour; "Emoji keep their own colours" never shown. Emoji group has 94 of the planned 96.
 - `{location}` token has no GPS warning in its hint, though certification claims it.
 - `.heic` is classed as an image by name (`bulk/media-kind.ts`) but cannot be decoded outside Safari.
-- Bulk invisible mark has no per-photo capacity check; the "Invisible mark found" title is untranslated; the honesty copy is reduced to "Survives PNG only."
 - iPhone video dock covers Play at 390×664 (`video-editor-2026-10-01.md`).
 - URL import buffers up to 40 MB instead of streaming; rate limit is per IP, not per user.
 - EXIF parsing reads the whole file with no size cap.

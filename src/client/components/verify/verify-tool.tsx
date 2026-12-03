@@ -60,7 +60,7 @@ export function VerifyTool() {
         <p className="text-sm text-ink-muted">{t('verify.checking')}</p>
       ) : null}
       {result.kind === 'found' ? (
-        <Alert tone="success" title="Invisible mark found">
+        <Alert tone="success" title={t('verify.found')}>
           {result.message}
         </Alert>
       ) : null}

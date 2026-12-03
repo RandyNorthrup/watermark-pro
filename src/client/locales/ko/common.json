@@ -553,7 +553,7 @@
       "choosePng": "픽셀에 메시지를 숨기려면 PNG를 선택하세요.",
       "invisibleMessage": "보이지 않는 메시지",
       "tooLong": "{{width}}×{{height}} 사진에 너무 깁니다 ({{capacity}}바이트까지 가능).",
-      "invisibleHint": "픽셀에 숨겨지며 검증에서 읽을 수 있습니다. PNG에서만 유지됩니다.",
+      "invisibleHint": "픽셀 속에 숨겨져 있으며 확인에서 읽을 수 있습니다. PNG로 저장할 때만 유지되며, JPEG나 WebP 사본, 크기 조정, 자르기, 스크린샷으로 지워집니다. 원본과 다시 인코딩된 사본을 구분하는 데 사용하세요.",
       "renderNote": "{{width}} × {{height}} px{{lossless}}. 브라우저에서 전체 해상도로 렌더링됩니다{{share}}.",
       "losslessClause": "; PNG는 무손실",
       "shareClause": "; 공유하면 이 기기의 사진, 메시지 또는 모든 앱으로 전송됩니다",
@@ -612,6 +612,7 @@
     "quality": "품질",
     "invisibleMark": "보이지 않는 마크",
     "invisibleMessage": "보이지 않는 메시지",
+    "invisibleTooSmall": "이 사진은 보이지 않는 메시지를 담기에 너무 작습니다. 메시지를 줄이거나 보이지 않는 워터마크를 끄세요.",
     "choosePng": "모든 사진에 메시지를 숨기려면 PNG를 선택하세요.",
     "size": {
       "label": "크기",
@@ -977,6 +978,7 @@
     },
     "checkPng": "PNG 확인",
     "checking": "확인 중…",
+    "found": "보이지 않는 워터마크를 찾았습니다",
     "noneFound": "이 사진에서 보이지 않는 마크를 찾지 못했습니다."
   },
   "errors": {},

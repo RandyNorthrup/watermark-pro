@@ -553,7 +553,7 @@
       "choosePng": "ピクセルにメッセージを埋め込むにはPNGを選択してください。",
       "invisibleMessage": "不可視メッセージ",
       "tooLong": "{{width}}×{{height}} の写真には長すぎます（{{capacity}}バイトまで）。",
-      "invisibleHint": "ピクセルに隠され、「検証」で読み取れます。PNGでのみ保持されます。",
+      "invisibleHint": "ピクセル内に隠され、「確認」で読み取れます。PNGで保存した場合にのみ残ります。JPEGやWebPへの変換、サイズ変更、切り抜き、スクリーンショットで消えます。オリジナルと再エンコードされたコピーの見分けに使ってください。",
       "renderNote": "{{width}} × {{height}} px{{lossless}}。フル解像度でブラウザー内でレンダリングされます{{share}}。",
       "losslessClause": "、PNGは可逆圧縮",
       "shareClause": "、「共有」で写真・メッセージなどこのデバイスの任意のアプリに送信できます",
@@ -612,6 +612,7 @@
     "quality": "画質",
     "invisibleMark": "不可視マーク",
     "invisibleMessage": "不可視メッセージ",
+    "invisibleTooSmall": "この写真は見えない透かしのメッセージを入れるには小さすぎます。メッセージを短くするか、見えない透かしをオフにしてください。",
     "choosePng": "すべての写真にメッセージを埋め込むにはPNGを選択してください。",
     "size": {
       "label": "サイズ",
@@ -977,6 +978,7 @@
     },
     "checkPng": "PNGを確認",
     "checking": "確認中…",
+    "found": "透かしが見つかりました",
     "noneFound": "この写真に不可視マークは見つかりませんでした。"
   },
   "errors": {},

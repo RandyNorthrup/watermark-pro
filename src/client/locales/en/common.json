@@ -554,7 +554,7 @@
       "choosePng": "Choose PNG to hide a message in the pixels.",
       "invisibleMessage": "Invisible message",
       "tooLong": "Too long for a {{width}}×{{height}} photo (fits {{capacity}} bytes).",
-      "invisibleHint": "Hidden in the pixels and readable under Verify. Survives PNG only.",
+      "invisibleHint": "Hidden in the pixels and readable under Verify. It survives saving as PNG and nothing else: JPEG or WebP copies, resizing, cropping and screenshots remove it. Use it to tell your originals from re-encoded copies.",
       "renderNote": "{{width}} × {{height}} px{{lossless}}. Rendered in your browser at full resolution{{share}}.",
       "losslessClause": "; PNG is lossless",
       "shareClause": "; Share sends it to Photos, Messages or any app on this device",
@@ -616,6 +616,7 @@
     "quality": "Quality",
     "invisibleMark": "Invisible mark",
     "invisibleMessage": "Invisible message",
+    "invisibleTooSmall": "This photo is too small to carry the invisible message. Shorten the message or turn the invisible mark off.",
     "choosePng": "Choose PNG to hide a message in every photo.",
     "size": {
       "label": "Size",
@@ -989,6 +990,7 @@
     },
     "checkPng": "Check a PNG",
     "checking": "Checking…",
+    "found": "Invisible mark found",
     "noneFound": "No invisible mark found in this photo."
   },
   "errors": {},

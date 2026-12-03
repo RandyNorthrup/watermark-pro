@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { embedInvisibleMark, invisibleCapacity, readInvisibleMark } from './invisible'
+import {
+  canCarryInvisibleMark,
+  embedInvisibleMark,
+  invisibleCapacity,
+  readInvisibleMark,
+} from './invisible'
 
 /** A deterministic non-flat RGBA buffer, so blue LSBs start as varied noise. */
 function noisyBuffer(width: number, height: number): Uint8ClampedArray {
@@ -29,6 +34,14 @@ describe('invisibleCapacity', () => {
 
   it('reports zero for a grid too small to hold even the overhead', () => {
     expect(invisibleCapacity(4, 1)).toBe(0)
+  })
+})
+
+describe('canCarryInvisibleMark', () => {
+  it('accepts a message exactly when it fits the one-bit-per-pixel budget', () => {
+    expect(canCarryInvisibleMark(64, 64, 'Lumafoil')).toBe(true)
+    expect(canCarryInvisibleMark(8, 8, 'Lumafoil')).toBe(false)
+    expect(canCarryInvisibleMark(64, 64, 'x'.repeat(600))).toBe(false)
   })
 })
 

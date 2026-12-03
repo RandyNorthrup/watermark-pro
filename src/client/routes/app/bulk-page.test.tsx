@@ -588,6 +588,25 @@ describe('bulk page', () => {
     expect(runs[0]?.settings.output.invisible?.message).toBeTruthy()
   })
 
+  it('says in plain words when a photo is too small for the invisible message', async () => {
+    const user = userEvent.setup()
+    seedOwnerWorkspace(client())
+    installLibraryApi({ watermarks: [makeWatermark()] })
+    renderApp('/app/bulk')
+    await screen.findByLabelText('Add files')
+    await user.upload(screen.getByLabelText('Add files'), [
+      photo('tiny-icon.jpg'),
+      photo('big.jpg'),
+    ])
+    await user.click(await screen.findByRole('checkbox', { name: 'Studio signature' }))
+    await user.click(screen.getByRole('combobox', { name: 'Format' }))
+    await user.click(await screen.findByRole('option', { name: 'PNG' }))
+    await user.click(screen.getByRole('switch', { name: 'Invisible mark' }))
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    expect(await screen.findByText(/too small to carry the invisible message/)).toBeInTheDocument()
+    expect(screen.queryByText(/tiny-icon\.jpg is too small/)).not.toBeInTheDocument()
+  })
+
   it('caps the visible rows and expands on request', async () => {
     const user = userEvent.setup()
     seedOwnerWorkspace(client())

@@ -790,7 +790,9 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
                         )}
                         {job?.error === undefined || job.error === null ? null : (
                           <span className="text-xs text-rose-600" role="alert">
-                            {job.error}
+                            {job.errorCode === 'invisibleTooSmall'
+                              ? t('bulk.invisibleTooSmall')
+                              : job.error}
                           </span>
                         )}
                         {job?.output === undefined || job.output === null ? null : (

@@ -555,7 +555,7 @@
       "choosePng": "Escolha PNG para ocultar uma mensagem nos pixels.",
       "invisibleMessage": "Mensagem invisível",
       "tooLong": "Longa demais para uma foto de {{width}}×{{height}} (cabem {{capacity}} bytes).",
-      "invisibleHint": "Oculta nos pixels e legível em Verificar. Sobrevive apenas em PNG.",
+      "invisibleHint": "Escondida nos pixels e legível em Verificar. Só sobrevive ao salvamento em PNG: cópias em JPEG ou WebP, redimensionamento, corte e capturas de tela a removem. Use-a para distinguir seus originais de cópias recodificadas.",
       "renderNote": "{{width}} × {{height}} px{{lossless}}. Gerada no seu navegador em resolução total{{share}}.",
       "losslessClause": "; PNG é sem perdas",
       "shareClause": "; Compartilhar envia para Fotos, Mensagens ou qualquer app deste dispositivo",
@@ -617,6 +617,7 @@
     "quality": "Qualidade",
     "invisibleMark": "Marca invisível",
     "invisibleMessage": "Mensagem invisível",
+    "invisibleTooSmall": "Esta foto é pequena demais para levar a mensagem invisível. Encurte a mensagem ou desative a marca invisível.",
     "choosePng": "Escolha PNG para ocultar uma mensagem em cada foto.",
     "size": {
       "label": "Tamanho",
@@ -1001,6 +1002,7 @@
     },
     "checkPng": "Verificar um PNG",
     "checking": "Verificando…",
+    "found": "Marca invisível encontrada",
     "noneFound": "Nenhuma marca invisível encontrada nesta foto."
   },
   "errors": {},
