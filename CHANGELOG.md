@@ -7,6 +7,20 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Saved-watermark thumbnails share one renderer — 2026-12-03
+
+- **Recent work's saved-watermark thumbnails share one preview renderer per
+  workspace** (`lib/preset-thumbnails.ts`) and render one at a time. Each card
+  used to create its own renderer, which started its own engine (a dedicated
+  Worker where OffscreenCanvas exists) and decoded and scaled the sample scene
+  on the main thread, so a list of saved watermarks paid that once per row.
+  Cards that leave before their turn are skipped; the renderer is disposed when
+  the last card lets go.
+- Page tests never exercised these thumbnails: the per-card renderer was the
+  real one, its sample-scene request failed against the test API and the error
+  was swallowed. The new component test mocks the shared module instead and
+  fails against the old per-card code.
+
 ### Editor and video tools render after the canvas — 2026-12-03
 
 - **The editor's tool panels and the video inspector and timeline render in

@@ -4,9 +4,8 @@ import { useEffect, useState } from 'react'
 import type { WatermarkDto } from '../../../shared/api-watermark'
 import type { RecentWorkItem } from '../../../shared/recent-work'
 import { photoThumbnailUrl } from '../../lib/gallery'
-import { assetFileUrl } from '../../lib/library'
 import { captureOfflineOwner } from '../../lib/offline-context'
-import { loadWorkspaceMedia } from '../../lib/offline-media'
+import { acquirePresetThumbnails } from '../../lib/preset-thumbnails'
 import { useHasPainted } from '../../lib/use-after-paint'
 import { useWorkspaceMedia } from '../../lib/use-workspace-media'
 
@@ -60,23 +59,19 @@ function PresetThumbnail({ preset, isPriority }: { preset: WatermarkDto; isPrior
   useEffect(() => {
     if (!isPainted) return
     const owner = captureOfflineOwner()
-    let wasCancelled = false
-    const isCancelled = () => wasCancelled
+    const controller = new AbortController()
+    const isCancelled = () => controller.signal.aborted
     let release: (() => void) | undefined
     let imageUrl: string | undefined
     async function render() {
       try {
-        const { PreviewRenderer } = await import('../../lib/preview')
-        owner.assertCurrent()
+        const thumbnails = await acquirePresetThumbnails(preset.organizationId)
+        release = thumbnails.release
         if (isCancelled()) return
-        const renderer = new PreviewRenderer((id) =>
-          loadWorkspaceMedia(preset.organizationId, assetFileUrl(preset.organizationId, id)),
-        )
-        release = () => renderer.dispose()
-        const preview = await renderer.render(preset.spec)
-        if (preview !== null) imageUrl = preview.url
-        owner.assertCurrent()
+        const preview = await thumbnails.render(preset.spec, controller.signal)
         if (preview === null) return
+        imageUrl = preview.url
+        owner.assertCurrent()
         if (isCancelled()) {
           URL.revokeObjectURL(preview.url)
           imageUrl = undefined
@@ -97,7 +92,7 @@ function PresetThumbnail({ preset, isPriority }: { preset: WatermarkDto; isPrior
     }
     void render()
     return () => {
-      wasCancelled = true
+      controller.abort()
       release?.()
       if (imageUrl !== undefined) URL.revokeObjectURL(imageUrl)
     }
