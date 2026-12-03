@@ -372,6 +372,13 @@ controls were already in the deployed build.
   operational playbook (rollback, secret rotation, Time Travel restores,
   bans, share revocation) is in [docs/runbook.md](docs/runbook.md).
 
+### Breached-password check (on main, not yet deployed)
+
+In production, new passwords (sign-up, change, reset) are checked against the
+Have I Been Pwned corpus using k-anonymity: the Worker sends only the first
+five characters of the password's SHA-1 and compares the returned suffixes
+itself. Breached passwords are refused; an unreachable service fails closed.
+
 ## Handling secrets
 
 Local secrets go in `.dev.vars` (git-ignored). Production secrets are set with

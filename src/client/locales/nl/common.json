@@ -1149,7 +1149,8 @@
       "account": {
         "heading": "Je account",
         "p1": "Nieuwe accounts vereisen een uitnodiging en geverifieerd e-mailadres. Meld je aan met een wachtwoord of ingestelde Google-/Microsoft-aanmelding. Bestaande accounts hebben geen nieuwe uitnodiging nodig. Een extra aanmeldmethode moet vanuit een aangemeld account worden gekoppeld.",
-        "p2": "Sessies gebruiken HttpOnly- en SameSite=Lax-cookies, met Secure op HTTPS. Wachtwoordresetlinks verlopen na een uur en trekken bij gebruik andere serversessies in."
+        "p2": "Sessies gebruiken HttpOnly- en SameSite=Lax-cookies, met Secure op HTTPS. Wachtwoordresetlinks verlopen na een uur en trekken bij gebruik andere serversessies in.",
+        "p3": "Wanneer je een wachtwoord kiest, controleert Lumafoil het tegen een openbare lijst met wachtwoorden uit datalekken (Have I Been Pwned). Alleen de eerste vijf tekens van een eenrichtingshash van het wachtwoord worden verstuurd; het wachtwoord en je accountgegevens verlaten Lumafoil nooit."
       },
       "analytics": {
         "heading": "Cookies en externe diensten",

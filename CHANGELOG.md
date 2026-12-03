@@ -7,6 +7,19 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Breached passwords refused in production — 2026-12-02
+
+- **New passwords are checked against Have I Been Pwned in production**
+  (Better Auth's `haveIBeenPwned` plugin on sign-up, password change and
+  reset). Only the first five characters of the password's SHA-1 leave the
+  Worker (k-anonymity, padded responses). A breached password is refused with
+  "This password has appeared in a data breach…"; if the service cannot be
+  reached the request fails rather than skipping the check. Development and
+  tests keep it off so they never depend on an outside service; a Node test
+  turns it on against a stubbed range API (refused, accepted, fails closed,
+  nothing sent when off). The privacy page's account section discloses the
+  check in all 12 languages.
+
 ### Documentation brought up to date — 2026-12-01
 
 - **`STATUS.md` is the place to resume.** A short root file records main and

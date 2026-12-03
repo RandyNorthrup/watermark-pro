@@ -12,6 +12,7 @@ import type { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
 import { admin } from 'better-auth/plugins/admin'
 import { adminAc, userAc } from 'better-auth/plugins/admin/access'
+import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned'
 import { organization } from 'better-auth/plugins/organization'
 import { z } from 'zod'
 
@@ -93,9 +94,19 @@ export interface AuthDependencies {
   rateLimitEnabled: boolean
   /** Explicit fixture bootstrap only; production always uses invitation admission. */
   canSignUpWithoutInvitation?: boolean | undefined
+  /**
+   * Refuse passwords found in the Have I Been Pwned corpus (only the first five
+   * characters of the password's SHA-1 leave the Worker). On in production;
+   * off in development and tests, which must not depend on an outside service.
+   */
+  checkBreachedPasswords?: boolean | undefined
   /** CLI schema generation does not send email; runtime construction supplies the durable guard. */
   reserveWorkspaceInvitation?: WorkspaceAccessStore['reserveInvitationEmail']
 }
+
+/** Shown when a new password appears in a known breach. */
+export const BREACHED_PASSWORD_MESSAGE =
+  'This password has appeared in a data breach. Choose a different password.'
 
 export function buildAuthOptions(deps: AuthDependencies) {
   const appOrigin = new URL(deps.appUrl)
@@ -424,6 +435,10 @@ export function buildAuthOptions(deps: AuthDependencies) {
         roles: { owner: adminAc, admin: adminAc, user: userAc },
       }),
       ...humanVerificationPlugins(deps.captcha, appOrigin.hostname),
+      haveIBeenPwned({
+        enabled: deps.checkBreachedPasswords === true,
+        customPasswordCompromisedMessage: BREACHED_PASSWORD_MESSAGE,
+      }),
     ],
     hooks: {
       before: invitationAdmission(deps.accounts, deps.canSignUpWithoutInvitation === true),

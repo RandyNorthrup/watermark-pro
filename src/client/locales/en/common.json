@@ -1149,7 +1149,8 @@
       "account": {
         "heading": "Your account",
         "p1": "New accounts require an invitation and a verified email. Sign in with a password or configured Google/Microsoft sign-in. Existing accounts need no new invitation. Adding another sign-in method requires authenticated account linking.",
-        "p2": "Sessions use HttpOnly, SameSite=Lax cookies, marked Secure on HTTPS. Password-reset links expire after an hour and revoke other server sessions when used."
+        "p2": "Sessions use HttpOnly, SameSite=Lax cookies, marked Secure on HTTPS. Password-reset links expire after an hour and revoke other server sessions when used.",
+        "p3": "When you choose a password, Lumafoil checks it against a public list of passwords exposed in data breaches (Have I Been Pwned). Only the first five characters of a one-way hash of the password are sent; the password and your account details never leave Lumafoil."
       },
       "analytics": {
         "heading": "Cookies and outside services",

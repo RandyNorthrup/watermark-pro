@@ -1149,7 +1149,8 @@
       "account": {
         "heading": "Ihr Konto",
         "p1": "Neue Konten benötigen eine Einladung und eine bestätigte E-Mail-Adresse. Melde dich mit Passwort oder eingerichtetem Google-/Microsoft-Zugang an. Bestehende Konten brauchen keine neue Einladung. Weitere Anmeldemethoden müssen im angemeldeten Konto verknüpft werden.",
-        "p2": "Sitzungen verwenden HttpOnly- und SameSite=Lax-Cookies, bei HTTPS mit Secure. Passwort-Reset-Links laufen nach einer Stunde ab und widerrufen bei Verwendung andere Serversitzungen."
+        "p2": "Sitzungen verwenden HttpOnly- und SameSite=Lax-Cookies, bei HTTPS mit Secure. Passwort-Reset-Links laufen nach einer Stunde ab und widerrufen bei Verwendung andere Serversitzungen.",
+        "p3": "Wenn Sie ein Passwort wählen, prüft Lumafoil es gegen eine öffentliche Liste von Passwörtern aus Datenlecks (Have I Been Pwned). Gesendet werden nur die ersten fünf Zeichen eines Einweg-Hashes des Passworts; das Passwort und Ihre Kontodaten verlassen Lumafoil nie."
       },
       "analytics": {
         "heading": "Cookies und externe Dienste",
