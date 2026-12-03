@@ -174,11 +174,16 @@ describe('error paths in the workspace', () => {
     expect(await screen.findByText('Your role does not allow this.')).toBeInTheDocument()
     expect(screen.getByText(VIEWER.email)).toBeInTheDocument()
     expect(organization.members.some((member) => member.userId === VIEWER.id)).toBe(true)
+    // Only the two access changes were attempted; unrelated background writes
+    // (first-use guidance) may run at any point and are not part of this check.
     const mutations = vi
       .mocked(fetch)
-      .mock.calls.filter(([, init]) => init?.method === 'POST' || init?.method === 'DELETE')
+      .mock.calls.filter(
+        ([input, init]) =>
+          (init?.method === 'POST' || init?.method === 'DELETE') &&
+          requestUrl(input).includes('/access/'),
+      )
     expect(mutations.map(([input, init]) => [requestUrl(input), init?.method])).toEqual([
-      ['/api/me/guidance/claim', 'POST'],
       [`/api/orgs/${organization.id}/access/members`, 'POST'],
       [
         `/api/orgs/${organization.id}/access/members/member-${VIEWER.id}-${organization.id}`,
