@@ -165,13 +165,16 @@ accounts are about 5 TB (~$78/month, unfunded); 1,000 Pro about 10.7 TB
 
 ## 6c. CI robustness
 
-- On 2026-12-03 the Ubuntu apt mirror (`azure.archive.ubuntu.com`) took about
-  20 minutes to fetch the ~175 packages `npx playwright install --with-deps`
-  needs, so Quality and two e2e shards hit the 30-minute job limit before any
-  test ran (PR #70). A browser cache would not help; the system packages are
-  the slow part. Running the e2e and quality jobs in Playwright's own container
-  image (`mcr.microsoft.com/playwright:<version>-noble`, pinned by digest, as
-  the Semgrep job already runs in a container) would remove the apt step.
+- On 2026-12-03 the Ubuntu apt mirror (`azure.archive.ubuntu.com`) took 20–24
+  minutes to deliver the ~175 packages `npx playwright install --with-deps`
+  needs (its index files stayed fast), so Quality and e2e jobs hit the
+  30-minute limit before any test ran. #72 caches the browsers and those
+  packages (setup went from 24 minutes to 52 seconds on a hit). A cache miss,
+  after a runner image or lockfile change, still downloads once.
+- If the mirror stays slow, running the jobs in Playwright's container image
+  (`mcr.microsoft.com/playwright:<version>-noble`, pinned by digest) would
+  remove the apt step, but conflicts with the pinned Chromium sandbox install,
+  which expects a runner-owned browser and `sudo`.
 
 ## 7. Enhancements (agreed 2026-12-01, free versions only)
 

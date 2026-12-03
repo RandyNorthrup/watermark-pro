@@ -9,12 +9,9 @@ what was planned; superseded entries stay.
 
 ### Status after the mobile performance work — 2026-12-03
 
-- `STATUS.md` lists #66–#70. The readiness backlog records the two WebKit
-  flakes still open (`documents.spec.ts:90`, `library.spec.ts:49`) with the
-  diagnostics to capture next, and a new §6c on CI robustness: a slow Ubuntu
-  apt mirror made `playwright install --with-deps` take about 20 minutes on
-  2026-12-03, and running the jobs in Playwright's container image would avoid
-  that step.
+- `STATUS.md` lists #66–#73. The readiness backlog has a new §6c on CI
+  robustness (the slow Ubuntu mirror, the cache from #72, and the container
+  image as the fallback), and its section order is now 6, 6a, 6b, 6c.
 
 ### WebKit page crash during preview rendering — 2026-12-03
 
