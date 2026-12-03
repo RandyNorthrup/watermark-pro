@@ -448,6 +448,8 @@
     "choosePresetHint": "プリセットを選んでウォーターマークを配置します。写真はキャンバスの任意の場所にドロップできます。",
     "outputSize": "出力：{{width}} × {{height}} px。",
     "notAnImage": "そのファイルは、ブラウザーが読み取れる画像ではありません。",
+    "rawUnsupported": "このカメラのRAW形式にはまだ対応していません。カメラのソフトウェアでJPEGを書き出して使用してください。",
+    "rawFailed": "このRAWファイルを読み込めませんでした。破損しているか、このデバイスには大きすぎる可能性があります。",
     "previewFailed": "プレビューに失敗しました",
     "exportFailed": "エクスポートに失敗しました",
     "savedToGallery": "{{name}}を<galleryLink>ギャラリー</galleryLink>に保存しました。",

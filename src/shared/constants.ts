@@ -291,6 +291,47 @@ export const CLOUD_SAVE_FOLDER = 'Lumafoil'
 export const MAX_VIDEO_BYTES = 2 * 1024 * BYTES_PER_MEGABYTE
 export const MAX_VIDEO_SECONDS = 600
 export const MAX_VIDEO_SIDE = 3840
+/**
+ * Camera RAW files the editor and Bulk accept. They are decoded on the device
+ * (FlashRaw, WASM, in a worker) and handed on as a JPEG: the camera's own
+ * embedded preview when it is full size, otherwise a decode of the sensor data.
+ * Browsers report no reliable MIME type for RAW, so admission goes by extension
+ * and the decoder validates the bytes.
+ */
+export const RAW_EXTENSIONS = [
+  '3fr',
+  'arw',
+  'cr2',
+  'cr3',
+  'crw',
+  'dcr',
+  'dng',
+  'erf',
+  'fff',
+  'iiq',
+  'kdc',
+  'mef',
+  'mos',
+  'mrw',
+  'nef',
+  'nrw',
+  'orf',
+  'pef',
+  'raf',
+  'rw2',
+  'sr2',
+  'srf',
+  'srw',
+  'x3f',
+] as const
+export const RAW_CONVERSION = {
+  /** The embedded preview is used when it covers this share of the image on both sides. */
+  previewMinCoverage: 0.9,
+  /** Quality of the JPEG a decoded RAW frame is handed on as. */
+  decodedJpegQuality: 0.95,
+  /** Touch devices decode frames above this many pixels at half size to stay within memory. */
+  touchFullDecodeMaxPixels: 24_000_000,
+} as const
 /** Display-only mark raster; encoded video always uses the selected original/output resolution. */
 export const VIDEO_PREVIEW_MAX_SIDE = 1440
 /** Browser-local editing and streaming composition bounds; source limits still apply. */

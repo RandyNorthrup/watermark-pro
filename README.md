@@ -54,16 +54,16 @@
 
 ## What Lumafoil does
 
-| Area                    | Implemented behavior                                                                                                                            |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Images**              | Edit one image or a batch; add layered marks; crop, resize, rotate, and adjust color; export PNG, JPEG, or WebP.                                |
-| **PDFs**                | Preview pages, position marks, and export a watermarked PDF. Encrypted PDFs are refused, and documented size/page limits apply.                 |
-| **Videos**              | Edit multiple clips on two video and four audio tracks: cut, trim, move, mix audio and animate marks. Export requires supported browser codecs. |
-| **Reusable designs**    | Start from included presets or save custom text, logo, signature, shape, sticker, and QR designs in folders.                                    |
-| **Bulk work**           | Process mixed supported files, keep failures visible, and save outputs separately or together where the format permits.                         |
-| **Storage and sharing** | Optionally save finished images to a private workspace, organize them in folders, and create expiring or revocable links.                       |
-| **Cloud connections**   | Preview integrations for Google Drive, Dropbox, and OneDrive can open permitted files and save exports after explicit authorization.            |
-| **Interface**           | Light and dark themes, responsive layouts, twelve interface languages, and right-to-left Arabic.                                                |
+| Area                    | Implemented behavior                                                                                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Images**              | Edit one image or a batch, including camera RAW (Canon, Nikon, Sony, Fujifilm and more, converted on your device); add layered marks; crop, resize, rotate, and adjust color; export PNG, JPEG, or WebP. |
+| **PDFs**                | Preview pages, position marks, and export a watermarked PDF. Encrypted PDFs are refused, and documented size/page limits apply.                                                                          |
+| **Videos**              | Edit multiple clips on two video and four audio tracks: cut, trim, move, mix audio and animate marks. Export requires supported browser codecs.                                                          |
+| **Reusable designs**    | Start from included presets or save custom text, logo, signature, shape, sticker, and QR designs in folders.                                                                                             |
+| **Bulk work**           | Process mixed supported files, keep failures visible, and save outputs separately or together where the format permits.                                                                                  |
+| **Storage and sharing** | Optionally save finished images to a private workspace, organize them in folders, and create expiring or revocable links.                                                                                |
+| **Cloud connections**   | Preview integrations for Google Drive, Dropbox, and OneDrive can open permitted files and save exports after explicit authorization.                                                                     |
+| **Interface**           | Light and dark themes, responsive layouts, twelve interface languages, and right-to-left Arabic.                                                                                                         |
 
 Core editing and export run in the browser. Network features are explicit:
 sign-in, workspace storage, link imports, cloud transfers, invitations, and

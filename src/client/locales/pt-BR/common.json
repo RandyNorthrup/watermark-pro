@@ -450,6 +450,8 @@
     "choosePresetHint": "Escolha uma predefinição para posicionar uma marca d'água. Solte uma foto em qualquer parte da tela.",
     "outputSize": "Saída de {{width}} × {{height}} px.",
     "notAnImage": "Esse arquivo não é uma imagem que o navegador possa ler.",
+    "rawUnsupported": "O formato RAW desta câmera ainda não é compatível. Exporte um JPEG pelo software da câmera e use-o.",
+    "rawFailed": "Não foi possível ler este arquivo RAW. Ele pode estar danificado ou ser grande demais para este dispositivo.",
     "previewFailed": "A prévia falhou",
     "exportFailed": "A exportação falhou",
     "savedToGallery": "{{name}} salva na <galleryLink>galeria</galleryLink>.",

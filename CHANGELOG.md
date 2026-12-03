@@ -123,6 +123,24 @@ what was planned; superseded entries stay.
   seven-day policy). The regenerated `worker-configuration.d.ts` carries the
   newer runtime types; typecheck and the 86 workerd tests pass.
 
+### Camera RAW photos — 2026-12-02
+
+- **Canon, Nikon, Sony, Fujifilm and other camera RAW files open in the
+  editor and Bulk.** CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, PEF, SRW, DNG and
+  the other formats FlashRaw reads are converted on the device in a dedicated
+  worker (FlashRaw 0.5.0, WASM): the camera's own full-size preview when the
+  file has one (Canon and Nikon: a few milliseconds), otherwise a decode of the
+  sensor data with the camera's white balance and colour matrix (Sony's
+  previews are 1616×1080, so Sony files are decoded; 3–7 s for 24–45 MP on a
+  laptop). Touch devices decode frames above 24 MP at half size to stay within
+  memory. The result continues as a JPEG with the same base name and a compact
+  Exif block built from the parsed camera fields (`buildExif`), so `{camera}`,
+  `{iso}`, `{taken}` and the metadata policy work as for any photo. Tested on
+  real Canon 5D Mark II (CR2), Canon R6 Mark III (CR3), Nikon D850 (NEF), Sony
+  A7 III (ARW) and Fujifilm X-T3 (RAF) files, by a browser test on synthetic
+  DNGs through both paths, and by an e2e journey. The decoder is not part of
+  the offline install; the first RAW photo needs a connection.
+
 ### Dependency maintenance — 2026-12-01
 
 - **Prerender page map renamed for react-refresh 0.5.8.** The plugin's

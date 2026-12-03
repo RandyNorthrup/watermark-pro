@@ -372,6 +372,17 @@ controls were already in the deployed build.
   operational playbook (rollback, secret rotation, Time Travel restores,
   bans, share revocation) is in [docs/runbook.md](docs/runbook.md).
 
+### Camera RAW parsing (on main, not yet deployed)
+
+RAW files are untrusted binary input. They are parsed only inside a dedicated
+Web Worker by FlashRaw compiled to WASM, so a malformed file can at worst fail
+or exhaust that worker's memory; the page reports "couldn't be read" and the
+worker is replaced. RAW files never leave the device: the worker hands back a
+JPEG, and only that JPEG (with a compact Exif block built from parsed fields,
+never the camera's maker notes) continues through the app. The decoder is
+loaded from Lumafoil's own origin under the existing `wasm-unsafe-eval` CSP
+allowance.
+
 ## Handling secrets
 
 Local secrets go in `.dev.vars` (git-ignored). Production secrets are set with

@@ -450,6 +450,8 @@
     "choosePresetHint": "Elige un preajuste para colocar una marca de agua. Suelta una foto en cualquier parte del lienzo.",
     "outputSize": "Salida de {{width}} × {{height}} px.",
     "notAnImage": "Ese archivo no es una imagen que el navegador pueda leer.",
+    "rawUnsupported": "El formato RAW de esta cámara aún no es compatible. Exporta un JPEG desde el software de tu cámara y úsalo.",
+    "rawFailed": "No se pudo leer este archivo RAW. Puede estar dañado o ser demasiado grande para este dispositivo.",
     "previewFailed": "La vista previa falló",
     "exportFailed": "La exportación falló",
     "savedToGallery": "Se guardó {{name}} en la <galleryLink>galería</galleryLink>.",

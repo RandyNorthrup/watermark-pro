@@ -449,6 +449,8 @@
     "choosePresetHint": "Kies een preset om een watermerk te plaatsen. Sleep een foto naar een willekeurige plek op het canvas.",
     "outputSize": "Uitvoer {{width}} × {{height}} px.",
     "notAnImage": "Dat bestand is geen afbeelding die de browser kan lezen.",
+    "rawUnsupported": "Het RAW-formaat van deze camera wordt nog niet ondersteund. Exporteer een JPEG vanuit je camerasoftware en gebruik die.",
+    "rawFailed": "Dit RAW-bestand kan niet worden gelezen. Het is mogelijk beschadigd of te groot voor dit apparaat.",
     "previewFailed": "Voorbeeld mislukt",
     "exportFailed": "Export mislukt",
     "savedToGallery": "{{name}} opgeslagen in de <galleryLink>galerie</galleryLink>.",

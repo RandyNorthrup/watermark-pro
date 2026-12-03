@@ -26,6 +26,12 @@ import { completeSoftwareNotices } from './scripts/lib/software-notices'
 const SCRIPT_SRC_MARKER = "script-src 'self'"
 const INLINE_SCRIPT_PATTERN = /<script(?![^>]*\ssrc=)[^>]*>([\S\s]*?)<\/script>/g
 const OFFLINE_CACHE_DECLARATION = /^const CACHE_NAME = '[^'\r\n]+'$/gm
+/**
+ * The camera RAW decoder (FlashRaw WASM, about 1.3 MB gzip per variant; the
+ * package emits six) is fetched when someone first opens a RAW photo instead
+ * of being installed with the offline shell, which most people would never use.
+ */
+const OFFLINE_EXCLUDED_ASSET = /^assets\/flashraw[\w-]*\.wasm$/
 
 /** Each build gets a complete offline asset inventory and a changed service-worker version. */
 function offlineAssetsPlugin(): Plugin {
@@ -64,7 +70,7 @@ function offlineAssetsPlugin(): Plugin {
               `/${path.relative('public', path.join(entry.parentPath, entry.name)).replaceAll('\\', '/')}`,
           ),
         ...Object.keys(bundle)
-          .filter((name) => name.startsWith('assets/'))
+          .filter((name) => name.startsWith('assets/') && !OFFLINE_EXCLUDED_ASSET.test(name))
           .map((name) => `/${name}`),
       ].toSorted((first, second) => first.localeCompare(second))
       const html = bundle['index.html']

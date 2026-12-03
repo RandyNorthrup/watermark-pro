@@ -94,6 +94,7 @@ import { shareFile } from '../../lib/share-file'
 import { blankSpec, withPlacement, withStyle } from '../../lib/spec-edit'
 import { baseName, SAMPLE_FILE_NAME } from '../../lib/spec-tokens'
 import { useElementSize } from '../../lib/use-element-size'
+import { isRawFile, RAW_ACCEPT } from '../../raw/raw-files'
 import { useDesignHistory } from '../designer/use-design-history'
 import { CloudImportButtons } from '../import/cloud-import-buttons'
 import { TakePhotoButton } from '../import/take-photo-button'
@@ -157,7 +158,26 @@ const TOOLS = [
   { value: 'crop', label: 'editor.tabs.crop', icon: Crop },
 ] as const satisfies readonly { value: Tool; label: string; icon: typeof Stamp }[]
 
-const ACCEPTED_PHOTO_TYPES = 'image/png,image/jpeg,image/webp,image/avif,image/gif'
+/**
+ * A camera RAW photo becomes a JPEG on the device before the editor sees it
+ * (`raw/raw-client.ts`, loaded only when a RAW file is picked); anything else
+ * is used as it is.
+ */
+async function photoFileFrom(file: File): Promise<File> {
+  if (!isRawFile(file)) return file
+  const { convertRawFile } = await import('../../raw/raw-client')
+  return await convertRawFile(file)
+}
+
+/** RAW read failures say why; anything else is "not an image". */
+function photoErrorKey(error: unknown) {
+  if (!(error instanceof Error) || error.name !== 'RawReadError') return 'editor.notAnImage'
+  return 'failure' in error && error.failure === 'unsupported'
+    ? 'editor.rawUnsupported'
+    : 'editor.rawFailed'
+}
+
+const ACCEPTED_PHOTO_TYPES = `image/png,image/jpeg,image/webp,image/avif,image/gif,${RAW_ACCEPT}`
 const SAMPLE_SIZE: Size = { width: SAMPLE_PHOTO_WIDTH, height: SAMPLE_PHOTO_HEIGHT }
 
 function clampCanvasZoom(zoom: number): number {
@@ -525,7 +545,7 @@ function EditorSession({
   })
 
   const choosePhoto = useCallback(
-    async (file: File) => {
+    async (chosen: File) => {
       const owner = captureOfflineOwner()
       photoRequest.current += 1
       const request = photoRequest.current
@@ -535,6 +555,8 @@ function EditorSession({
         if (request !== photoRequest.current) throw new Error('The photo selection changed.')
       }
       try {
+        const file = await photoFileFrom(chosen)
+        assertCurrent()
         const [size, metadata] = await Promise.all([readImageSize(file), readPhotoMetadata(file)])
         assertCurrent()
         setPhoto({ file, size })
@@ -552,13 +574,13 @@ function EditorSession({
           },
         })
         await setSubject(file, metadata)
-      } catch {
+      } catch (error) {
         try {
           assertCurrent()
         } catch {
           return
         }
-        setPhotoError(t('editor.notAnImage'))
+        setPhotoError(t(photoErrorKey(error)))
       } finally {
         if (request === photoRequest.current) setIsChoosingPhoto(false)
       }

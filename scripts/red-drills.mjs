@@ -743,4 +743,33 @@ export const DRILLS = [
     replace: "export const SAMPLE_SCENE_ROUTES: readonly string[] = ['library/new']\n",
     ...e2e('desktop-chrome', 'e2e/editor.spec.ts'),
   },
+  // --- Camera RAW input (2026-12-02) -----------------------------------------
+  {
+    name: 'RAW: a small embedded preview is used instead of decoding',
+    file: 'src/client/raw/raw-worker.ts',
+    find: '  const minimum = RAW_CONVERSION.previewMinCoverage',
+    replace: '  const minimum = 0',
+    ...browser('src/client/raw/raw-client.browser.test.ts'),
+  },
+  {
+    name: 'RAW: the converted JPEG loses the camera Exif',
+    file: 'src/client/raw/raw-client.ts',
+    find: '    app1Segment(EXIF_IDENTIFIER, buildExif(response.fields)),\n',
+    replace: '',
+    ...browser('src/client/raw/raw-client.browser.test.ts'),
+  },
+  {
+    name: 'RAW: extensions are matched case-sensitively',
+    file: 'src/client/raw/raw-files.ts',
+    find: "`, 'iu')",
+    replace: "`, 'u')",
+    ...unitClient('src/client/raw/raw-files.test.ts'),
+  },
+  {
+    name: 'Exif build: aperture dropped from converted RAW photos',
+    file: 'src/client/engine/metadata/exif-build.ts',
+    find: '    entries.push(rationalEntry(TAG.fNumber, [hundredths(fields.fNumber)]))',
+    replace: '    void hundredths',
+    ...unitClient('src/client/engine/metadata/exif-build.test.ts'),
+  },
 ]
