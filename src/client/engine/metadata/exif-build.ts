@@ -124,13 +124,11 @@ function rationalEntry(tag: number, pairs: readonly [number, number][]): Entry {
 /** 1/160 for 0.00625 s, 2 for 2 s, otherwise micro-second precision. */
 export function exposureRational(seconds: number): [number, number] {
   const reciprocal = Math.round(1 / seconds)
-  if (
-    seconds < 1 &&
+  return seconds < 1 &&
     reciprocal > 0 &&
     Math.abs(1 / reciprocal - seconds) / seconds < RECIPROCAL_TOLERANCE
-  )
-    return [1, reciprocal]
-  return reduced(Math.round(seconds * MICROS), MICROS)
+    ? [1, reciprocal]
+    : reduced(Math.round(seconds * MICROS), MICROS)
 }
 
 function hundredths(value: number): [number, number] {

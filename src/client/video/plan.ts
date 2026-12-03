@@ -232,10 +232,9 @@ export function remainingForDisplay(ms: number): { unit: 'minutes' | 'seconds'; 
   const seconds = ms / MILLISECONDS_PER_SECOND
   const steppedSeconds =
     Math.max(1, Math.ceil(seconds / VIDEO_ETA.secondsStep)) * VIDEO_ETA.secondsStep
-  if (steppedSeconds < VIDEO_ETA.secondsPerMinute) {
-    return { unit: 'seconds', count: steppedSeconds }
-  }
-  return { unit: 'minutes', count: Math.ceil(seconds / VIDEO_ETA.secondsPerMinute) }
+  return steppedSeconds < VIDEO_ETA.secondsPerMinute
+    ? { unit: 'seconds', count: steppedSeconds }
+    : { unit: 'minutes', count: Math.ceil(seconds / VIDEO_ETA.secondsPerMinute) }
 }
 
 /** Milliseconds left once the pace is meaningful, else null (see {@link VIDEO_ETA}). */
@@ -244,13 +243,10 @@ export function exportTimeLeft(
   totalSeconds: number | null,
   elapsedMs: number,
 ): number | null {
-  if (
-    progressFraction(doneSeconds, totalSeconds) < VIDEO_ETA.minFraction ||
+  return progressFraction(doneSeconds, totalSeconds) < VIDEO_ETA.minFraction ||
     elapsedMs < VIDEO_ETA.minElapsedMs
-  ) {
-    return null
-  }
-  return estimateRemainingMs(doneSeconds, totalSeconds, elapsedMs)
+    ? null
+    : estimateRemainingMs(doneSeconds, totalSeconds, elapsedMs)
 }
 
 /** Names for the "Saves as {{container}} ({{codec}})" line; product names, not translated. */
@@ -266,8 +262,9 @@ export function audioSummary(audio: AudioPlan): {
   key: 'none' | 'copy' | 'reencode'
   codec: string
 } {
-  if (audio.mode === 'none') return { key: 'none', codec: '' }
-  return { key: audio.mode, codec: AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)] }
+  return audio.mode === 'none'
+    ? { key: 'none', codec: '' }
+    : { key: audio.mode, codec: AUDIO_CODEC_LABELS[containerCodecOf(audio.codec)] }
 }
 
 /** Narrows a copied/re-encoded codec to the two this product labels; others read as their id. */

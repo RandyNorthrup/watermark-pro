@@ -25,8 +25,9 @@ export function fullFrameCrop(source: Size, orientation: Orientation): CropRect 
 
 /** The matte frame's width in pixels on each side of a photo of this size. */
 export function frameOffset(photo: Size, border: Border | undefined): number {
-  if (border === undefined || border.width <= 0) return 0
-  return Math.max(0, Math.round(border.width * Math.min(photo.width, photo.height)))
+  return border === undefined || border.width <= 0
+    ? 0
+    : Math.max(0, Math.round(border.width * Math.min(photo.width, photo.height)))
 }
 
 /** The finished image size for a transform: crop, then resize, then the frame. */
