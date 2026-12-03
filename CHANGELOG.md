@@ -7,6 +7,21 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Editor and video tools render after the canvas — 2026-12-03
+
+- **The editor's tool panels and the video inspector and timeline render in
+  React's background pass** (`AfterFirstCommit`), after the canvas, preview and
+  tool tabs have committed. Their rendering is time-sliced and they commit on
+  their own, so the first commit is smaller and the work no longer forms one
+  long task on phones. Measured on CI, on runners of similar speed (benchmark
+  index 3404 and 3528): private-editor-empty mobile Total Blocking Time 270 →
+  178 ms (median of five).
+- **Runner speed decides much of the mobile result.** In paired runs, the
+  unchanged audit page measured 424 ms on a slow runner (benchmark index 2281)
+  and 147 ms on a fast one (4180). Lighthouse's guidance would raise, not lower,
+  the CPU multiplier on these runners, so calibrating it is no shortcut;
+  recorded in production-readiness §1a.
+
 ### Schemas built on first use — 2026-12-03
 
 - **84 exported top-level Zod schemas are wrapped in `z.lazy`**, so loading a
