@@ -559,7 +559,7 @@
       "choosePng": "Kies PNG om een bericht in de pixels te verbergen.",
       "invisibleMessage": "Onzichtbaar bericht",
       "tooLong": "Te lang voor een foto van {{width}}×{{height}} (past {{capacity}} bytes).",
-      "invisibleHint": "Verborgen in de pixels en leesbaar onder Verifiëren. Blijft alleen bij PNG behouden.",
+      "invisibleHint": "Verborgen in de pixels en leesbaar onder Controleren. Het blijft alleen bewaard bij opslaan als PNG: JPEG- of WebP-kopieën, formaat wijzigen, bijsnijden en schermafbeeldingen verwijderen het. Gebruik het om je originelen te onderscheiden van opnieuw gecodeerde kopieën.",
       "renderNote": "{{width}} × {{height}} px{{lossless}}. In je browser gerenderd op volledige resolutie{{share}}.",
       "losslessClause": "; PNG is verliesvrij",
       "shareClause": "; Delen stuurt het naar Foto's, Berichten of een andere app op dit apparaat",
@@ -621,6 +621,7 @@
     "quality": "Kwaliteit",
     "invisibleMark": "Onzichtbare markering",
     "invisibleMessage": "Onzichtbaar bericht",
+    "invisibleTooSmall": "Deze foto is te klein voor het onzichtbare bericht. Maak het bericht korter of zet het onzichtbare watermerk uit.",
     "choosePng": "Kies PNG om in elke foto een bericht te verbergen.",
     "size": {
       "label": "Grootte",
@@ -999,6 +1000,7 @@
     },
     "checkPng": "Een PNG controleren",
     "checking": "Bezig met controleren…",
+    "found": "Onzichtbaar watermerk gevonden",
     "noneFound": "Geen onzichtbare markering gevonden in deze foto."
   },
   "errors": {},

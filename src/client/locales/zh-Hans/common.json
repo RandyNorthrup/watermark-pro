@@ -558,7 +558,7 @@
       "choosePng": "选择 PNG 以在像素中隐藏一段信息。",
       "invisibleMessage": "隐形信息",
       "tooLong": "对于 {{width}}×{{height}} 的照片来说太长了（可容纳 {{capacity}} 字节）。",
-      "invisibleHint": "隐藏在像素中，可在“验证”中读取。仅 PNG 格式可保留。",
+      "invisibleHint": "隐藏在像素中，可在“验证”中读取。只有保存为 PNG 时才能保留：JPEG 或 WebP 副本、调整大小、裁剪和截图都会将其移除。用它来区分你的原图和重新编码的副本。",
       "renderNote": "{{width}} × {{height}} px{{lossless}}。在您的浏览器中以全分辨率渲染{{share}}。",
       "losslessClause": "；PNG 为无损格式",
       "shareClause": "；“分享”会将其发送到“照片”“信息”或此设备上的任意应用",
@@ -617,6 +617,7 @@
     "quality": "质量",
     "invisibleMark": "隐形标记",
     "invisibleMessage": "隐形信息",
+    "invisibleTooSmall": "此照片太小，无法容纳隐形信息。请缩短信息或关闭隐形水印。",
     "choosePng": "选择 PNG 以在每张照片中隐藏一段信息。",
     "size": {
       "label": "大小",
@@ -985,6 +986,7 @@
     },
     "checkPng": "检查 PNG",
     "checking": "正在检查…",
+    "found": "找到了隐形水印",
     "noneFound": "在这张照片中未找到隐形标记。"
   },
   "errors": {},

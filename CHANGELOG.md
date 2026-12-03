@@ -53,6 +53,19 @@ what was planned; superseded entries stay.
   nothing sent when off). The privacy page's account section discloses the
   check in all 12 languages.
 
+### Invisible mark wording and Bulk capacity — 2026-12-02
+
+- **Verify's "Invisible mark found" title is translated** (it was the one
+  hard-coded English string on that page).
+- **The export hint says plainly what the mark survives:** saving as PNG and
+  nothing else; JPEG or WebP copies, resizing, cropping and screenshots remove
+  it. M15 specified this honesty paragraph; the hint had been cut to "Survives
+  PNG only."
+- **Bulk checks each photo's capacity before drawing.** A photo too small for
+  the invisible message now fails with a translated explanation ("too small to
+  carry the invisible message…") instead of the engine's English "needs N
+  pixels" text (`canCarryInvisibleMark`, `CodedJobError`, `JobState.errorCode`).
+
 ### Documentation brought up to date — 2026-12-01
 
 - **`STATUS.md` is the place to resume.** A short root file records main and

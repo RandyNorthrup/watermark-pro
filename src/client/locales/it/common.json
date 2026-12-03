@@ -560,7 +560,7 @@
       "choosePng": "Scegli PNG per nascondere un messaggio nei pixel.",
       "invisibleMessage": "Messaggio invisibile",
       "tooLong": "Troppo lungo per una foto {{width}}×{{height}} (ne entrano {{capacity}} byte).",
-      "invisibleHint": "Nascosto nei pixel e leggibile in Verifica. Si conserva solo nel PNG.",
+      "invisibleHint": "Nascosta nei pixel e leggibile in Verifica. Resiste solo al salvataggio in PNG: copie JPEG o WebP, ridimensionamento, ritaglio e screenshot la rimuovono. Usala per distinguere i tuoi originali dalle copie ricodificate.",
       "renderNote": "{{width}} × {{height}} px{{lossless}}. Generato nel tuo browser a piena risoluzione{{share}}.",
       "losslessClause": "; il PNG è senza perdita",
       "shareClause": "; Condividi lo invia a Foto, Messaggi o qualsiasi app di questo dispositivo",
@@ -625,6 +625,7 @@
     "quality": "Qualità",
     "invisibleMark": "Filigrana invisibile",
     "invisibleMessage": "Messaggio invisibile",
+    "invisibleTooSmall": "Questa foto è troppo piccola per contenere il messaggio invisibile. Accorcia il messaggio o disattiva la filigrana invisibile.",
     "choosePng": "Scegli PNG per nascondere un messaggio in ogni foto.",
     "size": {
       "label": "Dimensione",
@@ -1013,6 +1014,7 @@
     },
     "checkPng": "Controlla un PNG",
     "checking": "Controllo in corso…",
+    "found": "Filigrana invisibile trovata",
     "noneFound": "Nessuna filigrana invisibile trovata in questa foto."
   },
   "errors": {},
