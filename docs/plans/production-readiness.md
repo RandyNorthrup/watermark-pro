@@ -86,8 +86,13 @@ brought up to date"). Still open:
 - The M19 JSON ledger has no evidence entries for October work; it is bannered
   as historical rather than regenerated.
 - `v2.0.0` is not tagged (PLAN §4 Q18).
-- `.github/workflows/native-codecs.yml` push trigger still names the stale
-  `codex/resolve-video-editor` branch.
+
+## 6b. Upgrades waiting on upstream
+
+- **Vitest 5** (and `@testing-library/jest-dom` 8, which requires it; Dependabot
+  #63 closed 2026-12-03): `@cloudflare/vitest-pool-workers` 0.23.0, the newest,
+  still requires Vitest ^4.1. Upgrade all three together once the pool supports
+  Vitest 5.
 
 ## 6a. Scale and abuse readiness (hundreds to thousands of users)
 

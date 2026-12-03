@@ -1,8 +1,8 @@
 name: Native codec diagnostics
 
+# Run by hand (Actions > Native codec diagnostics > Run workflow) when the
+# WebKit codec contract needs checking; it is not part of CI.
 on:
-  push:
-    branches: [codex/resolve-video-editor]
   workflow_dispatch:
 
 permissions:
