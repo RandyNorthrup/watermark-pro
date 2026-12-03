@@ -9,7 +9,7 @@
 import { PREVIEW_MAX_SIDE } from '../../shared/constants'
 import type { PhotoMetadata } from '../../shared/metadata'
 import type { WatermarkSpec } from '../../shared/watermark'
-import type { CanvasBackend, EngineCanvas } from '../engine/canvas'
+import type { CanvasBackend } from '../engine/canvas'
 import type { EncodeOptions } from '../engine/encode'
 import type { WatermarkEngine } from '../engine/engine'
 import type { Size } from '../engine/layout'
@@ -97,17 +97,23 @@ export function scaleTransform(
   return scaled
 }
 
-function drawScaled(bitmap: ImageBitmap, size: Size, backend: CanvasBackend): EngineCanvas {
+/**
+ * The subject at preview size, kept as pixels. Every render sends the engine a
+ * copy (see ApplyMessage.source): copying pixel data is as cheap as making a
+ * bitmap, and transferring bitmaps to the engine worker crashed WebKit's Linux
+ * port.
+ */
+function scaledPixels(bitmap: ImageBitmap, size: Size, backend: CanvasBackend): ImageData {
   const canvas = backend.createCanvas(size.width, size.height)
   canvas.context.drawImage(bitmap, 0, 0, size.width, size.height)
-  return canvas
+  return canvas.context.getImageData(0, 0, canvas.width, canvas.height)
 }
 
 export class PreviewRenderer {
   readonly #engine: WatermarkEngine
   readonly #backend: CanvasBackend
   readonly #resources: MarkResources
-  #subject: EngineCanvas | null = null
+  #subject: ImageData | null = null
   #original: File | null = null
   #requestedOriginal: File | null = null
   #metadata: PhotoMetadata | null = null
@@ -205,7 +211,7 @@ export class PreviewRenderer {
       return
     }
     const size = { width: bitmap.width, height: bitmap.height }
-    this.#subject = drawScaled(bitmap, fitWithin(size, PREVIEW_MAX_SIDE), this.#backend)
+    this.#subject = scaledPixels(bitmap, fitWithin(size, PREVIEW_MAX_SIDE), this.#backend)
     bitmap.close()
     this.#sourceSize = size
     this.#original = file
@@ -249,14 +255,14 @@ export class PreviewRenderer {
       // publish the next frame, so this stale frame has no result to expose.
       return null
     }
-    const [resources, source] = await Promise.all([
-      this.#resources.resolve(this.#marksFor(input, options.output), this.#seed()),
-      subject.toBitmap(),
-    ])
+    const resources = await this.#resources.resolve(
+      this.#marksFor(input, options.output),
+      this.#seed(),
+    )
     const transform = scaleTransform(options.transform, this.subjectScale)
     const output = await this.#engine.apply({
       ...resources,
-      source,
+      source: subject,
       output: PREVIEW_OUTPUT,
       ...(transform !== undefined && { transform }),
     })
