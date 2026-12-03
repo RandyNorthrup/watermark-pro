@@ -51,8 +51,6 @@ plural categories `Intl.PluralRules(<locale>)` lists, add the code to
 
 Tracked in [production-readiness §2](../plans/production-readiness.md#2-defects-and-missing-promised-behaviour):
 
-- English Title Case was forced onto 94–113 strings each in `ru`, `fr`, `es`,
-  `it`, `pt-BR` and `nl` (commit `0d764ec`).
 - The `errors` catalogue is empty, so error and limit messages appear in
   English in every language.
 - The saved account language (`user.locale`) is not applied at sign-in on
