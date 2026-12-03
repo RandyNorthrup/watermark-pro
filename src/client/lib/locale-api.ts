@@ -36,12 +36,12 @@ export async function saveLocale(
     const live = shellSessionSchema.parse(result.data)
     if (live.user.id !== account.userId || live.session.id !== account.sessionId)
       throw new Error('The signed-in session changed before saving the language.')
-    await fetchJson(
-      '/api/me',
-      savedLocaleSchema,
-      { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ locale }) },
-      account,
-    )
+    await fetchJson('/api/me', savedLocaleSchema, {
+      method: 'PATCH',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ locale }),
+      liveAccount: account,
+    })
   } catch (error) {
     account.assertCurrent()
     throw error

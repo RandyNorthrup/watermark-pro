@@ -163,7 +163,7 @@ describe('PreviewRenderer', () => {
       await finishPhoto.promise
       return await apply(input)
     })
-    const renderer = new PreviewRenderer(() => Promise.reject(new Error('no logos')), engine)
+    const renderer = new PreviewRenderer(() => Promise.reject(new Error('no logos')), { engine })
     const urls: string[] = []
     try {
       const oldSample = renderer.render([])
@@ -200,7 +200,7 @@ describe('PreviewRenderer', () => {
     const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementationOnce(() => sampleReady.promise)
     const engine = new LocalEngine(offscreenBackend, document.fonts)
     const applying = vi.spyOn(engine, 'apply')
-    const renderer = new PreviewRenderer(() => Promise.reject(new Error('no logos')), engine)
+    const renderer = new PreviewRenderer(() => Promise.reject(new Error('no logos')), { engine })
     try {
       const preview = renderer.render([])
       renderer.dispose()
@@ -422,11 +422,10 @@ describe('PreviewRenderer', () => {
   it(
     'renders the same scene through the main-thread engine on DOM canvases',
     async () => {
-      const renderer = new PreviewRenderer(
-        async () => await logoBlob(),
-        new LocalEngine(domBackend, document.fonts),
-        domBackend,
-      )
+      const renderer = new PreviewRenderer(async () => await logoBlob(), {
+        engine: new LocalEngine(domBackend, document.fonts),
+        backend: domBackend,
+      })
       try {
         const text = await renderer.render(DEFAULT_TEXT_SPEC)
         expect(text?.marks[0]?.placement.anchor).not.toBeNull()
@@ -450,7 +449,7 @@ describe('PreviewRenderer', () => {
         const full = await renderer.exportFull(
           script,
           { format: 'image/webp', quality: 0.8 },
-          { resize: { width: 32, height: 32 } },
+          { transform: { resize: { width: 32, height: 32 } } },
         )
         expect(full.type).toBe('image/webp')
         expect(await decodedSize(URL.createObjectURL(full))).toEqual({ width: 32, height: 32 })
@@ -487,7 +486,7 @@ describe('PreviewRenderer', () => {
         // Nothing to stop: every apply resolves at once.
       },
     }
-    const renderer = new PreviewRenderer(() => Promise.reject(new Error('no logos')), engine)
+    const renderer = new PreviewRenderer(() => Promise.reject(new Error('no logos')), { engine })
     try {
       const stamp: WatermarkSpec = {
         kind: 'text',
@@ -555,7 +554,7 @@ describe('PreviewRenderer', () => {
         const full = await renderer.exportFull(
           DEFAULT_TEXT_SPEC,
           { format: 'image/png', quality: 1 },
-          transform,
+          { transform },
         )
         expect(full.type).toBe('image/png')
         expect(await decodedSize(URL.createObjectURL(full))).toEqual({ width: 640, height: 400 })

@@ -7,7 +7,7 @@ import { INK } from '../../engine/contrast'
 import { describeError } from '../../lib/errors'
 import { assetFileUrl } from '../../lib/library'
 import { loadWorkspaceMedia } from '../../lib/offline-media'
-import { PreviewRenderer, type PreviewResult } from '../../lib/preview'
+import { PreviewRenderer } from '../../lib/preview'
 import { withPlacement, withStyle } from '../../lib/spec-edit'
 import { useElementSize } from '../../lib/use-element-size'
 import { MarkOverlay, type MarkGesture } from '../editor/mark-overlay'
@@ -176,9 +176,9 @@ export function PreviewPanel({
     if (next !== spec) onSpecChange(next)
   }
 
-  /** One-line readout of where the top mark landed and which ink it uses. */
-  function describePlacement(result: PreviewResult): string {
-    const mark = result.marks[0]
+  /** One-line readout of where the shown preview's top mark landed and which ink it uses. */
+  function describePlacement(): string {
+    const mark = shownResult?.marks[0]
     if (mark === undefined) {
       return t('designer.preview.nothingToPlace')
     }
@@ -191,10 +191,9 @@ export function PreviewPanel({
           )
         : t('designer.preview.inkColour', { colour: mark.contrast.fill })
     const anchor = mark.placement.anchor
-    if (anchor === null) {
-      return t('designer.preview.customPosition', { ink })
-    }
-    return t('designer.preview.placed', { position: t(PLACED_POSITION_KEYS[anchor]), ink })
+    return anchor === null
+      ? t('designer.preview.customPosition', { ink })
+      : t('designer.preview.placed', { position: t(PLACED_POSITION_KEYS[anchor]), ink })
   }
 
   return (
@@ -294,12 +293,8 @@ export function PreviewPanel({
       </div>
       {shownResult === null ? null : (
         <div className="flex min-w-0 items-center gap-3 overflow-hidden text-xs whitespace-nowrap text-ink-muted">
-          <p
-            className="max-w-1/2 truncate"
-            aria-live="polite"
-            title={describePlacement(shownResult)}
-          >
-            {describePlacement(shownResult)}
+          <p className="max-w-1/2 truncate" aria-live="polite" title={describePlacement()}>
+            {describePlacement()}
           </p>
           {onSpecChange === undefined || spec.style.tiling.enabled ? null : (
             <p className="min-w-0 flex-1 truncate" title={t('editor.mark.position')}>

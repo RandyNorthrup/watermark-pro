@@ -8,7 +8,8 @@ Decisions and milestones: [PLAN.md](PLAN.md).
 
 ## Main and production
 
-- `main` holds everything through #61 (polish, translation and security batch),
+- `main` holds everything through the eslint-plugin-unicorn 80 upgrade (superseding
+  Dependabot #10), #61 (polish, translation and security batch),
   #54 (camera RAW input), #32 (Actions pins), #57 (iPhone CI shards), #49
   (mobile boot work) and #46 (dependency patches). `npm audit` reports 0
   vulnerabilities; 0 code-scanning and 0 Dependabot alerts are open.
@@ -38,9 +39,8 @@ From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 
 ## Open pull requests
 
-| PR  | What                                                                                                 |
-| --- | ---------------------------------------------------------------------------------------------------- |
-| #10 | eslint-plugin-unicorn 80: about 218 new findings to fix; the asterisk-prefix rule needs a §9 opt-out |
+None. eslint-plugin-unicorn 80 (Dependabot #10) landed with every new finding
+fixed and one documented opt-out (PLAN §9).
 
 Merging: branch rules require a pull request to be up to date with `main`
 before it merges, and auto-merge is off by policy, so land one PR at a time

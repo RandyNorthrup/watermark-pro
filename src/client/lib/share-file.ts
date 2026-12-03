@@ -18,10 +18,11 @@ function shareApi(): Partial<Pick<Navigator, 'share' | 'canShare'>> {
 /** Whether this browser can share an image file of the given type. */
 export function canShareFiles(type: string): boolean {
   const api = shareApi()
-  if (typeof api.share !== 'function' || typeof api.canShare !== 'function') {
-    return false
-  }
-  return api.canShare({ files: [probeFile(type)] })
+  return (
+    typeof api.share === 'function' &&
+    typeof api.canShare === 'function' &&
+    api.canShare({ files: [probeFile(type)] })
+  )
 }
 
 export type ShareOutcome = 'shared' | 'dismissed'

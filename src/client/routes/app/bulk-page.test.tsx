@@ -158,7 +158,7 @@ describe('bulk page', () => {
     })
     await user.click(screen.getByRole('button', { name: 'Download report (CSV)' }))
     const report = downloads.mock.calls.at(-1)?.[0]
-    if (!(report instanceof Blob)) throw new Error('Expected CSV report')
+    if (!(report instanceof Blob)) throw new TypeError('Expected CSV report')
     expect(await report.text()).toContain('report.pdf')
   })
 
@@ -239,7 +239,7 @@ describe('bulk page', () => {
     expect(api.gallery.photos).toEqual([])
     await user.click(screen.getByRole('button', { name: 'Download report (CSV)' }))
     const report = downloads.mock.calls.at(-1)?.[0]
-    if (!(report instanceof Blob)) throw new Error('Expected CSV report')
+    if (!(report instanceof Blob)) throw new TypeError('Expected CSV report')
     const text = await report.text()
     expect(text).toContain('fail-image.jpg')
     expect(text).toContain('failed')

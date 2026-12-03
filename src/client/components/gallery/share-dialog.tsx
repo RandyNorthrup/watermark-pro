@@ -26,8 +26,6 @@ interface ShareDialogProps {
   trigger: ReactNode
 }
 
-type ExpiryChoice = 'never' | `${(typeof SHARE_EXPIRY_DAYS)[number]}`
-
 function isExpiryDays(value: number): value is (typeof SHARE_EXPIRY_DAYS)[number] {
   return (SHARE_EXPIRY_DAYS as readonly number[]).includes(value)
 }
@@ -61,6 +59,7 @@ function ShareDialogSession({
     [account],
   )
   const status = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
+  type ExpiryChoice = 'never' | `${(typeof SHARE_EXPIRY_DAYS)[number]}`
   const expiryChoices: readonly { value: ExpiryChoice; label: string }[] = [
     ...SHARE_EXPIRY_DAYS.map((days) => ({
       value: String(days) as ExpiryChoice,
@@ -151,12 +150,14 @@ function ShareDialogSession({
       onOpenChange={(next) => {
         version.current += 1
         setIsOpen(next)
-        if (next) {
-          setTitle(defaultTitle)
-          setOutcome(null)
-          setShareError(null)
-          create.reset()
+        if (!next) {
+          return
         }
+
+        setTitle(defaultTitle)
+        setOutcome(null)
+        setShareError(null)
+        create.reset()
       }}
     >
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>

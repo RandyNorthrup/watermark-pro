@@ -53,7 +53,7 @@ export async function createAuditAccount(origin, name = 'Sam Audit') {
   try {
     const mailbox = await fixtureJson(await context.get('/api/dev/mailbox'))
     if (!Array.isArray(mailbox.messages))
-      throw new Error('A console-mailbox audit gate is required')
+      throw new TypeError('A console-mailbox audit gate is required')
     await fixtureJson(
       await context.post('/api/auth/sign-up/email', { data: { ...person, callbackURL: '/app' } }),
     )
@@ -63,7 +63,7 @@ export async function createAuditAccount(origin, name = 'Sam Audit') {
     await fixtureJson(await context.post('/api/auth/sign-in/email', { data: person }))
     const workspace = await fixtureJson(await context.post('/api/me/workspace', { data: {} }))
     if (typeof workspace.organizationId !== 'string')
-      throw new Error('Audit account has no private workspace')
+      throw new TypeError('Audit account has no private workspace')
     return { context, person, organizationId: workspace.organizationId }
   } catch (error) {
     await context.dispose()

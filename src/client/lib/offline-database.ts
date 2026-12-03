@@ -143,7 +143,7 @@ export async function updateOfflineRecord(
         const next = cachedRecordSchema.parse(update(previous))
         if (next.key !== key) throw new Error('An offline update cannot change its record key')
         if (next.value instanceof Blob)
-          throw new Error('Use cacheOfflineRecord to prepare binary data before a transaction.')
+          throw new TypeError('Use cacheOfflineRecord to prepare binary data before a transaction.')
         store.put(next)
       } catch {
         // Async IDB event callbacks are outside write()'s synchronous catch.
@@ -172,7 +172,7 @@ export async function offlineOperations(userId: string): Promise<PendingOperatio
     const value: unknown = await requestValue(
       database.transaction(OUTBOX).objectStore(OUTBOX).getAll(),
     )
-    if (!Array.isArray(value)) throw new Error('Invalid offline operation list')
+    if (!Array.isArray(value)) throw new TypeError('Invalid offline operation list')
     return value
       .map((item: unknown) => decodeOfflineOperation(item))
       .filter((item) => item.userId === userId)

@@ -8,11 +8,13 @@ const allowed = new Set(['--built', '--report'])
 const args = process.argv.slice(2)
 for (let index = 0; index < args.length; index += 1) {
   if (!allowed.has(args[index])) throw new Error('Unsupported publication audit argument')
-  if (args[index] === '--report') {
-    if (args[index + 1] === undefined || args[index + 1].startsWith('--'))
-      throw new Error('Publication report path is required')
-    index += 1
+  if (args[index] !== '--report') {
+    continue
   }
+
+  if (args[index + 1] === undefined || args[index + 1].startsWith('--'))
+    throw new Error('Publication report path is required')
+  index += 1
 }
 try {
   const result = await auditPublication(

@@ -78,25 +78,24 @@ export const videoProjectSchema = z
           message: 'Video clips cannot overlap on the same track.',
           path: ['clips'],
         })
-      if (clip.kind === 'audio' && clip.linkedVideoId !== null) {
-        const video = project.clips.find(
-          (other) => other.id === clip.linkedVideoId && other.kind === 'video',
-        )
-        if (
-          video === undefined ||
-          linked.has(clip.linkedVideoId) ||
-          video.assetId !== clip.assetId ||
-          video.start !== clip.start ||
-          video.in !== clip.in ||
-          video.out !== clip.out
-        )
-          context.addIssue({
-            code: 'custom',
-            message: 'Linked audio must match its video clip.',
-            path: ['clips'],
-          })
-        linked.add(clip.linkedVideoId)
-      }
+      if (clip.kind !== 'audio' || clip.linkedVideoId === null) continue
+      const video = project.clips.find(
+        (other) => other.id === clip.linkedVideoId && other.kind === 'video',
+      )
+      if (
+        video === undefined ||
+        linked.has(clip.linkedVideoId) ||
+        video.assetId !== clip.assetId ||
+        video.start !== clip.start ||
+        video.in !== clip.in ||
+        video.out !== clip.out
+      )
+        context.addIssue({
+          code: 'custom',
+          message: 'Linked audio must match its video clip.',
+          path: ['clips'],
+        })
+      linked.add(clip.linkedVideoId)
     }
   })
 

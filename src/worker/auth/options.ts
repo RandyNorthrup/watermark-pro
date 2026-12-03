@@ -217,9 +217,9 @@ export function buildAuthOptions(deps: AuthDependencies) {
           before: async (session, context) => {
             const credentialVerifiedAt = await credentialProofForNewSession(context?.path)
             const previous =
-              context != null && credentialVerifiedAt !== null
-                ? await getSessionFromCtx(context)
-                : null
+              context == null || credentialVerifiedAt === null
+                ? null
+                : await getSessionFromCtx(context)
             const selection: unknown = previous?.session['activeOrganizationId']
             let activeOrganizationId: string | null = null
             if (typeof selection === 'string' && previous?.user.id === session.userId) {

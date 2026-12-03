@@ -28,7 +28,7 @@ export function createMemoryFolderStore(
 ): FolderStore {
   const folders = new Map<string, FolderDto>()
   let pending: Promise<unknown> = Promise.resolve()
-  function permitted(organizationId: string, userId: string, isWrite: boolean) {
+  function isPermitted(organizationId: string, userId: string, isWrite: boolean) {
     const user = tables.user.find((row) => row.id === userId)
     const member = tables.member.find(
       (row) => row.organizationId === organizationId && row.userId === userId,
@@ -48,7 +48,7 @@ export function createMemoryFolderStore(
   }
   const isDestinationAvailable = (org: string, kind: FolderKind, parentId: string | null) =>
     parentId === null || inWorkspace(org, parentId)?.kind === kind
-  function validTree(org: string, kind: FolderKind, parentId: string | null, ownId: string) {
+  function isValidTree(org: string, kind: FolderKind, parentId: string | null, ownId: string) {
     if (!isDestinationAvailable(org, kind, parentId)) return false
     let ancestor = parentId
     let depth = 1
@@ -114,7 +114,7 @@ export function createMemoryFolderStore(
     const result = (async (): Promise<FolderWriteOutcome> => {
       await previous
       try {
-        if (!permitted(context.organizationId, context.actorId, true))
+        if (!isPermitted(context.organizationId, context.actorId, true))
           return { status: 'forbidden' }
         const receipt = audit.records.find((record) => record.id === context.operationId)
         if (receipt !== undefined) {
@@ -127,7 +127,7 @@ export function createMemoryFolderStore(
             : { status: 'conflict' }
         }
         const next = await prepare()
-        if (!permitted(context.organizationId, context.actorId, true))
+        if (!isPermitted(context.organizationId, context.actorId, true))
           return { status: 'forbidden' }
         if (next === null) return { status: 'conflict' }
         next.apply()
@@ -151,7 +151,7 @@ export function createMemoryFolderStore(
   }
   return {
     async list(organizationId, userId, kind) {
-      if (!permitted(organizationId, userId, false)) return null
+      if (!isPermitted(organizationId, userId, false)) return null
       const selected = folders
         .values()
         .filter((folder) => folder.organizationId === organizationId && folder.kind === kind)
@@ -163,7 +163,7 @@ export function createMemoryFolderStore(
       return execute(context, input.id, 'folder.created', () => {
         if (
           folders.has(input.id) ||
-          !validTree(context.organizationId, input.kind, input.parentId, input.id) ||
+          !isValidTree(context.organizationId, input.kind, input.parentId, input.id) ||
           !isSiblingUnique(
             context.organizationId,
             input.kind,
@@ -203,7 +203,7 @@ export function createMemoryFolderStore(
         if (
           previous?.revision !== input.expectedRevision ||
           previous.versionId !== input.expectedVersionId ||
-          !validTree(context.organizationId, previous.kind, input.parentId, id) ||
+          !isValidTree(context.organizationId, previous.kind, input.parentId, id) ||
           !isSiblingUnique(context.organizationId, previous.kind, input.parentId, input.name, id)
         )
           return null

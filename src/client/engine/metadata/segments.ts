@@ -273,10 +273,9 @@ function physDensity(bytes: Uint8Array, chunk: PngChunk): PrintDensity | null {
   const x = data.getUint32(chunk.dataStart, false)
   const y = data.getUint32(chunk.dataStart + 4, false)
   const unit = data.getUint8(chunk.dataStart + 8)
-  if (unit !== PHYS_UNIT_METRE) {
-    return null
-  }
-  return { x: Math.round(x * METRES_PER_INCH), y: Math.round(y * METRES_PER_INCH), unit: 'inch' }
+  return unit === PHYS_UNIT_METRE
+    ? { x: Math.round(x * METRES_PER_INCH), y: Math.round(y * METRES_PER_INCH), unit: 'inch' }
+    : null
 }
 
 /** The text of an iTXt chunk whose keyword is the Adobe XMP marker. */
@@ -359,9 +358,7 @@ export function xmpItxtData(xmp: Uint8Array): Uint8Array {
 /** A `pHYs` chunk body from a density (converted to pixels per metre). */
 export function physChunkData(density: PrintDensity): Uint8Array {
   const perMetre = (value: number): number =>
-    density.unit === 'cm'
-      ? Math.round(value * CENTIMETRES_PER_METRE)
-      : Math.round(value / METRES_PER_INCH)
+    Math.round(density.unit === 'cm' ? value * CENTIMETRES_PER_METRE : value / METRES_PER_INCH)
   const data = new Uint8Array(9)
   const dataView = view(data)
   dataView.setUint32(0, perMetre(density.x), false)

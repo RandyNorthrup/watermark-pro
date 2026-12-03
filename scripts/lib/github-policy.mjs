@@ -15,10 +15,11 @@ export function policyMismatches(expected, actual, location = 'policy') {
     return []
   }
   if (expected !== null && typeof expected === 'object') {
-    if (actual === null || typeof actual !== 'object' || Array.isArray(actual)) return [location]
-    return Object.entries(expected).flatMap(([key, value]) =>
-      policyMismatches(value, actual[key], `${location}.${key}`),
-    )
+    return actual === null || typeof actual !== 'object' || Array.isArray(actual)
+      ? [location]
+      : Object.entries(expected).flatMap(([key, value]) =>
+          policyMismatches(value, actual[key], `${location}.${key}`),
+        )
   }
   return Object.is(expected, actual) ? [] : [location]
 }

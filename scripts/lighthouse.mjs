@@ -102,10 +102,12 @@ async function auditMedian(origin, surface) {
   const runs = []
   for (let run = 0; run < RUNS_PER_PAGE; run += 1) {
     const sample = await audit(origin, surface)
-    if (sample !== null) {
-      runs.push(sample)
-      console.info(`${FORM_FACTOR} ${surface.id}: trace ${run + 1}/${RUNS_PER_PAGE}`)
+    if (sample === null) {
+      continue
     }
+
+    runs.push(sample)
+    console.info(`${FORM_FACTOR} ${surface.id}: trace ${run + 1}/${RUNS_PER_PAGE}`)
   }
   const aggregate = summarizeRuns(runs, RUNS_PER_PAGE)
   await mkdir(REPORT_DIR, { recursive: true })

@@ -13,9 +13,9 @@ afterEach(() => {
 
 /** Replaces navigator.sendBeacon and returns the spy. */
 function stubBeacon(isSuccessful: boolean): ReturnType<typeof vi.fn> {
-  const beacon = vi.fn(() => isSuccessful)
-  vi.stubGlobal('navigator', { sendBeacon: beacon })
-  return beacon
+  const isQueued = vi.fn(() => isSuccessful)
+  vi.stubGlobal('navigator', { sendBeacon: isQueued })
+  return isQueued
 }
 
 /** An unhandledrejection-shaped event carrying `reason`, without using `any`. */

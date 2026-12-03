@@ -327,9 +327,9 @@ describe('inline Video page', () => {
           placement: { mode: 'custom', x: 0.2, y: 0.3 },
           style: { scale: 0.4, rotation: 25 },
         })
-        expect(request?.motions).toEqual(
-          mode === 'static' ? [null] : [expect.objectContaining({ fadeIn: 1, keyframes: [] })],
-        )
+        expect(request?.motions).toEqual([
+          mode === 'static' ? null : expect.objectContaining({ fadeIn: 1, keyframes: [] }),
+        ])
       }
     },
   )

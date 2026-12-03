@@ -293,75 +293,73 @@ describe('native AAC project timing', () => {
     ).rejects.toThrow('duration')
     await output.cancel()
   })
-  if (hasNativeAac) {
-    it(
-      'refuses non-contiguous PCM and a missing project tail',
-      async () => {
-        const output = new Output({
-          format: new Mp4OutputFormat({ fastStart: false }),
-          target: new BufferTarget(),
-        })
-        const source = await createTimedAacSource(output, 4096 / RATE, new AbortController().signal)
-        try {
-          await output.start()
-          await source.add(new Float32Array(4096), 2048, 0)
-          await expect(source.add(new Float32Array(4096), 2048, 4096)).rejects.toThrow('contiguous')
-          await expect(source.add(new Float32Array(1), 2048, 2048)).rejects.toThrow('contiguous')
-          await expect(source.finish()).rejects.toThrow('missing project samples')
-        } finally {
-          await source.cancel()
-          await output.cancel()
-        }
-      },
-      NATIVE_TIMEOUT,
-    )
-    it(
-      'cancels an already started native encoder instead of returning partial audio',
-      async () => {
-        const controller = new AbortController()
-        const output = new Output({
-          format: new Mp4OutputFormat({ fastStart: false }),
-          target: new BufferTarget(),
-        })
-        const source = await createTimedAacSource(output, 4096 / RATE, controller.signal)
-        try {
-          await output.start()
-          await source.add(new Float32Array(4096), 2048, 0)
-          controller.abort()
-          await expect(source.add(new Float32Array(4096), 2048, 2048)).rejects.toBeInstanceOf(
-            CancelledError,
-          )
-        } finally {
-          await source.cancel()
-          await output.cancel()
-        }
-      },
-      NATIVE_TIMEOUT,
-    )
-    it(
-      'surfaces packet-forwarding failures through both work and cleanup',
-      async () => {
-        vi.spyOn(EncodedAudioPacketSource.prototype, 'add').mockRejectedValueOnce(
-          new Error('Native fixture forwarding failure'),
-        )
-        const output = new Output({
-          format: new Mp4OutputFormat({ fastStart: false }),
-          target: new BufferTarget(),
-        })
-        const source = await createTimedAacSource(output, 2048 / RATE, new AbortController().signal)
+  it.runIf(hasNativeAac)(
+    'refuses non-contiguous PCM and a missing project tail',
+    async () => {
+      const output = new Output({
+        format: new Mp4OutputFormat({ fastStart: false }),
+        target: new BufferTarget(),
+      })
+      const source = await createTimedAacSource(output, 4096 / RATE, new AbortController().signal)
+      try {
         await output.start()
-        const work = async () => {
-          await source.add(new Float32Array(4096), 2048, 0)
-          await source.finish()
-        }
-        try {
-          await expect(work()).rejects.toThrow('Native fixture forwarding failure')
-        } finally {
-          await expect(source.cancel()).rejects.toThrow('Native fixture forwarding failure')
-          await output.cancel()
-        }
-      },
-      NATIVE_TIMEOUT,
-    )
-  }
+        await source.add(new Float32Array(4096), 2048, 0)
+        await expect(source.add(new Float32Array(4096), 2048, 4096)).rejects.toThrow('contiguous')
+        await expect(source.add(new Float32Array(1), 2048, 2048)).rejects.toThrow('contiguous')
+        await expect(source.finish()).rejects.toThrow('missing project samples')
+      } finally {
+        await source.cancel()
+        await output.cancel()
+      }
+    },
+    NATIVE_TIMEOUT,
+  )
+  it.runIf(hasNativeAac)(
+    'cancels an already started native encoder instead of returning partial audio',
+    async () => {
+      const controller = new AbortController()
+      const output = new Output({
+        format: new Mp4OutputFormat({ fastStart: false }),
+        target: new BufferTarget(),
+      })
+      const source = await createTimedAacSource(output, 4096 / RATE, controller.signal)
+      try {
+        await output.start()
+        await source.add(new Float32Array(4096), 2048, 0)
+        controller.abort()
+        await expect(source.add(new Float32Array(4096), 2048, 2048)).rejects.toBeInstanceOf(
+          CancelledError,
+        )
+      } finally {
+        await source.cancel()
+        await output.cancel()
+      }
+    },
+    NATIVE_TIMEOUT,
+  )
+  it.runIf(hasNativeAac)(
+    'surfaces packet-forwarding failures through both work and cleanup',
+    async () => {
+      vi.spyOn(EncodedAudioPacketSource.prototype, 'add').mockRejectedValueOnce(
+        new Error('Native fixture forwarding failure'),
+      )
+      const output = new Output({
+        format: new Mp4OutputFormat({ fastStart: false }),
+        target: new BufferTarget(),
+      })
+      const source = await createTimedAacSource(output, 2048 / RATE, new AbortController().signal)
+      await output.start()
+      const work = async () => {
+        await source.add(new Float32Array(4096), 2048, 0)
+        await source.finish()
+      }
+      try {
+        await expect(work()).rejects.toThrow('Native fixture forwarding failure')
+      } finally {
+        await expect(source.cancel()).rejects.toThrow('Native fixture forwarding failure')
+        await output.cancel()
+      }
+    },
+    NATIVE_TIMEOUT,
+  )
 })

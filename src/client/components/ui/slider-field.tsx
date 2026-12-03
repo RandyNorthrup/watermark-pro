@@ -33,7 +33,7 @@ export function RangeSlider({
   max,
   step,
   onChange,
-  disabled,
+  disabled = false,
   className,
 }: RangeSliderProps) {
   const progress = max === min ? 0 : Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100))
@@ -49,7 +49,7 @@ export function RangeSlider({
       max={max}
       step={step}
       value={value}
-      disabled={disabled ?? false}
+      disabled={disabled}
       onChange={(event) => onChange(Number(event.currentTarget.value))}
       className={cn('app-range', className)}
       style={rangeStyle}

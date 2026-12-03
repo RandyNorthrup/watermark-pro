@@ -262,6 +262,11 @@ export default defineEslintConfig(
       // TypeScript attaches it to the declaration. Turning it into `//` loses
       // that, so the rule is off.
       'unicorn/single-line-block-comment-style': 'off',
+      // unicorn 80 wants multi-line `/** … */` blocks without the leading ` * `
+      // on each line. Prettier, TSDoc and every editor's comment continuation
+      // write that prefix, so the rule would fight the formatter and the IDE on
+      // every doc comment (419 of them when it arrived).
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
 
       // --- rules that conflict with Prettier; the formatter owns formatting ---
       // unicorn/number-literal-case wants uppercase hex digits and Prettier

@@ -36,8 +36,7 @@ export function previewTransform(
   document: EditorDocument,
   isCropping: boolean,
 ): Transform | undefined {
-  if (!isCropping) {
-    return documentTransform(document)
-  }
-  return documentTransform({ ...document, crop: null, resize: null, border: null })
+  return documentTransform(
+    isCropping ? { ...document, crop: null, resize: null, border: null } : document,
+  )
 }

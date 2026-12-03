@@ -60,11 +60,12 @@ describe('folder transactions in real D1', () => {
     if (value.folder === null) throw new Error('Missing folder result')
     return value.folder
   }
-  function operationHeaders(id = crypto.randomUUID()) {
+  /** JSON headers for one new sync operation (a fresh operation id each call). */
+  function operationHeaders() {
     return {
       'content-type': 'application/json',
       [ACCOUNT_ID_HEADER]: userId,
-      [SYNC_OPERATION_HEADER]: id,
+      [SYNC_OPERATION_HEADER]: crypto.randomUUID(),
     }
   }
 

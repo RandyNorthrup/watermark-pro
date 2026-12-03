@@ -48,7 +48,7 @@ describe.each([
         expect(init?.body).toContain('"@microsoft.graph.conflictBehavior":"rename"')
         return Response.json({ uploadUrl: 'https://upload.up.1drv.com/session' })
       }
-      if (!(init?.body instanceof Blob)) throw new Error('Expected original bytes')
+      if (!(init?.body instanceof Blob)) throw new TypeError('Expected original bytes')
       expect(await init.body.text()).toBe('ORIGINAL PDF BYTES')
       if (provider === 'dropbox') {
         expect(new Headers(init.headers).get('Dropbox-API-Arg')).toContain(
@@ -153,12 +153,14 @@ it('uses Dropbox sessions for large videos with contiguous offsets and final non
       expect(argument).toMatchObject({
         cursor: { session_id: 'session', offset: index * 8_388_608 },
       })
-    if (index === 16) {
-      expect(requestUrl(url)).toContain('/finish')
-      expect(argument).toMatchObject({
-        commit: { path: '/originals/movie.mp4', mode: 'add', autorename: true },
-      })
+    if (index !== 16) {
+      continue
     }
+
+    expect(requestUrl(url)).toContain('/finish')
+    expect(argument).toMatchObject({
+      commit: { path: '/originals/movie.mp4', mode: 'add', autorename: true },
+    })
   }
 })
 

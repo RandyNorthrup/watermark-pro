@@ -7,17 +7,16 @@ import { readInvisibleFromFile } from '../../lib/read-invisible'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 
-type CheckResult =
-  | { kind: 'idle' }
-  | { kind: 'checking' }
-  | { kind: 'found'; message: string }
-  | { kind: 'none' }
-  | { kind: 'error'; message: string }
-
 /** Reads a hidden mark out of a chosen PNG; used on `/app/verify` and in the gallery dialog. */
 export function VerifyTool() {
   const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
+  type CheckResult =
+    | { kind: 'idle' }
+    | { kind: 'checking' }
+    | { kind: 'found'; message: string }
+    | { kind: 'none' }
+    | { kind: 'error'; message: string }
   const [result, setResult] = useState<CheckResult>({ kind: 'idle' })
 
   async function check(file: File): Promise<void> {

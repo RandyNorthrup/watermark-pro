@@ -24,8 +24,9 @@ function rectangle(value) {
   if (typeof value !== 'object' || value === null) return null
   const source = value
   const fields = ['top', 'bottom', 'left', 'right', 'width', 'height']
-  if (fields.some((field) => finite(source[field]) === null)) return null
-  return Object.fromEntries(fields.map((field) => [field, Math.round(source[field])]))
+  return fields.some((field) => finite(source[field]) === null)
+    ? null
+    : Object.fromEntries(fields.map((field) => [field, Math.round(source[field])]))
 }
 
 function taskSource(url) {
@@ -60,15 +61,13 @@ function layoutShifts(lhr) {
       typeof node?.lhId === 'string' && LIGHTHOUSE_NODE_ID.test(node.lhId) ? node.lhId : undefined
     const bounds = rectangle(node?.boundingRect)
     const cause = layoutCause(item)
-    return [
-      {
-        score,
-        ...(path !== undefined && { path }),
-        ...(nodeId !== undefined && { nodeId }),
-        ...(bounds !== null && { rectangle: bounds }),
-        ...(cause !== null && { cause }),
-      },
-    ]
+    return {
+      score,
+      ...(path !== undefined && { path }),
+      ...(nodeId !== undefined && { nodeId }),
+      ...(bounds !== null && { rectangle: bounds }),
+      ...(cause !== null && { cause }),
+    }
   })
 }
 
@@ -79,19 +78,17 @@ function timedItems(lhr, auditId) {
     const duration = finite(item?.duration ?? item?.total)
     if (duration === null) return []
     const startTime = finite(item?.startTime)
-    return [
-      {
-        source: taskSource(item?.url),
-        duration,
-        ...(startTime !== null && { startTime }),
-        ...(auditId === 'bootup-time' &&
-          finite(item.scripting) !== null && { scripting: item.scripting }),
-        ...(auditId === 'bootup-time' &&
-          finite(item.scriptParseCompile) !== null && {
-            scriptParseCompile: item.scriptParseCompile,
-          }),
-      },
-    ]
+    return {
+      source: taskSource(item?.url),
+      duration,
+      ...(startTime !== null && { startTime }),
+      ...(auditId === 'bootup-time' &&
+        finite(item.scripting) !== null && { scripting: item.scripting }),
+      ...(auditId === 'bootup-time' &&
+        finite(item.scriptParseCompile) !== null && {
+          scriptParseCompile: item.scriptParseCompile,
+        }),
+    }
   })
 }
 

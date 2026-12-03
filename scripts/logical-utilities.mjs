@@ -129,11 +129,13 @@ for (const file of collectTsx(CLIENT_DIR)) {
   for (const match of original.matchAll(SPACE_X)) {
     spaceXHits.push({ file: path.relative(ROOT, file), text: match[0].trim() })
   }
-  if (text !== original) {
-    changedFiles.push({ file: path.relative(ROOT, file), perFile })
-    if (!isDry) {
-      writeFileSync(file, text)
-    }
+  if (text === original) {
+    continue
+  }
+
+  changedFiles.push({ file: path.relative(ROOT, file), perFile })
+  if (!isDry) {
+    writeFileSync(file, text)
   }
 }
 

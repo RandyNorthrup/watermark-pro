@@ -15,20 +15,20 @@ import { binOf, runNode } from './lib/cli.mjs'
 const ENVIRONMENT = 'production'
 const DATABASE = 'watermark-pro'
 
-const TOOLS = {
-  wrangler: binOf('wrangler', 'wrangler'),
-}
+const WRANGLER = binOf('wrangler', 'wrangler')
 
-function run(tool, args, extraEnv = {}) {
-  console.info(`\n$ ${tool} ${args.join(' ')}`)
-  const result = spawnSync(process.execPath, [TOOLS[tool], ...args], {
+function runWrangler(args, extraEnv = {}) {
+  console.info(`\n$ wrangler ${args.join(' ')}`)
+  const result = spawnSync(process.execPath, [WRANGLER, ...args], {
     stdio: 'inherit',
     env: { ...process.env, ...extraEnv },
   })
-  if (result.status !== 0) {
-    console.error(`${tool} exited with ${String(result.status)}`)
-    process.exit(result.status ?? 1)
+  if (result.status === 0) {
+    return
   }
+
+  console.error(`wrangler exited with ${String(result.status)}`)
+  process.exit(result.status ?? 1)
 }
 
 /**
@@ -40,7 +40,7 @@ function run(tool, args, extraEnv = {}) {
 function assertNoPendingMigrations() {
   const result = spawnSync(
     process.execPath,
-    [TOOLS.wrangler, 'd1', 'migrations', 'list', DATABASE, '--remote', '--env', ENVIRONMENT],
+    [WRANGLER, 'd1', 'migrations', 'list', DATABASE, '--remote', '--env', ENVIRONMENT],
     { encoding: 'utf8', env: { ...process.env, CI: 'true' } },
   )
   if (result.status !== 0) {
@@ -57,14 +57,14 @@ function assertNoPendingMigrations() {
 
 // The Cloudflare Vite plugin resolves wrangler.jsonc for the environment named
 // by CLOUDFLARE_ENV and writes the resolved config next to the build output.
-runNode('scripts/build.mjs', [], { CLOUDFLARE_ENV: ENVIRONMENT })
+runNode('scripts/build.mjs', { env: { CLOUDFLARE_ENV: ENVIRONMENT } })
 // CI=true makes wrangler skip its confirmation prompt instead of treating a
 // closed stdin as "no", which once left a migration unapplied while the
 // Worker that needed it deployed anyway.
-run('wrangler', ['d1', 'migrations', 'apply', DATABASE, '--remote', '--env', ENVIRONMENT], {
+runWrangler(['d1', 'migrations', 'apply', DATABASE, '--remote', '--env', ENVIRONMENT], {
   CI: 'true',
 })
 assertNoPendingMigrations()
 // No --env here: `wrangler deploy` follows the plugin's deploy redirect to the
 // already-resolved production config in dist/.
-run('wrangler', ['deploy'])
+runWrangler(['deploy'])

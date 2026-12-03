@@ -135,7 +135,7 @@ async function buildExportBlob(
 ): Promise<Blob> {
   const assetIds = [
     ...new Set(
-      presets.flatMap((preset) => (preset.spec.kind === 'image' ? [preset.spec.assetId] : [])),
+      presets.flatMap((preset) => (preset.spec.kind === 'image' ? preset.spec.assetId : [])),
     ),
   ]
   const assetById = new Map(assets.map((asset) => [asset.id, asset]))

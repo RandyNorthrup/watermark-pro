@@ -7,7 +7,7 @@ vulnerabilities), and the experience is intuitive, fluid and polished on every
 supported device and language. Items move to the CHANGELOG when done; this file
 keeps only what is open. Current state (main, production, open PRs):
 [STATUS.md](../../STATUS.md). Corrected 2026-12-01 after the documentation audit;
-updated 2026-12-03 after #46, #49, #54, #57 and #61 merged.
+updated 2026-12-03 after #32, #46, #49, #54, #57, #61 and the unicorn 80 upgrade merged.
 
 Owner decisions that bind this list:
 
@@ -30,7 +30,6 @@ Owner decisions that bind this list:
 | Mobile Lighthouse  | 19–23 of 36 pass after #49 (result moves with runner speed); Total Blocking Time over 150 ms on app pages                                                                                                                                             | Cut main-thread work per page (unsliced sync renders, preload helper, tool module init); judge medians with `benchmarkIndex` |
 | Red drills         | 94 of 94 red on 2026-12-01 (`docs/red-drill/2026-12-01.md`); #54 adds 4 RAW drills                                                                                                                                                                    | Add drills for `video/project-transcode.ts`                                                                                  |
 | Full device matrix | iPhone stalls fixed by #57 (one journey at a time, two shards); iPad given the same setup on 2026-12-03 after a slow PDF render needed a retry                                                                                                        | One fully green run of every device with no retries                                                                          |
-| Dependabot PRs     | #10 (eslint-plugin-unicorn 80) is open: about 218 new lint findings                                                                                                                                                                                   | Fix the findings; the asterisk-prefix rule needs a documented opt-out (PLAN §9)                                              |
 
 ## 2. Defects and missing promised behaviour
 

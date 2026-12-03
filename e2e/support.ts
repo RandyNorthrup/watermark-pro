@@ -291,10 +291,12 @@ async function organizationSwitcher(page: Page) {
 
 async function closeMobileMenu(page: Page): Promise<void> {
   const close = page.getByRole('button', { name: 'Close menu', exact: true })
-  if (await close.isVisible()) {
-    await close.click()
-    await expect(page.getByRole('dialog', { name: 'Menu', exact: true })).toHaveCount(0)
+  if (!(await close.isVisible())) {
+    return
   }
+
+  await close.click()
+  await expect(page.getByRole('dialog', { name: 'Menu', exact: true })).toHaveCount(0)
 }
 
 /** Verify visible selection against the server session, account and actual membership. */

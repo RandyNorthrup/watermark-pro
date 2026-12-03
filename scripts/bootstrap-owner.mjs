@@ -116,7 +116,8 @@ function bootstrapOwner(args = process.argv.slice(2)) {
   )
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** Command-line entry: reports a failure on stderr and through the exit code. */
+function runFromCommandLine() {
   try {
     bootstrapOwner()
   } catch (error) {
@@ -127,3 +128,6 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
     process.exitCode = 1
   }
 }
+
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href)
+  runFromCommandLine()

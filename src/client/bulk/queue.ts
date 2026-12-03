@@ -60,10 +60,7 @@ export function isAborted(signal: AbortSignal): boolean {
 }
 
 function describe(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message
-  }
-  return String(error)
+  return error instanceof Error ? error.message : String(error)
 }
 
 export class JobQueue<Input, Output> {
@@ -201,10 +198,7 @@ export class JobQueue<Input, Output> {
 
   /** Resumes a paused queue, draining the jobs that were left queued. */
   async resume(): Promise<QueueSnapshot<Input, Output>> {
-    if (!this.#isPaused) {
-      return this.snapshot
-    }
-    return await this.start()
+    return this.#isPaused ? await this.start() : this.snapshot
   }
 
   /** Re-queues one job (a per-photo override changed) and processes just it. */

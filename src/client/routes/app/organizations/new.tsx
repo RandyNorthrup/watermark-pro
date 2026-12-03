@@ -20,8 +20,6 @@ export const Route = createFileRoute('/app/organizations/new')({
   component: NewOrganizationPage,
 })
 
-type FormValues = z.infer<typeof newOrganizationSchema>
-
 function NewOrganizationPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -35,6 +33,7 @@ function NewOrganizationPage() {
   }, [session.user.id])
   const submission = useRef<AbortController | null>(null)
   useEffect(() => () => submission.current?.abort(), [])
+  type FormValues = z.infer<typeof newOrganizationSchema>
   const [values, setValues] = useState<FormValues>({ name: '', slug: '' })
   const [hasEditedSlug, setHasEditedSlug] = useState(false)
   const [isPending, setIsPending] = useState(false)

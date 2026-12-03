@@ -128,7 +128,7 @@ it('preserves a native play request that starts before the initial paused effect
   render(createElement(Preview, { project: timeline, playback, startImmediately: true }))
   await waitFor(() => {
     const element = screen.getByLabelText('first.mp4')
-    if (!(element instanceof HTMLVideoElement)) throw new Error('Video missing.')
+    if (!(element instanceof HTMLVideoElement)) throw new TypeError('Video missing.')
     expect(element.paused).toBe(false)
     expect(Number(screen.getByLabelText('Project time').textContent)).toBeGreaterThan(0.05)
   })
@@ -153,13 +153,13 @@ it('seeks across source cuts, displays the last frame and follows the project cl
   render(createElement(Preview, { project: timeline, playback }))
   await waitFor(() => {
     const element = screen.getByLabelText('first.mp4')
-    if (!(element instanceof HTMLVideoElement)) throw new Error('Video missing.')
+    if (!(element instanceof HTMLVideoElement)) throw new TypeError('Video missing.')
     expect(element.readyState).toBeGreaterThan(0)
   })
   act(() => handle(playback).seek(0.7))
   await waitFor(() => {
     const element = screen.getByLabelText('second.mp4')
-    if (!(element instanceof HTMLVideoElement)) throw new Error('Video element missing.')
+    if (!(element instanceof HTMLVideoElement)) throw new TypeError('Video element missing.')
     expect(element.currentTime).toBeCloseTo(0.2)
   })
   expect(screen.queryByLabelText('first.mp4')).toBeNull()
@@ -214,7 +214,7 @@ it('uses native gain nodes for sound levels and track mute, and pauses every act
   await userEvent.click(screen.getByRole('button', { name: 'Play test' }))
   await waitFor(() => expect(playing).toHaveBeenCalledWith(true))
   const node = gains.mock.results.find((result) => result.type === 'return')?.value
-  if (!(node instanceof GainNode)) throw new Error('Native audio gain missing.')
+  if (!(node instanceof GainNode)) throw new TypeError('Native audio gain missing.')
   expect(node.gain.value).toBe(0.5)
   view.rerender(
     createElement(Preview, {
@@ -226,7 +226,7 @@ it('uses native gain nodes for sound levels and track mute, and pauses every act
   await userEvent.click(screen.getByRole('button', { name: 'Play test' }))
   expect(playing).toHaveBeenLastCalledWith(false)
   for (const media of view.container.querySelectorAll('video,audio')) {
-    if (!(media instanceof HTMLMediaElement)) throw new Error('Native media missing.')
+    if (!(media instanceof HTMLMediaElement)) throw new TypeError('Native media missing.')
     expect(media.paused).toBe(true)
   }
   expect(errors).not.toHaveBeenCalled()

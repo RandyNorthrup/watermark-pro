@@ -89,7 +89,11 @@ export class PreviewRenderer {
     })
   }
 
-  exportFull(input: SpecInput, output: EncodeOptions, transform?: Transform): Promise<Blob> {
+  exportFull(
+    input: SpecInput,
+    output: EncodeOptions,
+    { transform }: { transform?: Transform | undefined; tokenOutput?: unknown } = {},
+  ): Promise<Blob> {
     const specs = specList(input)
     exports.push(transform === undefined ? { specs, output } : { specs, output, transform })
     return Promise.resolve(new Blob(['fake image'], { type: output.format }))

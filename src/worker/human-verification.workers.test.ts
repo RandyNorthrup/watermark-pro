@@ -31,7 +31,7 @@ describe('human verification binding wiring', () => {
     const provider = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
       Promise.try(() => {
         expect(input).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify')
-        if (typeof init?.body !== 'string') throw new Error('Expected bounded JSON request')
+        if (typeof init?.body !== 'string') throw new TypeError('Expected bounded JSON request')
         const body = providerRequestSchema.parse(JSON.parse(init.body))
         expect(body.secret).toBe(protectedEnvironment.TURNSTILE_SECRET_KEY)
         expect(init.headers).toEqual({ 'content-type': 'application/json' })

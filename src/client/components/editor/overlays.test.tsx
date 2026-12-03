@@ -60,14 +60,17 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals())
 
-function renderOverlay(onGesture: (gesture: MarkGesture) => void, rotation = 0, scale = 0.2) {
+/** The mark's size as a fraction of the preview, as the editor sets it. */
+const MARK_SCALE = 0.2
+
+function renderOverlay(onGesture: (gesture: MarkGesture) => void, rotation = 0) {
   render(
     <MarkOverlay
       placement={{ ...placement, rotation }}
       previewSize={previewSize}
       displaySize={displaySize}
       margin={MARGIN}
-      scale={scale}
+      scale={MARK_SCALE}
       rotation={rotation}
       onGesture={onGesture}
     />,
@@ -273,13 +276,9 @@ describe('MarkOverlay', () => {
 
   it('scales from the corner handle and rotates from the top handle', () => {
     const gestures: MarkGesture[] = []
-    renderOverlay(
-      (gesture) => {
-        gestures.push(gesture)
-      },
-      10,
-      0.2,
-    )
+    renderOverlay((gesture) => {
+      gestures.push(gesture)
+    }, 10)
     act(() => screen.getByRole('group', { name: /Watermark position/ }).focus())
     const resize = screen.getByRole('button', { name: 'Resize watermark' })
     // Centre is at (400, 200) on screen; start 100px away, end 150px away.
@@ -401,13 +400,9 @@ describe('MarkOverlay', () => {
 
   it('nudges, resizes and rotates from the keyboard as discrete commits', () => {
     const gestures: MarkGesture[] = []
-    renderOverlay(
-      (gesture) => {
-        gestures.push(gesture)
-      },
-      0,
-      0.2,
-    )
+    renderOverlay((gesture) => {
+      gestures.push(gesture)
+    }, 0)
     const frame = screen.getByRole('group', { name: /Watermark position/ })
     fireEvent.keyDown(frame, { key: 'ArrowLeft' })
     fireEvent.keyDown(frame, { key: 'ArrowDown', shiftKey: true })

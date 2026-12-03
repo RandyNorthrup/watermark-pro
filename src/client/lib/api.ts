@@ -28,6 +28,11 @@ const ACCOUNT_API_PREFIXES = ['/api/orgs', '/api/me', '/api/admin']
 /** A live server session can bind its profile update before private workspace admission. */
 export type RequestAccount = ReturnType<typeof captureOfflineOwner>
 
+/** `fetch` options plus the live session a profile update is bound to (PATCH only). */
+export interface ApiRequestInit extends RequestInit {
+  liveAccount?: RequestAccount | undefined
+}
+
 function requestOwner(path: string, liveAccount?: RequestAccount) {
   const target = new URL(path, window.location.origin)
   if (target.origin !== window.location.origin)
@@ -77,30 +82,26 @@ export async function toRequestError(path: string, response: Response): Promise<
     // Non-JSON failures (a proxy page, an empty body) keep the generic message.
   }
   const parsed = apiErrorSchema.safeParse(body)
-  if (!parsed.success) {
-    return new ApiRequestError(path, response.status)
-  }
-  return new ApiRequestError(
-    path,
-    response.status,
-    ERROR_MESSAGES[parsed.data.error],
-    parsed.data.error,
-  )
+  return parsed.success
+    ? new ApiRequestError(
+        path,
+        response.status,
+        ERROR_MESSAGES[parsed.data.error],
+        parsed.data.error,
+      )
+    : new ApiRequestError(path, response.status)
 }
 
 /**
  * Same-origin request that turns non-2xx responses into `ApiRequestError`
  * with the Worker's error code and a user-facing message.
  */
-export async function apiRequest(
-  path: string,
-  init: RequestInit = {},
-  liveAccount?: RequestAccount,
-): Promise<Response> {
-  if (liveAccount !== undefined && init.method !== 'PATCH')
+export async function apiRequest(path: string, init: ApiRequestInit = {}): Promise<Response> {
+  const { liveAccount, ...requestInit } = init
+  if (liveAccount !== undefined && requestInit.method !== 'PATCH')
     throw new Error('A live-session binding may only update the account profile.')
   const owner = requestOwner(path, liveAccount)
-  const headers = new Headers(init.headers)
+  const headers = new Headers(requestInit.headers)
   headers.set('accept', 'application/json')
   if (owner === undefined) {
     headers.delete(ACCOUNT_ID_HEADER)
@@ -112,7 +113,7 @@ export async function apiRequest(
     owner.assertCurrent()
   }
   try {
-    const response = await fetch(path, { ...init, headers })
+    const response = await fetch(path, { ...requestInit, headers })
     owner?.assertCurrent()
     if (!response.ok) {
       const error = await toRequestError(path, response)
@@ -134,12 +135,11 @@ export async function apiRequest(
 export async function fetchJson<T>(
   path: string,
   schema: ZodType<T>,
-  init: RequestInit = {},
-  liveAccount?: RequestAccount,
+  init: ApiRequestInit = {},
 ): Promise<T> {
-  const owner = requestOwner(path, liveAccount)
+  const owner = requestOwner(path, init.liveAccount)
   try {
-    const response = await apiRequest(path, init, liveAccount)
+    const response = await apiRequest(path, init)
     const body: unknown = await response.json()
     owner?.assertCurrent()
     return schema.parse(body)

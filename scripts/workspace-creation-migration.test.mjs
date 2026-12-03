@@ -22,16 +22,17 @@ function person(db, id, cohort = 'private', verified = 1, banned = 0) {
     'INSERT INTO user(id,name,email,email_verified,membership_cohort,banned,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)',
   ).run(id, id, `${id}@example.test`, verified, cohort, banned, 1, 1)
 }
-function oldWorkspace(db, id, owner) {
+/** A workspace created before the migration, owned by the account `old`. */
+function oldWorkspace(db, id) {
   db.prepare('INSERT INTO organization(id,name,slug,created_at) VALUES(?,?,?,?)').run(id, id, id, 1)
   db.prepare(
     'INSERT INTO member(id,organization_id,user_id,role,created_at) VALUES(?,?,?,?,?)',
-  ).run(id, id, owner, 'owner', 1)
+  ).run(id, id, 'old', 'owner', 1)
 }
-function create(db, id, owner, kind = 'shared', slug = id) {
+function create(db, id, owner, kind = 'shared') {
   db.prepare(
     'INSERT INTO organization(id,name,slug,created_at,creation_owner_id,creation_kind) VALUES(?,?,?,?,?,?)',
-  ).run(id, id, slug, 1, owner, kind)
+  ).run(id, id, id, 1, owner, kind)
 }
 afterEach(() => {
   for (const db of databases) db.close()
@@ -42,8 +43,8 @@ describe('server-owned workspace creation migration', () => {
     const db = database()
     person(db, 'old')
     person(db, 'co-owner')
-    oldWorkspace(db, 'first', 'old')
-    oldWorkspace(db, 'second', 'old')
+    oldWorkspace(db, 'first')
+    oldWorkspace(db, 'second')
     db.prepare(
       'INSERT INTO member(id,organization_id,user_id,role,created_at) VALUES(?,?,?,?,?)',
     ).run('later-owner', 'first', 'co-owner', 'owner', 2)

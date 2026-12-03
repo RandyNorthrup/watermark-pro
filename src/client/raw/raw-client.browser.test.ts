@@ -22,6 +22,8 @@ function dngFile(bytes: Uint8Array, name = 'IMG_0001.DNG'): File {
   return new File([Uint8Array.from(bytes)], name, { lastModified: 1_700_000_000_000 })
 }
 
+const PREVIEW_RED = '#c00000'
+
 async function pixelAt(file: File, x: number, y: number): Promise<number[]> {
   const bitmap = await createImageBitmap(file)
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
@@ -31,11 +33,12 @@ async function pixelAt(file: File, x: number, y: number): Promise<number[]> {
   return [...context.getImageData(x, y, 1, 1).data.slice(0, 3)]
 }
 
-async function solidJpeg(colour: string, width = WIDTH, height = HEIGHT): Promise<Uint8Array> {
+/** The camera's embedded preview: a solid red JPEG, unlike the decoded gradient. */
+async function previewJpeg(width = WIDTH, height = HEIGHT): Promise<Uint8Array> {
   const canvas = new OffscreenCanvas(width, height)
   const context = canvas.getContext('2d')
   if (context === null) throw new Error('No 2D context.')
-  context.fillStyle = colour
+  context.fillStyle = PREVIEW_RED
   context.fillRect(0, 0, width, height)
   const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 1 })
   return new Uint8Array(await blob.arrayBuffer())
@@ -45,9 +48,9 @@ async function solidJpeg(colour: string, width = WIDTH, height = HEIGHT): Promis
 async function expectDecodedGradient(converted: File): Promise<void> {
   const bitmap = await createImageBitmap(converted)
   expect([bitmap.width, bitmap.height]).toEqual([WIDTH, HEIGHT])
-  const [left] = await pixelAt(converted, 2, HEIGHT / 2)
+  const [left = 0] = await pixelAt(converted, 2, HEIGHT / 2)
   const [right] = await pixelAt(converted, WIDTH - 3, HEIGHT / 2)
-  expect(right).toBeGreaterThan((left ?? 0) + 100)
+  expect(right).toBeGreaterThan(left + 100)
 }
 
 describe('camera RAW conversion', () => {
@@ -62,7 +65,7 @@ describe('camera RAW conversion', () => {
   })
 
   it("uses the camera's own preview when it is full size", async () => {
-    const preview = { bytes: await solidJpeg('#c00000'), width: WIDTH, height: HEIGHT }
+    const preview = { bytes: await previewJpeg(), width: WIDTH, height: HEIGHT }
     const converted = await convertRawFile(
       dngFile(buildDng({ width: WIDTH, height: HEIGHT, previewJpeg: preview, ...CAMERA })),
     )
@@ -74,7 +77,7 @@ describe('camera RAW conversion', () => {
 
   it('decodes the sensor data when the preview is too small (as on Sony cameras)', async () => {
     const preview = {
-      bytes: await solidJpeg('#c00000', WIDTH / 2, HEIGHT / 2),
+      bytes: await previewJpeg(WIDTH / 2, HEIGHT / 2),
       width: WIDTH / 2,
       height: HEIGHT / 2,
     }

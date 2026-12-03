@@ -40,7 +40,7 @@ describe('portable IndexedDB binary envelopes', () => {
       bytes: new Uint8Array(bytes).buffer,
     })
     const decoded = decodeOfflineRecord(encoded)
-    if (!(decoded.value instanceof Blob)) throw new Error('Expected a restored Blob')
+    if (!(decoded.value instanceof Blob)) throw new TypeError('Expected a restored Blob')
     expect(decoded.value.type).toBe('image/png')
     expect(decoded.value.size).toBe(bytes.length)
     expect(decodeOfflineRecord(record).value).toBe(original)

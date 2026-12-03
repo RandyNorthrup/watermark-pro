@@ -70,7 +70,7 @@ export function PresetNameDialog({
                 />
               )}
             </Field>
-            {organizationId !== undefined && onFolderChange !== undefined ? (
+            {organizationId === undefined || onFolderChange === undefined ? null : (
               <FolderPicker
                 key={organizationId}
                 organizationId={organizationId}
@@ -81,7 +81,7 @@ export function PresetNameDialog({
                 disabled={isSaving}
                 canCreate
               />
-            ) : null}
+            )}
             {saveError === null ? null : <Alert tone="error">{saveError}</Alert>}
             <div className="flex justify-center gap-2">
               <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSaving}>

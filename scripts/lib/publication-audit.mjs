@@ -287,7 +287,7 @@ async function scanWithGitleaks(root, stage, history, sourceMap, reportPath, pat
   } catch {
     throw new Error('Gitleaks did not produce a readable publication report')
   }
-  if (!Array.isArray(findings)) throw new Error('Unexpected Gitleaks report format')
+  if (!Array.isArray(findings)) throw new TypeError('Unexpected Gitleaks report format')
   if (result.status === 1 && findings.length === 0)
     throw new Error('Gitleaks failed without actionable redacted findings')
   const retained = findings.filter(
@@ -316,13 +316,13 @@ async function scanWithGitleaks(root, stage, history, sourceMap, reportPath, pat
   }
 }
 function safeLabel(value, patterns) {
-  if (findConfiguredSecrets(Buffer.from(value), patterns).length > 0)
-    return '[sensitive path or label]'
-  return [...value]
-    .map((character) =>
-      character.codePointAt(0) < 32 || character.codePointAt(0) === 127 ? '?' : character,
-    )
-    .join('')
+  return findConfiguredSecrets(Buffer.from(value), patterns).length > 0
+    ? '[sensitive path or label]'
+    : [...value]
+        .map((character) =>
+          character.codePointAt(0) < 32 || character.codePointAt(0) === 127 ? '?' : character,
+        )
+        .join('')
 }
 
 /** Source mode audits working files, index snapshots, and reachable history; built mode audits only browser-served output. */

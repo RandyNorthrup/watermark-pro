@@ -227,11 +227,13 @@ function UserRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
                 if (!next.success || next.data === user.role) return
                 act.mutate(async () => {
                   await setUserRole(user.id, next.data)
-                  if (isSelf) {
-                    queryClient.removeQueries({ queryKey: ADMIN_QUERY_KEY })
-                    resetShellQueries(queryClient)
-                    await navigate({ to: '/app' })
+                  if (!isSelf) {
+                    return
                   }
+
+                  queryClient.removeQueries({ queryKey: ADMIN_QUERY_KEY })
+                  resetShellQueries(queryClient)
+                  await navigate({ to: '/app' })
                 })
               }}
             >

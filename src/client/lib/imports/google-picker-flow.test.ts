@@ -65,10 +65,9 @@ class PickerBoundary implements Builder {
     return {
       setVisible(isVisible: boolean) {
         sdk.visible.push(isVisible)
-        if (isVisible && sdk.pickerReply !== null) {
-          const response = sdk.pickerReply
-          queueMicrotask(() => sdk.pickerCallback?.(response))
-        }
+        if (!isVisible || sdk.pickerReply === null) return
+        const response = sdk.pickerReply
+        queueMicrotask(() => sdk.pickerCallback?.(response))
       },
     }
   }

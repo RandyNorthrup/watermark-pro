@@ -145,11 +145,13 @@ export function MediaEditorLayout({
         )
           return
         const key = event.key.toLowerCase()
-        if (key === 'z' || key === 'y') {
-          event.preventDefault()
-          if (key === 'y' || event.shiftKey) scene.redo()
-          else scene.undo()
+        if (!(key === 'z' || key === 'y')) {
+          return
         }
+
+        event.preventDefault()
+        if (key === 'y' || event.shiftKey) scene.redo()
+        else scene.undo()
       }}
     >
       {children}

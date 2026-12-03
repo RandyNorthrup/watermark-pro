@@ -87,20 +87,19 @@ export function ProjectPreview({
           Math.abs(element.currentTime - local) > (1 / VIDEO_PROJECT_LIMITS.framesPerSecond) * 2)
       )
         element.currentTime = Math.min(clip.out, local)
-      if (clip.kind === 'audio' && context.current !== null) {
-        let sound = sounds.current.get(element)
-        if (sound === undefined) {
-          sound = {
-            source: context.current.createMediaElementSource(element),
-            gain: context.current.createGain(),
-          }
-          sound.source.connect(sound.gain)
-          sound.gain.connect(context.current.destination)
-          sounds.current.set(element, sound)
+      if (clip.kind !== 'audio' || context.current === null) return
+      let sound = sounds.current.get(element)
+      if (sound === undefined) {
+        sound = {
+          source: context.current.createMediaElementSource(element),
+          gain: context.current.createGain(),
         }
-        sound.gain.gain.value =
-          latest.current.project.mutedAudio.at(clip.track) === true ? 0 : clip.gain
+        sound.source.connect(sound.gain)
+        sound.gain.connect(context.current.destination)
+        sounds.current.set(element, sound)
       }
+      sound.gain.gain.value =
+        latest.current.project.mutedAudio.at(clip.track) === true ? 0 : clip.gain
     },
     [],
   )
@@ -153,10 +152,12 @@ export function ProjectPreview({
           const plays: Promise<void>[] = []
           for (const clip of starting) {
             const element = elements.current.get(clip.id)
-            if (element !== undefined) {
-              synchronize(element, clip, clock.current)
-              plays.push(element.play())
+            if (element === undefined) {
+              continue
             }
+
+            synchronize(element, clip, clock.current)
+            plays.push(element.play())
           }
           await Promise.all(plays)
         } catch (error) {

@@ -60,11 +60,11 @@ describe('signature drawing', () => {
       }
     }
     // The padding keeps the corners clear; the line and the dot leave ink.
-    for (const [x, y] of [
+    for (const [x = 0, y = 0] of [
       [0, 0],
       [geometry.width - 1, geometry.height - 1],
     ]) {
-      opaqueCorner += pixels.data[((y ?? 0) * geometry.width + (x ?? 0)) * 4 + 3] ?? 0
+      opaqueCorner += pixels.data[(y * geometry.width + x) * 4 + 3] ?? 0
     }
     expect(opaqueCorner).toBe(0)
     expect(inked).toBeGreaterThan(1000)

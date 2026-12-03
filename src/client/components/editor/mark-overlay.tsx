@@ -82,8 +82,6 @@ interface PinchDrag {
   rotation: number
 }
 
-type DragState = SingleDrag | PinchDrag
-
 /** Distance within which a dragged centre jumps to a guide line, in display pixels. */
 const SNAP_DISTANCE_PX = 8
 /** A tap selects without moving or adding a history entry. */
@@ -202,6 +200,7 @@ export function MarkOverlay({
   const { t } = useTranslation()
   const frameElement = useRef<HTMLDivElement | null>(null)
   const [isEngaged, setIsEngaged] = useState(false)
+  type DragState = SingleDrag | PinchDrag
   const dragRef = useRef<DragState | null>(null)
   useEffect(() => {
     function dismiss(event: globalThis.PointerEvent) {
@@ -577,7 +576,7 @@ export function MarkOverlay({
     }
     const step = event.shiftKey ? NUDGE_FRACTION_LARGE : NUDGE_FRACTION
     const gridStep =
-      gridSpacing !== undefined && !event.altKey ? (gridSpacing * step) / NUDGE_FRACTION : null
+      gridSpacing === undefined || event.altKey ? null : (gridSpacing * step) / NUDGE_FRACTION
     const stepX = gridStep === null ? step : gridStep / displaySize.width
     const stepY = gridStep === null ? step : gridStep / displaySize.height
     const x = centre.x / displaySize.width

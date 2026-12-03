@@ -11,7 +11,6 @@ const CATEGORIES = [
   { value: 'review', label: 'templates.categories.review' },
   { value: 'photography', label: 'templates.categories.photography' },
 ] as const
-type Category = (typeof CATEGORIES)[number]['value']
 
 const PREVIEW_FONT_SIZE = 12
 const PREVIEW_LINE_HEIGHT = 1.5
@@ -62,6 +61,7 @@ function TemplatePreview({ template }: { template: WatermarkTemplate }) {
 export function PresetTemplates({ onChoose }: { onChoose: (template: WatermarkTemplate) => void }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
+  type Category = (typeof CATEGORIES)[number]['value']
   const [category, setCategory] = useState<Category>('all')
   const needle = query.trim().toLocaleLowerCase()
   const matches = WATERMARK_TEMPLATES.filter(

@@ -3,12 +3,7 @@ import { z } from 'zod'
 
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { privateWorkspaceSchema } from '../../shared/api-accounts'
-import {
-  FOLDER_POLICY,
-  folderListSchema,
-  folderWriteResultSchema,
-  type FolderKind,
-} from '../../shared/folders'
+import { FOLDER_POLICY, folderListSchema, folderWriteResultSchema } from '../../shared/folders'
 import { SYNC_OPERATION_HEADER } from '../../shared/sync'
 import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import { joinAsMember, signUpOwner, TestClient } from '../test-support/client'
@@ -47,9 +42,13 @@ async function createFolder(
   path: string,
   name: string,
   parentId: string | null = null,
-  kind: FolderKind = 'preset',
 ) {
-  const response = await client.post(path, { id: crypto.randomUUID(), kind, name, parentId })
+  const response = await client.post(path, {
+    id: crypto.randomUUID(),
+    kind: 'preset',
+    name,
+    parentId,
+  })
   expect(response.status).toBe(200)
   const result = folderWriteResultSchema.parse(await response.json())
   if (result.folder === null) throw new Error('Expected a created folder')
@@ -229,15 +228,15 @@ describe('workspace folders through authenticated APIs', () => {
     const foreignId = privateWorkspaceSchema.parse(
       await responseJson(owner.post('/api/me/workspace', {})),
     ).organizationId
-    for (const [id, workspace] of [
+    for (const [id = '', workspace = ''] of [
       ['first', organizationId],
       ['second', organizationId],
       ['foreign', foreignId],
     ]) {
       await harness.services.watermarks.create({
-        id: id ?? '',
-        organizationId: workspace ?? '',
-        name: id ?? '',
+        id,
+        organizationId: workspace,
+        name: id,
         spec: DEFAULT_TEXT_SPEC,
         createdBy: ownerId,
       })

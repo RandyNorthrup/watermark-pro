@@ -31,15 +31,16 @@ const mailboxSchema = z.object({ messages: z.array(mailboxMessageSchema) })
 let harness: TestHarness
 let ownerClient: TestClient
 
-async function createOrganization(client: TestClient, name: string, slug: string) {
-  return await client.createOrganization(name, slug)
+async function createStudio(client: TestClient) {
+  return await client.createOrganization('Acme Studio', 'acme-studio')
 }
 
-async function inviteAndAccept(
+/** Invites `invitee` as a viewer and accepts as them, returning their signed-in client. */
+async function inviteViewer(
   organizationId: string,
-  role: string,
-  person: typeof invitee,
 ): Promise<{ client: TestClient; memberId: string }> {
+  const role = 'viewer'
+  const person = invitee
   const invite = await ownerClient.post('/api/auth/organization/invite-member', {
     email: person.email,
     role,
@@ -172,7 +173,7 @@ describe('cross-site request protection', () => {
 
 describe('organizations and RBAC', () => {
   it('makes the creator an owner and writes an audit entry', async () => {
-    const organizationId = await createOrganization(ownerClient, 'Acme Studio', 'acme-studio')
+    const organizationId = await createStudio(ownerClient)
 
     const active = await ownerClient.get('/api/auth/organization/get-active-member-role')
     expect(activeRoleSchema.parse(await active.json()).role).toBe('owner')
@@ -182,7 +183,7 @@ describe('organizations and RBAC', () => {
   })
 
   it('lets owners read the audit trail and denies everyone else', async () => {
-    const organizationId = await createOrganization(ownerClient, 'Acme Studio', 'acme-studio')
+    const organizationId = await createStudio(ownerClient)
 
     const asOwner = await auditActions(ownerClient, organizationId)
     expect(asOwner.status).toBe(HTTP_STATUS.ok)
@@ -203,12 +204,8 @@ describe('organizations and RBAC', () => {
   })
 
   it('applies invitation roles and role changes to permissions', async () => {
-    const organizationId = await createOrganization(ownerClient, 'Acme Studio', 'acme-studio')
-    const { client: memberClient, memberId } = await inviteAndAccept(
-      organizationId,
-      'viewer',
-      invitee,
-    )
+    const organizationId = await createStudio(ownerClient)
+    const { client: memberClient, memberId } = await inviteViewer(organizationId)
 
     const asViewer = await auditActions(memberClient, organizationId)
     expect(asViewer.status).toBe(HTTP_STATUS.forbidden)
@@ -241,8 +238,8 @@ describe('organizations and RBAC', () => {
   })
 
   it('stops a viewer from inviting members', async () => {
-    const organizationId = await createOrganization(ownerClient, 'Acme Studio', 'acme-studio')
-    const { client: viewerClient } = await inviteAndAccept(organizationId, 'viewer', invitee)
+    const organizationId = await createStudio(ownerClient)
+    const { client: viewerClient } = await inviteViewer(organizationId)
 
     const response = await viewerClient.post('/api/auth/organization/invite-member', {
       email: stranger.email,

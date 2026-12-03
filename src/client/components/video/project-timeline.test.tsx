@@ -65,7 +65,7 @@ function pointer(element: HTMLElement, type: string, x: number, button = 0) {
 }
 function boundLanes(container: HTMLElement, isRtl = false) {
   const lane = container.querySelector('[data-track="V1"]')
-  if (!(lane instanceof HTMLElement)) throw new Error('Video lane missing.')
+  if (!(lane instanceof HTMLElement)) throw new TypeError('Video lane missing.')
   lane.style.direction = isRtl ? 'rtl' : 'ltr'
   vi.spyOn(lane, 'getBoundingClientRect').mockReturnValue({
     x: 0,

@@ -27,9 +27,8 @@ export const Route = createFileRoute('/share/$token')({
   component: SharePage,
 })
 
-type SharedPhoto = PublicShare['photos'][number]
-
 function SharePage() {
+  type SharedPhoto = PublicShare['photos'][number]
   const { t } = useTranslation()
   const { token } = Route.useParams()
   const share = useQuery(publicShareQueryOptions(token))

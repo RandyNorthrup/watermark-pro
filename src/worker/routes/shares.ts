@@ -209,15 +209,13 @@ export const shareRoutes = new Hono<AppContext>()
         const photo = byId.get(id)
         return photo === undefined
           ? []
-          : [
-              {
-                id: photo.id,
-                name: photo.name,
-                width: photo.width,
-                height: photo.height,
-                contentType: photo.contentType,
-              },
-            ]
+          : {
+              id: photo.id,
+              name: photo.name,
+              width: photo.width,
+              height: photo.height,
+              contentType: photo.contentType,
+            }
       }),
     })
     c.header('cache-control', 'no-store')

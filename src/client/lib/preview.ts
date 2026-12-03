@@ -120,8 +120,10 @@ export class PreviewRenderer {
 
   constructor(
     loadLogo: LogoLoader,
-    engine: WatermarkEngine = createEngine(),
-    backend: CanvasBackend = mainThreadBackend(),
+    {
+      engine = createEngine(),
+      backend = mainThreadBackend(),
+    }: { engine?: WatermarkEngine; backend?: CanvasBackend } = {},
   ) {
     this.#resources = new MarkResources(loadLogo)
     this.#engine = engine
@@ -186,10 +188,9 @@ export class PreviewRenderer {
 
   /** Preview pixels per source pixel. */
   get subjectScale(): number {
-    if (this.#subject === null || this.#sourceSize === null) {
-      return 1
-    }
-    return this.#subject.width / this.#sourceSize.width
+    return this.#subject === null || this.#sourceSize === null
+      ? 1
+      : this.#subject.width / this.#sourceSize.width
   }
 
   /** Replaces the subject photo; `null` restores the built-in sample. Metadata fills tokens and export policy. */
@@ -278,8 +279,10 @@ export class PreviewRenderer {
   async exportFull(
     input: SpecInput,
     output: EncodeOptions,
-    transform?: Transform,
-    tokenOutput?: Size,
+    {
+      transform,
+      tokenOutput,
+    }: { transform?: Transform | undefined; tokenOutput?: Size | undefined } = {},
   ): Promise<Blob> {
     // A first export may race the first preview. Share its sample initialization
     // before taking the export snapshot, but never replace a pending real photo.

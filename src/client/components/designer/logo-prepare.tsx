@@ -113,10 +113,9 @@ export function LogoPrepare({ file, onPrepared, onCancel, isSaving }: LogoPrepar
   }, [file, t])
 
   const cleaned = useMemo(() => {
-    if (source === null) {
-      return null
-    }
-    return runCleanup(source, { removeBackground: remove, tolerance, trim })
+    return source === null
+      ? null
+      : runCleanup(source, { removeBackground: remove, tolerance, trim })
   }, [source, remove, tolerance, trim])
 
   useEffect(() => {

@@ -90,7 +90,7 @@ describe('original-byte Google resumable uploads', () => {
       headers: { 'Content-Range': 'bytes 8388608-8388610/8388611' },
     })
     const tail = fetcher.mock.calls[2]?.[1]?.body
-    if (!(tail instanceof Blob)) throw new Error('Expected original tail bytes')
+    if (!(tail instanceof Blob)) throw new TypeError('Expected original tail bytes')
     expect(new Uint8Array(await tail.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]))
   })
 

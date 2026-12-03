@@ -101,10 +101,12 @@ async function amplitude(blob: Blob, start: number, end: number): Promise<number
         sample.copyTo(data, { planeIndex: 0, format: 'f32-planar' })
         for (const [index, value] of data.entries()) {
           const time = sample.timestamp + index / sample.sampleRate
-          if (time >= start && time < end) {
-            sum += value * value
-            count += 1
+          if (!(time >= start && time < end)) {
+            continue
           }
+
+          sum += value * value
+          count += 1
         }
       } finally {
         sample.close()

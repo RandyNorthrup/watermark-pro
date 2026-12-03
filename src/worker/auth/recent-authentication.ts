@@ -33,13 +33,13 @@ const SENSITIVE_WORKSPACE_BULK_DELETION_PATH = /^\/api\/orgs\/[^/]+\/photos\/del
 
 /** Ordinary reads, saving, rendering, and personal-workspace bootstrap retain their session. */
 export function requiresRecentAuthentication(method: string, path: string): boolean {
-  if (READ_METHODS.has(method)) return false
   return (
-    SENSITIVE_API_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)) ||
-    SENSITIVE_WORKSPACE_PATH.test(path) ||
-    SENSITIVE_CLOUD_PATH.test(path) ||
-    (method === 'POST' && SENSITIVE_WORKSPACE_BULK_DELETION_PATH.test(path)) ||
-    (method === 'DELETE' && path.startsWith('/api/orgs/'))
+    !READ_METHODS.has(method) &&
+    (SENSITIVE_API_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)) ||
+      SENSITIVE_WORKSPACE_PATH.test(path) ||
+      SENSITIVE_CLOUD_PATH.test(path) ||
+      (method === 'POST' && SENSITIVE_WORKSPACE_BULK_DELETION_PATH.test(path)) ||
+      (method === 'DELETE' && path.startsWith('/api/orgs/')))
   )
 }
 
@@ -87,8 +87,9 @@ export async function enforceRecentAuthentication(
   const isRead = typeof method === 'string' && READ_METHODS.has(method)
   const requiresProof =
     SENSITIVE_ACCOUNT_PATHS.has(path) ||
-    (!isRead && path.startsWith('/organization/') && !ORGANIZATION_READ_PATHS.has(path)) ||
-    (!isRead && path.startsWith('/admin/') && !ADMIN_READ_PATHS.has(path))
+    (!isRead &&
+      ((path.startsWith('/organization/') && !ORGANIZATION_READ_PATHS.has(path)) ||
+        (path.startsWith('/admin/') && !ADMIN_READ_PATHS.has(path))))
   if (!requiresProof) return
   const session = await getSessionFromCtx(ctx)
   // The endpoint retains its normal anonymous/role denial; proof never grants a role.

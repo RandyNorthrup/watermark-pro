@@ -49,10 +49,10 @@ export function forwardedHeaders(headers) {
   )
 }
 
-function targetUrl(upstream, requestUrl) {
+function targetUrl(upstream, requestUrl = '/') {
   let target
   try {
-    target = new URL(requestUrl ?? '/', upstream)
+    target = new URL(requestUrl, upstream)
   } catch {
     throw new ProxyTargetError('Audit proxy received an invalid request target.')
   }
@@ -74,8 +74,8 @@ export function upstreamRequestOptions(upstream, target) {
   return { ...urlToHttpOptions(upstream), path: target.pathname + target.search }
 }
 
-function acceptsBrotli(header) {
-  return String(header ?? '')
+function acceptsBrotli(header = '') {
+  return String(header)
     .split(',')
     .some((part) => {
       const [name, ...parameters] = part.trim().split(';')

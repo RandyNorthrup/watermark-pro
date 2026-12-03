@@ -114,10 +114,14 @@ const PREVIEW_HEIGHT = 900
 
 type SizeChoice = 'original' | `${(typeof LONG_EDGE_PRESETS)[number]}`
 
+function isLongEdgeChoice(value: string): value is SizeChoice {
+  return LONG_EDGE_PRESETS.some((side) => String(side) === value)
+}
+
 /** The valid size choices; the dropdown labels are translated at render. */
 const SIZE_VALUES: readonly SizeChoice[] = [
   'original',
-  ...LONG_EDGE_PRESETS.map((side) => String(side) as SizeChoice),
+  ...LONG_EDGE_PRESETS.map(String).filter((value) => isLongEdgeChoice(value)),
 ]
 
 function isOutputFormat(value: string): value is OutputFormat {
@@ -136,10 +140,9 @@ interface Timing {
 /** Seconds a finished batch took, or null while it is still running. */
 function elapsedOf(timing: Timing | null): number | null {
   const finishedAt = timing?.finishedAt ?? null
-  if (timing === null || finishedAt === null) {
-    return null
-  }
-  return (finishedAt - timing.startedAt) / MILLISECONDS
+  return timing === null || finishedAt === null
+    ? null
+    : (finishedAt - timing.startedAt) / MILLISECONDS
 }
 
 function keyOf(entry: BulkFile): string {
@@ -517,13 +520,11 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
       const entries = results.flatMap((job) =>
         job.output === null
           ? []
-          : [
-              {
-                name: zipPath(job.output.relativePath, job.output.fileName),
-                blob: job.output.blob,
-                assetNotice: job.output.assetNotice,
-              },
-            ],
+          : {
+              name: zipPath(job.output.relativePath, job.output.fileName),
+              blob: job.output.blob,
+              assetNotice: job.output.assetNotice,
+            },
       )
       const blob = await zipEntries(entries)
       downloadBlob(blob, `watermarked-${String(entries.length)}-files.zip`)
@@ -763,11 +764,11 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
                           {relativePath}
                         </span>
                         <span className="text-xs text-ink-muted">{formatBytes(file.size)}</span>
-                        {job !== null && job.input.override !== null ? (
+                        {job?.input.override == null ? null : (
                           <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-800 dark:bg-brand-900/50 dark:text-brand-100">
                             {t('bulk.custom')}
                           </span>
-                        ) : null}
+                        )}
                         {job === null ? (
                           <span className="sr-only">{t('bulk.selected')}</span>
                         ) : (
@@ -1102,7 +1103,7 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
                       results.flatMap((job) =>
                         job.output === null
                           ? []
-                          : [{ name: job.output.fileName, blob: job.output.blob }],
+                          : { name: job.output.fileName, blob: job.output.blob },
                       )
                     }
                     onSaved={(provider, count) => {

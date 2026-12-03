@@ -94,12 +94,9 @@ const MARK_KIND_ICONS = {
 /** Keeps a typed or pasted value within the line limit; extra line breaks join the last line. */
 function limitLines(text: string): string {
   const lines = text.split('\n')
-  if (lines.length <= MAX_TEXT_LINES) {
-    return text
-  }
-  return [...lines.slice(0, MAX_TEXT_LINES - 1), lines.slice(MAX_TEXT_LINES - 1).join(' ')].join(
-    '\n',
-  )
+  return lines.length <= MAX_TEXT_LINES
+    ? text
+    : [...lines.slice(0, MAX_TEXT_LINES - 1), lines.slice(MAX_TEXT_LINES - 1).join(' ')].join('\n')
 }
 
 function isMarkKind(value: string): value is MarkKind {
@@ -228,9 +225,9 @@ function WatermarkDesignerSession({
     inline?.onChange(next)
   }
 
-  function saveNamedPreset(submittedName: string) {
+  function saveNamedPreset() {
     if (!canSave) return
-    const parsedName = presetNameSchema.safeParse(submittedName)
+    const parsedName = presetNameSchema.safeParse(name)
     if (!parsedName.success) {
       setNameError(t('designer.nameError'))
       return
@@ -252,7 +249,7 @@ function WatermarkDesignerSession({
     event.preventDefault()
     if (!canSave) return
     if (inline === undefined) {
-      saveNamedPreset(name)
+      saveNamedPreset()
       return
     }
     let markContent = ''
@@ -540,7 +537,7 @@ function WatermarkDesignerSession({
         isSaving={save.isPending}
         onOpenChange={setIsNameDialogOpen}
         onNameChange={setName}
-        onSave={() => saveNamedPreset(name)}
+        onSave={saveNamedPreset}
       />
     </form>
   )

@@ -35,8 +35,9 @@ function ownAssetSource(source: string | null): string | undefined {
   if (rawUrl === undefined || line === undefined || column === undefined) return undefined
   try {
     const url = new URL(rawUrl)
-    if (url.origin !== window.location.origin) return undefined
-    return sanitizeErrorSource(`${url.pathname}:${line}:${column}`)
+    return url.origin === window.location.origin
+      ? sanitizeErrorSource(`${url.pathname}:${line}:${column}`)
+      : undefined
   } catch {
     return undefined
   }

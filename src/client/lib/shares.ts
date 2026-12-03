@@ -86,10 +86,10 @@ export async function shareLink(title: string, url: string): Promise<'shared' | 
 /** `navigator.share` is absent on desktop browsers; TypeScript types it as always present. */
 function canUseShareSheet(data: ShareData): boolean {
   const candidate = navigator as Partial<Pick<Navigator, 'share' | 'canShare'>>
-  if (typeof candidate.share !== 'function') {
-    return false
-  }
-  return typeof candidate.canShare === 'function' ? candidate.canShare(data) : true
+  return (
+    typeof candidate.share === 'function' &&
+    (typeof candidate.canShare !== 'function' || candidate.canShare(data))
+  )
 }
 
 export async function copyLink(url: string): Promise<'copied'> {

@@ -31,9 +31,11 @@ describe('font catalogue', () => {
       expect(nearestWeight(lobster, 700)).toBe(400)
     }
     const inter = findFont('Inter Variable')
-    if (inter !== undefined) {
-      expect(nearestWeight(inter, 650)).toBe(600)
-      expect(nearestWeight(inter, 900)).toBe(800)
+    if (inter === undefined) {
+      return
     }
+
+    expect(nearestWeight(inter, 650)).toBe(600)
+    expect(nearestWeight(inter, 900)).toBe(800)
   })
 })

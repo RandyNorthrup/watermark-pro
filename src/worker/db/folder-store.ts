@@ -122,9 +122,9 @@ export function createDrizzleFolderStore(db: Database): FolderStore {
       )
     if (receipt === undefined) return { status: 'conflict' }
     const parsed = receiptSchema.safeParse(receipt.metadata)
-    if (!parsed.success || parsed.data.fingerprint !== context.fingerprint)
-      return { status: 'conflict' }
-    return { status: 'applied', value: parsed.data.result }
+    return parsed.success && parsed.data.fingerprint === context.fingerprint
+      ? { status: 'applied', value: parsed.data.result }
+      : { status: 'conflict' }
   }
   return {
     async list(organizationId, userId, kind) {

@@ -24,8 +24,11 @@ class DetectionBoundary extends Component<{ children: ReactNode }, { error: Erro
   override state: { error: Error | null } = { error: null }
 
   override render() {
-    if (this.state.error !== null) return <p role="alert">{this.state.error.message}</p>
-    return this.props.children
+    return this.state.error === null ? (
+      this.props.children
+    ) : (
+      <p role="alert">{this.state.error.message}</p>
+    )
   }
 }
 

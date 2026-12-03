@@ -65,9 +65,12 @@ function processQueue(): void {
 }
 
 /** True means the real face decoded; false means cancelled or FontFaceSet is unavailable. */
-export function previewFont(family: string, weight: number, signal: AbortSignal): Promise<boolean> {
-  if (signal.aborted) return Promise.resolve(false)
-  if (typeof document === 'undefined') return Promise.resolve(false)
+export function canPreviewFont(
+  family: string,
+  weight: number,
+  signal: AbortSignal,
+): Promise<boolean> {
+  if (typeof document === 'undefined' || signal.aborted) return Promise.resolve(false)
   const fonts: unknown = Reflect.get(document, 'fonts')
   if (
     typeof fonts !== 'object' ||

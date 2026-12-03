@@ -93,10 +93,7 @@ export function localeFromCookieHeader(header: string | null | undefined): Local
   }
   for (const part of header.split(';')) {
     const separator = part.indexOf('=')
-    if (separator === -1) {
-      continue
-    }
-    if (part.slice(0, separator).trim() !== LOCALE_COOKIE) {
+    if (separator === -1 || part.slice(0, separator).trim() !== LOCALE_COOKIE) {
       continue
     }
     const value = decodeURIComponent(part.slice(separator + 1).trim())

@@ -191,8 +191,7 @@ export function uploadLogo(organizationId: string, upload: LogoUpload): Promise<
 }
 
 export function deleteLogo(organizationId: string, assetId: string): Promise<void> {
-  if (hasOfflineDatabase()) {
-    return deleteLocally(organizationId, { kind: 'logo-delete', assetId })
-  }
-  return sendNoContent(libraryPath(organizationId, `/assets/${assetId}`), { method: 'DELETE' })
+  return hasOfflineDatabase()
+    ? deleteLocally(organizationId, { kind: 'logo-delete', assetId })
+    : sendNoContent(libraryPath(organizationId, `/assets/${assetId}`), { method: 'DELETE' })
 }

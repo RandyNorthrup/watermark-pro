@@ -44,7 +44,7 @@ function invitationApi(hasFailure = false, referralResponse?: Promise<Response>)
     if (hasFailure)
       return Promise.resolve(Response.json({ error: 'rate_limited' }, { status: 429 }))
     if (init?.method === 'POST') {
-      if (typeof init.body !== 'string') throw new Error('Invitation fixture expects JSON text')
+      if (typeof init.body !== 'string') throw new TypeError('Invitation fixture expects JSON text')
       const request = siteInvitationRequestSchema.parse(JSON.parse(init.body))
       const invitation = { ...INVITATION, role: request.role }
       records.push(invitation)

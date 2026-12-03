@@ -39,7 +39,7 @@ export function classifyChromeStartup(stderr) {
 /** Preserve launcher defaults except its Linux setuid prohibition when a trusted helper exists. */
 export async function launchAuditChrome(options, overrides = {}) {
   if (typeof options.userDataDir !== 'string')
-    throw new Error('The audit browser requires an explicit owned profile directory.')
+    throw new TypeError('The audit browser requires an explicit owned profile directory.')
   const system = {
     platform: process.platform,
     metadata: (filename) => lstat(filename),

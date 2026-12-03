@@ -24,7 +24,7 @@ export function Select<T extends string>({
   value,
   options,
   onChange,
-  disabled,
+  disabled = false,
   className,
   ...aria
 }: SelectProps<T>) {
@@ -38,7 +38,7 @@ export function Select<T extends string>({
           onChange(match.value)
         }
       }}
-      disabled={disabled ?? false}
+      disabled={disabled}
     >
       <Radix.Trigger
         id={id}

@@ -7,6 +7,37 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### eslint-plugin-unicorn 80 — 2026-12-03
+
+- **eslint-plugin-unicorn 74.0.0 → 80.0.0** (Dependabot #10), pinned exactly;
+  its peer range (`eslint >=10.4`) is met by eslint 10.15.0.
+- **One documented opt-out:** `unicorn/no-asterisk-prefix-in-documentation-comments`
+  is off (PLAN §9). It bans the ` * ` line prefix that Prettier, TSDoc and
+  every editor write in multi-line doc comments, and flagged 419 of them.
+- **221 other findings fixed, no suppressions.** The autofixer handled 135
+  (guard clauses turned into early `return`/`continue`, `if`/`return` pairs
+  into ternaries, `TypeError` for type-check guards, `Set` methods); the
+  other 86 were rewritten by hand, each behaviour-neutral:
+  - Optional positional parameters folded into one options object:
+    `apiRequest`/`fetchJson` take the live session as `liveAccount` inside
+    the request init, `runNode(entry, { args, env })`,
+    `initI18n({ locale, catalogues })`,
+    `new PreviewRenderer(loadLogo, { engine, backend })`,
+    `exportFull(input, output, { transform, tokenOutput })` and
+    `watermarkPdf(input, rasterise, { assetNotice, perPage, signal })`.
+  - Booleans and boolean-returning helpers renamed (`canPreviewFont`,
+    `isPermitted`, `isValidTree` and test doubles); parameters that always
+    received the same value removed (`deploy.mjs` now has `runWrangler`);
+    single-use types moved into the function that uses them;
+    `cond ? false : x` ternaries written as plain `&&`/`||` expressions.
+  - Bulk's size choices are now checked against `LONG_EDGE_PRESETS` with a
+    type guard instead of a type assertion.
+- **Red drills:** four anchors drifted with the rewrites (share sheet,
+  invisible-mark checksum, logo-cleanup tolerance, PDF placement); each was
+  re-anchored to the same mutation and re-run red. All 94 anchors resolve.
+- No real defects surfaced; every rewrite preserves the previous behaviour,
+  including `null` versus `undefined` handling in the new defaults.
+
 ### Review fixes for the polish batch — 2026-12-03
 
 - **Bulk's invisible-mark size check counts a photo's own adjustments.** A

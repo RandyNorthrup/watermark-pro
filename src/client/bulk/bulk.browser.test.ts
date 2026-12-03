@@ -42,8 +42,9 @@ const BENCHMARK_TIMEOUT_MS = 60_000
 const MIN_IMAGES_PER_SECOND = 2
 const MILLISECONDS = 1000
 
-async function photoFile(name: string, hue: number, width = FIXTURE_WIDTH): Promise<File> {
-  const height = Math.round((width * FIXTURE_HEIGHT) / FIXTURE_WIDTH)
+async function photoFile(name: string, hue: number): Promise<File> {
+  const width = FIXTURE_WIDTH
+  const height = FIXTURE_HEIGHT
   const canvas = new OffscreenCanvas(width, height)
   const ctx = canvas.getContext('2d')
   if (ctx === null) {

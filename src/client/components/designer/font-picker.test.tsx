@@ -3,11 +3,11 @@ import { userEvent } from '@testing-library/user-event'
 import { Dialog } from 'radix-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { previewFont } from '../../fonts/preview'
+import { canPreviewFont } from '../../fonts/preview'
 import { setOfflineUser } from '../../lib/offline-context'
 import { FontPicker } from './font-picker'
 
-vi.mock('../../fonts/preview', () => ({ previewFont: vi.fn().mockResolvedValue(true) }))
+vi.mock('../../fonts/preview', () => ({ canPreviewFont: vi.fn().mockResolvedValue(true) }))
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -16,7 +16,7 @@ beforeEach(() => {
   )
   localStorage.clear()
   setOfflineUser('font-owner-a')
-  vi.mocked(previewFont).mockClear()
+  vi.mocked(canPreviewFont).mockClear()
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -43,7 +43,7 @@ describe('font dropdown previews and recent choices', () => {
     expect(within(trigger).getByText('Inter Variable')).not.toHaveStyle({
       fontFamily: '"Inter Variable"',
     })
-    await waitFor(() => expect(previewFont).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(canPreviewFont).toHaveBeenCalledTimes(1))
     await user.click(trigger)
     expect(screen.queryByText('All Fonts')).not.toBeInTheDocument()
     expect(screen.queryByText('Sans serif')).not.toBeInTheDocument()
@@ -53,7 +53,7 @@ describe('font dropdown previews and recent choices', () => {
     // The menu must escape that panel so its rendered options remain clickable.
     expect(trigger.parentElement).not.toContainElement(lobster)
     expect(within(lobster).getByText('Lobster')).toHaveStyle({ fontFamily: '"Lobster"' })
-    expect(previewFont).toHaveBeenCalledTimes(1)
+    expect(canPreviewFont).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 

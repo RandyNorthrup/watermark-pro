@@ -96,11 +96,11 @@ describe('D1 serializes workspace creation against live authority', () => {
     expect(workspaces.filter((row) => row.creationOwnerId === actorId)).toHaveLength(1)
   })
   it('rechecks admission after the precheck, returning a neutral denial and allowing a genuine retry', async () => {
-    const check = services.accounts.canCreateSharedWorkspace.bind(services.accounts)
-    const precheck = vi
+    const canCreate = services.accounts.canCreateSharedWorkspace.bind(services.accounts)
+    const canCreateSpy = vi
       .spyOn(services.accounts, 'canCreateSharedWorkspace')
       .mockImplementationOnce(async (id) => {
-        expect(await check(id)).toBe(true)
+        expect(await canCreate(id)).toBe(true)
         await services.db.update(user).set({ banned: true }).where(eq(user.id, id))
         return true
       })
@@ -117,7 +117,7 @@ describe('D1 serializes workspace creation against live authority', () => {
         ),
       ).toHaveLength(0)
     } finally {
-      precheck.mockRestore()
+      canCreateSpy.mockRestore()
     }
     await services.db.update(user).set({ banned: false }).where(eq(user.id, actorId))
     expect(await responseStatus(actor.post(creation, { name: 'Race', slug: 'race-proof' }))).toBe(

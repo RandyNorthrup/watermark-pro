@@ -44,11 +44,10 @@ const source = path.join(root, 'src')
 const sourceEntries = await readdir(source, { recursive: true, withFileTypes: true })
 for (const entry of sourceEntries) {
   if (entry.isSymbolicLink()) throw new Error('Source archives may not follow symbolic links.')
-  if (entry.isFile()) {
-    const absolute = path.join(entry.parentPath, entry.name)
-    const relative = path.relative(root, absolute).replaceAll('\\', '/')
-    entries[relative] = await readFile(absolute)
-  }
+  if (!entry.isFile()) continue
+  const absolute = path.join(entry.parentPath, entry.name)
+  const relative = path.relative(root, absolute).replaceAll('\\', '/')
+  entries[relative] = await readFile(absolute)
 }
 const output = path.join('public', 'open-source')
 await mkdir(output, { recursive: true })

@@ -85,10 +85,12 @@ export function GuidanceCard({
               event.preventDefault()
               next()
             }
-            if (step !== 0 && event.key === 'ArrowLeft') {
-              event.preventDefault()
-              onBack()
+            if (step === 0 || event.key !== 'ArrowLeft') {
+              return
             }
+
+            event.preventDefault()
+            onBack()
           }}
           onPointerDown={(event) => {
             if (

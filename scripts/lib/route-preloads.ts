@@ -140,7 +140,7 @@ export function createPreloadPlan(
   if (!routes.values().some((route) => route.pattern === '^/app/?$'))
     throw new Error('The dashboard preload route is missing.')
   const scenePatterns = new Set(sceneRoutes.map((source) => routeShape(source).pattern))
-  const unknown = scenePatterns.difference(new Set(routes.keys()))
+  const unknown = scenePatterns.difference(routes)
   if (unknown.size > 0)
     throw new Error('First-paint scene routes name no app route: ' + [...unknown].join(', '))
   return {

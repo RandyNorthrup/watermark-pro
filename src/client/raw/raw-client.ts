@@ -63,11 +63,11 @@ async function ask(request: Request): Promise<Exclude<RawWorkerResponse, { kind:
 function photoMetadataOf(fields: ExifFields): PhotoMetadata {
   const { make, model } = fields
   const camera =
-    model !== null &&
-    make !== null &&
-    !model.toLowerCase().startsWith(make.toLowerCase().split(' ', 1)[0] ?? '')
-      ? `${make} ${model}`
-      : (model ?? make)
+    model === null ||
+    make === null ||
+    model.toLowerCase().startsWith(make.toLowerCase().split(' ', 1)[0] ?? '')
+      ? (model ?? make)
+      : `${make} ${model}`
   const takenAt = fields.captureTime === null ? null : new Date(fields.captureTime)
   return {
     takenAt: takenAt !== null && Number.isNaN(takenAt.getTime()) ? null : takenAt,

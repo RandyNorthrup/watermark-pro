@@ -34,11 +34,11 @@ export function usePreviewFrames(
         return await renderer.render(input.specs, input.options)
       },
       (result) => {
-        if (result === null) {
-          setState((previous) => ({ ...previous, isRendering: false }))
-        } else {
-          setState({ identity, result, isRendering: false, error: null })
-        }
+        setState(
+          result === null
+            ? (previous) => ({ ...previous, isRendering: false })
+            : { identity, result, isRendering: false, error: null },
+        )
       },
       (error: unknown) => {
         setState((previous) => ({ ...previous, isRendering: false, error: describeError(error) }))

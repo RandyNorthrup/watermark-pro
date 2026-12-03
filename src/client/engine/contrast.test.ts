@@ -38,13 +38,13 @@ describe('qrMatrix', () => {
     // Versions are 21 modules plus four per step.
     expect((matrix.size - 21) % 4).toBe(0)
     expect(matrix.size).toBeGreaterThanOrEqual(21)
-    for (const [row, column] of [
+    for (const [row = 0, column = 0] of [
       [0, 0],
       [0, matrix.size - 1],
       [matrix.size - 1, 0],
       [3, 3],
     ]) {
-      expect(matrix.isDark(row ?? 0, column ?? 0)).toBe(true)
+      expect(matrix.isDark(row, column)).toBe(true)
     }
     // The ring inside each finder pattern is light.
     expect(matrix.isDark(1, 1)).toBe(false)

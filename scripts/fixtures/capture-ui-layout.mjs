@@ -135,10 +135,12 @@ async function textContrast(page, locator, name) {
           const behind = at(x, y)
           const ratio = contrast(composite(foreground, behind), behind)
           samples += 1
-          if (ratio < minimum) {
-            minimum = ratio
-            background = behind
+          if (!(ratio < minimum)) {
+            continue
           }
+
+          minimum = ratio
+          background = behind
         }
     assert.ok(samples > 0, `${name}: background samples are required`)
     result = {

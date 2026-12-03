@@ -12,8 +12,8 @@ import { referralToken } from '../referral'
 async function linkResponse(c: Context<AppContext>, shouldReplace: boolean) {
   const { accounts, audit, config } = c.get('services')
   const user = c.get('session').user
-  if (user.membershipCohort !== MEMBERSHIP_COHORT.private) throw apiErrors.forbidden()
-  if (!user.emailVerified) throw apiErrors.forbidden()
+  if (user.membershipCohort !== MEMBERSHIP_COHORT.private || !user.emailVerified)
+    throw apiErrors.forbidden()
   let link = await accounts.findReferralLink(user.id)
   if (link === null || shouldReplace) {
     const nonce = crypto.randomUUID()

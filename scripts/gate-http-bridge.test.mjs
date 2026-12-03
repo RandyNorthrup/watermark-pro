@@ -168,9 +168,9 @@ test('dispatcher exceptions and mislabeled encoded responses fail without killin
   const bridge = await createGateBridge(0)
   bridge.ready(async (url) => {
     if (url.pathname === '/throw') throw new Error('Synthetic SDK failure')
-    if (url.pathname === '/encoded')
-      return new Response('already decoded', { headers: { 'content-encoding': 'gzip' } })
-    return new Response('still alive')
+    return url.pathname === '/encoded'
+      ? new Response('already decoded', { headers: { 'content-encoding': 'gzip' } })
+      : new Response('still alive')
   })
   try {
     for (const pathname of ['/throw', '/encoded']) {
