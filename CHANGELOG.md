@@ -7,6 +7,16 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Dates, sizes and date stamps follow the interface language — 2026-12-02
+
+- **List dates, file sizes and the `{date}`, `{time}` and `{taken}` stamps use
+  the chosen interface language.** They used the browser's language (dates and
+  stamps) or fixed English units (sizes), so a German interface on an English
+  browser showed "Jul 4, 2026" and "1.5 MB". Formatting now reads the language
+  `i18n/index.ts` sets on `<html lang>` (`appLocale`), caches one formatter per
+  format and language, and passes the language into token resolution
+  (`TextTokenContext.locale`). Sizes keep their binary multiples.
+
 ### Documentation brought up to date — 2026-12-01
 
 - **`STATUS.md` is the place to resume.** A short root file records main and

@@ -10,6 +10,7 @@ import {
   type TextTokenContext,
   type WatermarkSpec,
 } from '../../shared/watermark'
+import { appLocale } from './app-locale'
 
 export const SAMPLE_FILE_NAME = 'sample-photo'
 
@@ -35,9 +36,12 @@ export function specForPhoto(
   if (spec.kind !== 'text' || !hasTextTokens(spec)) {
     return spec
   }
-  const base =
-    file === null
+  const locale = appLocale()
+  const base = {
+    ...(file === null
       ? { date: new Date(), fileName: SAMPLE_FILE_NAME }
-      : { date: new Date(file.lastModified), fileName: baseName(file.name) }
+      : { date: new Date(file.lastModified), fileName: baseName(file.name) }),
+    ...(locale !== undefined && { locale }),
+  }
   return { ...spec, text: resolveTextTokens(spec.text, { ...base, ...context }) }
 }
