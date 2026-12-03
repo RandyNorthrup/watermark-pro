@@ -343,6 +343,12 @@ export const VIDEO_ETA = {
   secondsStep: 5,
   secondsPerMinute: 60,
 } as const
+/**
+ * Longest side of the image the editor previews draw on. Photos, PDF pages and
+ * designer samples are reduced to it before marks are drawn; exports always use
+ * full resolution.
+ */
+export const PREVIEW_MAX_SIDE = 1280
 /** Display-only mark raster; encoded video always uses the selected original/output resolution. */
 export const VIDEO_PREVIEW_MAX_SIDE = 1440
 /** Browser-local editing and streaming composition bounds; source limits still apply. */

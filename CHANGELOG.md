@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Faster PDF page previews — 2026-12-03
+
+- **Documents draws each preview page at the preview's own size (1280 px on
+  the long side) instead of 2000 px.** The preview renderer already reduced
+  every page to 1280 px before drawing marks, so the extra pixels only cost
+  time: rasterising, then encoding the page as PNG on the main thread, then
+  decoding it again. WebKit encodes a 2000-pixel page about ten times slower
+  than Chromium (385 ms against 41 ms on a Mac), and on slow CI runners the
+  first page of a PDF was still "Rendering preview" after 10 s on iPhone and
+  iPad (2026-12-03; three attempts in one run, once in another). The page had
+  been rasterised each time, so the wait was in this hand-off. The stall did
+  not reproduce locally (16 of 16 WebKit runs passed), so whether this removes
+  it entirely is judged by CI. Exports are unchanged: they keep the original
+  vector pages. The 1280-pixel limit is now one shared constant
+  (`PREVIEW_MAX_SIDE`).
+
 ### eslint-plugin-unicorn 80 — 2026-12-03
 
 - **eslint-plugin-unicorn 74.0.0 → 80.0.0** (Dependabot #10), pinned exactly;

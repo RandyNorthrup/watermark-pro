@@ -1,11 +1,17 @@
 /** Local PDF reader: renders original pages without executing document actions or uploading bytes. */
 import type { PDFDocumentProxy, PDFDocumentLoadingTask } from 'pdfjs-dist'
 
-import { MAX_PDF_BYTES, MAX_PDF_PAGES } from '../../shared/constants'
+import { MAX_PDF_BYTES, MAX_PDF_PAGES, PREVIEW_MAX_SIDE } from '../../shared/constants'
 import type { Size } from '../engine/layout'
 
-/** Display-only limit; exported PDFs retain their original vector pages and embedded source images. */
-export const PDF_PREVIEW_MAX_SIDE = 2000
+/**
+ * Display-only limit; exported PDFs retain their original vector pages and
+ * embedded source images. Pages are drawn at the preview's own size: the
+ * preview renderer reduces anything larger to it, so extra pixels only cost
+ * time: WebKit encodes a 2000-pixel page as PNG about ten times slower than
+ * Chromium (385 ms against 41 ms on a 2026 Mac), slower still on phones.
+ */
+const PDF_PREVIEW_MAX_SIDE = PREVIEW_MAX_SIDE
 
 export interface PdfPagePreview {
   file: File

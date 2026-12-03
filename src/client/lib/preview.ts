@@ -6,6 +6,7 @@
  * The subject is kept at display resolution for fast re-renders; `exportFull`
  * re-decodes the original file so downloads are full size.
  */
+import { PREVIEW_MAX_SIDE } from '../../shared/constants'
 import type { PhotoMetadata } from '../../shared/metadata'
 import type { WatermarkSpec } from '../../shared/watermark'
 import type { CanvasBackend, EngineCanvas } from '../engine/canvas'
@@ -21,7 +22,6 @@ import { createSamplePhoto } from './sample-photo'
 import { type PhotoContext, specForPhoto } from './spec-tokens'
 
 /** Preview subjects are downscaled to keep re-renders under a frame or two. */
-const PREVIEW_MAX_SIDE = 1280
 const PREVIEW_OUTPUT: EncodeOptions = { format: 'image/jpeg', quality: 0.86 }
 
 export interface PreviewResult {
