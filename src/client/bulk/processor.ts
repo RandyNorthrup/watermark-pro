@@ -26,6 +26,7 @@ import type { Border, Transform } from '../engine/pipeline'
 import { seedFor } from '../engine/random'
 import type { MarkResources } from '../lib/mark-resources'
 import { baseName, specForPhoto } from '../lib/spec-tokens'
+import { isRawFile } from '../raw/raw-files'
 import type { VideoQuality, VideoResolution } from '../video/plan'
 import { resolveNamePattern } from './names'
 import { CancelledError, isAborted } from './queue'
@@ -159,7 +160,12 @@ export function extensionFor(format: EncodeOptions['format']): string {
   return EXTENSIONS[format]
 }
 
+/** A camera RAW file is converted on the device first (`raw/raw-client.ts`, loaded on demand). */
 async function decode(file: File): Promise<ImageBitmap> {
+  if (isRawFile(file)) {
+    const { convertRawFile } = await import('../raw/raw-client')
+    return await createImageBitmap(await convertRawFile(file))
+  }
   try {
     return await createImageBitmap(file)
   } catch {

@@ -422,6 +422,19 @@ export function pngFixture(width: number, height: number, rgb: [number, number, 
 }
 
 /** Collects a Playwright download into memory. */
+/** Opens Save Image, picks a format, and downloads the editor's export. */
+export async function downloadEditorExport(
+  page: Page,
+  format: 'PNG' | 'JPEG' | 'WebP',
+): Promise<Download> {
+  await page.getByRole('button', { name: 'Save Image' }).click()
+  await page.getByRole('combobox', { name: 'Format' }).click()
+  await page.getByRole('option', { name: format }).click()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download' }).click()
+  return await downloadPromise
+}
+
 export async function downloadBytes(download: Download): Promise<Buffer> {
   const stream = await download.createReadStream()
   const chunks: Uint8Array[] = []

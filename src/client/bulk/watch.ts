@@ -6,6 +6,7 @@
  * result file into the chosen output folder. The polling loop and the browser
  * handles live in the UI.
  */
+import { isRawFile } from '../raw/raw-files'
 
 export const WATCH_INTERVAL_MS = 5000
 
@@ -47,7 +48,10 @@ function keyOf(entry: ScanEntry): string {
   return `${entry.name}:${String(entry.size)}:${String(entry.lastModified)}`
 }
 
-/** Every image file directly inside the folder (top level only). */
+/**
+ * Every image file directly inside the folder (top level only). Camera RAW
+ * files usually carry no image MIME type, so they are recognised by extension.
+ */
 export async function scanDirectory(directory: DirectoryHandleLike): Promise<ScannedFile[]> {
   const found: ScannedFile[] = []
   for await (const [name, handle] of directory.entries()) {
@@ -55,7 +59,7 @@ export async function scanDirectory(directory: DirectoryHandleLike): Promise<Sca
       continue
     }
     const file = await handle.getFile()
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isRawFile(file)) {
       continue
     }
     found.push({ entry: { name, size: file.size, lastModified: file.lastModified }, file })

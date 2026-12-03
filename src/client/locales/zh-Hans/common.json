@@ -448,6 +448,8 @@
     "choosePresetHint": "选择一个预设以放置水印。将照片拖放到画布上的任意位置。",
     "outputSize": "输出 {{width}} × {{height}} px。",
     "notAnImage": "该文件不是浏览器可以读取的图片。",
+    "rawUnsupported": "暂不支持此相机的 RAW 格式。请在相机软件中导出 JPEG 后使用。",
+    "rawFailed": "无法读取此 RAW 文件。它可能已损坏，或对此设备来说过大。",
     "previewFailed": "预览失败",
     "exportFailed": "导出失败",
     "savedToGallery": "已将 {{name}} 保存到<galleryLink>图库</galleryLink>。",

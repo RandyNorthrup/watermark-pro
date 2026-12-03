@@ -449,6 +449,8 @@
     "choosePresetHint": "Wählen Sie ein Preset, um ein Wasserzeichen zu platzieren. Ziehen Sie ein Foto an eine beliebige Stelle der Arbeitsfläche.",
     "outputSize": "Ausgabe {{width}} × {{height}} px.",
     "notAnImage": "Diese Datei ist kein Bild, das der Browser lesen kann.",
+    "rawUnsupported": "Das RAW-Format dieser Kamera wird noch nicht unterstützt. Exportieren Sie ein JPEG aus Ihrer Kamerasoftware und verwenden Sie dieses.",
+    "rawFailed": "Diese RAW-Datei konnte nicht gelesen werden. Sie ist möglicherweise beschädigt oder für dieses Gerät zu groß.",
     "previewFailed": "Vorschau fehlgeschlagen",
     "exportFailed": "Export fehlgeschlagen",
     "savedToGallery": "{{name}} in der <galleryLink>Galerie</galleryLink> gespeichert.",

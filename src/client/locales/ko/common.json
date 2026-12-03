@@ -448,6 +448,8 @@
     "choosePresetHint": "워터마크를 배치하려면 프리셋을 선택하세요. 캔버스 아무 곳에나 사진을 놓으세요.",
     "outputSize": "출력 {{width}} × {{height}} px.",
     "notAnImage": "이 파일은 브라우저에서 읽을 수 있는 이미지가 아닙니다.",
+    "rawUnsupported": "이 카메라의 RAW 형식은 아직 지원되지 않습니다. 카메라 소프트웨어에서 JPEG로 내보내 사용하세요.",
+    "rawFailed": "이 RAW 파일을 읽을 수 없습니다. 손상되었거나 이 기기에서 처리하기에 너무 클 수 있습니다.",
     "previewFailed": "미리보기 실패",
     "exportFailed": "내보내기 실패",
     "savedToGallery": "{{name}}을(를) <galleryLink>갤러리</galleryLink>에 저장했습니다.",

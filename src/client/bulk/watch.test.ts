@@ -32,6 +32,21 @@ describe('scanDirectory', () => {
     const scanned = await scanDirectory(directory)
     expect(scanned.map((item) => item.entry.name)).toEqual(['a.png'])
   })
+
+  it('lists camera RAW files by extension, since they carry no image MIME type', async () => {
+    const directory = new FakeDirectory()
+    directory.put('shot.NEF', new File([new Uint8Array(1)], 'shot.NEF', { type: '' }))
+    directory.put(
+      'scan.dng',
+      new File([new Uint8Array(1)], 'scan.dng', { type: 'application/octet-stream' }),
+    )
+    directory.put('data.bin', new File([new Uint8Array(1)], 'data.bin', { type: '' }))
+    const scanned = await scanDirectory(directory)
+    expect(scanned.map((item) => item.entry.name).toSorted((a, b) => a.localeCompare(b))).toEqual([
+      'scan.dng',
+      'shot.NEF',
+    ])
+  })
 })
 
 describe('diffScans', () => {

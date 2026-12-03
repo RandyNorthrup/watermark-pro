@@ -7,6 +7,7 @@
  */
 import { EMPTY_PHOTO_METADATA, type PhotoMetadata } from '../../shared/metadata'
 import { extractJpegMetadata, extractPngMetadata } from '../engine/metadata/segments'
+import { isRawFile } from '../raw/raw-files'
 
 /** exifr blocks we read; values stay numeric (`translateValues: false`) so Orientation is a number. */
 const EXIFR_OPTIONS = {
@@ -60,6 +61,18 @@ function locationOf(fields: Record<string, unknown>): PhotoMetadata['location'] 
 }
 
 export async function readPhotoMetadata(file: File): Promise<PhotoMetadata> {
+  if (isRawFile(file)) {
+    const { readRawMetadata, RawReadError } = await import('../raw/raw-client')
+    try {
+      return await readRawMetadata(file)
+    } catch (error) {
+      // Like malformed EXIF in a JPEG, an unreadable RAW has no metadata here;
+      // opening or converting it reports why, for that file alone, so one bad
+      // RAW never stops a batch from being admitted.
+      if (error instanceof RawReadError) return EMPTY_PHOTO_METADATA
+      throw error
+    }
+  }
   const bytes = new Uint8Array(await file.arrayBuffer())
   const raw = file.type === 'image/png' ? extractPngMetadata(bytes) : extractJpegMetadata(bytes)
   // Keep parser download failures distinct from malformed camera metadata.

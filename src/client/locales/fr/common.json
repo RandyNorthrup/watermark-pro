@@ -450,6 +450,8 @@
     "choosePresetHint": "Choisissez un préréglage pour placer un filigrane. Déposez une photo n'importe où sur la zone de travail.",
     "outputSize": "Sortie {{width}} × {{height}} px.",
     "notAnImage": "Ce fichier n'est pas une image lisible par le navigateur.",
+    "rawUnsupported": "Le format RAW de cet appareil n'est pas encore pris en charge. Exportez un JPEG depuis le logiciel de votre appareil et utilisez-le.",
+    "rawFailed": "Impossible de lire ce fichier RAW. Il est peut-être endommagé ou trop volumineux pour cet appareil.",
     "previewFailed": "Échec de l'aperçu",
     "exportFailed": "Échec de l'exportation",
     "savedToGallery": "{{name}} enregistré dans la <galleryLink>galerie</galleryLink>.",
