@@ -23,6 +23,7 @@ import { canCarryInvisibleMark } from '../engine/invisible'
 import type { Size } from '../engine/layout'
 import type { RawMetadata } from '../engine/metadata/segments'
 import { orientedSize } from '../engine/orient'
+import { transformedOutputSize } from '../engine/output-size'
 import type { Border, Transform } from '../engine/pipeline'
 import { seedFor } from '../engine/random'
 import type { MarkResources } from '../lib/mark-resources'
@@ -130,13 +131,19 @@ export function transformForJob(
     : documentTransform(input.override)
 }
 
-/** The output size (for the `{width}`/`{height}` tokens) for one job. */
+/**
+ * The finished size of one job, before rendering: for the `{width}`/`{height}`
+ * tokens and the invisible-mark capacity check. An override's crop, resize and
+ * frame count, as they do when it renders.
+ */
 export function outputSizeForJob(
   input: BulkJobInput,
   sourceSize: Size,
   settings: BulkSettings,
 ): Size {
-  return input.override === null ? bulkOutputSize(sourceSize, settings) : sourceSize
+  return input.override === null
+    ? bulkOutputSize(sourceSize, settings)
+    : transformedOutputSize(sourceSize, documentTransform(input.override))
 }
 
 export interface BulkResult {

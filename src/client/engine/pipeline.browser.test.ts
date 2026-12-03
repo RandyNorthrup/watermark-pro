@@ -7,7 +7,8 @@ import { offscreenBackend } from './canvas'
 import { INK } from './contrast'
 import { EncodeError, encodeCanvas } from './encode'
 import { orientedFrame } from './orient'
-import { analyseSource, applyWatermark, prepareCanvas } from './pipeline'
+import { transformedOutputSize } from './output-size'
+import { analyseSource, applyWatermark, prepareCanvas, type Transform } from './pipeline'
 import { measureAspect } from './render'
 import {
   colourAt,
@@ -409,6 +410,29 @@ function isRed([r, g, b]: readonly number[]): boolean {
 }
 
 describe('applyWatermark orientation', () => {
+  it.each<[string, Transform]>([
+    ['nothing', {}],
+    ['a turn and a straighten', { orientation: orientation({ turns: 1, straighten: 7 }) }],
+    ['a crop', { crop: { x: 20, y: 10, width: 150, height: 90 } }],
+    [
+      'a crop, resize and frame',
+      {
+        crop: { x: 0, y: 0, width: 200, height: 100 },
+        resize: { width: 333, height: 167 },
+        border: { width: 0.07, colour: '#000000' },
+      },
+    ],
+  ])('renders exactly the size Bulk predicts before rendering (%s)', async (_, transform) => {
+    const source = await quadBitmap(400, 200, QUADS)
+    const result = await applyWatermark(
+      { source, marks: [], output: { format: 'image/png', quality: 1 }, transform },
+      offscreenBackend,
+    )
+    expect({ width: result.width, height: result.height }).toEqual(
+      transformedOutputSize({ width: 400, height: 200 }, transform),
+    )
+  })
+
   it('turns the photo a quarter clockwise, swapping width and height', async () => {
     const source = await quadBitmap(400, 200, QUADS)
     const result = await applyWatermark(

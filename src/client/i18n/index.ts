@@ -117,8 +117,10 @@ export async function adoptCookieLocale(): Promise<Locale | null> {
 /** Switches the active locale, loading its catalogue first, and updates `<html>`. */
 export async function setLocale(locale: Locale): Promise<void> {
   await loadCatalogue(locale)
-  await changeLanguage(locale)
+  // The document language first: whatever re-renders on the change (dates and
+  // stamps read it through appLocale) must see the new language, not the old.
   applyDocumentLocale(locale)
+  await changeLanguage(locale)
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale)
   } catch {

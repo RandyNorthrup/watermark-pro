@@ -26,15 +26,23 @@ function rememberSession(sessionId: string): void {
   }
 }
 
-/** Applies the saved locale once per session; resolves with the locale applied, or null. */
+/**
+ * Applies the saved locale once per session; resolves with the locale applied,
+ * or null. The session is remembered only once the language is in place, so a
+ * catalogue download that fails (offline at sign-in) is retried on the next
+ * load instead of being skipped for the rest of the session.
+ */
 export async function applyAccountLocale(
   session: ShellSession,
   current: string,
 ): Promise<Locale | null> {
   const saved = session.user.locale
   if (saved === undefined || saved === null || appliedSession() === session.session.id) return null
-  rememberSession(session.session.id)
-  if (saved === current) return null
+  if (saved === current) {
+    rememberSession(session.session.id)
+    return null
+  }
   await setLocale(saved)
+  rememberSession(session.session.id)
   return saved
 }

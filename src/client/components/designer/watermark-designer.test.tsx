@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { setLocale } from '../../i18n'
 import { seedOwnerWorkspace } from '../../test-support/fake-auth-client'
 import { fakeAuth, installFakeAuth } from '../../test-support/fake-auth-module'
 import { installLibraryApi } from '../../test-support/fake-library-api'
@@ -23,6 +24,21 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+})
+
+it('renders the preview again when the interface language changes', async () => {
+  // Date stamps follow the interface language, so the preview must be redrawn
+  // to match what export produces, even though no mark setting changed.
+  renderApp('/app/library/new')
+  await screen.findByRole('textbox', { name: 'Text' })
+  await waitFor(() => expect(renderedSpecs.length).toBeGreaterThan(0))
+  const before = renderedSpecs.length
+  try {
+    await act(() => setLocale('fr'))
+    await waitFor(() => expect(renderedSpecs.length).toBeGreaterThan(before))
+  } finally {
+    await act(() => setLocale('en'))
+  }
 })
 
 it('inserts symbols at the text selection with undo and refuses to exceed the text limit', async () => {

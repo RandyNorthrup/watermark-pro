@@ -45,10 +45,21 @@ describe('account locale at sign-in', () => {
     expect(setLocale).toHaveBeenLastCalledWith('ar')
   })
 
+  it('retries on the next load when the saved language could not be loaded', async () => {
+    const offline = new Error('Failed to fetch the French catalogue')
+    setLocale.mockRejectedValueOnce(offline)
+    await expect(applyAccountLocale(sessionFor('session-a', 'fr'), 'en')).rejects.toBe(offline)
+    expect(localStorage.getItem(ACCOUNT_LOCALE_SESSION_KEY)).toBeNull()
+    await expect(applyAccountLocale(sessionFor('session-a', 'fr'), 'en')).resolves.toBe('fr')
+    expect(localStorage.getItem(ACCOUNT_LOCALE_SESSION_KEY)).toBe('session-a')
+  })
+
   it('leaves the language alone when nothing is saved or it already matches', async () => {
     await expect(applyAccountLocale(sessionFor('session-a', null), 'en')).resolves.toBeNull()
     await expect(applyAccountLocale(sessionFor('session-b', 'de'), 'de')).resolves.toBeNull()
     expect(setLocale).not.toHaveBeenCalled()
+    // A matching language still counts as applied: a later local choice stands.
+    expect(localStorage.getItem(ACCOUNT_LOCALE_SESSION_KEY)).toBe('session-b')
   })
 
   it('keeps the saved locale in the session and refuses free text', () => {

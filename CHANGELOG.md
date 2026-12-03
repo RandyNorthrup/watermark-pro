@@ -7,6 +7,26 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Review fixes for the polish batch — 2026-12-03
+
+- **Bulk's invisible-mark size check counts a photo's own adjustments.** A
+  photo adjusted in Bulk ("Adjust") was checked at its original size, so a
+  small photo enlarged by its adjustment was refused although the finished
+  image had room. The finished size is now worked out with the same arithmetic
+  the renderer uses (`engine/output-size.ts`, shared by the pipeline and Bulk);
+  a browser test proves the rendered size equals the prediction for turns,
+  straightening, crops, resizes and frames. The `{width}` and `{height}` tokens
+  of adjusted photos now give the finished size too.
+- **The account's saved language is retried if it could not be loaded.** If
+  the language file failed to download at sign-in, the session was still
+  marked as handled and the saved language was never applied. The session is
+  now remembered only once the language is in place.
+- **Previews follow a language switch.** `{date}`, `{time}` and `{taken}`
+  stamps follow the interface language, but the preview was not redrawn when
+  only the language changed, so it could show the old language while export
+  used the new one. The page language is also set before the switch is
+  announced, so anything redrawn reads the new language.
+
 ### Stable iPad journeys in CI — 2026-12-03
 
 - **iPad (WebKit) e2e also runs one journey at a time, in two shards**, as
