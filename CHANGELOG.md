@@ -21,6 +21,10 @@ what was planned; superseded entries stay.
   and 147 ms on a fast one (4180). Lighthouse's guidance would raise, not lower,
   the CPU multiplier on these runners, so calibrating it is no shortcut;
   recorded in production-readiness §1a.
+- **The auth client loads with the first offline-sync check.** Offline sync
+  imported the Better Auth client statically, so every signed-in page
+  evaluated it at boot with the offline panel; it now loads on demand like
+  everywhere else on signed-in pages. The live session check is unchanged.
 
 ### Schemas built on first use — 2026-12-03
 
