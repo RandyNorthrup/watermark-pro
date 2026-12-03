@@ -128,7 +128,7 @@ test('every remote action is pinned to a full SHA that the Actions allowlist per
   for (const [reference, file] of pins) {
     assert.match(
       reference,
-      /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/,
+      /^[\w.-]+\/[\w.-]+(?:\/[\w.-]+)*@[0-9a-f]{40}$/,
       `${file}: ${reference} is not SHA-pinned`,
     )
     // A pin outside the allowlist does not fail a pull request: GitHub refuses

@@ -7,6 +7,21 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### CI caches browsers and their Ubuntu packages — 2026-12-03
+
+- **The setup action restores Playwright's browsers and the Ubuntu packages
+  they need from the Actions cache** before `playwright install --with-deps`,
+  and saves them straight after a miss. On 2026-12-03 the runners' Ubuntu
+  mirror took 20–23 minutes to deliver those packages, so Quality and e2e jobs
+  hit their 30-minute limit before any test ran (PRs #70, #71). apt checks each
+  cached package against the signed package index and downloads any that
+  differ, so the cache saves time without being trusted for content. The key
+  changes with the runner image and the lockfile.
+- `actions/cache/restore` and `actions/cache/save` 6.1.0 (signed release
+  commit `55cc834`) are on the Actions allowlist and in
+  `.github/repository-policy.json`; the pin check now accepts actions in a
+  repository subfolder.
+
 ### Saved-watermark thumbnails share one renderer — 2026-12-03
 
 - **Recent work's saved-watermark thumbnails share one preview renderer per

@@ -55,9 +55,55 @@ runs:
 
     # The Vitest `browser` project and the Playwright suite both run in
     # Chromium; installing it here keeps every job that runs tests identical.
-    - shell: bash
+    # The browsers and the Ubuntu packages they need are cached: on 2026-12-03
+    # the Ubuntu mirror took over 20 minutes to deliver those packages, and
+    # jobs hit their time limit before any test ran. apt checks every cached
+    # package against the signed package index and downloads any that differ,
+    # so the cache only saves time. The key changes with the runner image and
+    # the lockfile (which pins the Playwright browser builds).
+    # Hosted runners describe their image in environment variables, which the
+    # expression `env` context does not include; read them in the shell.
+    - name: Identify the runner image
+      id: runner-image
       if: inputs.install-browsers == 'true'
-      run: npx playwright install --with-deps chromium webkit
+      shell: bash
+      run: printf 'id=%s-%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore cached browsers and their system packages
+      id: browser-cache
+      if: inputs.install-browsers == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/.cache/lumafoil-apt
+        key: browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-${{ hashFiles('package-lock.json') }}
+
+    - name: Install browsers and their system packages
+      if: inputs.install-browsers == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        cached="$HOME/.cache/lumafoil-apt"
+        if compgen -G "$cached/*.deb" > /dev/null; then
+          sudo cp -- "$cached"/*.deb /var/cache/apt/archives/
+        fi
+        npx playwright install --with-deps chromium webkit
+        mkdir -p -- "$cached"
+        if compgen -G '/var/cache/apt/archives/*.deb' > /dev/null; then
+          cp -- /var/cache/apt/archives/*.deb "$cached"/
+        fi
+
+    # Saved straight after a miss, not at job end, so a slow first install
+    # still fills the cache even if a later step runs out of time.
+    - name: Save browsers and their system packages
+      if: inputs.install-browsers == 'true' && steps.browser-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/.cache/lumafoil-apt
+        key: ${{ steps.browser-cache.outputs.cache-primary-key }}
 
     - name: Install the pinned Chromium sandbox on the ephemeral Linux runner
       if: inputs.install-browsers == 'true' && runner.os == 'Linux' && runner.environment == 'github-hosted'
