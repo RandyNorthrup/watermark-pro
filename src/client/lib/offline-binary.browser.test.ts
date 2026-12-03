@@ -51,7 +51,7 @@ describe('portable durable media', () => {
     )
     expect(await offlineOperations(OFFLINE_USER)).toEqual([])
     const cached = await readOfflineRecord(key)
-    if (!(cached?.value instanceof Blob)) throw new Error('Expected cached media')
+    if (!(cached?.value instanceof Blob)) throw new TypeError('Expected cached media')
     const cachedBytes = await cached.value.arrayBuffer()
     expect(new Uint8Array(cachedBytes)).toEqual(new Uint8Array([0, 128, 255]))
     await clearOtherOfflineAccounts('another-user')

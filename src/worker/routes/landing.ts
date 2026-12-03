@@ -65,10 +65,11 @@ function acceptLanguageTags(header: string | null): string[] {
 /** Cookie → `Accept-Language` → English. */
 function negotiateLocale(request: Request): Locale {
   const fromCookie = localeFromCookieHeader(request.headers.get('cookie'))
-  if (fromCookie !== null) {
-    return fromCookie
-  }
-  return matchLocale(acceptLanguageTags(request.headers.get('accept-language'))) ?? DEFAULT_LOCALE
+  return (
+    fromCookie ??
+    matchLocale(acceptLanguageTags(request.headers.get('accept-language'))) ??
+    DEFAULT_LOCALE
+  )
 }
 
 function hasSessionCookie(request: Request): boolean {

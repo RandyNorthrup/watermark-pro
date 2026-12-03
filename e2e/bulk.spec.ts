@@ -281,10 +281,12 @@ test('watermarks twenty photos and downloads them as a ZIP', async ({ page, requ
   for (const name of names) {
     const bytes = files[name]
     expect(bytes).toBeDefined()
-    if (bytes !== undefined) {
-      expect(Buffer.from(bytes.subarray(1, 4)).toString('ascii')).toBe('PNG')
-      // Fit 1080 never enlarges: the 640×400 fixtures keep their size.
-      expect(pngSize(bytes)).toEqual({ width: FIXTURE_WIDTH, height: FIXTURE_HEIGHT })
+    if (bytes === undefined) {
+      continue
     }
+
+    expect(Buffer.from(bytes.subarray(1, 4)).toString('ascii')).toBe('PNG')
+    // Fit 1080 never enlarges: the 640×400 fixtures keep their size.
+    expect(pngSize(bytes)).toEqual({ width: FIXTURE_WIDTH, height: FIXTURE_HEIGHT })
   }
 })

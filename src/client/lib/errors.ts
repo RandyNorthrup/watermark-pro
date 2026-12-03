@@ -17,8 +17,5 @@ export function describeError(error: unknown): string {
 export function describeAuthError(
   error: { message?: string | undefined; code?: string | undefined } | null,
 ): string | null {
-  if (error === null) {
-    return null
-  }
-  return error.message ?? FALLBACK_MESSAGE
+  return error === null ? null : (error.message ?? FALLBACK_MESSAGE)
 }

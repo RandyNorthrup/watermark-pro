@@ -29,7 +29,7 @@ function verifyFixture(input: RequestInfo | URL, init?: RequestInit): Response {
   else if (input instanceof URL) url = input.href
   else url = input.url
   if (url !== verificationUrl) throw new Error('Unexpected network request in human fixture')
-  if (typeof init?.body !== 'string') throw new Error('Expected a JSON provider request')
+  if (typeof init?.body !== 'string') throw new TypeError('Expected a JSON provider request')
   const body = providerRequestSchema.parse(JSON.parse(init.body))
   expect(init.redirect).toBe('error')
   expect(init.method).toBe('POST')

@@ -75,7 +75,9 @@ it.each(['/api/me/invitations', '/api/orgs/studio/photos', '/api/admin/accounts'
     const fetcher = vi.fn<typeof fetch>()
     vi.stubGlobal('fetch', fetcher)
     const account = { userId: OWNER, ...captureOfflineGeneration() }
-    await expect(apiRequest(path, { method: 'PATCH' }, account)).rejects.toThrow('only update')
+    await expect(apiRequest(path, { method: 'PATCH', liveAccount: account })).rejects.toThrow(
+      'only update',
+    )
     expect(fetcher).not.toHaveBeenCalled()
   },
 )
@@ -85,17 +87,17 @@ it('refuses a live binding for a read, a conflicting header, or another admitted
   const fetcher = vi.fn<typeof fetch>()
   vi.stubGlobal('fetch', fetcher)
   const account = { userId: OWNER, ...captureOfflineGeneration() }
-  await expect(apiRequest('/api/me', {}, account)).rejects.toThrow('only update')
+  await expect(apiRequest('/api/me', { liveAccount: account })).rejects.toThrow('only update')
   await expect(
-    apiRequest(
-      '/api/me',
-      { method: 'PATCH', headers: { [ACCOUNT_ID_HEADER]: 'another-account' } },
-      account,
-    ),
+    apiRequest('/api/me', {
+      method: 'PATCH',
+      headers: { [ACCOUNT_ID_HEADER]: 'another-account' },
+      liveAccount: account,
+    }),
   ).rejects.toThrow('account changed')
   setOfflineUser('another-account')
   const mismatched = { userId: OWNER, ...captureOfflineGeneration() }
-  await expect(apiRequest('/api/me', { method: 'PATCH' }, mismatched)).rejects.toThrow(
+  await expect(apiRequest('/api/me', { method: 'PATCH', liveAccount: mismatched })).rejects.toThrow(
     'account changed',
   )
   expect(fetcher).not.toHaveBeenCalled()

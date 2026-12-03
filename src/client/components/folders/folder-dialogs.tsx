@@ -49,13 +49,15 @@ export function EditFolderDialogBody({
   })
   function show(isOpen: boolean) {
     setOpen(isOpen)
-    if (isOpen) {
-      setSnapshot(folder)
-      setName(folder.name)
-      setParent(folder.parentId)
-      setValidation(undefined)
-      save.reset()
+    if (!isOpen) {
+      return
     }
+
+    setSnapshot(folder)
+    setName(folder.name)
+    setParent(folder.parentId)
+    setValidation(undefined)
+    save.reset()
   }
   return (
     <Dialog.Root open={open} onOpenChange={show}>
@@ -161,11 +163,13 @@ export function MoveItemsDialogBody({
       open={open}
       onOpenChange={(value) => {
         setOpen(value)
-        if (value) {
-          moveSnapshot.current = onMove
-          setDestination(initialFolderId)
-          move.reset()
+        if (!value) {
+          return
         }
+
+        moveSnapshot.current = onMove
+        setDestination(initialFolderId)
+        move.reset()
       }}
     >
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>

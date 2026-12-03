@@ -36,12 +36,14 @@ describe('metadata scanners never throw on malformed input', () => {
       for (let iteration = 0; iteration < ITERATIONS; iteration += 1) {
         const bytes = mutate(jpeg, random)
         const raw = extractJpegMetadata(bytes)
-        if (raw.exif !== null) {
-          setOrientation(raw.exif, 1)
-          setPixelDimensions(raw.exif, { width: 100, height: 100 })
-          removeLocation(raw.exif)
-          readDensity(raw.exif)
+        if (raw.exif === null) {
+          continue
         }
+
+        setOrientation(raw.exif, 1)
+        setPixelDimensions(raw.exif, { width: 100, height: 100 })
+        removeLocation(raw.exif)
+        readDensity(raw.exif)
       }
     }).not.toThrow()
   })

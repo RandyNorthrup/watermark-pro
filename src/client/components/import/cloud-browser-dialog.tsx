@@ -467,7 +467,7 @@ export function CloudBrowserDialog(props: CloudBrowserDialogProps) {
                 </form>
               </>
             ) : null}
-            {!isLoading && connection?.status !== 'connected' ? (
+            {isLoading || connection?.status === 'connected' ? null : (
               <div className="flex flex-col items-center gap-3 py-6 text-center">
                 <p className="text-sm text-ink-muted">
                   {t(
@@ -492,7 +492,7 @@ export function CloudBrowserDialog(props: CloudBrowserDialogProps) {
                   </Button>
                 ) : null}
               </div>
-            ) : null}
+            )}
           </div>
           <footer className="flex shrink-0 justify-center gap-2 border-t border-line p-4">
             <Button variant="secondary" onClick={onClose}>

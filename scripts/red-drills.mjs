@@ -301,8 +301,8 @@ export const DRILLS = [
   {
     name: 'Share sheet: file sharing offered where the browser refuses files',
     file: 'src/client/lib/share-file.ts',
-    find: '  return api.canShare({ files: [probeFile(type)] })',
-    replace: '  return typeof probeFile(type) === "object"',
+    find: '    api.canShare({ files: [probeFile(type)] })',
+    replace: '    typeof probeFile(type) === "object"',
     ...unitClient('src/client/lib/share-file.test.ts'),
   },
   {
@@ -541,8 +541,8 @@ export const DRILLS = [
   {
     name: 'Invisible: a corrupted payload is read as valid',
     file: 'src/client/engine/invisible.ts',
-    find: 'if (actualCrc >>> 0 !== crc32(checked)) {',
-    replace: 'if (false) {',
+    find: 'return actualCrc >>> 0 === crc32(checked)',
+    replace: 'return true',
     ...unitClient('src/client/engine/invisible.test.ts'),
   },
   {
@@ -555,8 +555,8 @@ export const DRILLS = [
   {
     name: 'Logo cleanup: background removal ignores the tolerance',
     file: 'src/client/lib/logo-cleanup.ts',
-    find: 'if (colourDistance(data, neighbour * CHANNELS, seedOffset) <= tolerance) {',
-    replace: 'if (colourDistance(data, neighbour * CHANNELS, seedOffset) >= 0) {',
+    find: 'colourDistance(data, neighbour * CHANNELS, seedOffset) <= tolerance',
+    replace: 'colourDistance(data, neighbour * CHANNELS, seedOffset) >= 0',
     ...unitClient('src/client/lib/logo-cleanup.test.ts'),
   },
   // --- M16: SSRF policy and the import route -------------------------------
@@ -635,8 +635,8 @@ export const DRILLS = [
   {
     name: 'PDF: smart placement used on documents',
     file: 'src/client/pdf/raster-layout.ts',
-    find: "return { ...spec, placement: { mode: 'anchor', anchor: 'bottom-right' } }",
-    replace: 'return spec',
+    find: "? { ...spec, placement: { mode: 'anchor', anchor: 'bottom-right' } }",
+    replace: '? spec',
     ...unitClient('src/client/pdf/raster-layout.test.ts'),
   },
   // --- M18: localisation and right-to-left ---------------------------------

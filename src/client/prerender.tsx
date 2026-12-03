@@ -23,7 +23,7 @@ const publicPageComponents = { '/': LandingPage, '/privacy': PrivacyPage, '/term
 
 /** Public content has no account queries: only the live request handler decides who receives this HTML. */
 export async function renderPublicPage(locale: Locale, pathname: '/' | '/privacy' | '/terms') {
-  await initI18n(locale, sourceCatalogues)
+  await initI18n({ locale, catalogues: sourceCatalogues })
   await setLocale(locale)
   const queryClient = new QueryClient({
     defaultOptions: { queries: { enabled: false, retry: false } },

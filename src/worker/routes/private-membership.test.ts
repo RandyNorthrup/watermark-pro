@@ -146,11 +146,11 @@ describe('server-owned private membership', () => {
     )
     const token = link.searchParams.get('invitation')
     if (token === null) throw new Error('Missing fixture invitation')
-    const accept = harness.services.accounts.acceptInvitation.bind(harness.services.accounts)
+    const didAccept = harness.services.accounts.acceptInvitation.bind(harness.services.accounts)
     vi.spyOn(harness.services.accounts, 'acceptInvitation').mockImplementationOnce(
       async (...args) => {
         expect(await harness.services.accounts.revokeInvitation(ownerId, id)).toBe(true)
-        return await accept(...args)
+        return await didAccept(...args)
       },
     )
     const { client, response } = await signup(harness, OTHER.email, token)

@@ -344,13 +344,14 @@ export function inspectZip(bytes, limits = PUBLICATION_LIMITS) {
         throw new Error('Actual ZIP expansion exceeds its checked bounds')
       checksum = crc32(data, checksum)
       chunks.push(Buffer.from(data))
-      if (final) {
-        if (length !== entry.size || checksum !== entry.crc)
-          throw new Error('ZIP size or CRC does not match the extracted bytes')
-        completed.add(file.name)
-        if (!entry.directory)
-          result.push({ path: entry.name, bytes: Buffer.concat(chunks, length) })
+      if (!final) {
+        return
       }
+
+      if (length !== entry.size || checksum !== entry.crc)
+        throw new Error('ZIP size or CRC does not match the extracted bytes')
+      completed.add(file.name)
+      if (!entry.directory) result.push({ path: entry.name, bytes: Buffer.concat(chunks, length) })
     }
     file.start()
   })

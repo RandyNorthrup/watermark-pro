@@ -92,13 +92,15 @@ function visitNeighbours(context: FloodContext, pixel: number): void {
       continue
     }
     const neighbour = neighbourY * width + neighbourX
-    if (read(matched, neighbour) === FLAG_MATCHED) {
+    if (
+      read(matched, neighbour) === FLAG_MATCHED ||
+      !(colourDistance(data, neighbour * CHANNELS, seedOffset) <= tolerance)
+    ) {
       continue
     }
-    if (colourDistance(data, neighbour * CHANNELS, seedOffset) <= tolerance) {
-      matched[neighbour] = FLAG_MATCHED
-      stack.push(neighbour)
-    }
+
+    matched[neighbour] = FLAG_MATCHED
+    stack.push(neighbour)
   }
 }
 
@@ -172,10 +174,13 @@ export function removeBackground(
     const hasKeptNeighbour = NEIGHBOURS.some(([deltaX, deltaY]) => {
       const neighbourX = pixelX + deltaX
       const neighbourY = pixelY + deltaY
-      if (neighbourX < 0 || neighbourY < 0 || neighbourX >= width || neighbourY >= height) {
-        return false
-      }
-      return read(matched, neighbourY * width + neighbourX) !== FLAG_MATCHED
+      return (
+        neighbourX >= 0 &&
+        neighbourY >= 0 &&
+        neighbourX < width &&
+        neighbourY < height &&
+        read(matched, neighbourY * width + neighbourX) !== FLAG_MATCHED
+      )
     })
     output[pixel * CHANNELS + ALPHA_OFFSET] = hasKeptNeighbour ? FEATHER_ALPHA : TRANSPARENT_ALPHA
   }
@@ -199,18 +204,19 @@ export function alphaBounds(image: PixelBuffer): PixelBounds {
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const alpha = read(data, (y * width + x) * CHANNELS + ALPHA_OFFSET)
-      if (alpha > ALPHA_TRIM_THRESHOLD) {
-        minX = Math.min(minX, x)
-        minY = Math.min(minY, y)
-        maxX = Math.max(maxX, x)
-        maxY = Math.max(maxY, y)
+      if (!(alpha > ALPHA_TRIM_THRESHOLD)) {
+        continue
       }
+
+      minX = Math.min(minX, x)
+      minY = Math.min(minY, y)
+      maxX = Math.max(maxX, x)
+      maxY = Math.max(maxY, y)
     }
   }
-  if (maxX < 0 || maxY < 0) {
-    return { x: 0, y: 0, width: 0, height: 0 }
-  }
-  return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 }
+  return maxX < 0 || maxY < 0
+    ? { x: 0, y: 0, width: 0, height: 0 }
+    : { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 }
 }
 
 /**

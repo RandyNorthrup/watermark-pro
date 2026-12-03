@@ -80,10 +80,9 @@ export function readIfd0(tiff: Uint8Array): TiffContext | null {
     return null
   }
   const ifd0 = view.getUint32(4, isLittleEndian)
-  if (ifd0 + IFD_COUNT_SIZE > tiff.length) {
-    return null
-  }
-  return { view, isLittleEndian, ifd0, length: tiff.length }
+  return ifd0 + IFD_COUNT_SIZE > tiff.length
+    ? null
+    : { view, isLittleEndian, ifd0, length: tiff.length }
 }
 
 function findTag(ctx: TiffContext, ifdOffset: number, tag: number): TagEntry | null {

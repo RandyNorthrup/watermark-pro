@@ -75,16 +75,14 @@ async function frameCount(blob: Blob): Promise<number> {
   return count
 }
 
-async function regionsAt(
-  blob: Blob,
-  timestamp: number,
-): Promise<{ mark: ImageData; control: ImageData }> {
+/** The mark and control regions of the frame at `LATE_TIMESTAMP`. */
+async function regionsAt(blob: Blob): Promise<{ mark: ImageData; control: ImageData }> {
   const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
   const track = await input.getPrimaryVideoTrack()
   if (track === null) {
     throw new Error('the clip has no video track')
   }
-  const sample = await new VideoSampleSink(track).getSample(timestamp)
+  const sample = await new VideoSampleSink(track).getSample(LATE_TIMESTAMP)
   if (sample === null) {
     throw new Error('no frame at the requested timestamp')
   }
@@ -200,7 +198,7 @@ describe('transcodeVideo', () => {
         output: { width: CLIP_WIDTH, height: CLIP_HEIGHT },
         audio: { mode: 'none' },
       }
-      const before = await regionsAt(blob, LATE_TIMESTAMP)
+      const before = await regionsAt(blob)
 
       const tally = countDecodedFrames()
       let output: Blob
@@ -221,7 +219,7 @@ describe('transcodeVideo', () => {
 
       // A late frame — not just the first — must carry the mark: its mark region
       // changes far more than a control region that only saw re-encoding noise.
-      const after = await regionsAt(output, LATE_TIMESTAMP)
+      const after = await regionsAt(output)
       const markDiff = meanChannelDelta(before.mark, after.mark)
       const controlDiff = meanChannelDelta(before.control, after.control)
       expect(markDiff).toBeGreaterThan(controlDiff * 3 + 2)

@@ -15,6 +15,9 @@ function MembersPage() {
   const { t } = useTranslation()
   const { session } = Route.useRouteContext()
   const organization = useActiveOrganization()
-  if (organization === null) return <Alert tone="info">{t('members.orgRequired')}</Alert>
-  return <WorkspaceAccess organization={organization} userId={session.user.id} />
+  return organization === null ? (
+    <Alert tone="info">{t('members.orgRequired')}</Alert>
+  ) : (
+    <WorkspaceAccess organization={organization} userId={session.user.id} />
+  )
 }

@@ -39,10 +39,7 @@ function SignUpPage() {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const parsed = validate(signUpSchema, values)
-    if (parsed === null) {
-      return
-    }
-    if (!captcha.isReady) return
+    if (parsed === null || !captcha.isReady) return
     setIsPending(true)
     setServerError(null)
     try {

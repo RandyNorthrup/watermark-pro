@@ -84,10 +84,9 @@ function glyphLines(mark: RenderableMark): string[] {
 /** Letter spacing, curve and effect of a mark; symbol glyphs use the defaults. */
 function textParams(mark: RenderableMark): { spacing: number; curve: number; effect: TextEffect } {
   const { spec } = mark
-  if (spec.kind === 'text') {
-    return { spacing: spec.letterSpacing, curve: spec.curve, effect: spec.effect }
-  }
-  return { spacing: 0, curve: 0, effect: 'solid' }
+  return spec.kind === 'text'
+    ? { spacing: spec.letterSpacing, curve: spec.curve, effect: spec.effect }
+    : { spacing: 0, curve: 0, effect: 'solid' }
 }
 
 /** One probe-space layout supplies both the selection dimensions and every painted glyph. */
@@ -281,12 +280,14 @@ function drawShape(
     ctx.fill(path)
     ctx.restore()
   }
-  if (spec.stroke.width > 0) {
-    // A chosen stroke colour, else the auto-contrast ink.
-    ctx.strokeStyle = spec.stroke.colour ?? contrast.fill
-    ctx.lineWidth = strokeWidth
-    ctx.stroke(path)
+  if (!(spec.stroke.width > 0)) {
+    return
   }
+
+  // A chosen stroke colour, else the auto-contrast ink.
+  ctx.strokeStyle = spec.stroke.colour ?? contrast.fill
+  ctx.lineWidth = strokeWidth
+  ctx.stroke(path)
 }
 
 /** Dark modules on a light field with a quiet zone, filling the mark's square. */

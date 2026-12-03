@@ -212,10 +212,7 @@ export function checkVideoLimits(
 
 /** Progress as a fraction in [0, 1]; 0 while the total is still unknown. */
 export function progressFraction(done: number, total: number | null): number {
-  if (total === null || total <= 0) {
-    return 0
-  }
-  return Math.min(1, Math.max(0, done / total))
+  return total === null || total <= 0 ? 0 : Math.min(1, Math.max(0, done / total))
 }
 
 /**
@@ -227,10 +224,7 @@ export function estimateRemainingMs(
   total: number | null,
   elapsedMs: number,
 ): number | null {
-  if (total === null || done <= 0 || done >= total) {
-    return null
-  }
-  return (elapsedMs / done) * (total - done)
+  return total === null || done <= 0 || done >= total ? null : (elapsedMs / done) * (total - done)
 }
 
 /** Time left for display: whole minutes from one minute up, else seconds in steps. */

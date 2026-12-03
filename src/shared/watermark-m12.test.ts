@@ -29,11 +29,13 @@ describe('M12 schema', () => {
     }
     const parsed = watermarkSpecSchema.parse(legacy)
     expect(parsed.kind).toBe('text')
-    if (parsed.kind === 'text') {
-      expect(parsed.letterSpacing).toBe(0)
-      expect(parsed.curve).toBe(0)
-      expect(parsed.effect).toBe('solid')
+    if (parsed.kind !== 'text') {
+      return
     }
+
+    expect(parsed.letterSpacing).toBe(0)
+    expect(parsed.curve).toBe(0)
+    expect(parsed.effect).toBe('solid')
   })
 
   it('validates a shape mark and its random placement default', () => {

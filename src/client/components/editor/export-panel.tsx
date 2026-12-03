@@ -206,7 +206,7 @@ export function ExportPanel({
             {t('editor.export.share')}
           </Button>
         ) : null}
-        {onSave !== undefined && organizationId !== undefined ? (
+        {onSave === undefined || organizationId === undefined ? null : (
           <FolderPicker
             key={organizationId}
             organizationId={organizationId}
@@ -217,7 +217,7 @@ export function ExportPanel({
             disabled={isBusy}
             canCreate
           />
-        ) : null}
+        )}
         {onSave === undefined ? null : (
           <Button
             type="button"

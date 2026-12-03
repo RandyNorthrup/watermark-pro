@@ -31,10 +31,7 @@ export function readStoredLocale(): Locale | null {
 
 /** The locale mirrored to a cookie by a previous explicit choice, or null. */
 export function readLocaleCookie(): Locale | null {
-  if (typeof document === 'undefined') {
-    return null
-  }
-  return localeFromCookieHeader(document.cookie)
+  return typeof document === 'undefined' ? null : localeFromCookieHeader(document.cookie)
 }
 
 /**

@@ -54,7 +54,7 @@ function destinationPath(path: string): string {
           value
             .slice(1)
             .split('/')
-            .every((part) => part !== '' && part !== '.' && part !== '..')),
+            .every((part) => !['', '.', '..'].includes(part))),
       'Choose a valid Dropbox folder.',
     )
     .parse(path)

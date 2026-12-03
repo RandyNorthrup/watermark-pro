@@ -50,7 +50,7 @@ it('inserts symbols at the text selection with undo and refuses to exceed the te
   expect(text).toHaveAccessibleDescription('Up to 120 characters.')
   expect(screen.queryByRole('link', { name: /license/i })).not.toBeInTheDocument()
   fireEvent.change(text, { target: { value: 'ABCD' } })
-  if (!(text instanceof HTMLTextAreaElement)) throw new Error('Expected text editor')
+  if (!(text instanceof HTMLTextAreaElement)) throw new TypeError('Expected text editor')
   text.focus()
   text.setSelectionRange(1, 3)
   await user.click(screen.getByRole('button', { name: 'Insert ©' }))

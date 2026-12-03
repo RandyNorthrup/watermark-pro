@@ -100,7 +100,7 @@ export class PdfReader {
         file: new File([blob], `page-${String(pageNumber)}.png`, { type: 'image/png' }),
         size: { width: natural.width, height: natural.height },
         pixels: { width: canvas.width, height: canvas.height },
-        text: content.items.flatMap((item) => ('str' in item ? [item.str] : [])).join(' '),
+        text: content.items.flatMap((item) => ('str' in item ? item.str : [])).join(' '),
       }
     } finally {
       signal.removeEventListener('abort', cancel)

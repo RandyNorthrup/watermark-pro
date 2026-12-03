@@ -34,11 +34,11 @@ vi.mock('../../lib/share-file', () => ({ canShareFiles: vi.fn(), shareFile: vi.f
 vi.mock('../../pdf/reader', () => ({ PdfReader: { open: reader.open } }))
 vi.mock('../../pdf/process-document', () => ({ processDocument: vi.fn() }))
 
-async function pdfFile(name = 'report.pdf') {
+async function pdfFile() {
   const pdf = await PDFDocument.create()
   pdf.addPage([300, 400])
   pdf.addPage([500, 300])
-  return new File([Uint8Array.from(await pdf.save())], name, { type: 'application/pdf' })
+  return new File([Uint8Array.from(await pdf.save())], 'report.pdf', { type: 'application/pdf' })
 }
 async function readFixture(file: File): Promise<ReaderFixture> {
   const pdf = await PDFDocument.load(await file.arrayBuffer())

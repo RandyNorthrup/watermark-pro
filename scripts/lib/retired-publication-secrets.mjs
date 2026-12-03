@@ -28,14 +28,15 @@ export function maskRetiredHistoricalSecrets(bytes, origin, retired = RETIRED_CR
 
 /** The Git scanner exception is one exact immutable finding, never a file, rule, or ignore-file entry. */
 export function isRetiredHistoryFinding(finding, origin, retired = RETIRED_CREDENTIALS) {
-  if (origin !== 'history') return false
-  return retired.some(
-    (credential) =>
-      finding.Fingerprint ===
-        `${credential.commit}:${credential.file}:${credential.rule}:${credential.line}` &&
-      finding.Commit === credential.commit &&
-      finding.File === credential.file &&
-      finding.RuleID === credential.rule &&
-      finding.StartLine === credential.line,
-  )
+  return origin === 'history'
+    ? retired.some(
+        (credential) =>
+          finding.Fingerprint ===
+            `${credential.commit}:${credential.file}:${credential.rule}:${credential.line}` &&
+          finding.Commit === credential.commit &&
+          finding.File === credential.file &&
+          finding.RuleID === credential.rule &&
+          finding.StartLine === credential.line,
+      )
+    : false
 }

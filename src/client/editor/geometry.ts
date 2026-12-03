@@ -51,10 +51,7 @@ function clamp(value: number, low: number, high: number): number {
 
 /** Resolves a preset ratio against the photo. */
 export function resolveRatio(preset: AspectPreset, source: Size): number | null {
-  if (preset.ratio === 'original') {
-    return source.width / source.height
-  }
-  return preset.ratio
+  return preset.ratio === 'original' ? source.width / source.height : preset.ratio
 }
 
 /** Whole crop: the photo itself. */

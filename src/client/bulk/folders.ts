@@ -128,14 +128,15 @@ export async function readEntries(entries: readonly FileSystemEntryLike[]): Prom
       }
       return
     }
-    if (entry.isDirectory && entry.createReader !== undefined) {
-      const children = await readAllEntries(entry.createReader())
-      for (const child of children) {
-        if (kept.length >= MAX_BULK_FILES) {
-          break
-        }
-        await walk(child, depth + 1)
+    if (!entry.isDirectory || entry.createReader === undefined) {
+      return
+    }
+    const children = await readAllEntries(entry.createReader())
+    for (const child of children) {
+      if (kept.length >= MAX_BULK_FILES) {
+        break
       }
+      await walk(child, depth + 1)
     }
   }
 

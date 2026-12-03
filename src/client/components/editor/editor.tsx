@@ -146,8 +146,6 @@ interface EditorProps {
 }
 
 type Tool = 'presets' | 'watermark' | 'saved' | 'crop' | 'adjust' | 'resize' | 'export'
-type CanvasZoomMode = 'fit' | 'custom'
-type CanvasGridStyle = CSSProperties & { '--canvas-grid-spacing': string }
 
 const TOOLS = [
   { value: 'presets', label: 'editor.tabs.presets', icon: LibraryBig },
@@ -272,6 +270,8 @@ function EditorSession({
   canCreatePresets = false,
   embedded,
 }: EditorProps) {
+  type CanvasGridStyle = CSSProperties & { '--canvas-grid-spacing': string }
+  type CanvasZoomMode = 'fit' | 'custom'
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [designerSession, setDesignerSession] = useState(0)
@@ -320,12 +320,10 @@ function EditorSession({
       if (current === null || first === undefined || outputSpecs.length === 0) {
         throw new Error('choose a preset first')
       }
-      const blob = await current.exportFull(
-        outputSpecs,
-        options,
-        documentTransform(document),
-        outputSize,
-      )
+      const blob = await current.exportFull(outputSpecs, options, {
+        transform: documentTransform(document),
+        tokenOutput: outputSize,
+      })
       return await uploadPhoto(organizationId, {
         blob,
         folderId,
@@ -761,12 +759,10 @@ function EditorSession({
     setExportError(null)
     setSaved(null)
     try {
-      const blob = await current.exportFull(
-        outputSpecs,
-        options,
-        documentTransform(document),
-        outputSize,
-      )
+      const blob = await current.exportFull(outputSpecs, options, {
+        transform: documentTransform(document),
+        tokenOutput: outputSize,
+      })
       await deliver(blob, exportFileName(options.format))
     } catch (error_) {
       setExportError(describeError(error_))
@@ -789,12 +785,10 @@ function EditorSession({
     if (current === null || outputSpecs.length === 0) {
       return null
     }
-    const blob = await current.exportFull(
-      outputSpecs,
-      options,
-      documentTransform(document),
-      outputSize,
-    )
+    const blob = await current.exportFull(outputSpecs, options, {
+      transform: documentTransform(document),
+      tokenOutput: outputSize,
+    })
     return { name: exportFileName(options.format), blob }
   }
 
@@ -1250,7 +1244,7 @@ function EditorSession({
                   isSharing={isSharing}
                   onSave={
                     canSave
-                      ? (options, folderId) => save.mutate({ options, folderId: folderId ?? null })
+                      ? (options, folderId = null) => save.mutate({ options, folderId })
                       : undefined
                   }
                   isSaving={save.isPending}

@@ -35,7 +35,7 @@ async function actor(configuration: TestHarnessOptions['cloudConnections'] = {})
 }
 
 function formBody(init?: RequestInit): URLSearchParams {
-  if (!(init?.body instanceof URLSearchParams)) throw new Error('Expected an OAuth form body')
+  if (!(init?.body instanceof URLSearchParams)) throw new TypeError('Expected an OAuth form body')
   return init.body
 }
 

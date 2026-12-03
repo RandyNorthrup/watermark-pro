@@ -80,8 +80,7 @@ export function hasSmartPlacement(spec: WatermarkSpec): boolean {
  * bottom-right anchor. Every other placement mode is drawn unchanged.
  */
 export function documentSpec(spec: WatermarkSpec): WatermarkSpec {
-  if (spec.placement.mode === 'smart') {
-    return { ...spec, placement: { mode: 'anchor', anchor: 'bottom-right' } }
-  }
-  return spec
+  return spec.placement.mode === 'smart'
+    ? { ...spec, placement: { mode: 'anchor', anchor: 'bottom-right' } }
+    : spec
 }

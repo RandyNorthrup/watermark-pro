@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { FONT_WEIGHTS } from '../../../shared/constants'
 import { findFont, FONT_CATALOGUE, type FontFamily, nearestWeight } from '../../fonts/catalogue'
-import { previewFont } from '../../fonts/preview'
+import { canPreviewFont } from '../../fonts/preview'
 import { cn } from '../../lib/cn'
 import { captureOfflineOwner } from '../../lib/offline-context'
 import { Input } from '../ui/input'
@@ -138,7 +138,7 @@ export function FontPicker({
   useEffect(() => {
     if (font === undefined) return
     const controller = new AbortController()
-    void previewFont(
+    void canPreviewFont(
       family,
       nearestWeight(font, weight ?? REGULAR_WEIGHT),
       controller.signal,
@@ -158,7 +158,7 @@ export function FontPicker({
           const familyName = entry.target.dataset['fontFamily']
           const fontWeight = Number(entry.target.dataset['fontWeight'])
           if (familyName === undefined || !Number.isFinite(fontWeight)) continue
-          void previewFont(familyName, fontWeight, controller.signal).catch(() => {
+          void canPreviewFont(familyName, fontWeight, controller.signal).catch(() => {
             if (!controller.signal.aborted) setHasPreviewError(true)
           })
         }

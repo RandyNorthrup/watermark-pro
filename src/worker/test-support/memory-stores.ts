@@ -24,7 +24,7 @@ import type {
 } from '../stores'
 
 /** Removes `id` when it belongs to the organization; reports whether it did. */
-function deleteScoped<T extends { id: string; organizationId: string }>(
+function didDeleteScoped<T extends { id: string; organizationId: string }>(
   records: Map<string, T>,
   organizationId: string,
   id: string,
@@ -100,7 +100,7 @@ export function createMemoryWatermarkStore(audit?: AuditStore): WatermarkStore {
       records.set(id, updated)
       return updated
     },
-    delete: (organizationId, id) => deleteScoped(records, organizationId, id),
+    delete: (organizationId, id) => didDeleteScoped(records, organizationId, id),
     countReferencingAsset: (organizationId, assetId) =>
       Promise.resolve(
         scoped(organizationId).filter(
@@ -130,7 +130,7 @@ export function createMemoryAssetStore(): AssetStore {
       records.set(record.id, record)
       return Promise.resolve(record)
     },
-    delete: (organizationId, id) => deleteScoped(records, organizationId, id),
+    delete: (organizationId, id) => didDeleteScoped(records, organizationId, id),
     countForOrganization: (organizationId, kind) =>
       Promise.resolve(scoped(organizationId, kind).length),
   }
@@ -220,7 +220,7 @@ export function createMemoryPhotoStore(): PhotoStore {
     async deleteMany(organizationId, ids) {
       let count = 0
       for (const id of ids) {
-        if (await deleteScoped(records, organizationId, id)) {
+        if (await didDeleteScoped(records, organizationId, id)) {
           count += 1
         }
       }

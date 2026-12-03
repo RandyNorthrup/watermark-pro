@@ -10,11 +10,13 @@ const listenedContainers = new WeakSet<ServiceWorkerContainer>()
 function reportReady(): void {
   updateOfflineStatus({ hasUpdate: state.registration?.waiting != null })
   const build = document.querySelector('meta[name="offline-build"]')?.getAttribute('content')
-  const serviceWorker = window.navigator.serviceWorker
-  if (build !== undefined && build !== null) {
-    serviceWorker.controller?.postMessage({ type: 'client-ready', build })
-    serviceWorker.controller?.postMessage({ type: 'get-build' })
+  if (build === undefined || build === null) {
+    return
   }
+
+  const serviceWorker = window.navigator.serviceWorker
+  serviceWorker.controller?.postMessage({ type: 'client-ready', build })
+  serviceWorker.controller?.postMessage({ type: 'get-build' })
 }
 
 /** Register from the mounted app; repeated calls refresh readiness without duplicating listeners. */
@@ -96,8 +98,10 @@ export async function retryOfflineWorker(): Promise<void> {
 /** Other tabs keep running; their old immutable assets remain cached until they finish. */
 export function applyOfflineUpdate(): void {
   const waiting = state.registration?.waiting
-  if (waiting !== undefined && waiting !== null) {
-    state.shouldReload = true
-    waiting.postMessage({ type: 'activate-update' })
+  if (waiting === undefined || waiting === null) {
+    return
   }
+
+  state.shouldReload = true
+  waiting.postMessage({ type: 'activate-update' })
 }

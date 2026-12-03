@@ -37,8 +37,7 @@ export async function processDocument(
           bitmap.close()
         }
       },
-      artworkLicenseNotice(specs),
-      { perPage: true, signal },
+      { assetNotice: artworkLicenseNotice(specs), perPage: true, signal },
     )
     return new Blob([Uint8Array.from(output)], { type: 'application/pdf' })
   } finally {

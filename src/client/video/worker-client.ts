@@ -53,10 +53,7 @@ export class VideoTranscoder {
 
   #settle(response: VideoWorkerResponse): void {
     const pending = this.#pending
-    if (pending === null) {
-      return
-    }
-    if (pending.id !== response.id) {
+    if (pending?.id !== response.id) {
       return
     }
     switch (response.type) {

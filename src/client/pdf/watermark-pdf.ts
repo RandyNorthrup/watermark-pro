@@ -36,9 +36,9 @@ export type RasteriseForSize = (size: PageSize, pageNumber: number) => Promise<U
 export async function watermarkPdf(
   input: Uint8Array,
   rasterise: RasteriseForSize,
-  assetNotice: string | null = null,
-  options: { perPage?: boolean; signal?: AbortSignal } = {},
+  options: { assetNotice?: string | null; perPage?: boolean; signal?: AbortSignal } = {},
 ): Promise<Uint8Array> {
+  const assetNotice = options.assetNotice ?? null
   options.signal?.throwIfAborted()
   const { PDFDocument, degrees } = await import('pdf-lib')
   // Keep the existing Info dictionary: `updateMetadata` would overwrite

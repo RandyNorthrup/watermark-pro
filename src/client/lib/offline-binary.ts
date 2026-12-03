@@ -53,9 +53,9 @@ export async function encodeOfflineOperation(operation: NewOperation | PendingOp
     ])
     return { ...operation, change: { ...change, blob, thumbnail } }
   }
-  if (change.kind === 'logo-upload')
-    return { ...operation, change: { ...change, blob: await encodeBlob(change.blob) } }
-  return operation
+  return change.kind === 'logo-upload'
+    ? { ...operation, change: { ...change, blob: await encodeBlob(change.blob) } }
+    : operation
 }
 
 export function decodeOfflineOperation(value: unknown): PendingOperation {

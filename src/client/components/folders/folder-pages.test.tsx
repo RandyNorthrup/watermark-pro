@@ -24,17 +24,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function folder(
-  name: string,
-  kind: FolderKind = 'preset',
-  parentId: string | null = null,
-): FolderDto {
+function folder(name: string, kind: FolderKind = 'preset'): FolderDto {
   return {
     id: crypto.randomUUID(),
     organizationId: 'org-1',
     name,
     kind,
-    parentId,
+    parentId: null,
     revision: 0,
     versionId: crypto.randomUUID(),
     childCount: 0,

@@ -52,11 +52,7 @@ export async function zipEntries(entries: readonly ZipEntry[]): Promise<Blob> {
 }
 
 async function appendAll(zip: Zip, entries: readonly ZipEntry[]): Promise<void> {
-  const notices = [
-    ...new Set(
-      entries.flatMap((entry) => (entry.assetNotice === undefined ? [] : [entry.assetNotice])),
-    ),
-  ]
+  const notices = [...new Set(entries.flatMap((entry) => entry.assetNotice ?? []))]
   const complete =
     notices.length === 0
       ? entries

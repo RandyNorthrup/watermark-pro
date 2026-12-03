@@ -18,7 +18,8 @@ afterEach(() => {
   setOfflineUser(null)
 })
 
-function renderDialog(onImport = vi.fn()) {
+function renderDialog() {
+  const onImport = vi.fn()
   render(
     <UrlImportDialog
       organizationId="org-1"

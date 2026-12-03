@@ -88,10 +88,10 @@ async function runInit(locale: Locale, catalogues: Catalogues): Promise<void> {
 const initState: { promise: Promise<void> | null } = { promise: null }
 
 /** Initialises i18next once with the English base, then switches to `locale`. */
-export function initI18n(
-  locale: Locale = detectLocale(),
-  catalogues: Catalogues = {},
-): Promise<void> {
+export function initI18n({
+  locale = detectLocale(),
+  catalogues = {},
+}: { locale?: Locale; catalogues?: Catalogues } = {}): Promise<void> {
   initState.promise ??= runInit(locale, catalogues)
   return initState.promise
 }

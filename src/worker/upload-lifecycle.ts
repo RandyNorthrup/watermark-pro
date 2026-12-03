@@ -67,8 +67,11 @@ export async function persistUpload(
     const writes = await Promise.allSettled(
       parts.map(async (part) => await services.objects.put(part.key, part.bytes, part.contentType)),
     )
-    if (writes.some((result) => result.status === 'rejected')) throw apiErrors.retryLater()
-    if (!(await services.uploads.commit(reservation, record, entry))) throw apiErrors.retryLater()
+    if (
+      writes.some((result) => result.status === 'rejected') ||
+      !(await services.uploads.commit(reservation, record, entry))
+    )
+      throw apiErrors.retryLater()
     return 'created'
   } catch (error) {
     try {

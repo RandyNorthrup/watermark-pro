@@ -62,9 +62,11 @@ it.each(['response', 'error'] as const)(
     // Keep this Query alive deliberately. No removeQueries, clear, or cancellation.
     setOfflineUser('account-b')
     client.setQueryData(sessionQueryOptions.queryKey, responseB)
-    if (kind === 'response') transport.resolve(responseA)
-    else
-      transport.resolve({ data: null, error: { status: 403, message: 'A denied', code: 'DENIED' } })
+    transport.resolve(
+      kind === 'response'
+        ? responseA
+        : { data: null, error: { status: 403, message: 'A denied', code: 'DENIED' } },
+    )
     await expect(pending).rejects.toThrow('account changed')
     expect(client.getQueryData(sessionQueryOptions.queryKey)).toEqual(responseB)
     expect(currentOfflineUser()).toBe('account-b')

@@ -38,11 +38,9 @@ describe('watermarkPdf', () => {
     original.addPage([300, 400])
     original.setAuthor('Original photographer')
     original.setTitle('Original document')
-    const output = await watermarkPdf(
-      await original.save(),
-      fakeRasteriser(),
-      FLUENT_STICKER_NOTICE,
-    )
+    const output = await watermarkPdf(await original.save(), fakeRasteriser(), {
+      assetNotice: FLUENT_STICKER_NOTICE,
+    })
     const document = await PDFDocument.load(output, { updateMetadata: false })
     expect(document.getAuthor()).toBe('Original photographer')
     expect(document.getTitle()).toBe('Original document')
@@ -52,7 +50,7 @@ describe('watermarkPdf', () => {
     const spec = files.lookup(1, PDFDict)
     expect(spec.lookup(PDFName.of('F'), PDFString).decodeText()).toBe(ARTWORK_NOTICE_FILE)
     const stream = spec.lookup(PDFName.of('EF'), PDFDict).lookup(PDFName.of('F'))
-    if (!(stream instanceof PDFRawStream)) throw new Error('Missing embedded licence bytes')
+    if (!(stream instanceof PDFRawStream)) throw new TypeError('Missing embedded licence bytes')
     expect(new TextDecoder().decode(decodePDFRawStream(stream).decode())).toBe(
       FLUENT_STICKER_NOTICE,
     )

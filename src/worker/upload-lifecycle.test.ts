@@ -187,9 +187,9 @@ describe('upload lifecycle failures and recovery', () => {
   })
   it('preserves committed files when the D1 reply is lost', async () => {
     const f = fixture()
-    const original = f.services.uploads.commit.bind(f.services.uploads)
+    const didCommit = f.services.uploads.commit.bind(f.services.uploads)
     vi.spyOn(f.services.uploads, 'commit').mockImplementation(async (...args) => {
-      await original(...args)
+      await didCommit(...args)
       throw new Error('Commit response lost')
     })
     await expect(f.save()).rejects.toThrow('Commit response lost')

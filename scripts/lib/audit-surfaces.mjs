@@ -60,7 +60,7 @@ export function auditLabel(catalogue, key) {
       throw new Error('Audit expectation has no translated label')
     value = Reflect.get(value, part)
   }
-  if (typeof value !== 'string') throw new Error('Audit expectation has no translated label')
+  if (typeof value !== 'string') throw new TypeError('Audit expectation has no translated label')
   return value
 }
 

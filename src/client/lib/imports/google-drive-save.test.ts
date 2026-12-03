@@ -163,9 +163,9 @@ describe('uploadFile', () => {
     const headers = init?.headers
     expect(headers).toMatchObject({ Authorization: 'Bearer token-3' })
     const contentType =
-      headers !== undefined && !(headers instanceof Headers) && !Array.isArray(headers)
-        ? headers['Content-Type']
-        : undefined
+      headers === undefined || headers instanceof Headers || Array.isArray(headers)
+        ? undefined
+        : headers['Content-Type']
     expect(contentType).toContain('multipart/related; boundary=')
   })
 

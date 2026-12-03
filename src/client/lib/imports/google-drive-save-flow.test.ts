@@ -40,7 +40,7 @@ describe('actual Google Drive save entry point', () => {
       })
       const address = url instanceof Request ? url.url : url.toString()
       if (address.includes('/upload/')) {
-        if (!(init?.body instanceof Blob)) throw new Error('Expected multipart bytes')
+        if (!(init?.body instanceof Blob)) throw new TypeError('Expected multipart bytes')
         bodies.push(await init.body.text())
         return Response.json({ id: `saved-${String(bodies.length)}` })
       }

@@ -56,11 +56,13 @@ export function UrlImportDialog({ organizationId, onImport, trigger }: UrlImport
       onOpenChange={(next) => {
         requests.current += 1
         setIsOpen(next)
-        if (next) {
-          setUrl('')
-          setError(null)
-          setIsFetching(false)
+        if (!next) {
+          return
         }
+
+        setUrl('')
+        setError(null)
+        setIsFetching(false)
       }}
     >
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>

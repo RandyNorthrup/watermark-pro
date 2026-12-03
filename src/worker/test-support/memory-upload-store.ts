@@ -13,7 +13,6 @@ interface Dependencies {
   watermarks: WatermarkStore
   plans: PlanStore
 }
-type Reservation = UploadReservation & { status: 'pending' | 'cleanup' | 'committed' | 'deleted' }
 
 /** Serialized memory transactions mirror D1 admission; real D1 tests prove SQL atomicity. */
 export function createMemoryUploadStore({
@@ -24,6 +23,7 @@ export function createMemoryUploadStore({
   watermarks,
   plans,
 }: Dependencies): UploadStore {
+  type Reservation = UploadReservation & { status: 'pending' | 'cleanup' | 'committed' | 'deleted' }
   const records = new Map<string, Reservation>()
   const mutex = { tail: Promise.resolve() }
   async function locked<T>(action: () => Promise<T>): Promise<T> {
@@ -271,8 +271,8 @@ export function createMemoryUploadStore({
     deleteLogo(organizationId, id, entry) {
       return locked(async () => {
         const row = await assets.find(organizationId, id)
-        if (row === null) return false
-        if ((await watermarks.countReferencingAsset(organizationId, id)) > 0) return false
+        if (row === null || (await watermarks.countReferencingAsset(organizationId, id)) > 0)
+          return false
         await audit.append(entry)
         const isDeleted = await assets.delete(organizationId, id)
         for (const record of scoped(organizationId))

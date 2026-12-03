@@ -194,7 +194,7 @@ test.describe('native video editing', () => {
           if (typeof element !== 'object' || element === null)
             throw new Error('Expected native video')
           const value: unknown = Reflect.get(element, 'readyState')
-          if (typeof value !== 'number') throw new Error('Expected native video state')
+          if (typeof value !== 'number') throw new TypeError('Expected native video state')
           return value
         }),
       )
@@ -232,7 +232,7 @@ test.describe('native video editing', () => {
           if (typeof element !== 'object' || element === null)
             throw new Error('Expected native video')
           const value: unknown = Reflect.get(element, 'currentTime')
-          if (typeof value !== 'number') throw new Error('Expected native video state')
+          if (typeof value !== 'number') throw new TypeError('Expected native video state')
           return value
         }),
       )

@@ -20,7 +20,7 @@ function scrollGate() {
     createMemoryHistory({ initialEntries: ['/login'] }),
   )
   const gate = router.options.scrollRestoration
-  if (typeof gate !== 'function') throw new Error('Scroll restoration must be gated.')
+  if (typeof gate !== 'function') throw new TypeError('Scroll restoration must be gated.')
   return { gate, router }
 }
 

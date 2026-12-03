@@ -50,10 +50,10 @@ export async function enforceSiteAdministrator(
   const session = await getSessionFromCtx(ctx)
   if (session === null) return
   const ownerId = await accounts.siteOwnerId()
-  if (!hasSiteManagementAccess(session.user, ownerId)) throw denied()
   // Session tokens are bearer credentials, not administrative metadata. Managers
   // may revoke all sessions for a non-owner account without learning those tokens.
-  if (PRIVATE_SESSION_PATHS.has(path)) throw denied()
+  if (!hasSiteManagementAccess(session.user, ownerId) || PRIVATE_SESSION_PATHS.has(path))
+    throw denied()
   const input = adminInputSchema.safeParse(ctx.body ?? {})
   if (!input.success) throw denied()
   const { userId, role, password, data } = input.data

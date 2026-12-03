@@ -22,7 +22,7 @@ const interFontUrl = `/assets/${interFonts[0]}`
 const entries = await readdir(LOCALES_DIR, { withFileTypes: true })
 const onDisk = new Set(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name))
 const declared = new Set(locales.map((locale) => locale.code))
-if (onDisk.difference(declared).size > 0 || declared.difference(onDisk).size > 0) {
+if (!onDisk.isSubsetOf(declared) || !declared.isSubsetOf(onDisk)) {
   throw new Error('Prerender locale inventory does not match the shipped catalogues.')
 }
 

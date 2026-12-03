@@ -151,16 +151,14 @@ export function editorReducer(history: EditorHistory, action: EditorAction): Edi
     }
     case 'checkpoint': {
       const last = history.past.at(-1)
-      if (last !== undefined && isSameDocument(last, history.present)) {
-        return history
-      }
-      return { past: pushPast(history), present: history.present, future: [] }
+      return last !== undefined && isSameDocument(last, history.present)
+        ? history
+        : { past: pushPast(history), present: history.present, future: [] }
     }
     case 'commit': {
-      if (isSameDocument(history.present, action.document)) {
-        return history
-      }
-      return { past: pushPast(history), present: action.document, future: [] }
+      return isSameDocument(history.present, action.document)
+        ? history
+        : { past: pushPast(history), present: action.document, future: [] }
     }
     case 'undo': {
       const previous = history.past.at(-1)
@@ -175,10 +173,9 @@ export function editorReducer(history: EditorHistory, action: EditorAction): Edi
     }
     case 'redo': {
       const [next, ...rest] = history.future
-      if (next === undefined) {
-        return history
-      }
-      return { past: [...history.past, history.present], present: next, future: rest }
+      return next === undefined
+        ? history
+        : { past: [...history.past, history.present], present: next, future: rest }
     }
     case 'reset': {
       return createHistory(action.document)

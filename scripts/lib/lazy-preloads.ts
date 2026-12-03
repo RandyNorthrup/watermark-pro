@@ -164,10 +164,12 @@ export function loadedBefore(
         ...(closures.get(name) ?? []),
       ])
       const previous = loaded.get(name) ?? new Set<string>()
-      if (next.size !== previous.size || !next.isSubsetOf(previous)) {
-        loaded.set(name, next)
-        isChanged = true
+      if (next.size === previous.size && next.isSubsetOf(previous)) {
+        continue
       }
+
+      loaded.set(name, next)
+      isChanged = true
     }
   }
   return loaded

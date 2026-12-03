@@ -122,7 +122,7 @@ describe('first-party folders offline', () => {
         const { change } = operation
         order.push(change.kind)
         if ('folder' in change) {
-          if (typeof init?.body !== 'string') throw new Error('Expected folder JSON')
+          if (typeof init?.body !== 'string') throw new TypeError('Expected folder JSON')
           const body: unknown = JSON.parse(init.body)
           if (change.kind === 'folder-update')
             expect(body).toMatchObject({ expectedRevision: 0, expectedVersionId: child.versionId })
@@ -136,15 +136,15 @@ describe('first-party folders offline', () => {
         }
         if (change.kind === 'photo-upload') {
           const form = init?.body
-          if (!(form instanceof FormData)) throw new Error('Expected photo form')
+          if (!(form instanceof FormData)) throw new TypeError('Expected photo form')
           expect(form.get('folderId')).toBe(photos.id)
           const file = form.get('file')
-          if (!(file instanceof Blob)) throw new Error('Expected original bytes')
+          if (!(file instanceof Blob)) throw new TypeError('Expected original bytes')
           expect(await file.text()).toBe('original image bytes')
           return Response.json(change.photo)
         }
         if (change.kind === 'photo-move' || change.kind === 'preset-move') {
-          if (typeof init?.body !== 'string') throw new Error('Expected move JSON')
+          if (typeof init?.body !== 'string') throw new TypeError('Expected move JSON')
           expect(JSON.parse(init.body)).toMatchObject({
             items: [{ expectedFolderRevision: 0, expectedFolderVersionId: null }],
           })

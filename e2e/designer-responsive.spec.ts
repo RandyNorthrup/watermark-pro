@@ -53,7 +53,7 @@ test('filled designer fits LTR and RTL viewports and retains keyboard radio sele
           controls.flatMap((control) => {
             const bounds = control.getBoundingClientRect()
             return bounds.left < -tolerance || bounds.right > width + tolerance
-              ? [control.tagName]
+              ? control.tagName
               : []
           }),
         { width: viewport.width, tolerance: SUBPIXEL_TOLERANCE },

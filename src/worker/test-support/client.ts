@@ -46,14 +46,13 @@ export class TestClient {
     for (const cookie of response.headers.getSetCookie()) {
       const [pair] = cookie.split(';', 1)
       const separator = pair?.indexOf('=') ?? -1
-      if (pair !== undefined && separator > 0) {
-        const name = pair.slice(0, separator)
-        const value = pair.slice(separator + 1)
-        if (value === '' || /max-age=0/i.test(cookie)) {
-          this.#cookies.delete(name)
-        } else {
-          this.#cookies.set(name, value)
-        }
+      if (pair === undefined || separator <= 0) continue
+      const name = pair.slice(0, separator)
+      const value = pair.slice(separator + 1)
+      if (value === '' || /max-age=0/i.test(cookie)) {
+        this.#cookies.delete(name)
+      } else {
+        this.#cookies.set(name, value)
       }
     }
     return response

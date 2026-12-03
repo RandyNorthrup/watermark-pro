@@ -42,10 +42,12 @@ function inkCentre(pixels: ImageData, bands: readonly [number, number][]): numbe
     for (const [left, right] of bands) {
       for (let x = left; x < right; x += 1) {
         const offset = (y * pixels.width + x) * 4
-        if ((pixels.data[offset] ?? 255) < DARK_THRESHOLD) {
-          totalY += y
-          count += 1
+        if (!((pixels.data[offset] ?? 255) < DARK_THRESHOLD)) {
+          continue
         }
+
+        totalY += y
+        count += 1
       }
     }
   }

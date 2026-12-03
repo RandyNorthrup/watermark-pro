@@ -18,10 +18,11 @@ function fakeAssets(known: readonly string[]): AssetsEnv & { requested: string[]
       fetch: (request: Request) => {
         const { pathname } = new URL(request.url)
         requested.push(pathname)
-        if (pathname === '/index.html' || known.includes(pathname)) {
-          return Promise.resolve(new Response(`asset:${pathname}`, { status: HTTP_STATUS.ok }))
-        }
-        return Promise.resolve(new Response('not found', { status: HTTP_STATUS.notFound }))
+        return Promise.resolve(
+          pathname === '/index.html' || known.includes(pathname)
+            ? new Response(`asset:${pathname}`, { status: HTTP_STATUS.ok })
+            : new Response('not found', { status: HTTP_STATUS.notFound }),
+        )
       },
     },
   }

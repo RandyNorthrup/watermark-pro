@@ -75,7 +75,7 @@ export function useMediaMarks(organizationId: string, specs: readonly WatermarkS
       state.key === key
         ? specs.flatMap((spec, index) => {
             const mark = state.marks[index]
-            return mark === undefined ? [] : [{ ...mark, spec }]
+            return mark === undefined ? [] : { ...mark, spec }
           })
         : [],
     error: state.key === key ? state.error : null,

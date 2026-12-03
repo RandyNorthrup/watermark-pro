@@ -132,10 +132,7 @@ export function anchorCentre(
 }
 
 function clamp(value: number, low: number, high: number): number {
-  if (low > high) {
-    return (low + high) / 2
-  }
-  return Math.min(Math.max(value, low), high)
+  return low > high ? (low + high) / 2 : Math.min(Math.max(value, low), high)
 }
 
 /** Fractions of the shorter side become fractions of each axis. */

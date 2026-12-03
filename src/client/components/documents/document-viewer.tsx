@@ -191,14 +191,14 @@ export function DocumentViewer({
           {label}
         </p>
       </div>
-      {current !== null && current.text !== '' ? (
+      {current === null || current.text === '' ? null : (
         <details className="text-sm">
           <summary className="cursor-pointer text-ink-muted">
             {t('documents.reader.pageText')}
           </summary>
           <p className="mt-2 whitespace-pre-wrap">{current.text}</p>
         </details>
-      ) : null}
+      )}
     </div>
   )
 }

@@ -264,8 +264,7 @@ export function readInvisibleMark(
   for (let index = 0; index < CRC_BYTES; index += 1) {
     actualCrc = (actualCrc << BITS_PER_BYTE) | read(bodyBytes, byteLength + index)
   }
-  if (actualCrc >>> 0 !== crc32(checked)) {
-    return null
-  }
-  return utf8Decoder.decode(bodyBytes.subarray(0, byteLength))
+  return actualCrc >>> 0 === crc32(checked)
+    ? utf8Decoder.decode(bodyBytes.subarray(0, byteLength))
+    : null
 }

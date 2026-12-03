@@ -36,8 +36,6 @@ const NAME_TOKENS = [
   '{height}',
 ] as const
 
-type NameToken = (typeof NAME_TOKENS)[number]
-
 /** Characters allowed in an output name; everything else becomes a hyphen. */
 const UNSAFE_CHARACTERS = /[^\w ().-]/g
 /** Runs of separators collapse to one hyphen in a slug. */
@@ -66,6 +64,7 @@ function isoDate(date: Date): string {
  */
 export function resolveNamePattern(pattern: string, context: NameContext): string {
   const digits = String(context.count).length
+  type NameToken = (typeof NAME_TOKENS)[number]
   const values: Record<NameToken, string> = {
     '{name}': context.name,
     '{index}': String(context.index).padStart(digits, '0'),

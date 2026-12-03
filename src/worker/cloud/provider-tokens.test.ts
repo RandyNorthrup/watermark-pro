@@ -74,7 +74,7 @@ describe.each(CLOUD_PROVIDERS)('%s confidential protocol', (provider) => {
     })
     const init = fetcher.mock.calls[0]?.[1]
     expect(init).toMatchObject({ redirect: 'manual', cache: 'no-store' })
-    if (!(init?.body instanceof URLSearchParams)) throw new Error('Expected confidential form')
+    if (!(init?.body instanceof URLSearchParams)) throw new TypeError('Expected confidential form')
     expect(init.body.get('client_secret')).toBe(config.clientSecret)
     expect(init.body.get('code_verifier')).toBe('verifier')
     expect(

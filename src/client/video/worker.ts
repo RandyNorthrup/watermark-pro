@@ -61,11 +61,11 @@ async function handle(message: TranscodeStartMessage): Promise<void> {
         : await transcodeProject({ ...request, ...message.composition }, callbacks)
     reply({ type: 'done', id: message.id, blob })
   } catch (error) {
-    if (error instanceof CancelledError) {
-      reply({ type: 'cancelled', id: message.id })
-    } else {
-      reply({ type: 'failed', id: message.id, message: describe(error) })
-    }
+    reply(
+      error instanceof CancelledError
+        ? { type: 'cancelled', id: message.id }
+        : { type: 'failed', id: message.id, message: describe(error) },
+    )
   } finally {
     if (active.controller === jobController) {
       active.controller = null

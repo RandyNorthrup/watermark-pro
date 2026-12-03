@@ -52,10 +52,9 @@ export function strokeBounds(strokes: readonly Stroke[]): Bounds | null {
       bottom = Math.max(bottom, point.y + half)
     }
   }
-  if (!Number.isFinite(left)) {
-    return null
-  }
-  return { x: left, y: top, width: right - left, height: bottom - top }
+  return Number.isFinite(left)
+    ? { x: left, y: top, width: right - left, height: bottom - top }
+    : null
 }
 
 /** Draws the strokes with round joins so a fast finger still leaves a smooth line. */

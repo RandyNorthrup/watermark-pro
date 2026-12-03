@@ -13,8 +13,9 @@ const COARSE_POINTER_QUERY = '(pointer: coarse)'
  * rather than throwing, so callers can render the capture button conditionally.
  */
 export function isCaptureSupported(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false
-  }
-  return window.matchMedia(COARSE_POINTER_QUERY).matches
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(COARSE_POINTER_QUERY).matches
+  )
 }

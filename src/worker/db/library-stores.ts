@@ -19,11 +19,14 @@ export function createDrizzleWatermarkStore(db: Database): WatermarkStore {
   const writer = createPresetWriter(db)
   return {
     async findMany(organizationId, ids) {
-      if (ids.length === 0) return []
-      return await db
-        .select()
-        .from(watermark)
-        .where(and(eq(watermark.organizationId, organizationId), inArray(watermark.id, [...ids])))
+      return ids.length === 0
+        ? []
+        : await db
+            .select()
+            .from(watermark)
+            .where(
+              and(eq(watermark.organizationId, organizationId), inArray(watermark.id, [...ids])),
+            )
     },
     async listForOrganization(organizationId) {
       return await db
@@ -154,10 +157,7 @@ function decodeCursor(cursor: string | undefined): { createdAt: number; id: stri
   const separator = cursor.indexOf(':')
   const createdAt = Number(cursor.slice(0, separator))
   const id = cursor.slice(separator + 1)
-  if (id === '' || separator <= 0 || !Number.isFinite(createdAt)) {
-    return null
-  }
-  return { createdAt, id }
+  return id === '' || separator <= 0 || !Number.isFinite(createdAt) ? null : { createdAt, id }
 }
 
 function encodeCursor(record: PhotoRecord): string {
@@ -209,13 +209,12 @@ export function createDrizzlePhotoStore(db: Database): PhotoStore {
       return row ?? null
     },
     async findMany(organizationId, ids) {
-      if (ids.length === 0) {
-        return []
-      }
-      return await db
-        .select()
-        .from(photo)
-        .where(and(eq(photo.organizationId, organizationId), inArray(photo.id, [...ids])))
+      return ids.length === 0
+        ? []
+        : await db
+            .select()
+            .from(photo)
+            .where(and(eq(photo.organizationId, organizationId), inArray(photo.id, [...ids])))
     },
     async create(input) {
       const [row] = await db.insert(photo).values(input).returning()

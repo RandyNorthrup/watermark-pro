@@ -74,8 +74,8 @@ export const accountRoutes = new Hono<AppContext>()
   .post('/me/invitations', requireSession, async (c) => {
     const { accounts, audit, email, config } = c.get('services')
     const inviter = c.get('session').user
-    if (inviter.membershipCohort !== MEMBERSHIP_COHORT.private) throw apiErrors.forbidden()
-    if (!inviter.emailVerified) throw apiErrors.forbidden()
+    if (inviter.membershipCohort !== MEMBERSHIP_COHORT.private || !inviter.emailVerified)
+      throw apiErrors.forbidden()
     const input = siteInvitationRequestSchema.safeParse(
       await readJsonBody(c.req.raw, SITE_INVITATION_POLICY.requestBytes),
     )

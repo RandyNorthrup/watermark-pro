@@ -79,7 +79,7 @@ describe('OneDrive safe writes', () => {
     const fetcher = vi
       .fn<typeof fetch>()
       .mockImplementationOnce((_input, init) => {
-        if (typeof init?.body !== 'string') throw new Error('Expected JSON session body')
+        if (typeof init?.body !== 'string') throw new TypeError('Expected JSON session body')
         const payload: unknown = JSON.parse(init.body)
         const { item } = z.object({ item: z.record(z.string(), z.unknown()) }).parse(payload)
         // The real personal endpoint refuses a duplicated filename even when

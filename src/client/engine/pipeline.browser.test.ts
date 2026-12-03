@@ -405,8 +405,8 @@ function orientation(overrides: Partial<Orientation>): Orientation {
   return { ...IDENTITY_ORIENTATION, ...overrides }
 }
 
-function isRed([r, g, b]: readonly number[]): boolean {
-  return (r ?? 0) > 180 && (g ?? 0) < 90 && (b ?? 0) < 90
+function isRed([r = 0, g = 0, b = 0]: readonly number[]): boolean {
+  return r > 180 && g < 90 && b < 90
 }
 
 describe('applyWatermark orientation', () => {
