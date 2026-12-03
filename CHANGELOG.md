@@ -7,6 +7,15 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Status after the mobile performance work — 2026-12-03
+
+- `STATUS.md` lists #66–#70. The readiness backlog records the two WebKit
+  flakes still open (`documents.spec.ts:90`, `library.spec.ts:49`) with the
+  diagnostics to capture next, and a new §6c on CI robustness: a slow Ubuntu
+  apt mirror made `playwright install --with-deps` take about 20 minutes on
+  2026-12-03, and running the jobs in Playwright's container image would avoid
+  that step.
+
 ### WebKit page crash during preview rendering — 2026-12-03
 
 - **Found the cause of the iPhone/iPad e2e flakes** (`documents.spec.ts:90`,
