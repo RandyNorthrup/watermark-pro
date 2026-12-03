@@ -84,6 +84,12 @@ what was planned; superseded entries stay.
   free-only enhancements. `docs/plans/README.md` no longer says the product
   stays free.
 
+### Dependency maintenance — 2026-12-02
+
+- **wrangler 4.168.0** (Dependabot #11, published 2026-11-24, inside the
+  seven-day policy). The regenerated `worker-configuration.d.ts` carries the
+  newer runtime types; typecheck and the 86 workerd tests pass.
+
 ### Dependency maintenance — 2026-12-01
 
 - **Prerender page map renamed for react-refresh 0.5.8.** The plugin's
