@@ -293,11 +293,7 @@ describe('native AAC project timing', () => {
     ).rejects.toThrow('duration')
     await output.cancel()
   })
-  if (!hasNativeAac) {
-    return
-  }
-
-  it(
+  it.runIf(hasNativeAac)(
     'refuses non-contiguous PCM and a missing project tail',
     async () => {
       const output = new Output({
@@ -318,7 +314,7 @@ describe('native AAC project timing', () => {
     },
     NATIVE_TIMEOUT,
   )
-  it(
+  it.runIf(hasNativeAac)(
     'cancels an already started native encoder instead of returning partial audio',
     async () => {
       const controller = new AbortController()
@@ -341,7 +337,7 @@ describe('native AAC project timing', () => {
     },
     NATIVE_TIMEOUT,
   )
-  it(
+  it.runIf(hasNativeAac)(
     'surfaces packet-forwarding failures through both work and cleanup',
     async () => {
       vi.spyOn(EncodedAudioPacketSource.prototype, 'add').mockRejectedValueOnce(
