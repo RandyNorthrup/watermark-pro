@@ -806,6 +806,13 @@ Accepted residual risks (re-evaluated in M8):
 | Bulk job throughput (4000×3000 JPEG, text watermark, 8 workers)   | ≥ 2 images/s on a 2023 laptop  |
 | API p95 (D1 read routes)                                          | ≤ 150 ms at the edge           |
 
+**Schemas are built on first use.** Exported top-level Zod schemas in
+`src/shared` and `src/client/lib` are wrapped in `z.lazy(() => …)`, so importing
+a module no longer builds every schema it declares: construction was about a
+third of module-evaluation time on mobile (production-readiness §1a). Leave a
+schema eager only when callers need its structure: `.shape`, `.extend`,
+`.pick`, `.omit`, `.keyof`, or an option of `z.discriminatedUnion`.
+
 ---
 
 ## 6. Milestones

@@ -20,27 +20,33 @@ export const WORKSPACE_ACCESS_POLICY = {
 
 export const workspaceGrantRoleSchema = z.enum(['viewer', 'editor'])
 export type WorkspaceGrantRole = z.infer<typeof workspaceGrantRoleSchema>
-export const workspaceGrantRequestSchema = z.object({
-  email: z
-    .email()
-    .max(EMAIL_MAX_LENGTH)
-    .transform((value) => value.toLowerCase()),
-  role: workspaceGrantRoleSchema,
-  notify: z.boolean(),
-})
-export const workspaceRoleRequestSchema = z.object({ role: workspaceGrantRoleSchema })
-export const workspaceLinkRequestSchema = z.object({
-  role: workspaceGrantRoleSchema,
-  days: z.union(SHARE_EXPIRY_DAYS.map((days) => z.literal(days))),
-})
+export const workspaceGrantRequestSchema = z.lazy(() =>
+  z.object({
+    email: z
+      .email()
+      .max(EMAIL_MAX_LENGTH)
+      .transform((value) => value.toLowerCase()),
+    role: workspaceGrantRoleSchema,
+    notify: z.boolean(),
+  }),
+)
+export const workspaceRoleRequestSchema = z.lazy(() => z.object({ role: workspaceGrantRoleSchema }))
+export const workspaceLinkRequestSchema = z.lazy(() =>
+  z.object({
+    role: workspaceGrantRoleSchema,
+    days: z.union(SHARE_EXPIRY_DAYS.map((days) => z.literal(days))),
+  }),
+)
 export const workspaceLinkTokenSchema = z.string().regex(/^[a-f0-9-]{72}$/)
-export const workspaceLinkDtoSchema = z.object({
-  id: accountIdSchema,
-  role: workspaceGrantRoleSchema,
-  email: z.email().nullable(),
-  expiresAt: z.iso.datetime(),
-  status: z.enum(['pending', 'accepted', 'revoked', 'expired']),
-})
+export const workspaceLinkDtoSchema = z.lazy(() =>
+  z.object({
+    id: accountIdSchema,
+    role: workspaceGrantRoleSchema,
+    email: z.email().nullable(),
+    expiresAt: z.iso.datetime(),
+    status: z.enum(['pending', 'accepted', 'revoked', 'expired']),
+  }),
+)
 export type WorkspaceLinkDto = z.infer<typeof workspaceLinkDtoSchema>
 const workspaceAccessMemberSchema = z.object({
   id: accountIdSchema,
@@ -55,10 +61,16 @@ export const workspaceAccessSchema = z.object({
   links: z.array(workspaceLinkDtoSchema),
 })
 export type WorkspaceAccessData = z.infer<typeof workspaceAccessSchema>
-export const workspaceLinkCreatedSchema = z.object({ link: workspaceLinkDtoSchema, url: z.url() })
-export const workspaceInvitationPreviewSchema = z.object({
-  workspaceName: z.string(),
-  role: workspaceGrantRoleSchema,
-  isMember: z.boolean(),
-})
-export const workspaceInvitationAcceptedSchema = z.object({ organizationId: accountIdSchema })
+export const workspaceLinkCreatedSchema = z.lazy(() =>
+  z.object({ link: workspaceLinkDtoSchema, url: z.url() }),
+)
+export const workspaceInvitationPreviewSchema = z.lazy(() =>
+  z.object({
+    workspaceName: z.string(),
+    role: workspaceGrantRoleSchema,
+    isMember: z.boolean(),
+  }),
+)
+export const workspaceInvitationAcceptedSchema = z.lazy(() =>
+  z.object({ organizationId: accountIdSchema }),
+)

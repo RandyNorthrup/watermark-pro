@@ -12,9 +12,11 @@ export const ADMIN_SECTIONS = [
 /** A validated administration destination. */
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 /** Missing sections select Users; invalid explicit values fail route validation. */
-export const adminSearchSchema = z.object({
-  section: z._default(z.enum(ADMIN_SECTIONS), 'users'),
-})
+export const adminSearchSchema = z.lazy(() =>
+  z.object({
+    section: z._default(z.enum(ADMIN_SECTIONS), 'users'),
+  }),
+)
 
 /** Resolve an untrusted search object using the same contract as the route. */
 export function parseAdminSection(search: unknown): AdminSection {

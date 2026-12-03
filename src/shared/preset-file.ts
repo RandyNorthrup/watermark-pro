@@ -43,12 +43,14 @@ const presetFileEntrySchema = z.object({
 
 export type PresetFileEntry = z.infer<typeof presetFileEntrySchema>
 
-export const presetFileSchema = z.object({
-  format: z.literal(PRESET_FILE_FORMAT),
-  version: z.literal(PRESET_FILE_VERSION),
-  exportedAt: z.iso.datetime(),
-  presets: z.array(presetFileEntrySchema).max(MAX_PRESET_FILE_PRESETS),
-})
+export const presetFileSchema = z.lazy(() =>
+  z.object({
+    format: z.literal(PRESET_FILE_FORMAT),
+    version: z.literal(PRESET_FILE_VERSION),
+    exportedAt: z.iso.datetime(),
+    presets: z.array(presetFileEntrySchema).max(MAX_PRESET_FILE_PRESETS),
+  }),
+)
 
 export type PresetFile = z.infer<typeof presetFileSchema>
 

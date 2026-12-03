@@ -11,14 +11,16 @@ import { folderIdSchema, folderRevisionSchema } from './folders'
 import { presetVersionSchema } from './sync'
 import { watermarkSpecSchema } from './watermark'
 
-export const saveWatermarkRequestSchema = z.object({
-  name: presetNameSchema,
-  spec: watermarkSpecSchema,
-  expectedUpdatedAt: presetVersionSchema.optional(),
-  folderId: folderIdSchema.nullable().optional(),
-  expectedFolderRevision: folderRevisionSchema.optional(),
-  expectedFolderVersionId: folderIdSchema.nullable().optional(),
-})
+export const saveWatermarkRequestSchema = z.lazy(() =>
+  z.object({
+    name: presetNameSchema,
+    spec: watermarkSpecSchema,
+    expectedUpdatedAt: presetVersionSchema.optional(),
+    folderId: folderIdSchema.nullable().optional(),
+    expectedFolderRevision: folderRevisionSchema.optional(),
+    expectedFolderVersionId: folderIdSchema.nullable().optional(),
+  }),
+)
 
 export type SaveWatermarkRequest = z.infer<typeof saveWatermarkRequestSchema>
 
@@ -38,4 +40,6 @@ export const watermarkDtoSchema = z.object({
 /** Decoding older records supplies root placement; every admitted DTO has explicit fields. */
 export type WatermarkDto = z.infer<typeof watermarkDtoSchema>
 
-export const watermarkListResponseSchema = z.object({ watermarks: z.array(watermarkDtoSchema) })
+export const watermarkListResponseSchema = z.lazy(() =>
+  z.object({ watermarks: z.array(watermarkDtoSchema) }),
+)

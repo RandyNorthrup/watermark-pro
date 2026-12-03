@@ -7,4 +7,6 @@ export const INVITATION_HEADER = 'x-lumafoil-invitation'
 export const invitationIdSchema = z
   .string()
   .check(z.minLength(1), z.maxLength(MAX_INVITATION_TOKEN_LENGTH), z.regex(/^[\w-]+$/))
-export const signupSearchSchema = z.object({ invitation: z.optional(invitationIdSchema) })
+export const signupSearchSchema = z.lazy(() =>
+  z.object({ invitation: z.optional(invitationIdSchema) }),
+)

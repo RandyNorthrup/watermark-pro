@@ -30,39 +30,49 @@ export const membershipCohortSchema = z.enum([
 ])
 export type MembershipCohort = z.infer<typeof membershipCohortSchema>
 
-export const privateInvitationBudgetSchema = z.object({
-  limit: z.literal(SITE_INVITATION_POLICY.newAdmissions),
-  used: z.number().int().nonnegative().max(SITE_INVITATION_POLICY.newAdmissions),
-  reserved: z.number().int().nonnegative().max(SITE_INVITATION_POLICY.newAdmissions),
-  available: z.number().int().nonnegative().max(SITE_INVITATION_POLICY.newAdmissions),
-})
+export const privateInvitationBudgetSchema = z.lazy(() =>
+  z.object({
+    limit: z.literal(SITE_INVITATION_POLICY.newAdmissions),
+    used: z.number().int().nonnegative().max(SITE_INVITATION_POLICY.newAdmissions),
+    reserved: z.number().int().nonnegative().max(SITE_INVITATION_POLICY.newAdmissions),
+    available: z.number().int().nonnegative().max(SITE_INVITATION_POLICY.newAdmissions),
+  }),
+)
 export type PrivateInvitationBudget = z.infer<typeof privateInvitationBudgetSchema>
 
-export const siteInvitationRequestSchema = z
-  .object({ email: emailSchema, role: assignableSiteRoleSchema.default(SITE_ROLE.user) })
-  .strict()
-export const siteInvitationDtoSchema = z.object({
-  id: z.string(),
-  email: z.email(),
-  role: assignableSiteRoleSchema,
-  status: z.enum(['pending', 'accepted', 'revoked', 'expired']),
-  createdAt: z.iso.datetime(),
-  expiresAt: z.iso.datetime(),
-})
-export const siteInvitationListSchema = z.object({ invitations: z.array(siteInvitationDtoSchema) })
-export const privateWorkspaceSchema = z.object({ organizationId: z.string() })
-export const accountStatsSchema = z.object({
-  users: z.number().int().nonnegative(),
-  verifiedUsers: z.number().int().nonnegative(),
-  pendingInvitations: z.number().int().nonnegative(),
-  acceptedInvitations: z.number().int().nonnegative(),
-})
+export const siteInvitationRequestSchema = z.lazy(() =>
+  z.object({ email: emailSchema, role: assignableSiteRoleSchema.default(SITE_ROLE.user) }).strict(),
+)
+export const siteInvitationDtoSchema = z.lazy(() =>
+  z.object({
+    id: z.string(),
+    email: z.email(),
+    role: assignableSiteRoleSchema,
+    status: z.enum(['pending', 'accepted', 'revoked', 'expired']),
+    createdAt: z.iso.datetime(),
+    expiresAt: z.iso.datetime(),
+  }),
+)
+export const siteInvitationListSchema = z.lazy(() =>
+  z.object({ invitations: z.array(siteInvitationDtoSchema) }),
+)
+export const privateWorkspaceSchema = z.lazy(() => z.object({ organizationId: z.string() }))
+export const accountStatsSchema = z.lazy(() =>
+  z.object({
+    users: z.number().int().nonnegative(),
+    verifiedUsers: z.number().int().nonnegative(),
+    pendingInvitations: z.number().int().nonnegative(),
+    acceptedInvitations: z.number().int().nonnegative(),
+  }),
+)
 export type SiteInvitationDto = z.infer<typeof siteInvitationDtoSchema>
 /** Validated admission request with an explicit default User role. */
 export type SiteInvitationRequest = z.infer<typeof siteInvitationRequestSchema>
 export type AccountStats = z.infer<typeof accountStatsSchema>
 
-export const referralLinkSchema = z.object({
-  url: z.url().nullable(),
-  acceptedAccounts: z.number().int().nonnegative(),
-})
+export const referralLinkSchema = z.lazy(() =>
+  z.object({
+    url: z.url().nullable(),
+    acceptedAccounts: z.number().int().nonnegative(),
+  }),
+)

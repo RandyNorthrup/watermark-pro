@@ -19,5 +19,5 @@ export const GUIDANCE_TOPICS = [
 ] as const
 export const guidanceTopicSchema = z.enum(GUIDANCE_TOPICS)
 export type GuidanceTopic = z.infer<typeof guidanceTopicSchema>
-export const guidanceClaimSchema = z.object({ topic: guidanceTopicSchema }).strict()
-export const guidanceClaimResponseSchema = z.object({ claimed: z.boolean() }).strict()
+export const guidanceClaimSchema = z.lazy(() => z.object({ topic: guidanceTopicSchema }).strict())
+export const guidanceClaimResponseSchema = z.lazy(() => z.object({ claimed: z.boolean() }).strict())

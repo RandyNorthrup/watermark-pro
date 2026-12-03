@@ -11,7 +11,7 @@ import {
 
 export const BOOTSTRAP_PATH = '/api/me/bootstrap'
 export const BOOTSTRAP_REQUEST_BYTES = 1024
-export const bootstrapRequestSchema = z.strictObject({})
+export const bootstrapRequestSchema = z.lazy(() => z.strictObject({}))
 
 const snapshotInput = z.object({
   session: shellSessionSchema,

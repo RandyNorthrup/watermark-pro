@@ -16,11 +16,13 @@ const PLAN_CONFIGURATION = {
 } as const
 
 /** Bounded path identity is still authorized against actual workspace membership. */
-export const workspaceCapacityRequestSchema = z
-  .object({
-    orgId: z.string().min(1).max(PLAN_CONFIGURATION.workspaceIdCharacters),
-  })
-  .strict()
+export const workspaceCapacityRequestSchema = z.lazy(() =>
+  z
+    .object({
+      orgId: z.string().min(1).max(PLAN_CONFIGURATION.workspaceIdCharacters),
+    })
+    .strict(),
+)
 
 /** Public monthly USD catalog; private grants are never advertised as a purchasable plan. */
 export const PUBLIC_PLANS = {
@@ -78,28 +80,30 @@ const paidPlanSchema = z.enum(['pro', 'team'])
 const workspaceKindSchema = z.enum(['personal', 'shared'])
 
 /** Authority is persisted by the server; role, metadata and browser plan names cannot grant capacity. */
-export const workspacePlanRecordSchema = z
-  .object({
-    organizationId: z.string().min(1),
-    kind: workspaceKindSchema,
-    basePlan: workspaceBasePlanSchema,
-    baseMemberLimit: z.number().int().positive(),
-    retainedMemberLimit: z.number().int().positive(),
-    paidPlan: paidPlanSchema.nullable(),
-    paidThrough: z.date().nullable(),
-    paidAccessSuspended: z.boolean(),
-    revision: z.number().int().nonnegative(),
-  })
-  .strict()
-  .superRefine((record, context) => {
-    if (
-      (record.paidPlan === 'pro' && record.kind !== 'personal') ||
-      (record.paidPlan === 'team' && record.kind !== 'shared')
-    )
-      context.addIssue({ code: 'custom', message: 'Paid plan does not match workspace kind.' })
-    if (record.kind === 'personal' && record.baseMemberLimit !== 1)
-      context.addIssue({ code: 'custom', message: 'Personal workspaces have one member.' })
-  })
+export const workspacePlanRecordSchema = z.lazy(() =>
+  z
+    .object({
+      organizationId: z.string().min(1),
+      kind: workspaceKindSchema,
+      basePlan: workspaceBasePlanSchema,
+      baseMemberLimit: z.number().int().positive(),
+      retainedMemberLimit: z.number().int().positive(),
+      paidPlan: paidPlanSchema.nullable(),
+      paidThrough: z.date().nullable(),
+      paidAccessSuspended: z.boolean(),
+      revision: z.number().int().nonnegative(),
+    })
+    .strict()
+    .superRefine((record, context) => {
+      if (
+        (record.paidPlan === 'pro' && record.kind !== 'personal') ||
+        (record.paidPlan === 'team' && record.kind !== 'shared')
+      )
+        context.addIssue({ code: 'custom', message: 'Paid plan does not match workspace kind.' })
+      if (record.kind === 'personal' && record.baseMemberLimit !== 1)
+        context.addIssue({ code: 'custom', message: 'Personal workspaces have one member.' })
+    }),
+)
 
 export type WorkspacePlanRecord = z.infer<typeof workspacePlanRecordSchema>
 /** Limits only; prices and private admission rights are separate decisions. */
@@ -110,14 +114,16 @@ export interface WorkspaceCapacity {
   members: number
 }
 /** Member-visible limits disclose no billing identifiers or another person's cohort. */
-export const workspaceCapacitySchema = z
-  .object({
-    storageBytes: z.number().int().nonnegative(),
-    photos: z.number().int().nonnegative(),
-    logos: z.number().int().nonnegative(),
-    members: z.number().int().positive(),
-  })
-  .strict()
+export const workspaceCapacitySchema = z.lazy(() =>
+  z
+    .object({
+      storageBytes: z.number().int().nonnegative(),
+      photos: z.number().int().nonnegative(),
+      logos: z.number().int().nonnegative(),
+      members: z.number().int().positive(),
+    })
+    .strict(),
+)
 function limits(plan: WorkspaceCapacity): WorkspaceCapacity {
   return {
     storageBytes: plan.storageBytes,

@@ -34,36 +34,40 @@ const unitInterval = z.number().min(0).max(1)
 export const MAX_JITTER = 0.15
 export const DEFAULT_JITTER = 0.08
 
-export const placementSchema = z.discriminatedUnion('mode', [
-  z.object({ mode: z.literal('anchor'), anchor: z.enum(ANCHORS) }),
-  z.object({ mode: z.literal('smart') }),
-  /** Centre of the mark as fractions of the image width and height. */
-  z.object({ mode: z.literal('custom'), x: unitInterval, y: unitInterval }),
-  /** A per-photo random anchor with jitter; seeded so a batch reproduces. */
-  z.object({
-    mode: z.literal('random'),
-    jitter: unitInterval.max(MAX_JITTER).default(DEFAULT_JITTER),
-  }),
-])
+export const placementSchema = z.lazy(() =>
+  z.discriminatedUnion('mode', [
+    z.object({ mode: z.literal('anchor'), anchor: z.enum(ANCHORS) }),
+    z.object({ mode: z.literal('smart') }),
+    /** Centre of the mark as fractions of the image width and height. */
+    z.object({ mode: z.literal('custom'), x: unitInterval, y: unitInterval }),
+    /** A per-photo random anchor with jitter; seeded so a batch reproduces. */
+    z.object({
+      mode: z.literal('random'),
+      jitter: unitInterval.max(MAX_JITTER).default(DEFAULT_JITTER),
+    }),
+  ]),
+)
 
 /** `#rrggbb`, lower or upper case. */
 export const HEX_COLOUR_PATTERN = /^#[\da-f]{6}$/i
 
-export const contrastSchema = z.discriminatedUnion('mode', [
-  z.object({ mode: z.literal('auto') }),
-  z.object({
-    mode: z.literal('manual'),
-    variant: z.enum(CONTRAST_VARIANTS),
-    /** Outline and shadow strength, 0 = none, 1 = strongest. */
-    outline: unitInterval,
-  }),
-  /** A chosen ink colour; the outline takes the opposite tone of that colour. */
-  z.object({
-    mode: z.literal('colour'),
-    colour: z.string().regex(HEX_COLOUR_PATTERN),
-    outline: unitInterval,
-  }),
-])
+export const contrastSchema = z.lazy(() =>
+  z.discriminatedUnion('mode', [
+    z.object({ mode: z.literal('auto') }),
+    z.object({
+      mode: z.literal('manual'),
+      variant: z.enum(CONTRAST_VARIANTS),
+      /** Outline and shadow strength, 0 = none, 1 = strongest. */
+      outline: unitInterval,
+    }),
+    /** A chosen ink colour; the outline takes the opposite tone of that colour. */
+    z.object({
+      mode: z.literal('colour'),
+      colour: z.string().regex(HEX_COLOUR_PATTERN),
+      outline: unitInterval,
+    }),
+  ]),
+)
 
 export type Contrast = z.infer<typeof contrastSchema>
 
