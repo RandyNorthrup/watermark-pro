@@ -7,6 +7,12 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Status after the mobile performance work — 2026-12-03
+
+- `STATUS.md` lists #66–#73. The readiness backlog has a new §6c on CI
+  robustness (the slow Ubuntu mirror, the cache from #72, and the container
+  image as the fallback), and its section order is now 6, 6a, 6b, 6c.
+
 ### WebKit page crash during preview rendering — 2026-12-03
 
 - **Found the cause of the iPhone/iPad e2e flakes** (`documents.spec.ts:90`,

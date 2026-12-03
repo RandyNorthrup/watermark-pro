@@ -129,13 +129,6 @@ brought up to date"). Still open:
   as historical rather than regenerated.
 - `v2.0.0` is not tagged (PLAN §4 Q18).
 
-## 6b. Upgrades waiting on upstream
-
-- **Vitest 5** (and `@testing-library/jest-dom` 8, which requires it; Dependabot
-  #63 closed 2026-12-03): `@cloudflare/vitest-pool-workers` 0.23.0, the newest,
-  still requires Vitest ^4.1. Upgrade all three together once the pool supports
-  Vitest 5.
-
 ## 6a. Scale and abuse readiness (hundreds to thousands of users)
 
 Approved by the owner 2026-12-01, together with the saved-video plan (§5) and
@@ -162,6 +155,26 @@ accounts are about 5 TB (~$78/month, unfunded); 1,000 Pro about 10.7 TB
 | Backups at scale                                | Manual D1 export and Time Travel                                                        | Daily D1 export; 30-day object versioning or bucket locks instead of full R2 copies                                                                                                                                                                                                 |
 | Audit log growth                                | Unbounded                                                                               | Stated retention, archive older rows to R2                                                                                                                                                                                                                                          |
 | Public sign-up caps                             | 100/day, 10,000 total (integration branch)                                              | Revisit before opening public sign-up                                                                                                                                                                                                                                               |
+
+## 6b. Upgrades waiting on upstream
+
+- **Vitest 5** (and `@testing-library/jest-dom` 8, which requires it; Dependabot
+  #63 closed 2026-12-03): `@cloudflare/vitest-pool-workers` 0.23.0, the newest,
+  still requires Vitest ^4.1. Upgrade all three together once the pool supports
+  Vitest 5.
+
+## 6c. CI robustness
+
+- On 2026-12-03 the Ubuntu apt mirror (`azure.archive.ubuntu.com`) took 20–24
+  minutes to deliver the ~175 packages `npx playwright install --with-deps`
+  needs (its index files stayed fast), so Quality and e2e jobs hit the
+  30-minute limit before any test ran. #72 caches the browsers and those
+  packages (setup went from 24 minutes to 52 seconds on a hit). A cache miss,
+  after a runner image or lockfile change, still downloads once.
+- If the mirror stays slow, running the jobs in Playwright's container image
+  (`mcr.microsoft.com/playwright:<version>-noble`, pinned by digest) would
+  remove the apt step, but conflicts with the pinned Chromium sandbox install,
+  which expects a runner-owned browser and `sudo`.
 
 ## 7. Enhancements (agreed 2026-12-01, free versions only)
 

@@ -8,7 +8,12 @@ Decisions and milestones: [PLAN.md](PLAN.md).
 
 ## Main and production
 
-- `main` holds everything through Prettier 3.10.1 (superseding Dependabot #62),
+- `main` holds everything through #73 (WebKit preview crash fixed: the preview
+  sends the engine pixel data), #72 (CI caches browsers and their Ubuntu
+  packages), #70 (shared preset-thumbnail renderer), #69
+  (editor and video panels render after the canvas; auth client off the boot
+  path), #68 (schemas built on first use), #67 (Prettier 3.10.1, superseding
+  Dependabot #62),
   #66 (PDF previews drawn at preview size), the eslint-plugin-unicorn 80 upgrade
   (#65, superseding Dependabot #10), #61 (polish, translation and security batch),
   #54 (camera RAW input), #32 (Actions pins), #57 (iPhone CI shards), #49
@@ -35,6 +40,11 @@ stops unless every Lighthouse budget passes. Latest full audit (Deploy run
 150 ms is the only failing metric (150–546 ms on 13 app pages); where the time
 goes and what to try next is in production-readiness §1a. Budgets are never
 lowered.
+
+#66 and #68–#70 cut main-thread work on the failing pages; single audits swing
+with CI runner speed (the same page measured 147–424 ms), so judge progress
+over several Deploy runs. The iPhone/iPad e2e flakes were a WebKit (Linux)
+page crash, fixed by #73; CI setup is cached since #72.
 
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.
