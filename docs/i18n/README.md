@@ -60,8 +60,5 @@ Tracked in [production-readiness §2](../plans/production-readiness.md#2-defects
 
 ## Not yet localised (open; see production-readiness §2 and PLAN §4 Q20)
 
-- Date, number and file-size **formatting** follows the browser default, not the
-  active locale (a focused follow-up: `format-date.ts`, `format-bytes.ts`,
-  `resolveTextTokens`).
 - **Error-message** text (`lib/errors.ts`) and Worker-rendered **email** text stay
   English.
