@@ -189,7 +189,7 @@
     "knip": "6.34.0",
     "lighthouse": "13.6.0",
     "lint-staged": "17.5.0",
-    "prettier": "3.9.6",
+    "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",
     "sharp": "0.35.5",
     "stylelint": "https://codeload.github.com/stylelint/stylelint/tar.gz/12c034f5db042b474126b36231bd4ffe0ccc6e8d",

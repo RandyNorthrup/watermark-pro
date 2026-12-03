@@ -7,6 +7,29 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile blocking time measured; size formatting reuses its formatter — 2026-12-03
+
+- **Where mobile Total Blocking Time goes is now recorded** in
+  production-readiness §1a: CPU traces of the 13 pages over budget, mapped to
+  source. React rendering and effects, module evaluation (Zod schema
+  construction alone is about a third of it) and layout passes make up the
+  cost, spread across many 15–70 ms tasks that the simulated 4x slower CPU turns
+  into blocking. The section also records how to re-measure.
+- **`formatBytes` reuses one `Intl.NumberFormat` per unit, precision and
+  language** instead of building one per call; list views format a size for
+  every row.
+
+### Prettier 3.10.1; upgrades waiting on upstream — 2026-12-03
+
+- **Prettier 3.10.1** (supersedes Dependabot #62; released 2026-11-12). It
+  reformats nothing in this repository.
+- **`@testing-library/jest-dom` 8 is not taken** (Dependabot #63 closed): it
+  requires Vitest 5, and the Workers test pool still requires Vitest 4. Recorded
+  in the readiness backlog (§6b) to upgrade together later.
+- **`native-codecs.yml` is manual only.** Its push trigger named a branch that
+  no longer exists, so it could never fire; the workflow runs from the Actions
+  tab when the WebKit codec contract needs checking.
+
 ### Faster PDF page previews — 2026-12-03
 
 - **Documents draws each preview page at the preview's own size (1280 px on

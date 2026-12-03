@@ -24,12 +24,46 @@ Owner decisions that bind this list:
 
 ## 1. Release blockers (gates that fail today)
 
-| Item               | State                                                                                                                                                                                                                                                 | Next step                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Production deploy  | Last deployed 2026-09-13 (source `172128c`); D1 at migration 0017, so 0018–0023 are pending. Every Deploy since then stopped at the mobile Lighthouse audit. A dry run of 0018–0023 against a production export passed on 2026-11-07 (private record) | Clear mobile Lighthouse; run the runbook's "Next production deploy" checklist (0023 duplicate-key preflight, fresh export)   |
-| Mobile Lighthouse  | 19–23 of 36 pass after #49 (result moves with runner speed); Total Blocking Time over 150 ms on app pages                                                                                                                                             | Cut main-thread work per page (unsliced sync renders, preload helper, tool module init); judge medians with `benchmarkIndex` |
-| Red drills         | 94 of 94 red on 2026-12-01 (`docs/red-drill/2026-12-01.md`); #54 adds 4 RAW drills                                                                                                                                                                    | Add drills for `video/project-transcode.ts`                                                                                  |
-| Full device matrix | iPhone stalls fixed by #57 (one journey at a time, two shards); iPad given the same setup on 2026-12-03 after a slow PDF render needed a retry                                                                                                        | One fully green run of every device with no retries                                                                          |
+| Item               | State                                                                                                                                                                                                                                                 | Next step                                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Production deploy  | Last deployed 2026-09-13 (source `172128c`); D1 at migration 0017, so 0018–0023 are pending. Every Deploy since then stopped at the mobile Lighthouse audit. A dry run of 0018–0023 against a production export passed on 2026-11-07 (private record) | Clear mobile Lighthouse; run the runbook's "Next production deploy" checklist (0023 duplicate-key preflight, fresh export) |
+| Mobile Lighthouse  | 23 of 36 pass (Deploy run 47094743458, 2026-12-03). Total Blocking Time is the only failing metric; the 13 failures range from 150 ms (signup-valid-invitation) to 546 ms (private-editor-empty). See §1a                                             | Work through §1a; judge medians with `benchmarkIndex`                                                                      |
+| Red drills         | 94 of 94 red on 2026-12-01 (`docs/red-drill/2026-12-01.md`); #54 adds 4 RAW drills                                                                                                                                                                    | Add drills for `video/project-transcode.ts`                                                                                |
+| Full device matrix | iPhone stalls fixed by #57 (one journey at a time, two shards); iPad given the same setup on 2026-12-03 after a slow PDF render needed a retry                                                                                                        | One fully green run of every device with no retries                                                                        |
+
+## 1a. Mobile Total Blocking Time: where it goes (2026-12-03)
+
+Lighthouse's mobile default simulates a 4x slower CPU, so every main-thread
+task longer than 12.5 ms after first paint adds `4 × duration − 50` ms of
+blocking: the cost is many medium tasks, not a few huge ones. CPU traces of the
+13 failing pages (diagnostic run 47107606292, mapped through a local
+sourcemap build of the same commit) attribute the simulated blocking after
+first paint, summed over the 13 pages, roughly as follows. The traces are
+the worst of five runs per page and the whole window after first paint, so
+the figures overstate Lighthouse's median; use them for proportions.
+
+| Share   | Work                                | Notes                                                                                                                                                                                 |
+| ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ≈ 3.6 s | React rendering, effects and timers | Largest on the editor, video and library pages: a 60 ms commit of the editor tools (Radix tabs, size and presence effects; `getAnimationName` forces style recalculation), card lists |
+| ≈ 2.7 s | Module evaluation                   | Zod schema construction alone ≈ 1.15 s (≈ 20 ms observed per page); `zod/mini` is no faster to construct than classic. Then the main chunk, the auth client and the API chunks        |
+| ≈ 0.7 s | Layout and style recalculation      | 10–25 ms passes after data arrives                                                                                                                                                    |
+
+App-level hotspots found: `formatBytes` built a new `Intl.NumberFormat` per
+row (fixed 2026-12-03); the first date formatter costs ≈ 19 ms of ICU loading
+on list pages (already cached; unavoidable on first use).
+
+Candidate work, largest first: defer building schemas until first parse
+(`z.lazy` around top-level schemas that are not extended, picked or used as
+discriminated-union options, or a memoised builder per module); mount only the
+visible editor tool panel and designer tab; avoid Radix `Presence` on content
+that is never animated; split large list renders across frames.
+
+To re-measure: rebase branch `diag/ci-traces` (it adds
+`TRACE_DUMP_DIR` trace capture and limits the audit to chosen pages), dispatch
+`audit-ui.yml` on it, build the same commit locally with
+`npx vite build --sourcemap --outDir <scratch>` from a folder named
+`watermark-pro` (the main chunk is named after the folder), and attribute CPU
+samples inside tasks over 12.5 ms after `firstContentfulPaint`.
 
 ## 2. Defects and missing promised behaviour
 
@@ -86,8 +120,13 @@ brought up to date"). Still open:
 - The M19 JSON ledger has no evidence entries for October work; it is bannered
   as historical rather than regenerated.
 - `v2.0.0` is not tagged (PLAN §4 Q18).
-- `.github/workflows/native-codecs.yml` push trigger still names the stale
-  `codex/resolve-video-editor` branch.
+
+## 6b. Upgrades waiting on upstream
+
+- **Vitest 5** (and `@testing-library/jest-dom` 8, which requires it; Dependabot
+  #63 closed 2026-12-03): `@cloudflare/vitest-pool-workers` 0.23.0, the newest,
+  still requires Vitest ^4.1. Upgrade all three together once the pool supports
+  Vitest 5.
 
 ## 6a. Scale and abuse readiness (hundreds to thousands of users)
 

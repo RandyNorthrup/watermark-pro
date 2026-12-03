@@ -8,8 +8,9 @@ Decisions and milestones: [PLAN.md](PLAN.md).
 
 ## Main and production
 
-- `main` holds everything through the eslint-plugin-unicorn 80 upgrade (superseding
-  Dependabot #10), #61 (polish, translation and security batch),
+- `main` holds everything through Prettier 3.10.1 (superseding Dependabot #62),
+  #66 (PDF previews drawn at preview size), the eslint-plugin-unicorn 80 upgrade
+  (#65, superseding Dependabot #10), #61 (polish, translation and security batch),
   #54 (camera RAW input), #32 (Actions pins), #57 (iPhone CI shards), #49
   (mobile boot work) and #46 (dependency patches). `npm audit` reports 0
   vulnerabilities; 0 code-scanning and 0 Dependabot alerts are open.
@@ -29,9 +30,11 @@ Decisions and milestones: [PLAN.md](PLAN.md).
 ## Deploy blocker
 
 Every push to `main` runs Deploy: CI, then the UI audit, then the deploy, which
-stops unless every Lighthouse budget passes. Last full audits: desktop 36/36,
-mobile 19–23 of 36 after #49 (Total Blocking Time above 150 ms on app pages;
-the result moves with CI runner speed). Budgets are never lowered.
+stops unless every Lighthouse budget passes. Latest full audit (Deploy run
+47094743458, 2026-12-03): desktop 36/36, mobile 23/36. Total Blocking Time over
+150 ms is the only failing metric (150–546 ms on 13 app pages); where the time
+goes and what to try next is in production-readiness §1a. Budgets are never
+lowered.
 
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.
