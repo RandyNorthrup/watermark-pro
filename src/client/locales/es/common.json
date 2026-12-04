@@ -600,6 +600,7 @@
       "finished": "{{done}} de {{total}} terminadas",
       "failed": ", {{n}} fallidas",
       "cancelled": ", {{n}} canceladas",
+      "custom": ", ajustes personalizados: {{n}}",
       "rate": " en {{seconds}} s ({{rate}} fotos/s)",
       "end": "."
     },

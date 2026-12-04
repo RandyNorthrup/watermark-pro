@@ -595,6 +595,7 @@
       "finished": "全{{total}}枚中{{done}}枚完了",
       "failed": "、{{n}}枚失敗",
       "cancelled": "、{{n}}枚キャンセル",
+      "custom": "、個別の調整: {{n}}",
       "rate": "、{{seconds}}秒（{{rate}}枚/秒）",
       "end": "。"
     },

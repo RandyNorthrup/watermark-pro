@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { buildExifTiff, jpegContainer } from '../test-support/exif-fixtures'
+import { METADATA_HEAD_BYTES } from '../../shared/constants'
+import { insertPngChunks, xmpItxtData } from '../engine/metadata/segments'
+import { buildExifTiff, jpegContainer, minimalPng } from '../test-support/exif-fixtures'
 import { readPhotoMetadata } from './photo-metadata'
 
 /**
@@ -47,6 +49,38 @@ describe('readPhotoMetadata', () => {
     expect(metadata.location?.longitude).toBeCloseTo(-0.1278, 3)
     expect(metadata.density).toEqual({ x: 300, y: 300, unit: 'inch' })
     expect(metadata.exif).not.toBeNull()
+  })
+
+  it('reads only the head of a large photo, where its metadata is', async () => {
+    const head = new Uint8Array(await cameraJpeg().arrayBuffer())
+    // A camera-sized file: the metadata segments, then megabytes of image data.
+    const large = new File(
+      [head, new Uint8Array(4 * METADATA_HEAD_BYTES)] as BlobPart[],
+      'big.jpg',
+      {
+        type: 'image/jpeg',
+      },
+    )
+    const whole = vi.spyOn(large, 'arrayBuffer')
+    const slice = vi.spyOn(large, 'slice')
+    const metadata = await readPhotoMetadata(large)
+    expect(metadata.camera).toBe('Canon EOS R6')
+    expect(metadata.iso).toBe(400)
+    expect(metadata.exif).not.toBeNull()
+    expect(whole).not.toHaveBeenCalled()
+    expect(slice).toHaveBeenCalledWith(0, METADATA_HEAD_BYTES)
+  })
+
+  it('reads a whole PNG, whose metadata may follow megabytes of other chunks', async () => {
+    const xmp = new TextEncoder().encode('<x:xmpmeta xmlns:x="adobe:ns:meta/"></x:xmpmeta>')
+    const png = insertPngChunks(minimalPng(), [
+      // A private ancillary chunk standing in for large image data before the XMP.
+      { type: 'prVt', data: new Uint8Array(2 * METADATA_HEAD_BYTES) },
+      { type: 'iTXt', data: xmpItxtData(xmp) },
+    ])
+    const file = new File([png] as BlobPart[], 'late.png', { type: 'image/png' })
+    const metadata = await readPhotoMetadata(file)
+    expect([...(metadata.xmp ?? [])]).toEqual([...xmp])
   })
 
   it('joins make and model when the model does not repeat the make', async () => {

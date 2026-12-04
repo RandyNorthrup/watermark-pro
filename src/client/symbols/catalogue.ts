@@ -212,6 +212,8 @@ export const GLYPH_GROUPS: readonly GlyphGroup[] = [
       '📱',
       '💻',
       '👑',
+      '🌊',
+      '🎯',
     ],
   },
 ]

@@ -13,6 +13,13 @@ describe('symbol catalogue', () => {
     expect(new Set(ICON_CATALOGUE.map((icon) => icon.name)).size).toBe(ICON_CATALOGUE.length)
   })
 
+  it('offers the 96 planned emoji, each once, drawn as emoji', () => {
+    const emoji = GLYPH_GROUPS.find((group) => group.id === 'emoji')
+    expect(emoji?.isEmoji).toBe(true)
+    expect(emoji?.glyphs).toHaveLength(96)
+    expect(new Set(emoji?.glyphs).size).toBe(96)
+  })
+
   it('flattens every catalogue icon to a non-empty path', () => {
     for (const icon of ICON_CATALOGUE) {
       const path = iconPath(icon.name)

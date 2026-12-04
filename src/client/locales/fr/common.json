@@ -603,6 +603,7 @@
       "finished": "{{done}} sur {{total}} terminées",
       "failed": ", {{n}} en échec",
       "cancelled": ", {{n}} annulées",
+      "custom": ", réglages personnalisés : {{n}}",
       "rate": " en {{seconds}} s ({{rate}} photos/s)",
       "end": "."
     },

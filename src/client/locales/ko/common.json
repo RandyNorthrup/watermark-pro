@@ -595,6 +595,7 @@
       "finished": "{{total}}개 중 {{done}}개 완료",
       "failed": ", {{n}}개 실패",
       "cancelled": ", {{n}}개 취소됨",
+      "custom": ", 개별 조정: {{n}}",
       "rate": " · {{seconds}}초 만에 초당 {{rate}}장",
       "end": "."
     },

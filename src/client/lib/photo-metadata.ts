@@ -5,6 +5,7 @@
  * does not return them. Nothing is uploaded. Missing or malformed camera
  * fields yield nulls; an unreadable file or unavailable parser rejects.
  */
+import { METADATA_HEAD_BYTES } from '../../shared/constants'
 import { EMPTY_PHOTO_METADATA, type PhotoMetadata } from '../../shared/metadata'
 import { extractJpegMetadata, extractPngMetadata } from '../engine/metadata/segments'
 import { isHeicFile } from '../heic/heic-files'
@@ -79,7 +80,11 @@ export async function readPhotoMetadata(file: File): Promise<PhotoMetadata> {
       throw error
     }
   }
-  const bytes = new Uint8Array(await file.arrayBuffer())
+  // Only JPEG guarantees its metadata segments come before the image data; a
+  // PNG (or WebP) may place them after it, so those are read whole.
+  const isJpeg = file.type === 'image/jpeg'
+  const source = isJpeg ? file.slice(0, METADATA_HEAD_BYTES) : file
+  const bytes = new Uint8Array(await source.arrayBuffer())
   const raw = file.type === 'image/png' ? extractPngMetadata(bytes) : extractJpegMetadata(bytes)
   // Keep parser download failures distinct from malformed camera metadata.
   const { parse: parseExif } = await import('exifr')

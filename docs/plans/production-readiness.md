@@ -97,11 +97,7 @@ samples inside tasks over 12.5 ms after `firstContentfulPaint`.
 ## 2. Defects and missing promised behaviour
 
 - Non-English users see English error and limit messages: the `errors` catalogue is empty (about 269 client `throw new Error` strings), and Better Auth error codes, including the breached-password refusal, are shown in English. The literal-string lint skips `.ts`.
-- Emoji group has 94 of the planned 96.
-- iPhone video dock covers Play at 390×664 (`video-editor-2026-10-01.md`).
 - URL import buffers up to 40 MB instead of streaming; rate limit is per IP, not per user.
-- EXIF parsing reads the whole file with no size cap.
-- Bulk finish summary lacks the "N custom" count.
 
 ## 3. Missing tests and evidence
 

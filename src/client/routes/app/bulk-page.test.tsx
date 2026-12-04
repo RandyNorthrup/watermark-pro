@@ -543,6 +543,8 @@ describe('bulk page', () => {
     expect(runs.at(-1)?.override).not.toBeNull()
     expect(screen.getByText('Custom')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText(/2 of 2 finished/)).toBeInTheDocument())
+    // The summary says how many photos carry their own adjustments.
+    expect(screen.getByText(/2 of 2 finished, custom adjustments: 1/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Download report (CSV)' }))
     const report = downloads.mock.calls.at(-1)
     if (report === undefined) throw new Error('The report was not downloaded.')
