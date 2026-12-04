@@ -344,9 +344,11 @@ export const HEIC_JPEG_QUALITY = 0.95
 /**
  * How much of a photo is read for its metadata. JPEG Exif and XMP segments
  * (64 KB each) precede the image data, as PNG's metadata chunks do in practice,
- * so a large photo is never loaded whole just to read its camera fields.
+ * so a large photo is never loaded whole just to read its camera fields. One
+ * megabyte, written out because knip reports an alias of another constant as
+ * a duplicate export.
  */
-export const METADATA_HEAD_BYTES = BYTES_PER_MEGABYTE
+export const METADATA_HEAD_BYTES = 1024 * 1024
 /**
  * Video export time-left estimate: shown only once the pace is meaningful
  * (enough of the video done and enough time elapsed), rounded up to whole
