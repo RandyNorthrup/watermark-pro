@@ -1324,7 +1324,19 @@
     "identityOnly": "For your Lumafoil account only. Cloud storage connects separately.",
     "linkError": "Could not link this identity. Use the same email and sign in again before retrying.",
     "verifyEmail": "Check your email to verify this account, then try signing in again.",
-    "signInError": "Sign-in could not finish. If you already have a password account, sign in below, open Account settings, and link the provider there."
+    "signInError": "Sign-in could not finish. If you already have a password account, sign in below, open Account settings, and link the provider there.",
+    "sessions": {
+      "title": "Signed-in devices",
+      "description": "Everywhere this account is signed in. Sign out anything you don't recognize, then change your password.",
+      "loading": "Loading signed-in devices…",
+      "device": "{{browser}} on {{system}}",
+      "unknownDevice": "Unknown device",
+      "lastActive": "Last active {{date}}",
+      "thisDevice": "This device",
+      "signOut": "Sign out",
+      "signOutNamed": "Sign out {{name}}",
+      "signOutOthers": "Sign out of all other devices"
+    }
   },
   "referral": {
     "heading": "Your invitation link",

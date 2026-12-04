@@ -1307,7 +1307,19 @@
     "identityOnly": "仅用于 Lumafoil 账号。云存储需要单独连接。",
     "linkError": "无法关联。请使用相同的邮箱重新登录。",
     "verifyEmail": "请通过邮件验证账号，然后重新登录。",
-    "signInError": "无法完成登录。如果已有密码账号，请在下方登录，然后在账号设置中关联提供商。"
+    "signInError": "无法完成登录。如果已有密码账号，请在下方登录，然后在账号设置中关联提供商。",
+    "sessions": {
+      "title": "已登录的设备",
+      "description": "此账户已登录的所有位置。退出任何你不认识的设备，然后更改密码。",
+      "loading": "正在加载已登录的设备…",
+      "device": "{{system}} 上的 {{browser}}",
+      "unknownDevice": "未知设备",
+      "lastActive": "上次活动：{{date}}",
+      "thisDevice": "此设备",
+      "signOut": "退出登录",
+      "signOutNamed": "退出 {{name}}",
+      "signOutOthers": "退出所有其他设备"
+    }
   },
   "referral": {
     "heading": "你的邀请链接",

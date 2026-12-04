@@ -1341,7 +1341,19 @@
     "identityOnly": "Solo per il tuo account Lumafoil. Il cloud si collega separatamente.",
     "linkError": "Collegamento non riuscito. Usa la stessa email e accedi di nuovo.",
     "verifyEmail": "Verifica l’account dalla tua email, poi accedi di nuovo.",
-    "signInError": "Accesso incompleto. Se hai una password, accedi qui sotto e collega il provider nelle impostazioni account."
+    "signInError": "Accesso incompleto. Se hai una password, accedi qui sotto e collega il provider nelle impostazioni account.",
+    "sessions": {
+      "title": "Dispositivi connessi",
+      "description": "Tutti i luoghi in cui questo account ha effettuato l’accesso. Disconnetti ciò che non riconosci, poi cambia la password.",
+      "loading": "Caricamento dei dispositivi connessi…",
+      "device": "{{browser}} su {{system}}",
+      "unknownDevice": "Dispositivo sconosciuto",
+      "lastActive": "Ultima attività: {{date}}",
+      "thisDevice": "Questo dispositivo",
+      "signOut": "Disconnetti",
+      "signOutNamed": "Disconnetti {{name}}",
+      "signOutOthers": "Disconnetti tutti gli altri dispositivi"
+    }
   },
   "referral": {
     "heading": "Il tuo link di invito",

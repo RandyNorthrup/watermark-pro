@@ -1341,7 +1341,19 @@
     "identityOnly": "Solo para tu cuenta de Lumafoil. La nube se conecta por separado.",
     "linkError": "No se pudo vincular. Usa el mismo correo e inicia sesión de nuevo.",
     "verifyEmail": "Verifica la cuenta desde tu correo y vuelve a iniciar sesión.",
-    "signInError": "No se completó el acceso. Si tienes una cuenta con contraseña, entra abajo, abre Ajustes de cuenta y vincula el proveedor."
+    "signInError": "No se completó el acceso. Si tienes una cuenta con contraseña, entra abajo, abre Ajustes de cuenta y vincula el proveedor.",
+    "sessions": {
+      "title": "Dispositivos con sesión iniciada",
+      "description": "Todos los lugares donde esta cuenta tiene la sesión iniciada. Cierra la de cualquier dispositivo que no reconozcas y luego cambia tu contraseña.",
+      "loading": "Cargando dispositivos con sesión iniciada…",
+      "device": "{{browser}} en {{system}}",
+      "unknownDevice": "Dispositivo desconocido",
+      "lastActive": "Última actividad: {{date}}",
+      "thisDevice": "Este dispositivo",
+      "signOut": "Cerrar sesión",
+      "signOutNamed": "Cerrar sesión en {{name}}",
+      "signOutOthers": "Cerrar sesión en todos los demás dispositivos"
+    }
   },
   "referral": {
     "heading": "Tu enlace de invitación",

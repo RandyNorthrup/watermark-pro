@@ -60,6 +60,18 @@ export interface FakeAuthState {
   nextSignInError: { code: string; message: string } | null
   /** Every account on the platform, for the admin console. */
   allUsers: FakeUser[]
+  /** Where this account is signed in; `session-1` is the current one. */
+  sessions: FakeSession[]
+}
+
+export interface FakeSession {
+  id: string
+  token: string
+  userId: string
+  userAgent: string | null
+  createdAt: Date
+  updatedAt: Date
+  expiresAt: Date
 }
 
 type Result<T> = Promise<{
@@ -83,6 +95,7 @@ export function createFakeAuthClient() {
     organizations: [],
     nextSignInError: null,
     allUsers: [],
+    sessions: [],
   }
 
   const activeOrganization = () =>
@@ -104,6 +117,15 @@ export function createFakeAuthClient() {
   const client = {
     state,
     getSession: vi.fn(() => ok(session())),
+    listSessions: vi.fn(() => ok(state.sessions)),
+    revokeSession: vi.fn((input: { token: string }) => {
+      state.sessions = state.sessions.filter((entry) => entry.token !== input.token)
+      return ok({ status: true })
+    }),
+    revokeOtherSessions: vi.fn(() => {
+      state.sessions = state.sessions.filter((entry) => entry.id === 'session-1')
+      return ok({ status: true })
+    }),
     signOut: vi.fn(() => {
       state.user = null
       return ok({ success: true })
