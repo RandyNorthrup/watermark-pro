@@ -7,6 +7,24 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Personal data export — 2026-12-04
+
+- **Account settings → Your data → Download your data**: one JSON file with
+  everything Lumafoil keeps about the account (profile, sign-in methods,
+  passkey names, devices, workspaces and roles, invitations sent and
+  received, access links, admissions sent, referral link, connected cloud
+  storage, recent activity, preferences and the account's own audit history).
+  Passwords, keys and tokens are never included. Photos, watermarks and logos
+  stay downloadable from Watermarked Images and Saved Watermarks (Export).
+- Server: `POST /api/me/export` (recent sign-in required, account-bound,
+  `no-store`, `attachment`), recorded as `account.exported`; a new
+  `personalData` store reads D1 by the account's id (or its email for
+  invitations addressed to it).
+- Tests: Node route tests (anonymous refused, recent sign-in required, the
+  file holds the account's data and none of its secrets), a real-D1 workers
+  test (referral link, passkey names without public keys, audit history), and
+  page tests for the card. Strings in all 12 languages.
+
 ### Passkeys — 2026-12-04
 
 - **Sign in with a passkey** (fingerprint, face or device PIN instead of a

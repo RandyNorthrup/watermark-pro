@@ -1543,6 +1543,13 @@
       "remove": "Remove",
       "removeNamed": "Remove {{name}}",
       "confirmRemove": "Remove this passkey?"
+    },
+    "dataExport": {
+      "title": "Your data",
+      "description": "Download a copy of everything Lumafoil keeps about your account: profile, sign-in methods, devices, workspaces you belong to, invitations, connected cloud storage and your activity history. Passwords, keys and tokens are never included.",
+      "content": "Photos, watermarks and logos stay in your workspaces: download them from Watermarked Images and from Saved Watermarks (Export).",
+      "download": "Download your data",
+      "done": "Your data was downloaded."
     }
   },
   "referral": {

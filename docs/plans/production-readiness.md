@@ -215,7 +215,7 @@ vendor pages, standards and papers, not hands-on product tests).
 
 1. Better Auth to the newest eligible patch; ~~TOTP two-factor with backup codes~~ (shipped 2026-12-03) and ~~passkeys~~ (shipped 2026-12-04), both wired into the recent-credential proof.
 2. ~~Sessions and devices screen (list, revoke one, revoke others).~~ Shipped 2026-12-03.
-3. Self-service account deletion and data export, honouring sole-owner workspaces and R2 cleanup.
+3. Self-service account deletion, honouring sole-owner workspaces and R2 cleanup; ~~personal data export~~ (shipped 2026-12-04: one JSON file from Account settings).
 4. Privacy notice completed (controller, lawful bases, retention, rights, transfers, complaints route), subprocessor list, DPA template, "we do not sell or share" statement.
 5. Audit log: paging, CSV/JSON export, database append-only triggers, stated retention.
 6. SBOM (CycloneDX) and build provenance attestations, OpenSSF Scorecard, dependency review, signed commits (each new action added to the repository policy allowlist).

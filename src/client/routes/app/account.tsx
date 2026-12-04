@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { accountSearchSchema } from '../../../shared/client-search'
 import { SITE_ROLE } from '../../../shared/site-roles'
 import { CloudConnectionsCard } from '../../components/cloud-connections-card'
+import { DataExportCard } from '../../components/data-export-card'
 import { requestProductTour } from '../../components/guidance/product-tour'
 import { PasskeysCard } from '../../components/passkeys-card'
 import { ProviderLogo } from '../../components/provider-logo'
@@ -152,6 +153,7 @@ function AccountPage() {
         currentSessionId={session.session.id}
       />
       <CloudConnectionsCard key={session.user.id} userId={session.user.id} />
+      <DataExportCard />
       <Card className="flex flex-col gap-3 p-6">
         <h2 className="text-xl font-semibold">{t('tour.settingsTitle')}</h2>
         <p className="text-sm text-ink-muted">{t('tour.settingsBody')}</p>

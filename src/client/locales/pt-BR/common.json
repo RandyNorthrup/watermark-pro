@@ -1560,6 +1560,13 @@
       "remove": "Remover",
       "removeNamed": "Remover {{name}}",
       "confirmRemove": "Remover esta chave de acesso?"
+    },
+    "dataExport": {
+      "title": "Seus dados",
+      "description": "Baixe uma cópia de tudo o que o Lumafoil guarda sobre sua conta: perfil, métodos de entrada, dispositivos, espaços de trabalho dos quais você participa, convites, armazenamento em nuvem conectado e histórico de atividades. Senhas, chaves e tokens nunca são incluídos.",
+      "content": "Fotos, marcas d’água e logotipos continuam nos seus espaços de trabalho: baixe-os em “Imagens com marca d’água” e em “Marcas d’água salvas” (Exportar).",
+      "download": "Baixar seus dados",
+      "done": "Seus dados foram baixados."
     }
   },
   "referral": {

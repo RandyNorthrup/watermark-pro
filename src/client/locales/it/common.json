@@ -1560,6 +1560,13 @@
       "remove": "Rimuovi",
       "removeNamed": "Rimuovi {{name}}",
       "confirmRemove": "Rimuovere questa passkey?"
+    },
+    "dataExport": {
+      "title": "I tuoi dati",
+      "description": "Scarica una copia di tutto ciò che Lumafoil conserva sul tuo account: profilo, metodi di accesso, dispositivi, spazi di lavoro di cui fai parte, inviti, archiviazione cloud collegata e cronologia delle attività. Password, chiavi e token non sono mai inclusi.",
+      "content": "Foto, filigrane e loghi restano nei tuoi spazi di lavoro: scaricali da “Immagini con filigrana” e da “Filigrane salvate” (Esporta).",
+      "download": "Scarica i tuoi dati",
+      "done": "I tuoi dati sono stati scaricati."
     }
   },
   "referral": {
