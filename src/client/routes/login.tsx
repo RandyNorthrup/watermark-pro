@@ -8,6 +8,7 @@ import { loginSearchSchema } from '../../shared/client-search'
 import { signInSchema } from '../../shared/validation'
 import { EmailField, PasswordField } from '../components/auth-fields'
 import { AuthLayout } from '../components/auth-layout'
+import { PasskeySignIn } from '../components/passkey-sign-in'
 import { SocialAuth } from '../components/social-auth'
 import { Turnstile } from '../components/turnstile'
 import { TwoFactorChallenge } from '../components/two-factor-challenge'
@@ -135,6 +136,7 @@ function LoginPage() {
       ) : (
         <>
           <SocialAuth invitation={invitation} callbackURL={redirect} captcha={captcha} />
+          <PasskeySignIn onSignedIn={finishSignIn} onError={setServerError} />
           <form
             onSubmit={(event) => void handleSubmit(event)}
             noValidate
@@ -154,6 +156,7 @@ function LoginPage() {
               </Alert>
             ) : null}
             <EmailField
+              autoComplete="email webauthn"
               value={values.email}
               error={errors.email}
               onChange={(email) => {

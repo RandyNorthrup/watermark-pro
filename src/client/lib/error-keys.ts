@@ -92,6 +92,12 @@ const AUTH_ERROR_KEYS = {
   ACCOUNT_TEMPORARILY_LOCKED: 'errors.auth.twoFactorLocked',
   TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: 'errors.auth.twoFactorTooManyAttempts',
   INVALID_TWO_FACTOR_COOKIE: 'errors.auth.twoFactorExpired',
+  PASSKEY_NOT_FOUND: 'errors.auth.passkeyNotFound',
+  AUTHENTICATION_FAILED: 'errors.auth.passkeyFailed',
+  CHALLENGE_NOT_FOUND: 'errors.auth.passkeyExpired',
+  ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: 'errors.auth.passkeyAlreadyAdded',
+  FAILED_TO_VERIFY_REGISTRATION: 'errors.auth.passkeyRegistrationFailed',
+  UNABLE_TO_CREATE_SESSION: 'errors.auth.failedToCreateSession',
 } as const satisfies Record<string, MessageKey>
 
 // Maps, so a code such as `constructor` never resolves through the prototype.

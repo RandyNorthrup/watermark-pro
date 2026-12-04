@@ -109,6 +109,9 @@
       "body": "此敏感更改尚未应用。请重新登录后重试。您将返回此页面。 请先保存或导出尚未完成的编辑。",
       "cancel": "继续工作",
       "signIn": "重新登录"
+    },
+    "passkey": {
+      "signIn": "使用通行密钥登录"
     }
   },
   "dashboard": {
@@ -1077,7 +1080,12 @@
       "twoFactorInvalidBackupCode": "备用码不正确，或已被使用。",
       "twoFactorLocked": "错误次数过多。请等待 15 分钟后重试。",
       "twoFactorTooManyAttempts": "错误次数过多。请返回并重新使用密码登录。",
-      "twoFactorExpired": "此次登录已超时。请返回并重新输入密码。"
+      "twoFactorExpired": "此次登录已超时。请返回并重新输入密码。",
+      "passkeyNotFound": "此通行密钥未保存到任何 Lumafoil 账号。请使用密码登录，然后在账号设置中添加。",
+      "passkeyFailed": "无法验证通行密钥。请重试。",
+      "passkeyExpired": "操作超时。请重试。",
+      "passkeyAlreadyAdded": "此设备已有你账号的通行密钥。",
+      "passkeyRegistrationFailed": "无法添加通行密钥。请重试。"
     },
     "client": {
       "imageNotDecodable": "{{name}} 不是此浏览器能打开的图片。",
@@ -1498,6 +1506,26 @@
         "cancel": "返回",
         "submit": "验证"
       }
+    },
+    "passkeys": {
+      "title": "通行密钥",
+      "description": "使用指纹、面容或设备 PIN 码代替密码登录。通行密钥无法通过网络钓鱼窃取，也无法在其他网站上重复使用。",
+      "add": "添加通行密钥",
+      "added": "已添加通行密钥。下次请选择“使用通行密钥登录”。",
+      "loading": "正在加载通行密钥",
+      "empty": "还没有通行密钥。",
+      "defaultName": "通行密钥",
+      "created": "添加于 {{date}}",
+      "synced": "已同步",
+      "deviceOnly": "仅限此设备",
+      "rename": "重命名",
+      "renameNamed": "重命名 {{name}}",
+      "nameLabel": "通行密钥名称",
+      "save": "保存",
+      "cancel": "取消",
+      "remove": "移除",
+      "removeNamed": "移除 {{name}}",
+      "confirmRemove": "要移除此通行密钥吗？"
     }
   },
   "referral": {

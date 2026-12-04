@@ -109,6 +109,9 @@
       "body": "Esta alteração sensível não foi aplicada. Entre novamente e tente outra vez. Você voltará a esta página. Salve ou exporte primeiro as edições inacabadas.",
       "cancel": "Continuar trabalhando",
       "signIn": "Entrar novamente"
+    },
+    "passkey": {
+      "signIn": "Entrar com uma chave de acesso"
     }
   },
   "dashboard": {
@@ -1105,7 +1108,12 @@
       "twoFactorInvalidBackupCode": "Esse código de backup não está correto ou já foi usado.",
       "twoFactorLocked": "Muitos códigos errados. Aguarde 15 minutos e tente novamente.",
       "twoFactorTooManyAttempts": "Muitos códigos errados. Volte e entre novamente com sua senha.",
-      "twoFactorExpired": "Este acesso expirou. Volte e digite sua senha novamente."
+      "twoFactorExpired": "Este acesso expirou. Volte e digite sua senha novamente.",
+      "passkeyNotFound": "Esta chave de acesso não está salva em nenhuma conta Lumafoil. Entre com sua senha e depois adicione-a nas configurações da conta.",
+      "passkeyFailed": "Não foi possível verificar a chave de acesso. Tente novamente.",
+      "passkeyExpired": "Demorou demais. Tente novamente.",
+      "passkeyAlreadyAdded": "Este dispositivo já tem uma chave de acesso para sua conta.",
+      "passkeyRegistrationFailed": "Não foi possível adicionar a chave de acesso. Tente novamente."
     },
     "client": {
       "imageNotDecodable": "{{name}} não é uma imagem que este navegador consiga abrir.",
@@ -1532,6 +1540,26 @@
         "cancel": "Voltar",
         "submit": "Verificar"
       }
+    },
+    "passkeys": {
+      "title": "Chaves de acesso",
+      "description": "Entre com sua impressão digital, rosto ou PIN do dispositivo em vez de uma senha. Chaves de acesso não podem ser roubadas por phishing nem reutilizadas em outros sites.",
+      "add": "Adicionar uma chave de acesso",
+      "added": "Chave de acesso adicionada. Na próxima vez, escolha “Entrar com uma chave de acesso”.",
+      "loading": "Carregando chaves de acesso",
+      "empty": "Nenhuma chave de acesso ainda.",
+      "defaultName": "Chave de acesso",
+      "created": "Adicionada em {{date}}",
+      "synced": "Sincronizada",
+      "deviceOnly": "Somente este dispositivo",
+      "rename": "Renomear",
+      "renameNamed": "Renomear {{name}}",
+      "nameLabel": "Nome da chave de acesso",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "remove": "Remover",
+      "removeNamed": "Remover {{name}}",
+      "confirmRemove": "Remover esta chave de acesso?"
     }
   },
   "referral": {

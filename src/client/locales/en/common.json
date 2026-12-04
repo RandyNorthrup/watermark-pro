@@ -109,6 +109,9 @@
       "body": "This sensitive change was not applied. Sign in again, then retry it. You will return to this page. Save or export unfinished edits first.",
       "cancel": "Keep working",
       "signIn": "Sign in again"
+    },
+    "passkey": {
+      "signIn": "Sign in with a passkey"
     }
   },
   "dashboard": {
@@ -1091,7 +1094,12 @@
       "twoFactorInvalidBackupCode": "That backup code isn't right, or it has already been used.",
       "twoFactorLocked": "Too many wrong codes. Wait 15 minutes, then try again.",
       "twoFactorTooManyAttempts": "Too many wrong codes. Go back and sign in with your password again.",
-      "twoFactorExpired": "This sign-in timed out. Go back and enter your password again."
+      "twoFactorExpired": "This sign-in timed out. Go back and enter your password again.",
+      "passkeyNotFound": "This passkey isn't saved for any Lumafoil account. Sign in with your password, then add it in Account settings.",
+      "passkeyFailed": "The passkey couldn't be verified. Try again.",
+      "passkeyExpired": "That took too long. Try again.",
+      "passkeyAlreadyAdded": "This device already has a passkey for your account.",
+      "passkeyRegistrationFailed": "The passkey couldn't be added. Try again."
     },
     "client": {
       "imageNotDecodable": "{{name}} is not an image this browser can open.",
@@ -1515,6 +1523,26 @@
         "cancel": "Back",
         "submit": "Verify"
       }
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "description": "Sign in with your fingerprint, face or device PIN instead of a password. Passkeys can't be phished or reused on other sites.",
+      "add": "Add a passkey",
+      "added": "Passkey added. Next time, choose \"Sign in with a passkey\".",
+      "loading": "Loading passkeys",
+      "empty": "No passkeys yet.",
+      "defaultName": "Passkey",
+      "created": "Added {{date}}",
+      "synced": "Synced",
+      "deviceOnly": "This device only",
+      "rename": "Rename",
+      "renameNamed": "Rename {{name}}",
+      "nameLabel": "Passkey name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "removeNamed": "Remove {{name}}",
+      "confirmRemove": "Remove this passkey?"
     }
   },
   "referral": {

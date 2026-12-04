@@ -36,6 +36,12 @@ const AUTH_ACCOUNT_PATHS = new Set([
   '/two-factor/disable',
   '/two-factor/get-totp-uri',
   '/two-factor/generate-backup-codes',
+  // Passkey settings. Passkey sign-in stays unbound for the same reason.
+  '/passkey/generate-register-options',
+  '/passkey/verify-registration',
+  '/passkey/list-user-passkeys',
+  '/passkey/delete-passkey',
+  '/passkey/update-passkey',
 ])
 
 const HOOK_NAMES = ['onRequest', 'onResponse', 'onSuccess', 'onError', 'onRetry'] as const

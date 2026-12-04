@@ -109,6 +109,9 @@
       "body": "Cette modification sensible n’a pas été appliquée. Reconnectez-vous, puis réessayez. Vous reviendrez sur cette page. Enregistrez ou exportez d’abord les modifications inachevées.",
       "cancel": "Continuer à travailler",
       "signIn": "Se reconnecter"
+    },
+    "passkey": {
+      "signIn": "Se connecter avec une clé d’accès"
     }
   },
   "dashboard": {
@@ -1105,7 +1108,12 @@
       "twoFactorInvalidBackupCode": "Ce code de secours est incorrect ou a déjà été utilisé.",
       "twoFactorLocked": "Trop de codes erronés. Patientez 15 minutes, puis réessayez.",
       "twoFactorTooManyAttempts": "Trop de codes erronés. Revenez en arrière et reconnectez-vous avec votre mot de passe.",
-      "twoFactorExpired": "Cette connexion a expiré. Revenez en arrière et saisissez à nouveau votre mot de passe."
+      "twoFactorExpired": "Cette connexion a expiré. Revenez en arrière et saisissez à nouveau votre mot de passe.",
+      "passkeyNotFound": "Cette clé d’accès n’est enregistrée pour aucun compte Lumafoil. Connectez-vous avec votre mot de passe, puis ajoutez-la dans les paramètres du compte.",
+      "passkeyFailed": "Impossible de vérifier la clé d’accès. Réessayez.",
+      "passkeyExpired": "Le délai est dépassé. Réessayez.",
+      "passkeyAlreadyAdded": "Cet appareil possède déjà une clé d’accès pour votre compte.",
+      "passkeyRegistrationFailed": "Impossible d’ajouter la clé d’accès. Réessayez."
     },
     "client": {
       "imageNotDecodable": "{{name}} n'est pas une image que ce navigateur peut ouvrir.",
@@ -1532,6 +1540,26 @@
         "cancel": "Retour",
         "submit": "Valider"
       }
+    },
+    "passkeys": {
+      "title": "Clés d’accès",
+      "description": "Connectez-vous avec votre empreinte digitale, votre visage ou le code PIN de votre appareil au lieu d’un mot de passe. Les clés d’accès ne peuvent pas être hameçonnées ni réutilisées sur d’autres sites.",
+      "add": "Ajouter une clé d’accès",
+      "added": "Clé d’accès ajoutée. La prochaine fois, choisissez « Se connecter avec une clé d’accès ».",
+      "loading": "Chargement des clés d’accès",
+      "empty": "Aucune clé d’accès pour l’instant.",
+      "defaultName": "Clé d’accès",
+      "created": "Ajoutée le {{date}}",
+      "synced": "Synchronisée",
+      "deviceOnly": "Cet appareil uniquement",
+      "rename": "Renommer",
+      "renameNamed": "Renommer {{name}}",
+      "nameLabel": "Nom de la clé d’accès",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "remove": "Supprimer",
+      "removeNamed": "Supprimer {{name}}",
+      "confirmRemove": "Supprimer cette clé d’accès ?"
     }
   },
   "referral": {

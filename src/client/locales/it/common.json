@@ -109,6 +109,9 @@
       "body": "Questa modifica sensibile non è stata applicata. Accedi di nuovo, poi riprova. Tornerai a questa pagina. Salva o esporta prima le modifiche non completate.",
       "cancel": "Continua a lavorare",
       "signIn": "Accedi di nuovo"
+    },
+    "passkey": {
+      "signIn": "Accedi con una passkey"
     }
   },
   "dashboard": {
@@ -1105,7 +1108,12 @@
       "twoFactorInvalidBackupCode": "Il codice di backup non è corretto o è già stato usato.",
       "twoFactorLocked": "Troppi codici errati. Attendi 15 minuti, poi riprova.",
       "twoFactorTooManyAttempts": "Troppi codici errati. Torna indietro e accedi di nuovo con la password.",
-      "twoFactorExpired": "L’accesso è scaduto. Torna indietro e inserisci di nuovo la password."
+      "twoFactorExpired": "L’accesso è scaduto. Torna indietro e inserisci di nuovo la password.",
+      "passkeyNotFound": "Questa passkey non è salvata per nessun account Lumafoil. Accedi con la password, poi aggiungila nelle impostazioni account.",
+      "passkeyFailed": "Impossibile verificare la passkey. Riprova.",
+      "passkeyExpired": "Tempo scaduto. Riprova.",
+      "passkeyAlreadyAdded": "Questo dispositivo ha già una passkey per il tuo account.",
+      "passkeyRegistrationFailed": "Impossibile aggiungere la passkey. Riprova."
     },
     "client": {
       "imageNotDecodable": "{{name}} non è un'immagine che questo browser può aprire.",
@@ -1532,6 +1540,26 @@
         "cancel": "Indietro",
         "submit": "Verifica"
       }
+    },
+    "passkeys": {
+      "title": "Passkey",
+      "description": "Accedi con impronta digitale, volto o PIN del dispositivo invece che con una password. Le passkey non possono essere rubate con il phishing né riutilizzate su altri siti.",
+      "add": "Aggiungi una passkey",
+      "added": "Passkey aggiunta. La prossima volta scegli “Accedi con una passkey”.",
+      "loading": "Caricamento delle passkey",
+      "empty": "Ancora nessuna passkey.",
+      "defaultName": "Passkey",
+      "created": "Aggiunta il {{date}}",
+      "synced": "Sincronizzata",
+      "deviceOnly": "Solo questo dispositivo",
+      "rename": "Rinomina",
+      "renameNamed": "Rinomina {{name}}",
+      "nameLabel": "Nome della passkey",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "remove": "Rimuovi",
+      "removeNamed": "Rimuovi {{name}}",
+      "confirmRemove": "Rimuovere questa passkey?"
     }
   },
   "referral": {

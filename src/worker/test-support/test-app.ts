@@ -145,6 +145,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     member: [],
     invitation: [],
     twoFactor: [],
+    passkey: [],
   }
   const accounts = createMemoryAccountStore(tables)
   const plans = createMemoryPlanStore(tables, accounts)

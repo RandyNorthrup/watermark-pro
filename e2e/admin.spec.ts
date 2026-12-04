@@ -74,7 +74,7 @@ test('the site owner manages users and sees account totals', async ({ browser, p
   await expect(memberPage).toHaveURL(/\/login/)
   await memberPage.getByLabel('Email').fill(member.email)
   await memberPage.getByLabel('Password').fill(member.password)
-  await memberPage.getByRole('button', { name: 'Sign in' }).click()
+  await memberPage.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(memberPage.getByRole('alert')).toBeVisible()
   await expect(memberPage).toHaveURL(/\/login/)
 

@@ -47,7 +47,7 @@ test('sets up two-step sign-in and then requires the authenticator code', async 
     await other.goto('/login')
     await other.getByLabel('Email').fill(person.email)
     await other.getByLabel('Password').fill(person.password)
-    await other.getByRole('button', { name: 'Sign in' }).click()
+    await other.getByRole('button', { name: 'Sign in', exact: true }).click()
     await expect(other.getByRole('heading', { name: 'Enter your sign-in code' })).toBeVisible()
     // The password alone opened nothing.
     const pending = await other.request.get('/api/auth/get-session')
@@ -68,7 +68,7 @@ test('sets up two-step sign-in and then requires the authenticator code', async 
     await again.goto('/login')
     await again.getByLabel('Email').fill(person.email)
     await again.getByLabel('Password').fill(person.password)
-    await again.getByRole('button', { name: 'Sign in' }).click()
+    await again.getByRole('button', { name: 'Sign in', exact: true }).click()
     await again.getByLabel('6-digit code').fill(await totpCode(secret))
     await again.getByRole('button', { name: 'Verify' }).click()
     await expect(again).toHaveURL(/\/app\/editor\/?$/)

@@ -7,6 +7,35 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Passkeys — 2026-12-04
+
+- **Sign in with a passkey** (fingerprint, face or device PIN instead of a
+  password): "Sign in with a passkey" on the sign-in page, and where the
+  browser supports it, saved passkeys are offered in the email field's
+  autofill as soon as the page opens. Closing the device prompt is not
+  reported as an error.
+- **Account settings → Passkeys**: add a passkey (named after this device),
+  rename or remove one (with an inline confirmation); each shows whether it is
+  synced across devices or kept on this device only. Adding or removing needs
+  a recent sign-in.
+- Server: `@better-auth/passkey` 1.7.28 (MIT) with migration `0025_passkey`.
+  User verification and discoverable credentials are required, attestation is
+  `none`, the relying party is the app's host name. Passkey sign-in counts as
+  full credential proof; settings calls carry the account binding and need
+  recent proof; sign-in endpoints use the strict rate limiter. New passkey
+  error codes are worded in all 12 languages.
+- Tests: real Better Auth worker tests (registration options and policy,
+  fresh-proof requirement, forged assertions), page tests for the card and the
+  sign-in option, and an e2e journey with Chromium's virtual authenticator that
+  adds a passkey and signs in with it in a fresh browser.
+- Review fixes: a failed passkey request (for example a dropped connection)
+  shows its message instead of silently resetting; if the page-load autofill
+  request starts late and aborts the button's device prompt, the button asks
+  once more and wins; a cancelled "Add a passkey" no longer hides a later
+  rename or removal failure.
+- E2E locators for the "Sign in" button match exactly, since "Sign in with a
+  passkey" now shares its first words.
+
 ### Two-step sign-in — 2026-12-03
 
 - **Password accounts can turn on two-step sign-in** (Account settings): scan

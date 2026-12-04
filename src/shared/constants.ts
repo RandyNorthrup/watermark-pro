@@ -85,6 +85,8 @@ export const SENSITIVE_AUTH_PATHS = [
   '/two-factor/generate-backup-codes',
   '/two-factor/verify-totp',
   '/two-factor/verify-backup-code',
+  '/passkey/generate-authenticate-options',
+  '/passkey/verify-authentication',
 ] as const
 
 /** Editor-sized derivative of the licensed coast photograph used on the landing page. */
@@ -477,3 +479,6 @@ export const GOOEY_NAVIGATION = {
   sideOffsetPixels: -24,
   collisionPaddingPixels: 16,
 } as const
+
+/** Longest name a person can give a passkey in Account settings. */
+export const PASSKEY_NAME_MAX_LENGTH = 64

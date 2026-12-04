@@ -8,7 +8,9 @@ Decisions and milestones: [PLAN.md](PLAN.md).
 
 ## Main and production
 
-- `main` holds everything through #79 (error and limit messages in all 12
+- `main` holds everything through #81 (CI: nearest browser cache restored on
+  a miss), #80 (two-step sign-in with an authenticator app and backup codes,
+  migration 0024), #79 (error and limit messages in all 12
   languages: `UserFacingError`, `error-keys.ts`), #77 (JPEG metadata read from the head only,
   Bulk's custom-adjustment count, 96 emoji), #76 (HEIC/HEIF photos in every
   browser: Safari's decoder, else libheif WASM in a worker), #78 (signed-in
@@ -28,8 +30,9 @@ Decisions and milestones: [PLAN.md](PLAN.md).
   with GitHub releases); M19 in progress. `package.json` says 2.0.0, but no
   `v2.0.0` tag exists: it is tagged when certified and deployed (PLAN §4 Q18).
 - Production (`lumafoil.com`): last deployed 2026-09-13 from source `172128c`.
-  D1 is at migration 0017. Migrations 0018–0023 are on `main` and pending in
-  production (0024, two-step sign-in, is in an open PR); a dry run against a production export passed on 2026-11-07. A
+  D1 is at migration 0017. Migrations 0018–0024 (0024: two-step sign-in) are
+  on `main` and pending in production; 0025 (passkeys) is in an open PR. A dry
+  run of 0018–0023 against a production export passed on 2026-11-07. A
   private pre-merge record (export, bookmark, dry run) is kept outside the
   repository; see the runbook's "Next production deploy" checklist.
 - So everything since September (private membership, recent credential proof,
@@ -57,14 +60,11 @@ From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 
 ## Open pull requests
 
-- #80 `feat/two-factor`: two-step sign-in with an authenticator app and backup
-  codes, migration 0024; SECURITY.md cryptography inventory and post-quantum
-  position. Its error codes live in #79's `error-keys.ts` map.
-- #81 `ci/robust-cache`: browser cache restores the nearest older entry on a
-  miss; the audit certificate test exits on setup failure.
+- `feat/passkeys`: passkeys for passwordless sign-in (Account settings card,
+  sign-in button and email autofill), migration 0025.
 
-Next on the security list (production-readiness §7): passkeys, then account
-deletion and data export, then a workspace policy requiring two-step sign-in.
+Next on the security list (production-readiness §7): account deletion and data
+export, then a workspace policy requiring two-step sign-in or a passkey.
 
 Merging: branch rules require a pull request to be up to date with `main`
 before it merges, and auto-merge is off by policy, so land one PR at a time

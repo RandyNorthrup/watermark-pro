@@ -109,6 +109,9 @@
       "body": "Este cambio sensible no se aplicó. Vuelve a iniciar sesión y reinténtalo. Volverás a esta página. Guarda o exporta primero los cambios sin terminar.",
       "cancel": "Seguir trabajando",
       "signIn": "Iniciar sesión de nuevo"
+    },
+    "passkey": {
+      "signIn": "Iniciar sesión con una llave de acceso"
     }
   },
   "dashboard": {
@@ -1105,7 +1108,12 @@
       "twoFactorInvalidBackupCode": "Ese código de respaldo no es correcto o ya se ha usado.",
       "twoFactorLocked": "Demasiados códigos incorrectos. Espera 15 minutos y vuelve a intentarlo.",
       "twoFactorTooManyAttempts": "Demasiados códigos incorrectos. Vuelve atrás e inicia sesión de nuevo con tu contraseña.",
-      "twoFactorExpired": "Este inicio de sesión ha caducado. Vuelve atrás e introduce tu contraseña de nuevo."
+      "twoFactorExpired": "Este inicio de sesión ha caducado. Vuelve atrás e introduce tu contraseña de nuevo.",
+      "passkeyNotFound": "Esta llave de acceso no está guardada en ninguna cuenta de Lumafoil. Inicia sesión con tu contraseña y luego añádela en Ajustes de cuenta.",
+      "passkeyFailed": "No se pudo verificar la llave de acceso. Inténtalo de nuevo.",
+      "passkeyExpired": "Se agotó el tiempo. Inténtalo de nuevo.",
+      "passkeyAlreadyAdded": "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
+      "passkeyRegistrationFailed": "No se pudo añadir la llave de acceso. Inténtalo de nuevo."
     },
     "client": {
       "imageNotDecodable": "{{name}} no es una imagen que este navegador pueda abrir.",
@@ -1532,6 +1540,26 @@
         "cancel": "Atrás",
         "submit": "Verificar"
       }
+    },
+    "passkeys": {
+      "title": "Llaves de acceso",
+      "description": "Inicia sesión con tu huella, tu cara o el PIN del dispositivo en lugar de una contraseña. Las llaves de acceso no se pueden robar con phishing ni reutilizar en otros sitios.",
+      "add": "Añadir una llave de acceso",
+      "added": "Llave de acceso añadida. La próxima vez, elige «Iniciar sesión con una llave de acceso».",
+      "loading": "Cargando llaves de acceso",
+      "empty": "Aún no hay llaves de acceso.",
+      "defaultName": "Llave de acceso",
+      "created": "Añadida el {{date}}",
+      "synced": "Sincronizada",
+      "deviceOnly": "Solo este dispositivo",
+      "rename": "Cambiar nombre",
+      "renameNamed": "Cambiar nombre de {{name}}",
+      "nameLabel": "Nombre de la llave de acceso",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "remove": "Quitar",
+      "removeNamed": "Quitar {{name}}",
+      "confirmRemove": "¿Quitar esta llave de acceso?"
     }
   },
   "referral": {

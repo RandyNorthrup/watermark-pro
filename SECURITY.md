@@ -417,23 +417,38 @@ codes are stored encrypted. "Don't ask again on this device" lasts 30 days and
 is revocable server-side. Google and Microsoft sign-in rely on that provider's
 own second step; a workspace policy requiring two-step sign-in is planned.
 
+### Passkeys (on main, not yet deployed)
+
+Any signed-in account can add passkeys (WebAuthn credentials) from Account
+settings and then sign in with one instead of a password. The server stores
+only each credential's public key, signature counter and display metadata;
+attestation is `none`, so it learns nothing about the authenticator's make.
+Every registration and sign-in requires user verification (biometric or device
+PIN), so a passkey counts as two factors and a passkey sign-in is full
+credential proof. Adding or removing a passkey needs the account binding and a
+recent sign-in; the passkey sign-in endpoints use the strict rate limiter.
+Credential IDs are unique across accounts. The relying-party ID is the app's
+own host name, so a passkey works only on that site.
+
 ### Cryptography inventory
 
-Lumafoil's own code uses only symmetric primitives and hashes; it creates no
-public-key signatures or key exchanges of its own (no RSA, ECDSA, EdDSA or
-JWTs).
+Lumafoil's own code creates no public-key signatures or key exchanges (no RSA,
+ECDSA, EdDSA or JWT signing); its own keys are all symmetric. The one
+public-key operation is verifying a passkey's signature against the public key
+stored when it was added.
 
-| Use                                     | Algorithm                                                |
-| --------------------------------------- | -------------------------------------------------------- |
-| Session and signed cookies              | HMAC-SHA-256 (Better Auth)                               |
-| Password storage                        | scrypt (Better Auth)                                     |
-| Breached-password lookup                | SHA-1 prefix, k-anonymity only (not a security control)  |
-| Two-step secrets and backup codes       | XChaCha20-Poly1305, key = SHA-256 of the auth secret     |
-| Two-step codes                          | HMAC-SHA-1 TOTP (the authenticator-app standard)         |
-| Share and referral links                | HMAC-SHA-256                                             |
-| Stored cloud-provider tokens            | AES-256-GCM, key from HKDF-SHA-256, versioned envelope   |
-| Audit and sync fingerprints             | SHA-256                                                  |
-| Transport (browser ↔ Cloudflare ↔ APIs) | TLS terminated by Cloudflare; certificates managed by it |
+| Use                                     | Algorithm                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| Session and signed cookies              | HMAC-SHA-256 (Better Auth)                                                    |
+| Password storage                        | scrypt (Better Auth)                                                          |
+| Breached-password lookup                | SHA-1 prefix, k-anonymity only (not a security control)                       |
+| Two-step secrets and backup codes       | XChaCha20-Poly1305, key = SHA-256 of the auth secret                          |
+| Two-step codes                          | HMAC-SHA-1 TOTP (the authenticator-app standard)                              |
+| Passkey sign-in                         | Verifies WebAuthn signatures (EdDSA, ES256 or RS256); stores public keys only |
+| Share and referral links                | HMAC-SHA-256                                                                  |
+| Stored cloud-provider tokens            | AES-256-GCM, key from HKDF-SHA-256, versioned envelope                        |
+| Audit and sync fingerprints             | SHA-256                                                                       |
+| Transport (browser ↔ Cloudflare ↔ APIs) | TLS terminated by Cloudflare; certificates managed by it                      |
 
 Post-quantum position (reviewed 2026-12-03 against the NSA's December 2026
 post-quantum advisory, which binds National Security Systems only): 256-bit
@@ -443,9 +458,9 @@ hybrid X25519MLKEM768 key agreement to clients that support it and plans
 post-quantum certificates. Checked from outside on 2026-12-03: lumafoil.com
 negotiates TLS 1.3 with X25519MLKEM768 by default, still accepts TLS 1.2
 (classical ECDHE) for older clients, and presents an ECDSA P-256 certificate.
-Passkeys, when added, use WebAuthn signatures (ES256 or EdDSA) because browsers
-offer no post-quantum option yet; the accepted algorithm list will be widened
-when they do, and password plus two-step sign-in stays available.
+Passkeys use WebAuthn signatures (EdDSA, ES256 or RS256) because browsers offer
+no post-quantum option yet; the accepted algorithm list will be widened when
+they do, and password plus two-step sign-in stays available.
 
 ## Handling secrets
 

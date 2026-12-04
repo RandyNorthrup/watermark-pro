@@ -9,7 +9,13 @@ interface TextFieldProps {
   error?: string | undefined
 }
 
-export function EmailField({ value, onChange, error }: TextFieldProps) {
+/** `email webauthn` lets the browser offer saved passkeys in the field's autofill list. */
+export function EmailField({
+  value,
+  onChange,
+  error,
+  autoComplete = 'email',
+}: TextFieldProps & { autoComplete?: 'email' | 'email webauthn' }) {
   const { t } = useTranslation()
   return (
     <Field label={t('auth.fields.emailLabel')} error={error}>
@@ -17,7 +23,7 @@ export function EmailField({ value, onChange, error }: TextFieldProps) {
         <Input
           {...control}
           type="email"
-          autoComplete="email"
+          autoComplete={autoComplete}
           value={value}
           onChange={(event) => {
             onChange(event.target.value)
