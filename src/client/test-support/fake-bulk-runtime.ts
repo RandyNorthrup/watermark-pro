@@ -7,9 +7,10 @@ import {
   type BulkResult,
   type BulkSettings,
 } from '../bulk/processor'
-import { CancelledError, CodedJobError } from '../bulk/queue'
+import { CancelledError } from '../bulk/queue'
 import type { BulkRuntime } from '../bulk/runtime'
 import { baseName } from '../lib/spec-tokens'
+import { UserFacingError } from '../lib/user-facing-error'
 
 interface RunRecord {
   name: string
@@ -92,7 +93,7 @@ export function createBulkRuntime(): BulkRuntime {
         }
         if (input.file.name.startsWith('tiny-') && settings.output.invisible !== undefined) {
           setTimeout(() => {
-            reject(new CodedJobError('invisibleTooSmall', `${input.file.name} is too small`))
+            reject(new UserFacingError('bulk.invisibleTooSmall'))
           }, 0)
         } else if (input.file.name.startsWith('fail-')) {
           setTimeout(() => {

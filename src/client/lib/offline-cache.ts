@@ -5,6 +5,7 @@ import { fetchJson } from './api'
 import { captureOfflineOwner, hasOfflineDatabase } from './offline-context'
 import { cacheOfflineRecord, offlineRecordKey, readOfflineRecord } from './offline-database'
 import { updateOfflineStatus } from './offline-status'
+import { UserFacingError } from './user-facing-error'
 
 /** Offline cache keys always include the signed-in account and organization. */
 export async function cachedWorkspaceJson<T>(
@@ -32,7 +33,7 @@ export async function cachedWorkspaceJson<T>(
       await onCached?.(value)
     } catch {
       updateOfflineStatus({
-        problem: 'Device storage is unavailable. This page is not saved for offline use.',
+        problem: new UserFacingError('errors.offline.storageUnavailablePage'),
       })
     }
     owner.assertCurrent()
@@ -44,7 +45,7 @@ export async function cachedWorkspaceJson<T>(
     const cached = await readOfflineRecord(key)
     owner.assertCurrent()
     if (cached?.userId !== userId || cached.organizationId !== organizationId) {
-      throw new Error('Connect once to make this workspace available offline.', { cause: error })
+      throw new UserFacingError('errors.client.offlineWorkspace', { cause: error })
     }
     const value = schema.parse(cached.value)
     onFallback?.()

@@ -4,6 +4,7 @@ import { AlertDialog } from 'radix-ui'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { describeError } from '../lib/errors'
 import { captureOfflineOwner } from '../lib/offline-context'
 import {
   discardOfflineOperation,
@@ -169,7 +170,7 @@ export function OfflinePanel({
         </Button>
       </div>
       {preparation.error === null ? null : (
-        <p className="mt-2 text-ink-muted">{preparation.error.message}</p>
+        <p className="mt-2 text-ink-muted">{describeError(preparation.error)}</p>
       )}
       {status.hasUpdate ? (
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -179,8 +180,10 @@ export function OfflinePanel({
           </Button>
         </div>
       ) : null}
-      {status.problem === null ? null : <p className="mt-2 text-ink-muted">{status.problem}</p>}
-      {resolve.error === null ? null : <Alert tone="error">{resolve.error.message}</Alert>}
+      {status.problem === null ? null : (
+        <p className="mt-2 text-ink-muted">{describeError(status.problem)}</p>
+      )}
+      {resolve.error === null ? null : <Alert tone="error">{describeError(resolve.error)}</Alert>}
       {status.pending === 0 ? null : (
         <details className="mt-3">
           <summary className="min-h-11 cursor-pointer py-3 font-medium">

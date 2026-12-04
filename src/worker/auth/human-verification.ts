@@ -78,7 +78,7 @@ export function humanVerificationPlugins(
           if (!result.ok)
             return refusal(
               HTTP_STATUS.internalServerError,
-              'UNKNOWN_ERROR',
+              'HUMAN_VERIFICATION_UNAVAILABLE',
               'Human verification is unavailable.',
             )
           const verification = providerResponseSchema.safeParse(
@@ -99,7 +99,7 @@ export function humanVerificationPlugins(
           // Provider errors can contain credentials or full request details.
           return refusal(
             HTTP_STATUS.internalServerError,
-            'UNKNOWN_ERROR',
+            'HUMAN_VERIFICATION_UNAVAILABLE',
             'Human verification is unavailable.',
           )
         }

@@ -18,6 +18,7 @@ import { describeError } from '../lib/errors'
 import { PROVIDER_LABELS } from '../lib/imports/source'
 import { ACCOUNT_CHANGED_EVENT } from '../lib/offline-account'
 import { captureOfflineOwner } from '../lib/offline-context'
+import { UserFacingError } from '../lib/user-facing-error'
 import { CloudConsentNote } from './import/cloud-consent-note'
 import { ProviderLogo } from './provider-logo'
 import { cloudProviderLogo } from './provider-logo-id'
@@ -124,7 +125,7 @@ export function CloudConnectionsCard({ userId }: { userId: string }) {
 
   async function refresh() {
     const owner = captureOfflineOwner()
-    if (owner.userId !== userId) throw new Error('The signed-in account changed.')
+    if (owner.userId !== userId) throw new UserFacingError('errors.accountChanged')
     const revision = ++refreshRevision.current
     const result = await cloudConnections()
     owner.assertCurrent()
@@ -169,7 +170,7 @@ export function CloudConnectionsCard({ userId }: { userId: string }) {
     setError(null)
     setNotice(null)
     try {
-      if (owner.userId !== userId) throw new Error('The signed-in account changed.')
+      if (owner.userId !== userId) throw new UserFacingError('errors.accountChanged')
       if (connection.status === 'connected') {
         const result = await disconnectCloudProvider(connection.provider)
         if (!result.providerRevoked && mounted.current) setNotice(t('cloudStorage.revocationHint'))

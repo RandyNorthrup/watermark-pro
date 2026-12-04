@@ -14,6 +14,7 @@ import { composeMark } from '../engine/pipeline'
 import type { MarkInput } from '../engine/protocol'
 import { mainThreadBackend } from '../lib/canvas-backend'
 import { type LogoLoader, MarkResources } from '../lib/mark-resources'
+import { UserFacingError } from '../lib/user-facing-error'
 import { documentSpec, type PageSize, pixelDimensions } from './raster-layout'
 
 /**
@@ -50,7 +51,7 @@ export class DocumentRasteriser {
   async rasterise(page: PageSize, map?: LuminanceMap): Promise<Uint8Array> {
     const pixels = pixelDimensions(page)
     if (pixels.width > MAX_PHOTO_SIDE || pixels.height > MAX_PHOTO_SIDE)
-      throw new RangeError('The PDF page is too large for a full-quality watermark raster.')
+      throw new UserFacingError('errors.client.pdfPageTooLarge')
     const canvas = mainThreadBackend().createCanvas(pixels.width, pixels.height)
     for (const mark of this.#marks) {
       composeMark(canvas.context, pixels, map ?? WHITE_PAGE_MAP, {

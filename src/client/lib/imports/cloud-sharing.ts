@@ -9,6 +9,7 @@ import {
 } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
 import { cloudToken } from '../cloud-connections'
+import { UserFacingError } from '../user-facing-error'
 import {
   cloudFileIdSchema,
   cloudRequest,
@@ -29,8 +30,7 @@ export interface CloudShareLink {
 
 function assertFileOwner(file: CloudSavedFile) {
   const owner = captureCloudOwner()
-  if (file.userId !== owner.userId)
-    throw new Error('These saved cloud files belong to another app account.')
+  if (file.userId !== owner.userId) throw new UserFacingError('errors.client.cloudWrongAccount')
   return owner
 }
 
@@ -41,7 +41,7 @@ async function tokenFor(config: PublicConfig, file: CloudSavedFile): Promise<str
     dropbox: config.dropboxAppKey,
     onedrive: config.microsoftClientId,
   }[file.provider]
-  if (clientId === null) throw new Error('This cloud provider is not configured.')
+  if (clientId === null) throw new UserFacingError('errors.client.cloudNotConfigured')
   const token = await cloudToken(file.provider)
   owner.assertCurrent()
   if (file.providerAccountId === undefined || file.providerAccountId !== token.providerAccountId)

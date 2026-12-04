@@ -12,6 +12,7 @@ import {
 import { ApiRequestError, fetchJson, isTransportFailure } from './api'
 import { loadAuthClient } from './load-auth-client'
 import { captureOfflineGeneration, captureOfflineOwner } from './offline-context'
+import { UserFacingError } from './user-facing-error'
 
 /**
  * Query definitions shared by route loaders and components. Better Auth
@@ -22,12 +23,21 @@ import { captureOfflineGeneration, captureOfflineOwner } from './offline-context
 
 interface AuthResult<T> {
   data: T | null
-  error: { status?: number | undefined; message?: string | undefined } | null
+  error: {
+    status?: number | undefined
+    message?: string | undefined
+    code?: string | undefined
+  } | null
 }
 
 function unwrap<T>(path: string, result: AuthResult<T>): T | null {
   if (result.error !== null) {
-    throw new ApiRequestError(path, result.error.status ?? 0, result.error.message)
+    throw new ApiRequestError(
+      path,
+      result.error.status ?? 0,
+      result.error.message,
+      result.error.code ?? null,
+    )
   }
   return result.data
 }
@@ -86,8 +96,7 @@ export const activeMemberRoleQueryOptions = queryOptions({
 /** Seed the existing shell query keys only after the snapshot's account has been admitted. */
 export function seedBootstrapQueries(queryClient: QueryClient, snapshot: BootstrapSnapshot): void {
   const owner = captureOfflineOwner()
-  if (snapshot.session.user.id !== owner.userId)
-    throw new Error('The signed-in account changed before loading its workspace.')
+  if (snapshot.session.user.id !== owner.userId) throw new UserFacingError('errors.accountChanged')
   owner.assertCurrent()
   queryClient.setQueryData(sessionQueryOptions.queryKey, snapshot.session)
   queryClient.setQueryData(organizationsQueryOptions.queryKey, snapshot.organizations)
@@ -103,7 +112,7 @@ export async function readActiveMemberRole(queryClient: QueryClient) {
   function offlineRole() {
     owner.assertCurrent()
     if (cached === undefined || session?.user.id !== owner.userId) {
-      throw new Error('Connect once before using this workspace offline.')
+      throw new UserFacingError('errors.client.offlineWorkspace')
     }
     return cached
   }

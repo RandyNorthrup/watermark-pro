@@ -5,6 +5,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { type ActiveOrganization, authClient, type SessionData } from '../lib/auth-client'
+import { describeAuthError } from '../lib/errors'
 import { clearOfflineAccount } from '../lib/offline-account'
 import { currentOfflineUser, hasOfflineDatabase } from '../lib/offline-context'
 import { isPlatformAdmin } from '../lib/platform-admin'
@@ -58,7 +59,7 @@ export function UserMenuDropdown({
     }
     const result = await authClient.signOut()
     if (result.error !== null) {
-      setSignOutError(result.error.message ?? t('offline.signOutFailed'))
+      setSignOutError(describeAuthError(result.error, t('offline.signOutFailed')))
       return
     }
     await clearOfflineAccount(queryClient, exitingUserId)

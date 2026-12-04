@@ -11,6 +11,7 @@ import {
 import { updateOfflineStatus } from './offline-status'
 import { clearPersistedQueries } from './persisted-shell-storage'
 import { clearSharedFiles } from './shared-files'
+import { UserFacingError } from './user-facing-error'
 
 export const ACCOUNT_KEY = 'lumafoil:active-account'
 export const ACCOUNT_CHANGED_EVENT = 'lumafoil:account-changed'
@@ -75,8 +76,7 @@ export async function activateOfflineAccount(
   const previous = currentOfflineUser()
   let generation = boundary.generation
   function assertTransition() {
-    if (generation !== boundary.generation)
-      throw new Error('The account changed while opening device storage. Sign in again.')
+    if (generation !== boundary.generation) throw new UserFacingError('errors.accountChanged')
   }
   let assertCurrent = assertTransition
   function publishTransition(ownedGeneration: number) {
@@ -106,10 +106,7 @@ export async function activateOfflineAccount(
         assertTransition()
         await rememberOfflineAccount(userId)
       } catch (error) {
-        throw new Error(
-          'Device storage could not switch accounts. If work is waiting to sync, sign in with its original account first.',
-          { cause: error },
-        )
+        throw new UserFacingError('errors.client.storageSwitchBlocked', { cause: error })
       }
     }
     assertTransition()
@@ -126,8 +123,7 @@ export async function activateOfflineAccount(
 /** Call after server sign-out succeeds and after the UI has checked for pending work. */
 export async function clearOfflineAccount(queryClient: QueryClient, userId: string): Promise<void> {
   const active = currentOfflineUser()
-  if (active !== null && active !== userId)
-    throw new Error('The signed-in account changed before sign-out cleanup.')
+  if (active !== null && active !== userId) throw new UserFacingError('errors.accountChanged')
   lockOfflineAccount(queryClient)
   announceAccount(null)
   await accountTransition(async () => {
@@ -139,8 +135,7 @@ export async function clearOfflineAccount(queryClient: QueryClient, userId: stri
     const { hasPendingWork } = await clearOfflineAccountData(userId)
     if (hasPendingWork && currentOfflineUser() === null)
       updateOfflineStatus({
-        problem:
-          'A new save arrived while signing out. Sign in with its original account to finish syncing.',
+        problem: new UserFacingError('errors.offline.newSaveDuringSignOut'),
       })
     await clearSharedFiles(userId)
   })

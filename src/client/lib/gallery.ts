@@ -20,6 +20,7 @@ import { workspaceCacheReconciliation } from './offline-reconciliation'
 import { deleteLocally, mergeLocalPhotos, savePhotoLocally } from './offline-workspace'
 import { noteRecentWork } from './recent-work-events'
 import { createThumbnail } from './thumbnail'
+import { UserFacingError } from './user-facing-error'
 
 export interface GalleryFilters {
   folderId?: string | null | undefined
@@ -45,7 +46,7 @@ async function cachedGallery(organizationId: string) {
     const record = await readOfflineRecord(offlineRecordKey(owner.userId, organizationId, path))
     owner.assertCurrent()
     if (record?.userId !== owner.userId || record.organizationId !== organizationId) {
-      throw new Error('Connect once to prepare the full gallery for offline search.')
+      throw new UserFacingError('errors.client.offlineGallery')
     }
     const page = photoListResponseSchema.parse(record.value)
     photos.push(...page.photos)

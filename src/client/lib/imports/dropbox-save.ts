@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import type { PublicConfig } from '../../../shared/api'
 import { captureCloudOwner } from '../cloud-connection-context'
+import { UserFacingError } from '../user-facing-error'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import {
   cloudFileIdSchema,
@@ -108,7 +109,8 @@ async function upload(
 ): Promise<CloudSavedFile> {
   const owner = captureCloudOwner()
   const commitInfo = commit(file.name, folderPath)
-  if (file.blob.size === 0) throw new Error('An empty file cannot be saved to Dropbox.')
+  if (file.blob.size === 0)
+    throw new UserFacingError('errors.client.cloudEmptyFile', { params: { name: file.name } })
   let saved: z.infer<typeof savedSchema> | null = null
   if (file.blob.size <= SINGLE_UPLOAD_BYTES) {
     saved = await contentRequest(
@@ -168,8 +170,7 @@ export async function saveToDropbox(
   uploads: CloudUploadSource,
   target?: CloudSaveTarget,
 ): Promise<CloudSavedFile[]> {
-  if (config.dropboxAppKey === null)
-    throw new Error('Dropbox is not configured for this deployment.')
+  if (config.dropboxAppKey === null) throw new UserFacingError('errors.client.cloudNotConfigured')
   const owner = captureCloudOwner()
   const connection = await cloudTargetToken('dropbox', target)
   const files = typeof uploads === 'function' ? await uploads() : uploads

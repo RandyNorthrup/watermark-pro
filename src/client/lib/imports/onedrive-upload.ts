@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { CLOUD_SAVE_FOLDER, HTTP_STATUS, MICROSOFT_GRAPH_ROOT } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
+import { UserFacingError } from '../user-facing-error'
 import {
   cloudFileIdSchema,
   cloudFileName,
@@ -80,7 +81,8 @@ export async function uploadOneDriveImage(
 ): Promise<CloudSavedFile> {
   const owner = captureCloudOwner()
   const name = cloudFileName(upload.name)
-  if (upload.blob.size === 0) throw new Error(`"${name}" is empty and cannot be saved.`)
+  if (upload.blob.size === 0)
+    throw new UserFacingError('errors.client.cloudEmptyFile', { params: { name } })
   const uploadUrl = await cloudRequest(
     oneDriveUploadUrl(name, folderId),
     {

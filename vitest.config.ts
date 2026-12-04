@@ -62,6 +62,7 @@ export default defineConfig({
           sequence: { groupOrder: 1 },
           fileParallelism: false,
           include: ['src/client/**/*.browser.test.ts'],
+          setupFiles: ['./src/client/test-support/browser-setup.ts'],
           browser: {
             enabled: true,
             headless: true,

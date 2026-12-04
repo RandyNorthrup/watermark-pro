@@ -59,12 +59,12 @@ describe('offline registration', () => {
     runtime.registration.dispatchEvent(new Event('updatefound'))
     runtime.installing.state = 'redundant'
     runtime.installing.dispatchEvent(new Event('statechange'))
-    expect(status.offlineStatus().problem).toContain('could not finish downloading')
+    expect(status.offlineStatus().problem?.message).toContain('could not finish downloading')
     await module.retryOfflineWorker()
     expect(runtime.registration.update).toHaveBeenCalledOnce()
     runtime.registration.update.mockRejectedValue(new TypeError('Offline'))
     await module.retryOfflineWorker()
-    expect(status.offlineStatus().problem).toContain('Reconnect and try again')
+    expect(status.offlineStatus().problem?.message).toContain('Reconnect and try again')
   })
   it('surfaces registration errors and safely ignores unsupported browsers', async () => {
     const runtime = workerRuntime()
@@ -72,7 +72,7 @@ describe('offline registration', () => {
     const module = await import('./offline-registration')
     const status = await import('./offline-status')
     await module.retryOfflineWorker()
-    expect(status.offlineStatus().problem).toContain('could not be downloaded')
+    expect(status.offlineStatus().problem?.message).toContain('could not be downloaded')
     vi.stubGlobal('navigator', {})
     await module.registerOfflineWorker()
     module.applyOfflineUpdate()

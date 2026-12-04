@@ -26,6 +26,7 @@ import { pickFromGoogleDrive, pickGoogleDriveFolder } from '../../lib/imports/go
 import { PROVIDER_LABELS } from '../../lib/imports/source'
 import { ACCOUNT_CHANGED_EVENT } from '../../lib/offline-account'
 import { captureOfflineOwner } from '../../lib/offline-context'
+import { UserFacingError } from '../../lib/user-facing-error'
 import { ProviderLogo } from '../provider-logo'
 import { cloudProviderLogo } from '../provider-logo-id'
 import { Alert } from '../ui/alert'
@@ -86,7 +87,7 @@ export function CloudBrowserDialog(props: CloudBrowserDialogProps) {
     setError(null)
     try {
       if (current.providerAccountId === null)
-        throw new Error('The cloud account has not been connected.')
+        throw new UserFacingError('errors.client.cloudNotConnected')
       const token = await cloudTargetToken(
         provider,
         { providerAccountId: current.providerAccountId, generation: current.generation },
@@ -181,7 +182,7 @@ export function CloudBrowserDialog(props: CloudBrowserDialogProps) {
     setIsImporting(true)
     try {
       if (connection?.providerAccountId == null)
-        throw new Error('Connect the cloud account before choosing files.')
+        throw new UserFacingError('errors.client.cloudNotConnected')
       const target = {
         folder,
         providerAccountId: connection.providerAccountId,
@@ -208,7 +209,7 @@ export function CloudBrowserDialog(props: CloudBrowserDialogProps) {
           )
           owner.assertCurrent()
         }
-        if (files.length === 0) throw new Error('Choose at least one file to open.')
+        if (files.length === 0) throw new UserFacingError('errors.client.cloudChooseFile')
         if (!mounted.current) return
         props.onImport(files)
       }
@@ -227,7 +228,7 @@ export function CloudBrowserDialog(props: CloudBrowserDialogProps) {
     setIsCreating(true)
     try {
       if (connection?.providerAccountId == null)
-        throw new Error('Connect the cloud account before creating a folder.')
+        throw new UserFacingError('errors.client.cloudNotConnected')
       const token = await cloudTargetToken(
         provider,
         { providerAccountId: connection.providerAccountId, generation: connection.generation },
@@ -257,7 +258,8 @@ export function CloudBrowserDialog(props: CloudBrowserDialogProps) {
     setError(null)
     setIsNativePickerOpen(true)
     try {
-      if (connection?.providerAccountId == null) throw new Error('Connect Google Drive first.')
+      if (connection?.providerAccountId == null)
+        throw new UserFacingError('errors.client.cloudNotConnected')
       const expected = {
         providerAccountId: connection.providerAccountId,
         generation: connection.generation,

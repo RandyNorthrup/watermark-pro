@@ -96,7 +96,7 @@ samples inside tasks over 12.5 ms after `firstContentfulPaint`.
 
 ## 2. Defects and missing promised behaviour
 
-- Non-English users see English error and limit messages: the `errors` catalogue is empty (about 269 client `throw new Error` strings), and Better Auth error codes, including the breached-password refusal, are shown in English. The literal-string lint skips `.ts`.
+- Error and limit messages are now worded in the interface language (2026-12-03): all 14 API envelope codes, 43 Better Auth codes the screens can reach (including the breached-password refusal), 15 app auth codes, 68 user-visible client throw sites and the offline status problems have `errors.*` keys in all 12 catalogues (`lib/error-keys.ts`, `lib/user-facing-error.ts`, `describeError`/`describeAuthError`). Still English: video export failures (they cross the video worker as strings), cloud-provider HTTP detail messages (`Could not save … (HTTP 403)`), the per-file bulk failure detail in the CSV report, the stored error text of a blocked offline operation, internal invariant throws, Worker-rendered **email** text, and any new server code until it gains a key (the server's English message is shown). The literal-string lint still skips `.ts`.
 - URL import buffers up to 40 MB instead of streaming; rate limit is per IP, not per user.
 
 ## 3. Missing tests and evidence

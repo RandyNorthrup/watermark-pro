@@ -229,7 +229,7 @@ export function createFakeAuthClient() {
       }),
       create: vi.fn((input: { name: string; slug: string }) => {
         if (input.slug === 'taken') {
-          return fail('Organization slug is taken', 'ORGANIZATION_SLUG_TAKEN')
+          return fail('Organization slug already taken', 'ORGANIZATION_SLUG_ALREADY_TAKEN')
         }
         const organization = makeOrganization(
           `org-${String(state.organizations.length + 1)}`,

@@ -1,3 +1,4 @@
+import { UserFacingError } from './user-facing-error'
 /** Current local workspace owner. This identity never substitutes for server authorization. */
 const context: { userId: string | null; generation: number } = { userId: null, generation: 0 }
 
@@ -15,7 +16,7 @@ export function captureOfflineGeneration(): { assertCurrent: () => void } {
   return {
     assertCurrent() {
       if (context.generation !== generation) {
-        throw new Error('The signed-in account changed. Reopen this workspace to continue.')
+        throw new UserFacingError('errors.accountChanged')
       }
     },
   }
@@ -34,7 +35,7 @@ export function currentOfflineUser(): string | null {
 /** No operation may be stored or replayed without an explicit local owner. */
 export function offlineUserId(): string {
   if (context.userId === null) {
-    throw new Error('Sign in before saving workspace changes on this device.')
+    throw new UserFacingError('errors.client.signInToSaveOffline')
   }
   return context.userId
 }

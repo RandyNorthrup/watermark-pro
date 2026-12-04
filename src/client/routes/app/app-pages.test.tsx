@@ -273,7 +273,7 @@ describe('invitations', () => {
   it('shows a clear message for an unknown invitation', async () => {
     client().state.user = VIEWER
     renderApp('/accept-invitation/nope')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invitation not found')
+    expect(await screen.findByRole('alert')).toHaveTextContent('This invitation was not found.')
   })
 })
 
@@ -390,6 +390,8 @@ describe('new organization', () => {
     await user.clear(screen.getByLabelText('URL identifier'))
     await user.type(screen.getByLabelText('URL identifier'), 'taken')
     await user.click(screen.getByRole('button', { name: 'Create workspace' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Organization slug is taken')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'That URL identifier is already taken.',
+    )
   })
 })

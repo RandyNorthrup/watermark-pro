@@ -20,6 +20,7 @@ import { createEngine, mainThreadBackend } from './canvas-backend'
 import { type LogoLoader, MarkResources } from './mark-resources'
 import { createSamplePhoto } from './sample-photo'
 import { type PhotoContext, specForPhoto } from './spec-tokens'
+import { UserFacingError } from './user-facing-error'
 
 /** Preview subjects are downscaled to keep re-renders under a frame or two. */
 const PREVIEW_OUTPUT: EncodeOptions = { format: 'image/jpeg', quality: 0.86 }
@@ -163,7 +164,7 @@ export class PreviewRenderer {
 
   #assertExportSubject(request: number): void {
     if (this.#disposed || request !== this.#subjectRequest || request !== this.#readySubjectRequest)
-      throw new Error('The selected photo changed or has not finished loading. Try again.')
+      throw new UserFacingError('errors.client.photoChanged')
   }
 
   /** Share the first sample decode so concurrent renders keep latest-frame ordering. */

@@ -60,7 +60,7 @@ describe('original-byte Google resumable uploads', () => {
     vi.stubGlobal('fetch', fetcher)
     await expect(
       uploadResumableGoogleFile('token', 'folder', { name: 'empty.png', blob: new Blob() }),
-    ).rejects.toThrow('empty file')
+    ).rejects.toThrow('is empty and cannot be saved')
     expect(fetcher).not.toHaveBeenCalled()
   })
 

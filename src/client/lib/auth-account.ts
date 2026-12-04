@@ -9,6 +9,7 @@ import {
   currentOfflineUser,
 } from './offline-context'
 import { requestRecentAuthentication } from './recent-authentication'
+import { UserFacingError } from './user-facing-error'
 
 const AUTH_ACCOUNT_PATHS = new Set([
   '/account-info',
@@ -72,7 +73,7 @@ function assertSessionIdentity(data: unknown, expectedUserId: string | null): vo
   )
     throw new Error('The session response is invalid.')
   if (expectedUserId !== null && user.id !== expectedUserId)
-    throw new Error('The signed-in account changed. Sign in again to continue.')
+    throw new UserFacingError('errors.accountChanged')
 }
 
 function guardedOptions(
@@ -189,7 +190,7 @@ export function createAuthAccountHooks(): Pick<
         if (userId === null) context.headers.delete(ACCOUNT_ID_HEADER)
         else {
           if (expected !== null && expected !== userId)
-            throw new Error('The signed-in account changed before this request started.')
+            throw new UserFacingError('errors.accountChanged')
           context.headers.set(ACCOUNT_ID_HEADER, userId)
         }
         return
@@ -201,7 +202,7 @@ export function createAuthAccountHooks(): Pick<
       const owner = captureOfflineOwner()
       const expected = context.headers.get(ACCOUNT_ID_HEADER)
       if (expected !== null && expected !== owner.userId)
-        throw new Error('The signed-in account changed before this request started.')
+        throw new UserFacingError('errors.accountChanged')
       owners.set(context, owner)
       context.headers.set(ACCOUNT_ID_HEADER, owner.userId)
       owner.assertCurrent()

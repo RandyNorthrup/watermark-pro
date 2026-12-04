@@ -38,13 +38,22 @@ export const ADMIN_QUERY_KEY = ['admin'] as const
 
 interface AdminResult<T> {
   data: T | null
-  error: { message?: string | undefined; status?: number | undefined } | null
+  error: {
+    message?: string | undefined
+    status?: number | undefined
+    code?: string | undefined
+  } | null
 }
 
 /** Better Auth client calls return `{ data, error }`; turn `error` into the app's request error. */
 function unwrap<T>(path: string, result: AdminResult<T>): T | null {
   if (result.error !== null) {
-    throw new ApiRequestError(path, result.error.status ?? 0, result.error.message)
+    throw new ApiRequestError(
+      path,
+      result.error.status ?? 0,
+      result.error.message,
+      result.error.code ?? null,
+    )
   }
   return result.data
 }

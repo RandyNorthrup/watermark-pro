@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { GOOGLE_DRIVE_UPLOAD_ENDPOINT } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
+import { UserFacingError } from '../user-facing-error'
 import {
   cloudFileIdSchema,
   cloudFileName,
@@ -25,7 +26,8 @@ export async function uploadResumableGoogleFile(
 ): Promise<CloudSavedFile> {
   const owner = captureCloudOwner()
   const name = cloudFileName(upload.name)
-  if (upload.blob.size === 0) throw new Error('An empty file cannot be saved to Google Drive.')
+  if (upload.blob.size === 0)
+    throw new UserFacingError('errors.client.cloudEmptyFile', { params: { name } })
   const location = await cloudRequest(
     `${GOOGLE_DRIVE_UPLOAD_ENDPOINT}?uploadType=resumable&supportsAllDrives=true`,
     {

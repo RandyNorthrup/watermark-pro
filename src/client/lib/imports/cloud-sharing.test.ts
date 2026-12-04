@@ -52,7 +52,7 @@ describe('explicit native cloud links', () => {
   it('rejects missing provider configuration before making a request', async () => {
     await expect(
       createCloudShare({ ...ALL_CLOUD_CONFIG, googleOAuthClientId: null }, file('google')),
-    ).rejects.toThrow('not configured')
+    ).rejects.toThrow('not set up on this server')
     expect(cloudToken).not.toHaveBeenCalled()
   })
   it('creates a non-discoverable Google view link and revokes only its permission', async () => {

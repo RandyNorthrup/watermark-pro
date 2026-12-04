@@ -14,6 +14,7 @@ import type { EditorDocument } from '../../editor/state'
 import { assetFileUrl } from '../../lib/library'
 import { loadWorkspaceMedia } from '../../lib/offline-media'
 import { readPhotoMetadata } from '../../lib/photo-metadata'
+import { UserFacingError } from '../../lib/user-facing-error'
 
 export type BulkSnapshot = QueueSnapshot<BulkJobInput, BulkResult>
 
@@ -69,7 +70,7 @@ export function useBulkQueue(organizationId: string) {
         const specs = specsRef.current
         const settings = settingsRef.current
         if (settings === null || specs === null || specs.length === 0) {
-          throw new Error('choose a preset before starting')
+          throw new UserFacingError('errors.client.choosePreset')
         }
         const inputs = inputsRef.current
         const found = inputs.indexOf(input)

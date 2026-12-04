@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { type ActiveOrganization, authClient } from '../lib/auth-client'
 import { cn } from '../lib/cn'
-import { describeError } from '../lib/errors'
+import { describeAuthError, describeError } from '../lib/errors'
 import { captureOfflineOwner } from '../lib/offline-context'
 import { offlineStatus, subscribeOfflineStatus } from '../lib/offline-status'
 import { resetShellQueries } from '../lib/queries'
@@ -54,7 +54,7 @@ export function OrganizationSwitcherMenu({
       const result = await authClient.organization.setActive({ organizationId })
       owner.assertCurrent()
       if (result.error !== null) {
-        setSwitchError(result.error.message ?? t('offline.connectionRequired'))
+        setSwitchError(describeAuthError(result.error, t('offline.connectionRequired')))
         return
       }
       // Switching changes shell membership context, not every active media query.
