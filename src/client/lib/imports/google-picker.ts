@@ -3,6 +3,7 @@ import type { PublicConfig } from '../../../shared/api'
 import { GOOGLE_API_SCRIPT_URL, GOOGLE_DRIVE_FILES_ENDPOINT } from '../../../shared/constants'
 import { CLOUD_CONNECTION_CHANGED_EVENT, captureCloudOwner } from '../cloud-connection-context'
 import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
+import { UserFacingError } from '../user-facing-error'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import {
   DEFAULT_CLOUD_MEDIA_KINDS,
@@ -268,7 +269,7 @@ async function choose(
   const apiKey = config.googlePickerApiKey
   const appId = config.googlePickerAppId
   if (apiKey === null || appId === null)
-    throw new Error('Google Drive Picker is not configured on this server.')
+    throw new UserFacingError('errors.client.cloudNotConfigured')
   const token = await cloudTargetToken('google', expected, options.signal)
   await loadPickerModule()
   owner.assertCurrent()
@@ -310,7 +311,7 @@ export async function pickGoogleDriveFolder(
   const folder = picked[0]
   if (folder === undefined) return null
   if (folder.type !== 'application/vnd.google-apps.folder')
-    throw new Error('Choose a Google Drive folder for this destination.')
+    throw new UserFacingError('errors.client.cloudChooseFolder')
   return {
     folder: { id: folder.id, name: folder.name },
     providerAccountId: token.providerAccountId,

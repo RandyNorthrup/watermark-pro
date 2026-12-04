@@ -7,6 +7,7 @@ import {
   type LaunchTarget,
 } from './launch-state'
 import { captureOfflineGeneration, currentOfflineUser } from './offline-context'
+import { UserFacingError } from './user-facing-error'
 
 export { clearLaunchFiles, retainInitialLaunch } from './launch-state'
 
@@ -36,6 +37,6 @@ export async function receiveLaunchFiles(
   } catch {
     if (!isCurrentLaunch(launch)) return
     clearLaunchFiles()
-    throw new Error('The files could not be opened. Open them again to retry.')
+    throw new UserFacingError('errors.client.launchFilesFailed')
   }
 }

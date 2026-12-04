@@ -95,6 +95,7 @@ import { shareFile } from '../../lib/share-file'
 import { blankSpec, withPlacement, withStyle } from '../../lib/spec-edit'
 import { baseName, SAMPLE_FILE_NAME } from '../../lib/spec-tokens'
 import { useElementSize } from '../../lib/use-element-size'
+import { UserFacingError } from '../../lib/user-facing-error'
 import { isRawFile, RAW_ACCEPT } from '../../raw/raw-files'
 import { useDesignHistory } from '../designer/use-design-history'
 import { CloudImportButtons } from '../import/cloud-import-buttons'
@@ -326,7 +327,7 @@ function EditorSession({
       const current = renderer.current
       const first = outputLayers[0]
       if (current === null || first === undefined || outputSpecs.length === 0) {
-        throw new Error('choose a preset first')
+        throw new UserFacingError('errors.client.choosePreset')
       }
       const blob = await current.exportFull(outputSpecs, options, {
         transform: documentTransform(document),

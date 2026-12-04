@@ -1,5 +1,6 @@
 import { ACCOUNT_CHANGED_EVENT } from './offline-account'
 import { captureOfflineOwner } from './offline-context'
+import { UserFacingError } from './user-facing-error'
 
 export const CLOUD_CONNECTION_CHANGED_EVENT = 'lumafoil:cloud-connection-changed'
 const context = { generation: 0, isListening: false }
@@ -26,7 +27,7 @@ export function captureCloudOwner() {
     assertCurrent() {
       owner.assertCurrent()
       if (generation !== context.generation)
-        throw new Error('The cloud connection changed. Reopen the file browser to continue.')
+        throw new UserFacingError('errors.client.cloudConnectionChanged')
     },
   }
 }

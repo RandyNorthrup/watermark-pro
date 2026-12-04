@@ -135,7 +135,9 @@ describe('account cloud connections', () => {
 
   it('blocks a mismatched account mount before reading cloud identities', async () => {
     render(<CloudConnectionsCard userId="another-account" />)
-    expect(await screen.findByText('The signed-in account changed.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('The signed-in account changed. Sign in again to continue.'),
+    ).toBeInTheDocument()
     expect(cloudConnections).not.toHaveBeenCalled()
   })
 

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { PHOTO_CONTENT_TYPES } from '../../../shared/constants'
+import { UserFacingError } from '../user-facing-error'
 
 export const CLOUD_MEDIA_KINDS = ['image', 'document', 'video'] as const
 export type CloudMediaKind = (typeof CLOUD_MEDIA_KINDS)[number]
@@ -52,7 +53,7 @@ export function toCloudFile(
     .parse(name)
   const kind = cloudMediaKind(mimeType, safeName)
   if (kind === null || !kinds.includes(kind))
-    throw new Error('This file type is not supported by the selected tool.')
+    throw new UserFacingError('errors.client.cloudFileTypeUnsupported')
   const resolvedType =
     mimeType === '' || mimeType === 'application/octet-stream'
       ? EXTENSIONS[safeName.split('.').at(-1)?.toLowerCase() ?? '']

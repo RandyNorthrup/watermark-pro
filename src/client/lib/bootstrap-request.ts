@@ -7,6 +7,7 @@ import {
 } from '../../shared/bootstrap'
 import { toRequestError } from './api'
 import { captureOfflineGeneration, currentOfflineUser } from './offline-context'
+import { UserFacingError } from './user-facing-error'
 
 /** Read one verified shell snapshot; old successes and failures cannot cross an account transition. */
 export async function fetchBootstrapSnapshot(): Promise<BootstrapSnapshot> {
@@ -27,7 +28,7 @@ export async function fetchBootstrapSnapshot(): Promise<BootstrapSnapshot> {
     generation.assertCurrent()
     const snapshot = bootstrapSnapshotSchema.parse(data)
     if (expectedUserId !== null && snapshot.session.user.id !== expectedUserId)
-      throw new Error('The signed-in account changed. Sign in again to continue.')
+      throw new UserFacingError('errors.accountChanged')
     return snapshot
   } catch (error) {
     generation.assertCurrent()

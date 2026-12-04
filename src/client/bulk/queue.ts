@@ -4,6 +4,8 @@
  * and cancelling aborts in-flight work through an `AbortSignal` while
  * leaving finished results in place.
  */
+import { UserFacingError } from '../lib/user-facing-error'
+
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
 
 export interface JobState<Input, Output> {
@@ -11,9 +13,10 @@ export interface JobState<Input, Output> {
   input: Input
   status: JobStatus
   output: Output | null
+  /** English detail for the report; the page shows `failure` when there is one. */
   error: string | null
-  /** A known failure the page words in the person's language; `error` stays as the detail. */
-  errorCode: 'invisibleTooSmall' | null
+  /** A failure the page words in the person's language. */
+  failure: UserFacingError | null
   /** Wall-clock milliseconds of the last attempt, for throughput reporting. */
   durationMs: number | null
 }
@@ -33,17 +36,6 @@ export interface QueueOptions<Input, Output> {
   concurrency: number
   run: JobRunner<Input, Output>
   onChange?: ((snapshot: QueueSnapshot<Input, Output>) => void) | undefined
-}
-
-/** A job failure with a code the page translates (see `JobState.errorCode`). */
-export class CodedJobError extends Error {
-  readonly code: NonNullable<JobState<unknown, unknown>['errorCode']>
-
-  constructor(code: NonNullable<JobState<unknown, unknown>['errorCode']>, message: string) {
-    super(message)
-    this.name = 'CodedJobError'
-    this.code = code
-  }
 }
 
 export class CancelledError extends Error {
@@ -122,7 +114,7 @@ export class JobQueue<Input, Output> {
           job.status = 'done'
           job.output = output
           job.error = null
-          job.errorCode = null
+          job.failure = null
         }
       } catch (error) {
         if (isAborted(controller.signal) || error instanceof CancelledError) {
@@ -130,7 +122,7 @@ export class JobQueue<Input, Output> {
         } else {
           job.status = 'failed'
           job.error = describe(error)
-          job.errorCode = error instanceof CodedJobError ? error.code : null
+          job.failure = error instanceof UserFacingError ? error : null
         }
       } finally {
         job.durationMs = performance.now() - started
@@ -162,7 +154,7 @@ export class JobQueue<Input, Output> {
         status: 'queued',
         output: null,
         error: null,
-        errorCode: null,
+        failure: null,
         durationMs: null,
       })
     }
@@ -210,7 +202,7 @@ export class JobQueue<Input, Output> {
     job.status = 'queued'
     job.output = null
     job.error = null
-    job.errorCode = null
+    job.failure = null
     this.#notify()
     return await this.start()
   }
@@ -236,7 +228,7 @@ export class JobQueue<Input, Output> {
       }
       job.status = 'queued'
       job.error = null
-      job.errorCode = null
+      job.failure = null
       job.output = null
       count += 1
     }

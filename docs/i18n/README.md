@@ -51,6 +51,15 @@ plural categories `Intl.PluralRules(<locale>)` lists, add the code to
 
 Tracked in [production-readiness §2](../plans/production-readiness.md#2-defects-and-missing-promised-behaviour):
 
-- The `errors` catalogue is empty, so error and limit messages, Better Auth
-  error codes (including the breached-password refusal) and Worker-rendered
-  **email** text appear in English in every language (PLAN §4 Q20).
+- Error and limit messages use the `errors` catalogue: API envelope codes
+  (`errors.api.*`), Better Auth and app auth codes (`errors.auth.*`), app
+  failures thrown as `UserFacingError` (`errors.client.*`) and offline status
+  problems (`errors.offline.*`). `describeError` and `describeAuthError` word
+  them in the interface language; an unknown server code shows the server's
+  English message. Still English: Worker-rendered **email** text, video export
+  failures (they cross the video worker as strings), cloud-provider HTTP detail
+  messages, the per-file detail in the bulk CSV report, the stored error text
+  of a blocked offline operation, and internal invariant throws nobody sees
+  (PLAN §4 Q20). New user-visible failures should throw `UserFacingError` with
+  an `errors.*` key, and a new server auth code needs a row in
+  `lib/error-keys.ts`.

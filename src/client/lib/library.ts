@@ -24,6 +24,7 @@ import {
   saveLogoLocally,
 } from './offline-workspace'
 import { noteRecentWork } from './recent-work-events'
+import { UserFacingError } from './user-facing-error'
 
 const JSON_HEADERS = { 'content-type': 'application/json' }
 
@@ -132,7 +133,7 @@ export async function updateWatermark(
     owner.assertCurrent()
     const existing = presets.find((preset) => preset.id === watermarkId)
     if (existing === undefined) {
-      throw new Error('This preset is not available on this device.')
+      throw new UserFacingError('errors.client.presetUnavailable')
     }
     saved = await savePresetLocally(organizationId, body, existing)
   } else {

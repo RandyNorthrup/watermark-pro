@@ -31,6 +31,7 @@ import {
   GOOGLE_DRIVE_UPLOAD_ENDPOINT,
 } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
+import { UserFacingError } from '../user-facing-error'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import {
   cloudFileIdSchema,
@@ -263,7 +264,7 @@ export async function saveToGoogleDrive(
   }
   const clientId = config.googleOAuthClientId
   if (clientId === null) {
-    throw new Error('Google Drive save is not configured for this deployment.')
+    throw new UserFacingError('errors.client.cloudNotConfigured')
   }
 
   const owner = captureCloudOwner()

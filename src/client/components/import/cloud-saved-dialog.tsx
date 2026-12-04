@@ -13,6 +13,7 @@ import {
 import type { CloudSavedFile } from '../../lib/imports/cloud-transfer'
 import { PROVIDER_LABELS } from '../../lib/imports/source'
 import { captureOfflineOwner } from '../../lib/offline-context'
+import { UserFacingError } from '../../lib/user-facing-error'
 import { ProviderLogo } from '../provider-logo'
 import { cloudProviderLogo } from '../provider-logo-id'
 import { Alert } from '../ui/alert'
@@ -101,8 +102,7 @@ function SavedFileRow({ file, config }: { file: CloudSavedFile; config: PublicCo
     const owner = captureOfflineOwner()
     try {
       owner.assertCurrent()
-      if (file.userId !== owner.userId)
-        throw new Error('These cloud files belong to another app account.')
+      if (file.userId !== owner.userId) throw new UserFacingError('errors.client.cloudWrongAccount')
       await navigator.clipboard.writeText(link.url)
       owner.assertCurrent()
       setCopied(true)

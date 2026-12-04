@@ -3,6 +3,7 @@ import type { PDFDocumentProxy, PDFDocumentLoadingTask } from 'pdfjs-dist'
 
 import { MAX_PDF_BYTES, MAX_PDF_PAGES, PREVIEW_MAX_SIDE } from '../../shared/constants'
 import type { Size } from '../engine/layout'
+import { UserFacingError } from '../lib/user-facing-error'
 
 /**
  * Display-only limit; exported PDFs retain their original vector pages and
@@ -33,7 +34,7 @@ function encode(canvas: HTMLCanvasElement): Promise<Blob> {
 /** Owns one parsing worker/document and cancels its work when the source or workspace changes. */
 export class PdfReader {
   static async open(file: File): Promise<PdfReader> {
-    if (file.size > MAX_PDF_BYTES) throw new RangeError('The PDF exceeds the document size limit.')
+    if (file.size > MAX_PDF_BYTES) throw new UserFacingError('errors.client.pdfTooLarge')
     const { getDocument, GlobalWorkerOptions, version } = await import('pdfjs-dist')
     const assetBase = `/assets/pdfjs/${version}/`
     GlobalWorkerOptions.workerSrc = `${assetBase}pdf.worker.min.mjs`
@@ -53,7 +54,7 @@ export class PdfReader {
     try {
       const document = await loading.promise
       if (document.numPages > MAX_PDF_PAGES)
-        throw new RangeError('The PDF exceeds the document page limit.')
+        throw new UserFacingError('errors.client.pdfTooManyPages')
       return new PdfReader(loading, document)
     } catch (error) {
       await loading.destroy()

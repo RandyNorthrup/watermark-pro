@@ -32,6 +32,7 @@ import {
   clearRecentWorkProblem,
   notifyRecentWork,
 } from './recent-work-notifications'
+import { UserFacingError } from './user-facing-error'
 
 const LOCAL_RECENT = 'recent-work'
 const LOCAL_VIEW = 'recent-work-view'
@@ -370,8 +371,7 @@ export async function changeRecentView(view: RecentView): Promise<void> {
     }
     owner.assertCurrent()
     if (hasOfflineDatabase()) await storeView(view, false, { view, pending: true })
-  } else if (!hasOfflineDatabase())
-    throw new Error('Device storage is needed to remember this view offline.')
+  } else if (!hasOfflineDatabase()) throw new UserFacingError('errors.client.viewNeedsStorage')
   notifyRecentWork()
 }
 

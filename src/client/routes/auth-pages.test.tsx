@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setLocale } from '../i18n'
 import {
   createFakeAuthClient,
   OWNER,
@@ -15,6 +16,10 @@ import { renderApp } from '../test-support/render-app'
 vi.mock('../lib/auth-client', () => import('../test-support/fake-auth-module'))
 
 const client = fakeAuth
+
+afterEach(async () => {
+  await setLocale('en')
+})
 
 beforeEach(() => {
   installFakeAuth()
@@ -122,7 +127,25 @@ describe('sign in', () => {
     await user.type(await screen.findByLabelText('Email'), 'olivia@example.test')
     await user.type(screen.getByLabelText('Password'), 'wrong password here')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The email address or password is incorrect.',
+    )
+  })
+
+  it('words a sign-in failure in the interface language', async () => {
+    const user = userEvent.setup()
+    await setLocale('de')
+    client().state.nextSignInError = {
+      code: 'INVALID_EMAIL_OR_PASSWORD',
+      message: 'Invalid email or password',
+    }
+    renderApp('/login')
+    await user.type(await screen.findByLabelText('E-Mail'), 'olivia@example.test')
+    await user.type(screen.getByLabelText('Passwort'), 'wrong password here')
+    await user.click(screen.getByRole('button', { name: 'Anmelden' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Die E-Mail-Adresse oder das Passwort ist falsch.',
+    )
   })
 })
 
@@ -157,7 +180,9 @@ describe('sign up', () => {
     await user.type(screen.getByLabelText('Email'), 'dup@taken.test')
     await user.type(screen.getByLabelText('Password'), 'a much longer passphrase')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('User already exists')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'An account with this email address already exists.',
+    )
   })
 })
 

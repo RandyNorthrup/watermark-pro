@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import { HTTP_STATUS } from '../shared/constants'
+import { DEFAULT_TEXT_SPEC } from '../shared/watermark'
 import { findLink, TestClient } from './test-support/client'
 import { createTestHarness, type TestHarness } from './test-support/test-app'
 
@@ -18,6 +19,8 @@ const invitee = {
 
 const invitationSchema = z.object({ id: z.string() })
 const memberSchema = z.object({ member: z.object({ id: z.string() }) })
+const sessionSchema = z.object({ user: z.object({ id: z.string() }) })
+const errorSchema = z.object({ code: z.string() })
 
 let harness: TestHarness
 let ownerClient: TestClient
@@ -47,6 +50,22 @@ describe('organization lifecycle audit trail', () => {
     const remove = await ownerClient.post('/api/auth/organization/delete', { organizationId })
     expect(remove.status).toBe(HTTP_STATUS.ok)
     expect(await actions()).toContain('organization.deleted')
+  })
+
+  it('refuses to delete a workspace that still has content, with a code the page can word', async () => {
+    const sessionResponse = await ownerClient.get('/api/auth/get-session')
+    const session = sessionSchema.parse(await sessionResponse.json())
+    await harness.services.watermarks.create({
+      id: 'kept-mark',
+      organizationId,
+      name: 'Kept mark',
+      spec: DEFAULT_TEXT_SPEC,
+      createdBy: session.user.id,
+    })
+    const remove = await ownerClient.post('/api/auth/organization/delete', { organizationId })
+    expect(remove.status).toBe(HTTP_STATUS.conflict)
+    expect(errorSchema.parse(await remove.json()).code).toBe('WORKSPACE_HAS_CONTENT')
+    expect(await actions()).not.toContain('organization.deleted')
   })
 
   it('records cancelled invitations and removed members', async () => {

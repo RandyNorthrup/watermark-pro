@@ -7,6 +7,34 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Error and limit messages in the interface language — 2026-12-03
+
+- The empty `errors` catalogue now holds 117 keys in all 12 languages. All 14
+  API envelope codes, 43 Better Auth codes the screens can reach (including
+  the breached-password refusal) and 15 app auth codes map to
+  `errors.api.*` and `errors.auth.*` keys (`lib/error-keys.ts`);
+  `describeError` and `describeAuthError` word them in the interface language
+  and show the server's English message only for an unknown code. A codeless
+  request failure no longer shows its request path: it reads "The server could
+  not complete the request (error N)", a transport failure reads as a
+  connection problem, and a 429 reads as rate limiting.
+- 68 user-visible client throw sites (account changed, offline
+  preparation, folders, PDF limits, bulk media, cloud connections and saves,
+  signature, preset and photo guards) throw `UserFacingError` with one of 39
+  `errors.client.*`/`errors.accountChanged` keys, and the offline status problems are stored as errors
+  and shown through `describeError`. The bulk queue's `CodedJobError` is
+  replaced by the same mechanism.
+- Sign-out, workspace switching, workspace loading, linked accounts and admin
+  calls now pass Better Auth's `code` through, so those messages translate
+  too. The workspace-deletion refusal gained the code `WORKSPACE_HAS_CONTENT`,
+  and the human-verification outage code `UNKNOWN_ERROR` became
+  `HUMAN_VERIFICATION_UNAVAILABLE` so it cannot be confused with other
+  failures.
+- Still English, listed in production-readiness §2 and `docs/i18n/README.md`:
+  video export failures, cloud-provider HTTP detail messages, the bulk CSV
+  report detail, stored offline-operation errors, internal invariants and
+  Worker-rendered email.
+
 ### Small defects from the readiness backlog — 2026-12-03
 
 - **JPEG metadata reads only the first MiB of a file** (`METADATA_HEAD_BYTES`):

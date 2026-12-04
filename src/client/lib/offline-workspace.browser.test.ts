@@ -112,7 +112,7 @@ describe('scoped offline reads', () => {
       vi.fn(() => Promise.resolve(Response.json({ value: 'Online' }))),
     )
     expect(await cachedWorkspaceJson(OFFLINE_ORG, PATH, SCHEMA)).toEqual({ value: 'Online' })
-    expect(offlineStatus().problem).toContain('not saved for offline')
+    expect(offlineStatus().problem?.message).toContain('not saved for offline')
   })
 
   it('reports a cache miss without attempting a request while offline', async () => {
@@ -272,7 +272,7 @@ describe('private media cache', () => {
     )
     const blob = await loadWorkspaceMedia(OFFLINE_ORG, '/api/orgs/offline-studio/assets/logo/file')
     expect(await blob.text()).toBe('logo')
-    expect(offlineStatus().problem).toContain('image was not saved')
+    expect(offlineStatus().problem?.message).toContain('image was not saved')
   })
 
   it('publishes immutable status snapshots and removes listeners when disposed', () => {

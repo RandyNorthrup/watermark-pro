@@ -15,6 +15,7 @@ import { describeAuthError, describeError } from '../../../lib/errors'
 import { captureOfflineOwner } from '../../../lib/offline-context'
 import { resetShellQueries } from '../../../lib/queries'
 import { useFormErrors } from '../../../lib/use-form-errors'
+import { UserFacingError } from '../../../lib/user-facing-error'
 
 export const Route = createFileRoute('/app/organizations/new')({
   component: NewOrganizationPage,
@@ -28,7 +29,7 @@ function NewOrganizationPage() {
   const { organizations, session } = Route.useRouteContext()
   const account = useMemo(() => {
     const owner = captureOfflineOwner()
-    if (owner.userId !== session.user.id) throw new Error('The signed-in account changed.')
+    if (owner.userId !== session.user.id) throw new UserFacingError('errors.accountChanged')
     return owner
   }, [session.user.id])
   const submission = useRef<AbortController | null>(null)

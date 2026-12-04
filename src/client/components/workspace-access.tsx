@@ -19,6 +19,7 @@ import { formatDateTime } from '../lib/format-date'
 import { loadAuthClient } from '../lib/load-auth-client'
 import { captureOfflineOwner } from '../lib/offline-context'
 import { ORGANIZATION_QUERY_KEY } from '../lib/queries'
+import { UserFacingError } from '../lib/user-facing-error'
 import { Alert } from './ui/alert'
 import { Avatar } from './ui/avatar'
 import { Badge } from './ui/badge'
@@ -47,7 +48,7 @@ const jsonBody = (method: 'POST' | 'PATCH', value: unknown) => ({
 
 function captureAccessAccount(userId: string) {
   const account = captureOfflineOwner()
-  if (account.userId !== userId) throw new Error('The signed-in account changed.')
+  if (account.userId !== userId) throw new UserFacingError('errors.accountChanged')
   return account
 }
 
@@ -68,7 +69,7 @@ export function WorkspaceAccess({
     queryKey: accessQueryKey(userId, organization.id),
     queryFn: async () => {
       account.assertCurrent()
-      if (account.userId !== userId) throw new Error('The signed-in account changed.')
+      if (account.userId !== userId) throw new UserFacingError('errors.accountChanged')
       const result = await fetchJson(accessPath(organization.id), workspaceAccessSchema)
       account.assertCurrent()
       return result
@@ -190,7 +191,7 @@ function useAccessMutation<T>(
   return useMutation({
     mutationFn: async (input: T) => {
       account.assertCurrent()
-      if (account.userId !== userId) throw new Error('The signed-in account changed.')
+      if (account.userId !== userId) throw new UserFacingError('errors.accountChanged')
       const result = await action(input)
       account.assertCurrent()
       return result

@@ -3,25 +3,10 @@ import type { ZodType } from 'zod'
 import { ACCOUNT_ID_HEADER } from '../../shared/account-identity'
 import { apiErrorSchema } from '../../shared/api-core'
 import { API_ERROR_CODE, HTTP_STATUS } from '../../shared/constants'
+import { errorKeyForCode } from './error-keys'
 import { captureOfflineOwner, currentOfflineUser } from './offline-context'
 import { requestRecentAuthentication } from './recent-authentication'
-
-/** Wording for the error codes the Worker returns; keys are the wire codes. */
-const ERROR_MESSAGES: Partial<Record<string, string>> = {
-  [API_ERROR_CODE.unauthenticated]: 'Please sign in again.',
-  [API_ERROR_CODE.forbidden]: 'Your role does not allow this.',
-  [API_ERROR_CODE.notFound]: 'That item no longer exists.',
-  [API_ERROR_CODE.validation]: 'Some of the values are not valid.',
-  [API_ERROR_CODE.rateLimited]: 'Too many requests. Please wait a moment.',
-  [API_ERROR_CODE.conflict]: 'This item is still in use.',
-  [API_ERROR_CODE.payloadTooLarge]: 'That file is too large.',
-  [API_ERROR_CODE.unsupportedMedia]: 'That file type is not supported.',
-  [API_ERROR_CODE.quotaExceeded]: 'The limit for this workspace has been reached.',
-  [API_ERROR_CODE.invitationQuotaExceeded]:
-    'Your two private invitations are reserved or used. Revoke an unused invitation to free a slot.',
-  [API_ERROR_CODE.recentAuthenticationRequired]:
-    'Sign in again before making this sensitive change.',
-}
+import { englishMessage, UserFacingError } from './user-facing-error'
 
 const ACCOUNT_API_PREFIXES = ['/api/orgs', '/api/me', '/api/admin']
 
@@ -44,7 +29,7 @@ function requestOwner(path: string, liveAccount?: RequestAccount) {
     liveAccount.assertCurrent()
     const localUser = currentOfflineUser()
     if (localUser !== null && localUser !== liveAccount.userId)
-      throw new Error('The signed-in account changed before this request started.')
+      throw new UserFacingError('errors.accountChanged')
     return liveAccount
   }
   const isPrivate = ACCOUNT_API_PREFIXES.some(
@@ -59,13 +44,24 @@ export class ApiRequestError extends Error {
   readonly status: number
   /** Wire error code when the response carried the standard envelope. */
   readonly code: string | null
+  /** The server's own wording, shown only when `code` has no catalogue key. */
+  readonly serverMessage: string | null
 
   constructor(path: string, status: number, message?: string, code: string | null = null) {
-    super(message ?? `Request to ${path} failed with HTTP ${String(status)}`)
+    super(message ?? defaultMessage(path, status, code))
     this.path = path
     this.status = status
     this.code = code
+    this.serverMessage = message ?? null
   }
+}
+
+/** English for logs and tests; `describeError` words the failure for the page. */
+function defaultMessage(path: string, status: number, code: string | null): string {
+  const key = errorKeyForCode(code)
+  return key === null
+    ? `Request to ${path} failed with HTTP ${String(status)}`
+    : englishMessage(key)
 }
 
 /** Browser transport failures have no authoritative authentication or authorization response. */
@@ -82,14 +78,12 @@ export async function toRequestError(path: string, response: Response): Promise<
     // Non-JSON failures (a proxy page, an empty body) keep the generic message.
   }
   const parsed = apiErrorSchema.safeParse(body)
-  return parsed.success
-    ? new ApiRequestError(
-        path,
-        response.status,
-        ERROR_MESSAGES[parsed.data.error],
-        parsed.data.error,
-      )
-    : new ApiRequestError(path, response.status)
+  return new ApiRequestError(
+    path,
+    response.status,
+    undefined,
+    parsed.success ? parsed.data.error : null,
+  )
 }
 
 /**
@@ -108,7 +102,7 @@ export async function apiRequest(path: string, init: ApiRequestInit = {}): Promi
   } else {
     const expected = headers.get(ACCOUNT_ID_HEADER)
     if (expected !== null && expected !== owner.userId)
-      throw new Error('The signed-in account changed before this request started.')
+      throw new UserFacingError('errors.accountChanged')
     headers.set(ACCOUNT_ID_HEADER, owner.userId)
     owner.assertCurrent()
   }
@@ -153,6 +147,6 @@ export async function fetchJson<T>(
 export async function sendNoContent(path: string, init: RequestInit = {}): Promise<void> {
   const response = await apiRequest(path, init)
   if (response.status !== HTTP_STATUS.noContent) {
-    throw new ApiRequestError(path, response.status, 'Unexpected response from the server.')
+    throw new ApiRequestError(path, response.status)
   }
 }

@@ -169,7 +169,7 @@ it('refuses missing Dropbox configuration, paths, and empty media without upload
   vi.stubGlobal('fetch', fetcher)
   await expect(
     saveToDropbox({ ...ALL_CLOUD_CONFIG, dropboxAppKey: null }, [FILE], TARGET),
-  ).rejects.toThrow('not configured')
+  ).rejects.toThrow('not set up on this server')
   expect(cloudToken).not.toHaveBeenCalled()
   await expect(
     saveToDropbox(ALL_CLOUD_CONFIG, [FILE], {
@@ -182,7 +182,7 @@ it('refuses missing Dropbox configuration, paths, and empty media without upload
   ).rejects.toMatchObject({
     name: 'CloudBatchError',
     saved: [],
-    cause: { message: expect.stringContaining('empty file') },
+    cause: { message: expect.stringContaining('is empty and cannot be saved') },
   })
   expect(fetcher).not.toHaveBeenCalled()
 })

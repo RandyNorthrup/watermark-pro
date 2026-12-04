@@ -9,6 +9,7 @@ import {
 } from './offline-database'
 import type { PendingOperation } from './offline-model'
 import { updateOfflineStatus } from './offline-status'
+import { UserFacingError } from './user-facing-error'
 
 interface MediaIdentity {
   id: string
@@ -51,7 +52,7 @@ function localMedia(
         change.photoIds.includes(media.id)) ||
       (media.kind === 'assets' && change.kind === 'logo-delete' && change.assetId === media.id)
     ) {
-      throw new Error('This image has been deleted from this workspace.')
+      throw new UserFacingError('errors.client.imageDeleted')
     }
     if (media.kind === 'photos' && change.kind === 'photo-upload' && change.photo.id === media.id) {
       return media.variant === 'thumbnail' ? change.thumbnail : change.blob
@@ -90,7 +91,7 @@ export async function loadWorkspaceMedia(organizationId: string, path: string): 
       await cacheOfflineRecord({ key, userId, organizationId, value: blob })
     } catch {
       updateOfflineStatus({
-        problem: 'Device storage is unavailable. This image was not saved for offline use.',
+        problem: new UserFacingError('errors.offline.storageUnavailableImage'),
       })
     }
     owner.assertCurrent()
@@ -111,7 +112,7 @@ export async function loadWorkspaceMedia(organizationId: string, path: string): 
       cached.organizationId !== organizationId ||
       !(cached.value instanceof Blob)
     ) {
-      throw new Error('Connect to download this image for offline use.', { cause: error })
+      throw new UserFacingError('errors.client.offlineImage', { cause: error })
     }
     return cached.value
   }

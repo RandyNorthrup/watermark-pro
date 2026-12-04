@@ -1,6 +1,7 @@
 /** OneDrive saves reuse the durable account grant and the chosen destination folder. */
 import type { PublicConfig } from '../../../shared/api'
 import { captureCloudOwner } from '../cloud-connection-context'
+import { UserFacingError } from '../user-facing-error'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
 import { uploadCloudBatch, type CloudSavedFile } from './cloud-transfer'
 import { ensureOneDriveFolder, uploadOneDriveImage } from './onedrive-upload'
@@ -13,7 +14,7 @@ export async function saveToOneDrive(
   target?: CloudSaveTarget,
 ): Promise<CloudSavedFile[]> {
   if (config.microsoftClientId === null)
-    throw new Error('OneDrive is not configured for this deployment.')
+    throw new UserFacingError('errors.client.cloudNotConfigured')
   const owner = captureCloudOwner()
   const connection = await cloudTargetToken('onedrive', target)
   const files = typeof uploads === 'function' ? await uploads() : uploads

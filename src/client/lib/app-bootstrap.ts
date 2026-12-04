@@ -7,7 +7,6 @@ import { HTTP_STATUS } from '../../shared/constants'
 import type { ShellSession } from '../../shared/shell-cache'
 import { ApiRequestError, isTransportFailure } from './api'
 import { fetchBootstrapSnapshot } from './bootstrap-request'
-import { describeError } from './errors'
 import { OfflineAccessError } from './offline-access'
 import { activateOfflineAccount, lockOfflineAccount } from './offline-account'
 import {
@@ -23,9 +22,12 @@ import {
   seedBootstrapQueries,
   sessionQueryOptions,
 } from './queries'
+import { UserFacingError } from './user-facing-error'
 
 function reportRefreshError(error: unknown): void {
-  updateOfflineStatus({ problem: describeError(error) })
+  updateOfflineStatus({
+    problem: error instanceof Error ? error : new UserFacingError('errors.generic'),
+  })
 }
 
 const ONLINE_ONLY_PATHS = [
@@ -162,8 +164,7 @@ export async function loadAppOrganization(context: {
   selectionRequired?: boolean
 }) {
   const owner = captureOfflineOwner()
-  if (context.session.user.id !== owner.userId)
-    throw new Error('The signed-in account changed before loading its workspace.')
+  if (context.session.user.id !== owner.userId) throw new UserFacingError('errors.accountChanged')
   if (context.selectionRequired === true || context.organizations.length === 0) {
     return null
   }

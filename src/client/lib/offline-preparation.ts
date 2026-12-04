@@ -11,6 +11,7 @@ import { offlineUserId } from './offline-context'
 import { offlineRecordKey, readOfflineRecord } from './offline-database'
 import { loadWorkspaceMedia } from './offline-media'
 import { workspaceCacheReconciliation } from './offline-reconciliation'
+import { UserFacingError } from './user-facing-error'
 import { yieldToMain } from './yield-to-main'
 
 /** Gallery media is retained when opened or saved; preset logos are prepared eagerly. */
@@ -126,7 +127,7 @@ export async function prepareWorkspaceOffline(organizationId: string): Promise<v
   for (const path of paths) {
     const record = await readOfflineRecord(offlineRecordKey(userId, organizationId, path))
     if (record === null) {
-      throw new Error('Workspace preparation could not be saved. Check available device storage.')
+      throw new UserFacingError('errors.client.preparationNotSaved')
     }
   }
 }

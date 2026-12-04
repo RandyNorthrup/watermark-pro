@@ -13,6 +13,8 @@ import {
 } from '../../editor/signature'
 import { mainThreadBackend } from '../../lib/canvas-backend'
 import { cn } from '../../lib/cn'
+import { describeError } from '../../lib/errors'
+import { UserFacingError } from '../../lib/user-facing-error'
 import { Button } from '../ui/button'
 
 interface SignaturePadProps {
@@ -44,7 +46,7 @@ async function exportSignature(strokes: readonly Stroke[]): Promise<{
 }> {
   const bounds = strokeBounds(strokes)
   if (bounds === null) {
-    throw new Error('draw something first')
+    throw new UserFacingError('errors.client.drawFirst')
   }
   const geometry = exportGeometry(bounds)
   const canvas = mainThreadBackend().createCanvas(geometry.width, geometry.height)
@@ -128,7 +130,7 @@ export function SignaturePad({ onSave, isSaving, className }: SignaturePadProps)
       setIsOpen(false)
       clear()
     } catch (error_) {
-      setError(error_ instanceof Error ? error_.message : String(error_))
+      setError(describeError(error_))
     }
   }
 

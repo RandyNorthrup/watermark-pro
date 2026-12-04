@@ -337,6 +337,7 @@ export function buildAuthOptions(deps: AuthDependencies) {
             await requireSharedWorkspace(data)
             if (await deps.hasWorkspaceContent(data.organization.id)) {
               throw new APIError('CONFLICT', {
+                code: 'WORKSPACE_HAS_CONTENT',
                 message:
                   'Remove saved content and finish storage cleanup before deleting the workspace.',
               })

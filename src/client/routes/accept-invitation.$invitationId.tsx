@@ -50,7 +50,8 @@ export const Route = createFileRoute('/accept-invitation/$invitationId')({
       throw new ApiRequestError(
         '/api/auth/organization/get-invitation',
         result.error.status,
-        result.error.message ?? 'Invitation not found',
+        result.error.message,
+        result.error.code ?? null,
       )
     }
     return result.data

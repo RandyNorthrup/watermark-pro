@@ -156,7 +156,7 @@ describe('durable cloud connection client', () => {
       .mockRejectedValueOnce(new TypeError('Offline'))
     vi.stubGlobal('fetch', fetch)
     await expect(connectCloudProvider('google')).rejects.toThrow(
-      'cancellation could not be confirmed',
+      'Disconnecting could not be confirmed',
     )
   })
 

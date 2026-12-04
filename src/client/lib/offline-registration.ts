@@ -1,5 +1,6 @@
 /** Install complete offline resources and apply updates only when the user elects to reload. */
 import { updateOfflineStatus } from './offline-status'
+import { UserFacingError } from './user-facing-error'
 
 const state: { registration: ServiceWorkerRegistration | null; shouldReload: boolean } = {
   registration: null,
@@ -40,8 +41,7 @@ export async function registerOfflineWorker(): Promise<void> {
         }
         if (worker.state === 'redundant') {
           updateOfflineStatus({
-            problem:
-              'Offline files could not finish downloading. Reconnect and choose Sync now to retry.',
+            problem: new UserFacingError('errors.offline.filesNotFinished'),
           })
         }
       })
@@ -74,7 +74,7 @@ export async function registerOfflineWorker(): Promise<void> {
     reportReady()
   } catch {
     updateOfflineStatus({
-      problem: 'Offline files could not be downloaded. Keep the app open and reconnect to retry.',
+      problem: new UserFacingError('errors.offline.filesKeepOpen'),
     })
   }
 }
@@ -90,7 +90,7 @@ export async function retryOfflineWorker(): Promise<void> {
     reportReady()
   } catch {
     updateOfflineStatus({
-      problem: 'Offline files could not be downloaded. Reconnect and try again.',
+      problem: new UserFacingError('errors.offline.filesReconnect'),
     })
   }
 }

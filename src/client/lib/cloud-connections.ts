@@ -14,6 +14,7 @@ import {
 import { fetchJson } from './api'
 import { captureCloudOwner, notifyCloudConnectionChanged } from './cloud-connection-context'
 import { captureOfflineOwner } from './offline-context'
+import { UserFacingError } from './user-facing-error'
 
 const REQUEST = {
   method: 'POST',
@@ -67,7 +68,7 @@ export async function cloudToken(provider: CloudProvider, signal?: AbortSignal) 
     if (!('isRefreshing' in result)) return result
     await pause(result.retryAfterMs, signal)
   }
-  throw new Error('The cloud provider did not finish refreshing its connection.')
+  throw new UserFacingError('errors.client.cloudRefreshIncomplete')
 }
 
 /** Explicit Connect owns its popup; success comes only from the account/session-bound server attempt. */
@@ -82,7 +83,7 @@ export async function connectCloudProvider(
     `lumafoil-cloud-${provider}-${crypto.randomUUID()}`,
     'popup,width=600,height=720',
   )
-  if (popup === null) throw new Error('Allow popups to connect your cloud account, then try again.')
+  if (popup === null) throw new UserFacingError('errors.client.cloudPopupBlocked')
   let attemptId: string | null = null
   let failure: unknown
   try {
@@ -120,12 +121,12 @@ export async function connectCloudProvider(
         return
       }
       if (result.status === 'failed')
-        throw new Error('The cloud connection did not complete. Try connecting again.')
+        throw new UserFacingError('errors.client.cloudConnectionIncomplete')
       // COOP can sever popup.closed even during a valid provider login. Only
       // the server result, explicit Cancel, or the deadline ends this wait.
       await pause(POLL_MS, signal)
     }
-    throw new Error('The cloud connection expired. Try connecting again.')
+    throw new UserFacingError('errors.client.cloudConnectionExpired')
   } catch (error) {
     failure = error
   } finally {
@@ -144,9 +145,7 @@ export async function connectCloudProvider(
       })
       notifyCloudConnectionChanged()
     } catch {
-      throw new Error(
-        'Connection cancellation could not be confirmed. Check your cloud connections after reconnecting.',
-      )
+      throw new UserFacingError('errors.client.cloudCancellationUnconfirmed')
     }
   }
   throw failure instanceof Error ? failure : new Error('The cloud connection did not complete.')

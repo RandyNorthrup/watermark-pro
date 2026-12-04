@@ -15,6 +15,7 @@ import { cachedWorkspaceJson } from './offline-cache'
 import { captureOfflineOwner, hasOfflineDatabase } from './offline-context'
 import { mergeLocalFolders, movePlacements, saveFolderChange } from './offline-folders'
 import { workspaceCacheReconciliation } from './offline-reconciliation'
+import { UserFacingError } from './user-facing-error'
 
 /** Account is already part of cache identity; workspace/kind keep every visible tree separate. */
 function folderQueryKey(organizationId: string) {
@@ -105,7 +106,7 @@ export async function updateFolder(
 
 export async function deleteFolder(folder: FolderDto): Promise<void> {
   if (folder.childCount > 0 || folder.itemCount > 0)
-    throw new Error('Move the items and subfolders before deleting this folder.')
+    throw new UserFacingError('errors.client.folderNotEmpty')
   await saveFolderChange(folder.organizationId, { kind: 'folder-delete', folder })
 }
 

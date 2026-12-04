@@ -140,7 +140,7 @@ describe('server human verification', () => {
       const result = await response
       expect(result.status).toBe(HTTP_STATUS.internalServerError)
       expect(await result.json()).toEqual({
-        code: 'UNKNOWN_ERROR',
+        code: 'HUMAN_VERIFICATION_UNAVAILABLE',
         message: 'Human verification is unavailable.',
       })
       expect(harness.mailbox.messages()).toHaveLength(0)

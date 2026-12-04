@@ -1,3 +1,4 @@
+import { UserFacingError } from './user-facing-error'
 /**
  * Hands a rendered image to the platform share sheet (`navigator.share` with
  * files): on an iPhone that is how a photo reaches Photos, Messages or
@@ -35,7 +36,7 @@ export type ShareOutcome = 'shared' | 'dismissed'
 export async function shareFile(blob: Blob, fileName: string): Promise<ShareOutcome> {
   const api = shareApi()
   if (typeof api.share !== 'function') {
-    throw new TypeError('this browser cannot share files')
+    throw new UserFacingError('errors.client.shareUnsupported')
   }
   try {
     await api.share({ files: [new File([blob], fileName, { type: blob.type })], title: fileName })

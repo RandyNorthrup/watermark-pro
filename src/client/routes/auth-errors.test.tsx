@@ -81,7 +81,9 @@ describe('error paths on public pages', () => {
     await user.type(await screen.findByLabelText('New password'), 'a much longer passphrase')
     await user.type(screen.getByLabelText('Confirm password'), 'a much longer passphrase')
     await user.click(screen.getByRole('button', { name: 'Update password' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid token')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This link is invalid or has already been used. Request a new one.',
+    )
   })
 
   it('treats a reset page without a token as an unusable link', async () => {

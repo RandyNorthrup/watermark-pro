@@ -3,7 +3,8 @@ interface OfflineStatus {
   pending: number
   blocked: number
   syncing: boolean
-  problem: string | null
+  /** Shown through `describeError`, so app-worded problems follow the interface language. */
+  problem: Error | null
   isReady: boolean
   hasUpdate: boolean
   isOnline: boolean

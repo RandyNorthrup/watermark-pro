@@ -18,6 +18,7 @@ import { replayFolderChange } from './offline-folder-replay'
 import type { OfflineChange, PendingOperation } from './offline-model'
 import { refreshOfflineStatus } from './offline-pending'
 import { updateOfflineStatus } from './offline-status'
+import { UserFacingError } from './user-facing-error'
 
 const RETRY_DELAY_MS = 30_000
 const LOCK_NAME = 'watermark-pro-offline-sync'
@@ -169,7 +170,7 @@ async function drain(queryClient: QueryClient): Promise<void> {
   const session = await authClient.getSession()
   owner.assertCurrent()
   if (session.error !== null || session.data?.user.id !== userId) {
-    updateOfflineStatus({ problem: 'Sign in with the same account to synchronize saved work.' })
+    updateOfflineStatus({ problem: new UserFacingError('errors.offline.sameAccountToSync') })
     return
   }
   if (pendingCount === 0) return
@@ -213,8 +214,7 @@ async function drain(queryClient: QueryClient): Promise<void> {
           error.status === HTTP_STATUS.tooManyRequests
         ) {
           updateOfflineStatus({
-            problem:
-              'Saved on this device. Synchronization will retry when the connection is available.',
+            problem: new UserFacingError('errors.offline.syncWillRetry'),
           })
           return
         }
@@ -266,7 +266,10 @@ export async function synchronizeOfflineWork(queryClient: QueryClient): Promise<
       if (currentOfflineUser() === userId) {
         updateOfflineStatus({
           syncing: false,
-          problem: error instanceof Error ? error.message : 'Synchronization could not start.',
+          problem:
+            error instanceof Error
+              ? error
+              : new UserFacingError('errors.offline.syncCouldNotStart'),
         })
       }
     }

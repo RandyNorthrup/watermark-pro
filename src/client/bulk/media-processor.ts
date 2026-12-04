@@ -4,6 +4,7 @@ import type { Size } from '../engine/layout'
 import { seedFor } from '../engine/random'
 import { type LogoLoader, MarkResources } from '../lib/mark-resources'
 import { baseName, specForPhoto } from '../lib/spec-tokens'
+import { UserFacingError } from '../lib/user-facing-error'
 import { bulkMediaKind } from './media-kind'
 import { resolveNamePattern } from './names'
 import type { BatchPosition, BulkJobInput, BulkResult, BulkSettings } from './processor'
@@ -19,7 +20,7 @@ function fileName(
     size === null &&
     (settings.namePattern.includes('{width}') || settings.namePattern.includes('{height}'))
   )
-    throw new Error('PDF file names cannot use pixel-width or pixel-height tokens.')
+    throw new UserFacingError('errors.client.pdfNamePixelTokens')
   const name = resolveNamePattern(settings.namePattern, {
     name: baseName(input.file.name),
     index: position.index,
@@ -44,10 +45,7 @@ export async function processBulkMedia(
 ): Promise<BulkResult> {
   signal.throwIfAborted()
   const kind = bulkMediaKind(input.file)
-  if (input.override !== null)
-    throw new Error(
-      'Photo-only crop/adjustment overrides cannot be applied to documents or videos.',
-    )
+  if (input.override !== null) throw new UserFacingError('errors.client.photoOnlyOverrides')
   const assetNotice = artworkLicenseNotice(specs)
   if (kind === 'document') {
     const { processDocument } = await import('../pdf/process-document')
@@ -62,7 +60,7 @@ export async function processBulkMedia(
       ...(assetNotice !== null && { assetNotice }),
     }
   }
-  if (kind !== 'video') throw new Error('This file is not a supported document or video.')
+  if (kind !== 'video') throw new UserFacingError('errors.client.unsupportedMediaFile')
   const [{ detectVideoCapability }, { probeVideo }, plan, { VideoTranscoder }] = await Promise.all([
     import('../video/capabilities'),
     import('../video/probe'),
@@ -70,8 +68,7 @@ export async function processBulkMedia(
     import('../video/worker-client'),
   ])
   const capability = await detectVideoCapability()
-  if (!capability.supported)
-    throw new Error('This browser cannot export video. Images and PDFs can still be processed.')
+  if (!capability.supported) throw new UserFacingError('errors.client.videoExportUnsupported')
   const probe = await probeVideo(input.file)
   const size = plan.fitVideoSize(probe, settings.video?.resolution ?? 'original')
   const resources = new MarkResources(loadLogo)

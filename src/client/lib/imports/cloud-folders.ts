@@ -4,6 +4,7 @@ import type { CloudProvider } from '../../../shared/cloud-connections'
 import { GOOGLE_DRIVE_FILES_ENDPOINT, MICROSOFT_GRAPH_ROOT } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
 import { cloudToken, type CloudToken } from '../cloud-connections'
+import { UserFacingError } from '../user-facing-error'
 import {
   cloudMediaKind,
   DEFAULT_CLOUD_MEDIA_KINDS,
@@ -55,7 +56,7 @@ export async function cloudTargetToken(
     target !== undefined &&
     (target.providerAccountId !== token.providerAccountId || target.generation !== token.generation)
   )
-    throw new Error('The cloud connection changed. Choose the folder again.')
+    throw new UserFacingError('errors.client.cloudFolderChanged')
   return token
 }
 

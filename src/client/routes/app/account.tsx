@@ -57,6 +57,7 @@ function AccountPage() {
           '/api/auth/list-accounts',
           result.error.status,
           result.error.message,
+          result.error.code ?? null,
         )
       return result.data
     },

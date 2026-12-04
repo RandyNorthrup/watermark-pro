@@ -214,7 +214,7 @@ describe('actual Google Drive picker entry point', () => {
     async (field) => {
       const { pickFromGoogleDrive } = await subject()
       await expect(pickFromGoogleDrive({ ...ALL_CLOUD_CONFIG, [field]: null })).rejects.toThrow(
-        'not configured',
+        'not set up on this server',
       )
       expect(document.head.querySelectorAll('script')).toHaveLength(0)
     },

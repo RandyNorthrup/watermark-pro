@@ -29,10 +29,11 @@ import { seedFor } from '../engine/random'
 import { isHeicFile } from '../heic/heic-files'
 import type { MarkResources } from '../lib/mark-resources'
 import { baseName, specForPhoto } from '../lib/spec-tokens'
+import { UserFacingError } from '../lib/user-facing-error'
 import { isRawFile } from '../raw/raw-files'
 import type { VideoQuality, VideoResolution } from '../video/plan'
 import { resolveNamePattern } from './names'
-import { CancelledError, CodedJobError, isAborted } from './queue'
+import { CancelledError, isAborted } from './queue'
 import type { WorkerPool } from './worker-pool'
 
 /** Position of a photo within a batch, for the `{index}` and `{count}` tokens. */
@@ -182,7 +183,9 @@ async function decode(file: File): Promise<ImageBitmap> {
   try {
     return await createImageBitmap(file)
   } catch {
-    throw new Error(`${file.name} is not an image this browser can decode`)
+    throw new UserFacingError('errors.client.imageNotDecodable', {
+      params: { name: file.name },
+    })
   }
 }
 
@@ -215,10 +218,7 @@ export class BulkProcessor {
       !canCarryInvisibleMark(outputSize.width, outputSize.height, invisible.message)
     ) {
       source.close()
-      throw new CodedJobError(
-        'invisibleTooSmall',
-        `${file.name} is too small for an invisible mark with this message`,
-      )
+      throw new UserFacingError('bulk.invisibleTooSmall')
     }
     const inputs = await this.#resources.resolve(
       marksForJob(input, specs).map((spec) =>

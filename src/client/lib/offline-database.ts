@@ -12,6 +12,7 @@ import {
   type NewOperation,
   type PendingOperation,
 } from './offline-model'
+import { UserFacingError } from './user-facing-error'
 
 const DATABASE_NAME = 'watermark-pro-offline'
 const DATABASE_VERSION = 1
@@ -119,7 +120,7 @@ export async function removeOfflineRecord(
   name: string,
 ): Promise<void> {
   const owner = captureOfflineOwner()
-  if (owner.userId !== userId) throw new Error('The signed-in account changed before cleanup.')
+  if (owner.userId !== userId) throw new UserFacingError('errors.accountChanged')
   const key = offlineRecordKey(userId, organizationId, name)
   owner.assertCurrent()
   await write((transaction) => {
