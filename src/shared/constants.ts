@@ -342,6 +342,12 @@ export const HEIC_MIME_TYPES = ['image/heic', 'image/heif'] as const
 /** Quality of the JPEG a decoded HEIC photo is handed on as. */
 export const HEIC_JPEG_QUALITY = 0.95
 /**
+ * How much of a photo is read for its metadata. JPEG Exif and XMP segments
+ * (64 KB each) precede the image data, as PNG's metadata chunks do in practice,
+ * so a large photo is never loaded whole just to read its camera fields.
+ */
+export const METADATA_HEAD_BYTES = BYTES_PER_MEGABYTE
+/**
  * Video export time-left estimate: shown only once the pace is meaningful
  * (enough of the video done and enough time elapsed), rounded up to whole
  * minutes or to steps of a few seconds so it does not flicker.

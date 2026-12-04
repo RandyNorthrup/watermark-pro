@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { METADATA_HEAD_BYTES } from '../../shared/constants'
 import { buildExifTiff, jpegContainer } from '../test-support/exif-fixtures'
 import { readPhotoMetadata } from './photo-metadata'
 
@@ -47,6 +48,26 @@ describe('readPhotoMetadata', () => {
     expect(metadata.location?.longitude).toBeCloseTo(-0.1278, 3)
     expect(metadata.density).toEqual({ x: 300, y: 300, unit: 'inch' })
     expect(metadata.exif).not.toBeNull()
+  })
+
+  it('reads only the head of a large photo, where its metadata is', async () => {
+    const head = new Uint8Array(await cameraJpeg().arrayBuffer())
+    // A camera-sized file: the metadata segments, then megabytes of image data.
+    const large = new File(
+      [head, new Uint8Array(4 * METADATA_HEAD_BYTES)] as BlobPart[],
+      'big.jpg',
+      {
+        type: 'image/jpeg',
+      },
+    )
+    const whole = vi.spyOn(large, 'arrayBuffer')
+    const slice = vi.spyOn(large, 'slice')
+    const metadata = await readPhotoMetadata(large)
+    expect(metadata.camera).toBe('Canon EOS R6')
+    expect(metadata.iso).toBe(400)
+    expect(metadata.exif).not.toBeNull()
+    expect(whole).not.toHaveBeenCalled()
+    expect(slice).toHaveBeenCalledWith(0, METADATA_HEAD_BYTES)
   })
 
   it('joins make and model when the model does not repeat the make', async () => {
