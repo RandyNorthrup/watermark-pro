@@ -247,23 +247,9 @@ export function resolveTextTokens(text: string, context: TextTokenContext): stri
   return tidyResolvedText(resolved)
 }
 
-const fontWeightSchema = z.union(FONT_WEIGHTS.map((weight) => z.literal(weight)))
-
 function hasAllowedLineCount(value: string): boolean {
   return value.split('\n').length <= MAX_TEXT_LINES
 }
-
-const textSchema = z
-  .string()
-  .min(1)
-  .max(MAX_TEXT_LENGTH)
-  .refine(hasAllowedLineCount, { error: `at most ${String(MAX_TEXT_LINES)} lines` })
-
-const baseMarkSchema = z.object({
-  placement: placementSchema,
-  contrast: contrastSchema,
-  style: styleSchema,
-})
 
 const hexColour = z.string().regex(HEX_COLOUR_PATTERN)
 
@@ -307,62 +293,98 @@ export const DEFAULT_SHAPE_ASPECT = 2
 export const MAX_STROKE_RATIO = 0.2
 export const DEFAULT_STROKE_RATIO = 0.06
 
-const boundedStroke = unitInterval.max(MAX_STROKE_RATIO)
-const nullableColour = hexColour.nullable()
-const shapeFillSchema = z.object({ enabled: z.boolean(), colour: hexColour, opacity: unitInterval })
-const shapeStrokeSchema = z.object({ width: boundedStroke, colour: nullableColour })
+/**
+ * The mark schemas are built on first parse, not when this module loads: every
+ * app page imports it (through the offline store and the API types), and
+ * building the spec union, its sticker list and the five mark kinds was a
+ * measurable share of boot time on phones (production-readiness §1a).
+ */
+function buildMarkSchemas() {
+  const fontWeightSchema = z.union(FONT_WEIGHTS.map((weight) => z.literal(weight)))
 
-/** Extra text controls; all optional with defaults so presets saved before M12 still parse. */
-const textExtras = {
-  letterSpacing: z.number().min(MIN_LETTER_SPACING).max(MAX_LETTER_SPACING).default(0),
-  curve: z.number().min(-MAX_CURVE).max(MAX_CURVE).default(0),
-  effect: z.enum(TEXT_EFFECTS).default('solid'),
+  const textSchema = z
+    .string()
+    .min(1)
+    .max(MAX_TEXT_LENGTH)
+    .refine(hasAllowedLineCount, { error: `at most ${String(MAX_TEXT_LINES)} lines` })
+
+  const baseMarkSchema = z.object({
+    placement: placementSchema,
+    contrast: contrastSchema,
+    style: styleSchema,
+  })
+
+  const boundedStroke = unitInterval.max(MAX_STROKE_RATIO)
+  const nullableColour = hexColour.nullable()
+  const shapeFillSchema = z.object({
+    enabled: z.boolean(),
+    colour: hexColour,
+    opacity: unitInterval,
+  })
+  const shapeStrokeSchema = z.object({ width: boundedStroke, colour: nullableColour })
+
+  /** Extra text controls; all optional with defaults so presets saved before M12 still parse. */
+  const textExtras = {
+    letterSpacing: z.number().min(MIN_LETTER_SPACING).max(MAX_LETTER_SPACING).default(0),
+    curve: z.number().min(-MAX_CURVE).max(MAX_CURVE).default(0),
+    effect: z.enum(TEXT_EFFECTS).default('solid'),
+  }
+
+  const symbolSourceSchema = z.discriminatedUnion('type', [
+    /** A Unicode glyph such as © or ★, drawn with the given font family. */
+    z.object({
+      type: z.literal('glyph'),
+      glyph: z.string().min(1).max(MAX_GLYPH_LENGTH),
+      fontFamily: z.string().min(1),
+    }),
+    /** A named icon from the bundled icon catalogue. */
+    z.object({ type: z.literal('icon'), name: z.string().min(1).max(MAX_ICON_NAME_LENGTH) }),
+    /** A bundled, licensed sticker. Only known IDs can cross the storage boundary. */
+    z.object({ type: z.literal('sticker'), id: z.enum(stickerIds) }),
+  ])
+
+  const watermarkSpecSchema = z.discriminatedUnion('kind', [
+    baseMarkSchema.extend({
+      kind: z.literal('text'),
+      text: textSchema,
+      fontFamily: z.string().min(1),
+      fontWeight: fontWeightSchema,
+      ...textExtras,
+    }),
+    baseMarkSchema.extend({
+      kind: z.literal('symbol'),
+      symbol: symbolSourceSchema,
+    }),
+    baseMarkSchema.extend({
+      kind: z.literal('image'),
+      /** Logo stored in the organization's asset library. */
+      assetId: z.string().min(1),
+    }),
+    /** A QR code of `content` (a URL, usually); always dark modules on a light field so it scans. */
+    baseMarkSchema.extend({
+      kind: z.literal('qr'),
+      content: z.string().min(1).max(MAX_QR_CONTENT_LENGTH),
+    }),
+    /** A geometric shape: fill and/or stroke, sized by `aspect`. */
+    baseMarkSchema.extend({
+      kind: z.literal('shape'),
+      shape: z.enum(SHAPES),
+      aspect: z.number().min(MIN_SHAPE_ASPECT).max(MAX_LINE_ASPECT),
+      fill: shapeFillSchema,
+      stroke: shapeStrokeSchema,
+    }),
+  ])
+  return watermarkSpecSchema
 }
 
-export const symbolSourceSchema = z.discriminatedUnion('type', [
-  /** A Unicode glyph such as © or ★, drawn with the given font family. */
-  z.object({
-    type: z.literal('glyph'),
-    glyph: z.string().min(1).max(MAX_GLYPH_LENGTH),
-    fontFamily: z.string().min(1),
-  }),
-  /** A named icon from the bundled icon catalogue. */
-  z.object({ type: z.literal('icon'), name: z.string().min(1).max(MAX_ICON_NAME_LENGTH) }),
-  /** A bundled, licensed sticker. Only known IDs can cross the storage boundary. */
-  z.object({ type: z.literal('sticker'), id: z.enum(stickerIds) }),
-])
+const markSchemas: { built: ReturnType<typeof buildMarkSchemas> | null } = { built: null }
 
-export const watermarkSpecSchema = z.discriminatedUnion('kind', [
-  baseMarkSchema.extend({
-    kind: z.literal('text'),
-    text: textSchema,
-    fontFamily: z.string().min(1),
-    fontWeight: fontWeightSchema,
-    ...textExtras,
-  }),
-  baseMarkSchema.extend({
-    kind: z.literal('symbol'),
-    symbol: symbolSourceSchema,
-  }),
-  baseMarkSchema.extend({
-    kind: z.literal('image'),
-    /** Logo stored in the organization's asset library. */
-    assetId: z.string().min(1),
-  }),
-  /** A QR code of `content` (a URL, usually); always dark modules on a light field so it scans. */
-  baseMarkSchema.extend({
-    kind: z.literal('qr'),
-    content: z.string().min(1).max(MAX_QR_CONTENT_LENGTH),
-  }),
-  /** A geometric shape: fill and/or stroke, sized by `aspect`. */
-  baseMarkSchema.extend({
-    kind: z.literal('shape'),
-    shape: z.enum(SHAPES),
-    aspect: z.number().min(MIN_SHAPE_ASPECT).max(MAX_LINE_ASPECT),
-    fill: shapeFillSchema,
-    stroke: shapeStrokeSchema,
-  }),
-])
+function markSchemasOnce(): ReturnType<typeof buildMarkSchemas> {
+  markSchemas.built ??= buildMarkSchemas()
+  return markSchemas.built
+}
+
+export const watermarkSpecSchema = z.lazy(() => markSchemasOnce())
 
 export type WatermarkSpec = z.infer<typeof watermarkSpecSchema>
 
