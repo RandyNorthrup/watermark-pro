@@ -21,6 +21,7 @@ import { EnvValidationError } from './env'
 import { apiErrors } from './errors'
 import { limitApiRequestBody } from './middleware/body-limit'
 import { requireSameOrigin } from './middleware/same-origin'
+import { accountExportRoutes } from './routes/account-export'
 import { accountRoutes } from './routes/accounts'
 import { adminRoutes } from './routes/admin'
 import { auditRoutes } from './routes/audit'
@@ -148,6 +149,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppContext> {
   app.route('/api', libraryRoutes)
   app.route('/api', importRoutes)
   app.route('/api', meRoutes)
+  app.route('/api', accountExportRoutes)
   app.route('/api', photoRoutes)
   app.route('/api', shareRoutes)
   app.route('/api', adminRoutes)

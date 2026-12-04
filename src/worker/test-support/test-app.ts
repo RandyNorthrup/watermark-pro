@@ -12,6 +12,7 @@ import { createMemoryAuditStore } from './memory-audit-store'
 import { createMemoryCloudStore } from './memory-cloud-store'
 import { createMemoryFolderStore } from './memory-folder-store'
 import { createMemoryGuidanceStore } from './memory-guidance-store'
+import { createMemoryPersonalDataStore } from './memory-personal-data-store'
 import { createMemoryPlanStore } from './memory-plan-store'
 import { createMemoryRecentStore } from './memory-recent-store'
 import {
@@ -197,6 +198,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     workspaceAccess,
     cloud: createMemoryCloudStore(),
     folders: createMemoryFolderStore(tables, photos, watermarks, audit),
+    personalData: createMemoryPersonalDataStore(tables),
     guidance: createMemoryGuidanceStore(),
     recents: createMemoryRecentStore(),
     watermarks,

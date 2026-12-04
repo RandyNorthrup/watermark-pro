@@ -25,6 +25,7 @@ import {
 } from './db/library-stores'
 import { createDrizzleObservabilityStore } from './db/observability-store'
 import { createDrizzleOrganizationStore } from './db/organization-store'
+import { createDrizzlePersonalDataStore } from './db/personal-data-store'
 import { createDrizzlePlanStore } from './db/plan-store'
 import { createDrizzleRecentStore } from './db/recent-store'
 import * as schema from './db/schema'
@@ -37,6 +38,7 @@ import type { EmailSender } from './email/sender'
 import { validateEnv, type ValidatedEnv } from './env'
 import type { FolderStore } from './folder-store'
 import type { GuidanceStore } from './guidance-store'
+import type { PersonalDataStore } from './personal-data-store'
 import type { PlanStore } from './plan-store'
 import type { RecentStore } from './recent-store'
 import type {
@@ -64,6 +66,7 @@ export interface Services {
   folders: FolderStore
   guidance: GuidanceStore
   recents: RecentStore
+  personalData: PersonalDataStore
   email: EmailSender
   audit: AuditStore
   watermarks: WatermarkStore
@@ -167,6 +170,7 @@ export function buildServices(config: ValidatedEnv): Services {
     folders: createDrizzleFolderStore(db),
     guidance: createDrizzleGuidanceStore(db),
     recents: createDrizzleRecentStore(db),
+    personalData: createDrizzlePersonalDataStore(db),
     uploads,
     plans,
     audit,

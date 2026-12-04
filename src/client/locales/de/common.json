@@ -1543,6 +1543,13 @@
       "remove": "Entfernen",
       "removeNamed": "{{name}} entfernen",
       "confirmRemove": "Diesen Passkey entfernen?"
+    },
+    "dataExport": {
+      "title": "Deine Daten",
+      "description": "Lade eine Kopie von allem herunter, was Lumafoil über dein Konto speichert: Profil, Anmeldemethoden, Geräte, Arbeitsbereiche, denen du angehörst, Einladungen, verbundene Cloud-Speicher und deinen Aktivitätsverlauf. Passwörter, Schlüssel und Tokens sind nie enthalten.",
+      "content": "Fotos, Wasserzeichen und Logos bleiben in deinen Arbeitsbereichen: Lade sie unter „Bilder Mit Wasserzeichen“ und unter „Gespeicherte Wasserzeichen“ (Exportieren) herunter.",
+      "download": "Deine Daten herunterladen",
+      "done": "Deine Daten wurden heruntergeladen."
     }
   },
   "referral": {

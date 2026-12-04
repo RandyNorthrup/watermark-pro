@@ -24,6 +24,7 @@ const SENSITIVE_API_PREFIXES = [
   '/api/me/referral-link',
   '/api/me/workspace-invitations',
   '/api/me/billing',
+  '/api/me/export',
   '/api/admin',
 ]
 const SENSITIVE_WORKSPACE_PATH = /^\/api\/orgs\/[^/]+\/(?:access|shares)(?:\/|$)/

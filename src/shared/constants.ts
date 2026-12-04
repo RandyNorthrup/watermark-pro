@@ -482,3 +482,9 @@ export const GOOEY_NAVIGATION = {
 
 /** Longest name a person can give a passkey in Account settings. */
 export const PASSKEY_NAME_MAX_LENGTH = 64
+
+/** File name start of the personal data export, followed by the date (YYYY-MM-DD). */
+export const ACCOUNT_EXPORT_FILE_PREFIX = 'lumafoil-account-data'
+
+/** Characters in an ISO 8601 calendar date (YYYY-MM-DD), the start of `toISOString()`. */
+export const ISO_DATE_LENGTH = 10

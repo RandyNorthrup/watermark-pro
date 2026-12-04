@@ -1543,6 +1543,13 @@
       "remove": "Verwijderen",
       "removeNamed": "{{name}} verwijderen",
       "confirmRemove": "Deze toegangssleutel verwijderen?"
+    },
+    "dataExport": {
+      "title": "Je gegevens",
+      "description": "Download een kopie van alles wat Lumafoil over je account bewaart: profiel, aanmeldmethoden, apparaten, werkruimten waar je lid van bent, uitnodigingen, gekoppelde cloudopslag en je activiteitengeschiedenis. Wachtwoorden, sleutels en tokens worden nooit meegenomen.",
+      "content": "Foto’s, watermerken en logo’s blijven in je werkruimten: download ze via “Afbeeldingen met watermerk” en “Opgeslagen watermerken” (Exporteren).",
+      "download": "Je gegevens downloaden",
+      "done": "Je gegevens zijn gedownload."
     }
   },
   "referral": {

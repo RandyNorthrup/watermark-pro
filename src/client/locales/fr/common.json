@@ -1560,6 +1560,13 @@
       "remove": "Supprimer",
       "removeNamed": "Supprimer {{name}}",
       "confirmRemove": "Supprimer cette clé d’accès ?"
+    },
+    "dataExport": {
+      "title": "Vos données",
+      "description": "Téléchargez une copie de tout ce que Lumafoil conserve sur votre compte : profil, méthodes de connexion, appareils, espaces de travail dont vous êtes membre, invitations, stockage cloud connecté et historique d’activité. Les mots de passe, clés et jetons ne sont jamais inclus.",
+      "content": "Les photos, filigranes et logos restent dans vos espaces de travail : téléchargez-les depuis « Images filigranées » et « Filigranes enregistrés » (Exporter).",
+      "download": "Télécharger vos données",
+      "done": "Vos données ont été téléchargées."
     }
   },
   "referral": {

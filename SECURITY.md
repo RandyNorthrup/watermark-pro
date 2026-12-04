@@ -430,6 +430,18 @@ recent sign-in; the passkey sign-in endpoints use the strict rate limiter.
 Credential IDs are unique across accounts. The relying-party ID is the app's
 own host name, so a passkey works only on that site.
 
+### Personal data export (on main, not yet deployed)
+
+Account settings → Your data downloads everything Lumafoil keeps about the
+account as one JSON file (`POST /api/me/export`): profile, sign-in methods,
+passkey names, sessions (with IP address and browser), workspace memberships,
+invitations, access links, connected cloud storage (provider and label only),
+recent activity, preferences and the account's own audit history. It needs
+the account binding and a recent sign-in, is never cached, and is itself
+recorded in the audit log. Password hashes, session tokens, passkey public
+keys, invitation token hashes and encrypted provider tokens are never
+selected; tests check that none of them appear in the file.
+
 ### Cryptography inventory
 
 Lumafoil's own code creates no public-key signatures or key exchanges (no RSA,
