@@ -7,6 +7,21 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Small defects from the readiness backlog — 2026-12-03
+
+- **Photo metadata reads only the first MiB of a file** (`METADATA_HEAD_BYTES`):
+  JPEG Exif and XMP segments and PNG's metadata chunks come before the image
+  data, so a 40 MB photo is no longer loaded whole to read its camera fields.
+  Both segment walkers already stopped cleanly at a truncated end; a test feeds
+  a large file and checks the whole file is never read.
+- **Bulk's finish summary counts photos with their own adjustments**
+  ("…, custom adjustments: 1"), in all twelve languages.
+- **The Emoji group has the 96 planned emoji** (🌊 and 🎯 added; ⚡ was already
+  in Nature, which the no-duplicates test caught). A test pins the count.
+- **iPhone video dock over Play: verified fixed.** At 390x664 with a video
+  loaded, Play's centre hit-tests to Play itself at the top of the page and
+  when scrolled; the backlog item was stale and is removed.
+
 ### HEIC photos — 2026-12-03
 
 - **iPhone HEIC/HEIF photos open in the editor, Bulk and the watch folder in
