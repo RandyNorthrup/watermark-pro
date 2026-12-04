@@ -78,6 +78,15 @@ Passing on slow runners needs roughly half the shell's boot work: a smaller
 main chunk, the remaining schemas built on first use, and non-visible shell UI
 deferred. editor-watermark passed (136 ms) on a fast runner after #69.
 
+**Runner speed decides most of the result (2026-12-03).** Fitting 50 paired
+runs of five pages, log TBT against log benchmark index with a term per page:
+TBT scales roughly as benchmarkIndex^-3, so a runner 20% slower gives about
+70% more blocking, and the 2300–4350 range CI runners span moves the same page
+about 7x. Building the mark and offline-store schemas on first parse moved TBT
+by about −6% at equal runner speed, within noise. Further code changes of this
+size cannot clear the budget on slow runners; how the gate samples runners is
+an owner decision (STATUS.md, deploy blocker).
+
 To re-measure: rebase branch `diag/ci-traces` (it adds
 `TRACE_DUMP_DIR` trace capture and limits the audit to chosen pages), dispatch
 `audit-ui.yml` on it, build the same commit locally with
