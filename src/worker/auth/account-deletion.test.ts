@@ -268,6 +268,26 @@ describe('self-service account deletion', () => {
     expect(await context.internalAdapter.findUserById(unfinished.userId)).toBeNull()
   })
 
+  it('lets the account sign in again once a deletion that died part-way has expired', async () => {
+    const harness = createTestHarness()
+    const context = await harness.services.auth.$context
+    const person = await signedUp(harness)
+    // What a request that died after placing its ban leaves behind, once the
+    // ban's window has passed.
+    await context.internalAdapter.updateUser(person.userId, {
+      banned: true,
+      banReason: `${ACCOUNT_DELETION_BAN_PREFIX}died-part-way`,
+      banExpires: new Date(Date.now() - 1),
+    })
+    const again = new TestClient(harness.app, harness.env)
+    await again.signIn(person.credentials)
+    expect(await context.internalAdapter.findUserById(person.userId)).toMatchObject({
+      banned: false,
+    })
+    expect(await responseStatus(again.post('/api/auth/delete-user', {}))).toBe(200)
+    expect(await context.internalAdapter.findUserById(person.userId)).toBeNull()
+  })
+
   it('lifts its temporary ban and keeps the account when staging cannot finish', async () => {
     const harness = createTestHarness()
     const person = await signedUp(harness)

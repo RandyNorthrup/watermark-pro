@@ -77,6 +77,12 @@ export const ACCOUNT_DELETION_ERROR = {
  */
 export const ACCOUNT_DELETION_BAN_PREFIX = 'lumafoil-account-deletion:'
 /**
+ * How long the temporary deletion ban lasts. A deletion finishes in seconds;
+ * if its request dies part-way, Better Auth lifts the expired ban at the next
+ * sign-in, so the person can sign in again and retry without help.
+ */
+export const ACCOUNT_DELETION_BAN_MS = 15 * 60 * 1000
+/**
  * Landing-page query flag set after a deletion. The Worker serves the app
  * shell rather than the static landing for it, so the page can confirm.
  */

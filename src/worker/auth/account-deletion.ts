@@ -24,7 +24,11 @@ import type { BetterAuthOptions } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { z } from 'zod'
 
-import { ACCOUNT_DELETION_BAN_PREFIX, ACCOUNT_DELETION_ERROR } from '../../shared/constants'
+import {
+  ACCOUNT_DELETION_BAN_MS,
+  ACCOUNT_DELETION_BAN_PREFIX,
+  ACCOUNT_DELETION_ERROR,
+} from '../../shared/constants'
 import type { AccountDeletionPlan, AccountDeletionStore } from '../account-deletion-store'
 import type { AccountStore } from '../account-store'
 import type { AuditStore } from '../audit'
@@ -130,7 +134,13 @@ export function accountDeletionHook(deps: AccountDeletionDependencies): UserDele
           { field: 'id', value: person.id },
           { field: 'banned', value: person.banned ?? null },
         ],
-        update: { banned: true, banReason },
+        // Expires on its own, so a request that dies part-way cannot leave the
+        // account locked out (Better Auth lifts an expired ban at sign-in).
+        update: {
+          banned: true,
+          banReason,
+          banExpires: new Date(Date.now() + ACCOUNT_DELETION_BAN_MS),
+        },
       })
     let revocations: CloudRevocation[]
     try {
@@ -156,7 +166,7 @@ export function accountDeletionHook(deps: AccountDeletionDependencies): UserDele
             { field: 'banned', value: true },
             { field: 'banReason', value: banReason },
           ],
-          update: { banned: false, banReason: null },
+          update: { banned: false, banReason: null, banExpires: null },
         })
       throw error instanceof APIError ? error : pending()
     }

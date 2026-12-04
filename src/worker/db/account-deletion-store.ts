@@ -74,7 +74,11 @@ function personalStatements(organizationId: string, userId: string, staged: SQL)
           FROM asset WHERE organization_id = ${organizationId} AND ${staged}
     `,
     sql`UPDATE upload_reservation SET status = 'deleted' WHERE organization_id = ${organizationId} AND status = 'committed' AND ${staged}`,
-    sql`UPDATE upload_reservation SET status = 'cleanup' WHERE organization_id = ${organizationId} AND status = 'pending' AND ${staged}`,
+    // Only uploads whose lease has run out: an upload still inside its lease may
+    // be writing to storage, and its reservation is the record of those keys.
+    // It keeps the lease; the upload cannot commit (the uploader is no longer a
+    // member), and the cleanup job queues it once the lease expires.
+    sql`UPDATE upload_reservation SET status = 'cleanup' WHERE organization_id = ${organizationId} AND status = 'pending' AND expires_at <= ${now} AND ${staged}`,
     sql`UPDATE share SET revoked_at = ${now} WHERE organization_id = ${organizationId} AND revoked_at IS NULL AND ${staged}`,
     // Presets before logos (a preset's logo cannot be deleted) and photos and
     // presets before folders (their folder references do not cascade).

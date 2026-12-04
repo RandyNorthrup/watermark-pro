@@ -219,6 +219,12 @@ what was planned; superseded entries stay.
   bootstrap race and a paused upload; page tests for the card; an e2e journey.
 - Privacy notice gains a "Deleting your account" section in every language;
   SECURITY.md gains an "Account deletion" section.
+- Review fixes: an upload still inside its lease is left pending rather than
+  queued for cleanup at once (it may still be writing; it cannot commit, and
+  the cleanup job queues it once the lease runs out), so a late write can never
+  leave an untracked file; and the temporary deletion ban expires after 15
+  minutes, so if a deletion request dies part-way the person can sign in again
+  and retry without an administrator.
 
 ### Two-step sign-in — 2026-12-03
 

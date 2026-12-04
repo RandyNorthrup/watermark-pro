@@ -19,6 +19,7 @@ import {
   referralLink,
   siteInvitation,
   twoFactor,
+  uploadReservation,
   workspaceFolder,
 } from './db/schema'
 import { createApp } from './index'
@@ -524,14 +525,15 @@ describe('account deletion over D1 and R2', () => {
     expect(await count('private_workspace', 'user_id', target.userId)).toBe(0)
   })
 
-  it('stops an upload paused before deletion from committing afterwards', async () => {
+  it('lets an upload still inside its lease settle, refuses its commit, then cleans it up', async () => {
     const target = await person()
     const item = upload(target, 'logo')
     expect(await services.uploads.reserve(item.reservation)).toBe('reserved')
-    await services.objects.put(item.parts[0]?.key ?? '', PAYLOAD, 'image/png')
     expect(await responseStatus(remove('self', target))).toBe(200)
-    // The pending reservation became cleanup and kept the workspace row alive.
-    expect(await cleanupQueue(target.organizationId)).toEqual(item.reservation.keys)
+    // Still inside its lease the reservation stays pending: the upload may be
+    // writing, so nothing may release its keys yet.
+    expect(await cleanupQueue(target.organizationId)).toEqual([])
+    await services.objects.put(item.parts[0]?.key ?? '', PAYLOAD, 'image/png')
     await expect(
       services.uploads.commit(item.reservation, item.record, {
         organizationId: target.organizationId,
@@ -541,6 +543,15 @@ describe('account deletion over D1 and R2', () => {
     ).rejects.toMatchObject({ status: 403 })
     expect(await count('asset', 'organization_id', target.organizationId)).toBe(0)
     expect(await cleanupUploads(services, target.organizationId)).toBe(0)
+    expect(await env.BUCKET.get(item.reservation.keys[0] ?? '')).not.toBeNull()
+    expect(await hasWorkspace(target.organizationId)).toBe(true)
+    // Once the lease has run out the cleanup job queues it, erases the late
+    // write and retires the workspace.
+    await services.db
+      .update(uploadReservation)
+      .set({ expiresAt: new Date(Date.now() - 1) })
+      .where(eq(uploadReservation.id, item.reservation.id))
+    await cleanupUploads(services, target.organizationId)
     expect(await env.BUCKET.get(item.reservation.keys[0] ?? '')).toBeNull()
     expect(await hasWorkspace(target.organizationId)).toBe(false)
   })
