@@ -8,7 +8,7 @@ import { env } from 'cloudflare:workers'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { auditListResponseSchema } from '../shared/api'
+import { auditPageSchema } from '../shared/audit'
 import { AUTH_RATE_LIMIT, HTTP_STATUS } from '../shared/constants'
 import { createApp } from './index'
 import { getServices } from './services'
@@ -54,7 +54,8 @@ describe('Better Auth over D1', () => {
   it('serves the audit trail from the audit_log table', async () => {
     const response = await client.get(`/api/orgs/${organizationId}/audit`)
     expect(response.status).toBe(HTTP_STATUS.ok)
-    const { entries } = auditListResponseSchema.parse(await response.json())
+    const { entries, nextCursor } = auditPageSchema.parse(await response.json())
+    expect(nextCursor).toBeNull()
     expect(entries.map((entry) => entry.action)).toEqual(['organization.created'])
     expect(entries[0]?.actorName).toBe(owner.name)
   })

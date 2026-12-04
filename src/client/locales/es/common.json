@@ -863,7 +863,22 @@
     "detailsHeading": "Detalles",
     "when": "Cuándo",
     "who": "Quién",
-    "action": "Acción"
+    "action": "Acción",
+    "toolsHeading": "Filtrar y exportar",
+    "filterAction": "La acción empieza por",
+    "filterActionHint": "Por ejemplo, photo. o member.",
+    "filterActionInvalid": "Usa solo letras de la a a la z, dígitos, puntos, guiones y guiones bajos.",
+    "filterFrom": "Desde",
+    "filterTo": "Hasta",
+    "filterRangeInvalid": "La fecha final debe ser igual o posterior a la inicial.",
+    "applyFilters": "Aplicar filtros",
+    "clearFilters": "Quitar filtros",
+    "noMatches": "Ninguna entrada coincide con estos filtros.",
+    "loadMore": "Cargar entradas anteriores",
+    "exportCsv": "Exportar CSV",
+    "exportJson": "Exportar JSON",
+    "exportHint": "Una exportación contiene todas las entradas que coinciden con los filtros, no solo las filas visibles. Requiere haber iniciado sesión hace poco, y la propia exportación queda anotada en este registro.",
+    "exportErrorTitle": "No se pudo exportar el registro de auditoría"
   },
   "organizations": {
     "firstTitle": "Crea tu primer espacio de trabajo",
@@ -1596,7 +1611,8 @@
       },
       "audit": {
         "heading": "Historial de auditoría",
-        "p1": "Los registros de un espacio requieren el rol de propietario o administrador de ese espacio. El propietario y los administradores del sitio pueden gestionar cuentas y revisar totales, moderación, auditorías y registros de estado/errores. El historial reciente es individual. Los registros de errores de la app omiten tokens y cuerpos de solicitudes."
+        "p1": "Los registros de un espacio requieren el rol de propietario o administrador de ese espacio. El propietario y los administradores del sitio pueden gestionar cuentas y revisar totales, moderación, auditorías y registros de estado/errores. El historial reciente es individual. Los registros de errores de la app omiten tokens y cuerpos de solicitudes.",
+        "p2": "Las entradas de auditoría se conservan mientras Lumafoil esté en funcionamiento: nada las borra automáticamente, la base de datos rechaza cambios y eliminaciones, y permanecen aunque se elimine un espacio o una cuenta. Si el propietario del sitio fija un plazo de conservación más corto, se indicará aquí antes de aplicarse. Los propietarios y administradores de un espacio pueden exportar sus entradas en CSV o JSON; cada exportación también queda registrada."
       },
       "complaints": {
         "heading": "Reclamaciones",

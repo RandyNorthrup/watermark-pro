@@ -14,6 +14,7 @@ import {
   invitation,
   member,
   organization,
+  session,
   user,
   workspaceAccessLink,
   workspacePlan,
@@ -504,10 +505,20 @@ describe('workspace access persists and authorizes atomically in D1', () => {
         }),
       ),
     ).toBe(204)
+    // audit_log is append-only (migration 0026), so the charges cannot be
+    // aged; move the clock past the window instead. The session's credential
+    // proof moves with it (a fresh sign-in would hit the real auth rate limit),
+    // since the later clock would otherwise expire the ten-minute proof.
+    const later = Date.now() + WORKSPACE_ACCESS_POLICY.sendWindowMs + 1
     await db
-      .update(auditLog)
-      .set({ createdAt: new Date(Date.now() - WORKSPACE_ACCESS_POLICY.sendWindowMs - 1) })
-      .where(senderCharges)
-    expect(await responseStatus(owner.post(`${third.path}/members`, input))).toBe(204)
+      .update(session)
+      .set({ credentialVerifiedAt: new Date(later) })
+      .where(eq(session.userId, ownerId))
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later)
+    try {
+      expect(await responseStatus(owner.post(`${third.path}/members`, input))).toBe(204)
+    } finally {
+      clock.mockRestore()
+    }
   })
 })

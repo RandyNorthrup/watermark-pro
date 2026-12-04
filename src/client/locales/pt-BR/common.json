@@ -863,7 +863,22 @@
     "detailsHeading": "Detalhes",
     "when": "Quando",
     "who": "Quem",
-    "action": "Ação"
+    "action": "Ação",
+    "toolsHeading": "Filtrar e exportar",
+    "filterAction": "A ação começa com",
+    "filterActionHint": "Por exemplo, photo. ou member.",
+    "filterActionInvalid": "Use apenas as letras de a a z, algarismos, pontos, hifens e sublinhados.",
+    "filterFrom": "De",
+    "filterTo": "Até",
+    "filterRangeInvalid": "A data final deve ser igual ou posterior à inicial.",
+    "applyFilters": "Aplicar filtros",
+    "clearFilters": "Limpar filtros",
+    "noMatches": "Nenhuma entrada corresponde a estes filtros.",
+    "loadMore": "Carregar entradas mais antigas",
+    "exportCsv": "Exportar CSV",
+    "exportJson": "Exportar JSON",
+    "exportHint": "Uma exportação contém todas as entradas que correspondem aos filtros, não só as linhas exibidas. Exige que você tenha entrado recentemente, e a própria exportação fica registrada neste histórico.",
+    "exportErrorTitle": "Não foi possível exportar o registro de auditoria"
   },
   "organizations": {
     "firstTitle": "Crie seu primeiro espaço de trabalho",
@@ -1596,7 +1611,8 @@
       },
       "audit": {
         "heading": "Trilha de auditoria",
-        "p1": "Registros do espaço exigem o papel de proprietário ou administrador desse espaço. O proprietário e os administradores do site gerenciam contas e consultam totais, moderação, auditoria e dados de saúde/erros. O histórico recente é individual. Logs de falha do app omitem tokens e corpos de solicitações."
+        "p1": "Registros do espaço exigem o papel de proprietário ou administrador desse espaço. O proprietário e os administradores do site gerenciam contas e consultam totais, moderação, auditoria e dados de saúde/erros. O histórico recente é individual. Logs de falha do app omitem tokens e corpos de solicitações.",
+        "p2": "As entradas de auditoria são mantidas enquanto o Lumafoil estiver em operação: nada as apaga automaticamente, o banco de dados recusa alterações e exclusões, e elas permanecem após a exclusão de um espaço ou de uma conta. Se o proprietário do site definir um prazo de retenção menor, ele será informado aqui antes de valer. Proprietários e administradores de um espaço podem exportar as entradas dele em CSV ou JSON; cada exportação também é registrada."
       },
       "complaints": {
         "heading": "Reclamações",

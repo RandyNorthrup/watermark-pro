@@ -303,7 +303,7 @@ export function PrivacyPage() {
     },
     {
       heading: t('legal.privacy.audit.heading'),
-      paragraphs: [t('legal.privacy.audit.p1')],
+      paragraphs: [t('legal.privacy.audit.p1'), t('legal.privacy.audit.p2')],
     },
     {
       heading: t('legal.privacy.complaints.heading'),

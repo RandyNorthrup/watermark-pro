@@ -100,7 +100,9 @@ describe('watermark presets', () => {
     const changed = await send(new Uint8Array([...PNG_BYTES, 1]))
     expect(changed.status).toBe(HTTP_STATUS.conflict)
     expect(await harness.services.assets.countForOrganization(organizationId, 'logo')).toBe(1)
-    const entries = await harness.audit.listForOrganization(organizationId)
+    const entries = harness.audit.records.filter(
+      (record) => record.organizationId === organizationId,
+    )
     expect(entries.filter((entry) => entry.action === 'asset.uploaded')).toHaveLength(1)
   })
   it('acknowledges a replay once and rejects an operation reused with different content', async () => {
@@ -126,7 +128,9 @@ describe('watermark presets', () => {
     expect(
       watermarkListResponseSchema.parse(await listed.json()).watermarks.map((item) => item.name),
     ).toEqual(['Offline preset'])
-    const entries = await harness.audit.listForOrganization(organizationId)
+    const entries = harness.audit.records.filter(
+      (record) => record.organizationId === organizationId,
+    )
     expect(entries.filter((entry) => entry.action === 'watermark.created')).toHaveLength(1)
   })
 
@@ -196,7 +200,9 @@ describe('watermark presets', () => {
     const missing = await ownerClient.request(base(`/watermarks/${dto.id}`), { method: 'DELETE' })
     expect(missing.status).toBe(HTTP_STATUS.notFound)
 
-    const records = await harness.audit.listForOrganization(organizationId)
+    const records = harness.audit.records.filter(
+      (record) => record.organizationId === organizationId,
+    )
     const actions = records.map((record) => record.action)
     expect(actions).toEqual(
       expect.arrayContaining(['watermark.created', 'watermark.updated', 'watermark.deleted']),

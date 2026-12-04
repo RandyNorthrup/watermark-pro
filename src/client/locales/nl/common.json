@@ -851,7 +851,22 @@
     "detailsHeading": "Details",
     "when": "Wanneer",
     "who": "Wie",
-    "action": "Actie"
+    "action": "Actie",
+    "toolsHeading": "Filteren en exporteren",
+    "filterAction": "Actie begint met",
+    "filterActionHint": "Bijvoorbeeld photo. of member.",
+    "filterActionInvalid": "Gebruik alleen de letters a–z, cijfers, punten, koppeltekens en underscores.",
+    "filterFrom": "Van",
+    "filterTo": "Tot en met",
+    "filterRangeInvalid": "De einddatum moet op of na de begindatum liggen.",
+    "applyFilters": "Filters toepassen",
+    "clearFilters": "Filters wissen",
+    "noMatches": "Geen vermeldingen komen overeen met deze filters.",
+    "loadMore": "Oudere vermeldingen laden",
+    "exportCsv": "CSV exporteren",
+    "exportJson": "JSON exporteren",
+    "exportHint": "Een export bevat alle vermeldingen die aan de filters voldoen, niet alleen de getoonde regels. Je moet recent zijn aangemeld, en de export wordt zelf ook in dit logboek vastgelegd.",
+    "exportErrorTitle": "Kon het auditlogboek niet exporteren"
   },
   "organizations": {
     "firstTitle": "Maak je eerste werkruimte aan",
@@ -1580,7 +1595,8 @@
       },
       "audit": {
         "heading": "Auditspoor",
-        "p1": "Werkruimtelogboeken vereisen de rol eigenaar of beheerder van die werkruimte. De site-eigenaar en beheerders beheren accounts en bekijken totalen, moderatie, auditregels en status-/foutgegevens. Recente werkgeschiedenis is persoonlijk. Foutlogs van de app laten tokens en verzoekinhoud weg."
+        "p1": "Werkruimtelogboeken vereisen de rol eigenaar of beheerder van die werkruimte. De site-eigenaar en beheerders beheren accounts en bekijken totalen, moderatie, auditregels en status-/foutgegevens. Recente werkgeschiedenis is persoonlijk. Foutlogs van de app laten tokens en verzoekinhoud weg.",
+        "p2": "Auditregels blijven bewaard zolang Lumafoil draait: niets verwijdert ze automatisch, de database weigert wijzigingen en verwijderingen, en ze blijven bestaan nadat een werkruimte of account is verwijderd. Stelt de site-eigenaar een kortere bewaartermijn in, dan staat die hier voordat hij ingaat. Eigenaren en beheerders van een werkruimte kunnen de regels ervan als CSV of JSON exporteren; elke export wordt zelf ook vastgelegd."
       },
       "complaints": {
         "heading": "Klachten",

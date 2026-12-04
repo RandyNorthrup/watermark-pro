@@ -402,6 +402,73 @@ scheduled cleanup, restore coordinated state, reconcile D1 references with R2,
 and verify private access before resuming. This repository does not provide an
 automatic coordinated D1-plus-R2 disaster restore.
 
+## Audit log retention
+
+Stated 2026-12-04 (PLAN.md §4 Q3). Audit rows are kept for the life of the
+service. Nothing deletes them on a schedule, and they stay when a workspace or
+account is deleted (`audit_log` has no foreign keys). The privacy notice says
+the same; a shorter period needs an owner decision and a privacy-notice change
+before it applies.
+
+Migration `0026_audit_log_append_only` adds two triggers,
+`audit_log_no_update` and `audit_log_no_delete`, so any `UPDATE` or `DELETE`
+on `audit_log` fails with `audit_log is append-only`, whoever issues it.
+Inserts are unaffected. Check that both exist after a deploy or restore:
+
+```powershell
+npx wrangler d1 execute DB --remote --env production --command "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'audit_log' ORDER BY name"
+```
+
+Restores keep the guarantee. The SQL-export preparation helper writes triggers
+in its last phase, after the data, so a replay inserts the audit rows first and
+then re-creates the triggers. A Time Travel restore to a point before 0026 was
+applied also rolls back `d1_migrations`, so `npm run db:migrate:remote` applies
+0026 again; run it before reopening writes.
+
+Workspace owners and admins export their own workspace's history from the
+audit page (CSV or JSON, after a recent sign-in; each export is itself
+audited). For an operator-side copy, use a read-only `SELECT` through
+`wrangler d1 execute` or the private D1 export above.
+
+### Purging audit rows when the law requires it
+
+Removing or redacting audit rows is never a routine operation. Do it only for
+a documented legal obligation (for example an erasure request that overrides
+the accountability purpose, or a court order), and only in a controlled
+maintenance step:
+
+1. Record the legal basis, the exact scope (the `WHERE` clause) and who
+   approved it in the private operator record, not in this repository.
+2. Take a private D1 export and a Time Travel bookmark (see above).
+3. Write one private SQL file that drops the trigger, makes the reviewed
+   change and re-creates the trigger with the exact SQL from migration 0026,
+   then appends a row that records the purge without repeating the removed
+   data:
+
+   ```sql
+   DROP TRIGGER audit_log_no_delete;
+   DELETE FROM audit_log WHERE <reviewed condition>;
+   CREATE TRIGGER audit_log_no_delete BEFORE DELETE ON audit_log
+   BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
+   INSERT INTO audit_log (id, action, target_type, metadata, created_at)
+   VALUES (lower(hex(randomblob(16))), 'operator.audit_purged', 'audit_log',
+     json_object('reference', '<private record reference>', 'rows', changes()),
+     CAST(unixepoch('subsec') * 1000 AS INTEGER));
+   ```
+
+   For a redaction (for example clearing `actor_name`), use
+   `audit_log_no_update` and `UPDATE` in the same shape.
+
+4. Run it with
+   `npx wrangler d1 execute DB --remote --env production --file <private-purge.sql>`,
+   then run the trigger check above. Both triggers must be listed; if either
+   is missing, re-create it from migration 0026 before doing anything else.
+5. Keep the file with the private record. Never commit it.
+
+`changes()` in the `INSERT` reports the `DELETE`'s row count because no other
+`INSERT`, `UPDATE` or `DELETE` runs in between; keep that order. Locally, discard the whole database instead of
+deleting rows: remove `.wrangler/state` and run `npm run db:migrate:local`.
+
 ## Storage and failed uploads
 
 Gallery/logo APIs verify session, supplied account binding, workspace membership

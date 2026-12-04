@@ -7,6 +7,57 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Audit log: paging, export, append-only, retention — 2026-12-04
+
+Production-readiness §7 security item 5.
+
+- **The audit page shows the whole history**, not only the latest 50
+  entries: "Load older entries" follows an opaque server cursor (order
+  `created_at` DESC, `id` DESC, so a page stays stable while new entries
+  arrive). Filters: action prefix (for example `photo.`) and a from/to date
+  range, checked in the browser with the same schema the server uses.
+- **Export CSV / Export JSON** (owners and admins, the same `audit:read`
+  permission as the page): `POST /api/orgs/:orgId/audit/export` streams every
+  matching entry in batches of 500, so Worker memory does not grow with the
+  history. CSV is RFC 4180 (every field quoted, CRLF, UTF-8 BOM for Excel) and
+  injection-safe (a cell starting with `=`, `+`, `-`, `@`, tab or CR gets a
+  leading apostrophe). Files are named `lumafoil-audit-log-YYYY-MM-DD.csv|json`,
+  responses are `no-store`, and the export is itself recorded as
+  `audit_log.exported` before the first byte is sent. It is a POST and needs a
+  sign-in from the last ten minutes (the page's GET does not): it writes an
+  audit row and hands over the whole trail in one request. The JSON document
+  is `{ organizationId, exportedAt, filters, entries }`.
+- **Append-only in the database**: migration `0026_audit_log_append_only` adds
+  triggers that make D1 refuse every `UPDATE` and `DELETE` on `audit_log`.
+  Inserts, and the paths that read audit rows as working data (invitation send
+  budget, folder receipts), are unaffected. The one test that aged audit rows
+  with an `UPDATE` (invitation send window) now moves the clock instead. The
+  runbook describes the manual, recorded purge for a legal obligation.
+- **Retention stated**: audit entries are kept for the life of the service
+  and survive workspace and account deletion (PLAN Q3); the privacy notice's
+  audit section says so in all 12 languages, as do SECURITY.md, the threat
+  model and the runbook.
+- The admin console's global audit view is unchanged (latest 50). The audit
+  page now lives in `components/audit-page.tsx` and the route file only
+  points at it: with the page in the route file, the bundler's boot group
+  pulled the new audit schemas and their Zod chunks into the `/app` shell
+  (156.5 kB gzip against the 140 kB budget); moved out, the shell measures
+  139.8 kB and the audit code loads with the route. The old
+  `auditQueryOptions` left the boot-path `lib/queries.ts`, and the unused
+  `AuditListResponse` type was removed.
+- The export's own row is `audit_log.exported` (named after its target type,
+  like `workspace_access.added`); `audit.exported` would read as a catalogue
+  key to `i18n:check`.
+- Tests share `expireCredentialProof` (worker test support) instead of
+  repeating the session update.
+- Tests: Node route tests for paging (order with tied timestamps, cursor
+  stability, page boundaries, filters, invalid cursors), every role, CSV
+  escaping (formulas, quotes, commas, raw line breaks, Unicode), the JSON
+  shape, recent-sign-in refusal; a workerd test proving D1 rejects `UPDATE`
+  and `DELETE` (drizzle and raw SQL) while inserts work, keyset paging over
+  real D1 and a streamed export; page tests for paging, filters and export;
+  an e2e journey that filters and downloads both formats.
+
 ### Privacy notice completed; DPA template — 2026-12-04
 
 - **Privacy notice** (production-readiness §7 security 4), checked against the

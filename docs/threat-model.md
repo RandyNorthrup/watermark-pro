@@ -15,16 +15,16 @@ new binding, a new public route, a new third-party origin).
 
 ## Assets
 
-| Asset                            | Where                                     | Why it matters                                                  |
-| -------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
-| Account credentials and sessions | D1 `user`, `account`, `session`; cookies  | Access to every organization the user belongs to                |
-| Organization data                | D1 `organization`, `member`, `invitation` | Tenancy boundary; membership decides what a user may see        |
-| Presets and logos                | D1 `watermark`, `asset`; R2 `org/*/logos` | Brand assets; logos are uploaded files                          |
-| Stored photos and thumbnails     | D1 `photo`; R2 `org/*/photos`, `…/thumbs` | Customer work; often unreleased                                 |
-| Share links                      | D1 `share`; signed tokens                 | Deliberate, bounded disclosure of photos to outsiders           |
-| Audit trail                      | D1 `audit_log`                            | Accountability; must be append-only from the application's view |
-| Secrets                          | Worker secrets, CI secrets                | `BETTER_AUTH_SECRET` signs sessions and share tokens            |
-| Availability of processing       | Browser (workers), Worker CPU, R2 egress  | Rendering is client-side; the Worker is a thin API              |
+| Asset                            | Where                                     | Why it matters                                                        |
+| -------------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
+| Account credentials and sessions | D1 `user`, `account`, `session`; cookies  | Access to every organization the user belongs to                      |
+| Organization data                | D1 `organization`, `member`, `invitation` | Tenancy boundary; membership decides what a user may see              |
+| Presets and logos                | D1 `watermark`, `asset`; R2 `org/*/logos` | Brand assets; logos are uploaded files                                |
+| Stored photos and thumbnails     | D1 `photo`; R2 `org/*/photos`, `…/thumbs` | Customer work; often unreleased                                       |
+| Share links                      | D1 `share`; signed tokens                 | Deliberate, bounded disclosure of photos to outsiders                 |
+| Audit trail                      | D1 `audit_log`                            | Accountability; append-only, enforced by D1 triggers (migration 0026) |
+| Secrets                          | Worker secrets, CI secrets                | `BETTER_AUTH_SECRET` signs sessions and share tokens                  |
+| Availability of processing       | Browser (workers), Worker CPU, R2 egress  | Rendering is client-side; the Worker is a thin API                    |
 
 ## Trust boundaries and entry points
 
@@ -97,10 +97,10 @@ sign-up are not on `main`.
 
 ### Repudiation
 
-| Threat                      | Mitigation                                                                                                                                                                         | Evidence                     |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Disputed changes            | Append-only audit trail for sign-ups, organization, membership, invitation, preset, logo, photo, share and admin actions, with actor id and name; addresses stored as a keyed hash | `audit.test.ts`, route tests |
-| Admin abuse without a trace | Ban, unban, role and session-revocation calls are recorded with the admin as actor                                                                                                 | `admin.test.ts`              |
+| Threat                      | Mitigation                                                                                                                                                                                                                      | Evidence                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Disputed changes            | Append-only audit trail for sign-ups, organization, membership, invitation, preset, logo, photo, share and admin actions, with actor id and name; addresses stored as a keyed hash; D1 refuses UPDATE and DELETE on `audit_log` | `audit.test.ts`, `audit-log.workers.test.ts`, route tests |
+| Admin abuse without a trace | Ban, unban, role and session-revocation calls are recorded with the admin as actor                                                                                                                                              | `admin.test.ts`                                           |
 
 ### Information disclosure
 
@@ -112,6 +112,7 @@ sign-up are not on `main`.
 | Photos leaving the device unintentionally                      | Editor and bulk rendering happen in Web Workers in the browser; uploads only on explicit "Save to gallery"                                                                                                                                                                                                                     | design; `bulk.browser.test.ts`                                                  |
 | Camera metadata (GPS, capture time) in exports or shared files | Every export is re-encoded from pixels by the canvas; strip (the default) copies no metadata. Keep modes are an explicit per-export choice; keep-except-location empties the GPS IFD and zeroes its pointer, keep names GPS in its label, and `{location}` is opt-in by typing the token. Read and written in the browser only | `exif-edit.test`, `metadata.browser.test`, the GPS red drill, and the fuzz test |
 | Test-only routes reachable in production                       | `GET /api/dev/mailbox` and `POST /api/dev/promote-site-owner` exist only with the console email provider, which configuration validation refuses in production; otherwise 404                                                                                                                                                  | `admin.test.ts` ("dev promotion route"), `env.test.ts`                          |
+| Bulk copy of a workspace audit trail from a stolen session     | Export is owner/admin only, a POST that needs credential proof from the last ten minutes, audited as `audit_log.exported`, and `no-store`; spreadsheet formula cells are neutralised                                                                                                                                           | `routes/audit.test.ts`, `recent-authentication.test.ts`                         |
 | Leaked stack traces                                            | API errors are typed envelopes; unexpected errors become `internal_error`; the client shows only known messages                                                                                                                                                                                                                | `index.test.ts`                                                                 |
 | Third-party scripts                                            | CSP allows scripts from self, `challenges.cloudflare.com` (Turnstile) and `apis.google.com` (Google Picker), plus `'wasm-unsafe-eval'` for self-hosted PDF.js decoders; no analytics origin is allowed; fonts and icons are bundled                                                                                            | `public/_headers`, Lighthouse best-practices                                    |
 | Mixed content on the https origin                              | HSTS (one year, subdomains) and CSP source lists of `'self'` and explicit https origins only; `upgrade-insecure-requests` is not set because it adds nothing here and breaks WebKit against plain-http localhost                                                                                                               | `public/_headers`, `smoke.spec.ts` on every device project                      |

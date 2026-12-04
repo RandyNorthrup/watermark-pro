@@ -59,7 +59,7 @@ function stubAuditApi(status: number) {
       }
       return Promise.resolve(
         status === HTTP_STATUS.ok
-          ? Response.json({ entries: auditEntries })
+          ? Response.json({ entries: auditEntries, nextCursor: null })
           : Response.json({ error: 'forbidden' }, { status }),
       )
     }),

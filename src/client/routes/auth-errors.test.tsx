@@ -217,7 +217,7 @@ describe('error paths in the workspace', () => {
     seedOwnerWorkspace(client())
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(Response.json({ entries: [] }))),
+      vi.fn(() => Promise.resolve(Response.json({ entries: [], nextCursor: null }))),
     )
     renderApp('/app/audit')
     expect(await screen.findByText('Nothing recorded yet.')).toBeInTheDocument()

@@ -84,6 +84,7 @@ describe('recent credential proof', () => {
     ['POST', '/api/orgs/workspace/shares'],
     ['DELETE', '/api/orgs/workspace/watermarks/mark'],
     ['POST', '/api/orgs/workspace/photos/delete'],
+    ['POST', '/api/orgs/workspace/audit/export'],
   ])('protects %s %s', (method, path) => {
     expect(requiresRecentAuthentication(method, path)).toBe(true)
   })
@@ -100,6 +101,8 @@ describe('recent credential proof', () => {
     ['POST', '/api/orgs/workspace/access-forged'],
     ['POST', '/api/orgs/workspace/photos/delete-forged'],
     ['GET', '/api/orgs/workspace/photos/delete'],
+    ['GET', '/api/orgs/workspace/audit'],
+    ['POST', '/api/orgs/workspace/audit/export-forged'],
   ])('retains ordinary-session behavior for %s %s', (method, path) => {
     expect(requiresRecentAuthentication(method, path)).toBe(false)
   })
