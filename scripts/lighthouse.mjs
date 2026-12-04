@@ -33,6 +33,11 @@ import { AUDIT_SURFACES } from './lib/audit-surfaces.mjs'
 import { CLIENT_DIR, readManifest } from './lib/bundle-sizes.mjs'
 import { startCompressingProxy } from './lib/compressing-proxy.mjs'
 import {
+  calibratedMobileThrottling,
+  measureBenchmarkIndex,
+  REFERENCE_BENCHMARK_INDEX,
+} from './lib/cpu-calibration.mjs'
+import {
   budgetFailures,
   LIGHTHOUSE_BUDGETS,
   LIGHTHOUSE_METRICS,
@@ -173,10 +178,19 @@ async function audit(origin, surface, attempt = 1) {
   return result === RETRY_TRACE ? await audit(origin, surface, attempt + 1) : result
 }
 
+/** Measures this host before navigation and returns the matching throttling. */
+async function mobileCalibration(page) {
+  const benchmarkIndex = await measureBenchmarkIndex(page)
+  return { benchmarkIndex, throttling: calibratedMobileThrottling(benchmarkIndex) }
+}
+
 async function auditOwnedPage(origin, chrome, surface, attempt, page, inspectionPage) {
   const { pathname } = surface
   // Desktop preset: 40 ms RTT, 10 Mbps, no CPU slowdown. Mobile: Lighthouse's
-  // default config, which emulates a phone screen, slow 4G and a 4x slower CPU.
+  // default config (phone screen, slow 4G) with the CPU slowdown calibrated to
+  // this host's measured speed, so every runner simulates the same device
+  // (scripts/lib/cpu-calibration.mjs).
+  const calibration = FORM_FACTOR === 'mobile' ? await mobileCalibration(page) : undefined
   const result = await lighthouse(
     `${origin}${pathname}`,
     {
@@ -184,6 +198,7 @@ async function auditOwnedPage(origin, chrome, surface, attempt, page, inspection
       output: 'html',
       logLevel: 'error',
       onlyCategories: Object.keys(BUDGETS),
+      ...(calibration !== undefined && { throttling: calibration.throttling }),
       clearStorageTypes: [
         'file_systems',
         'shader_cache',
@@ -245,11 +260,20 @@ async function auditOwnedPage(origin, chrome, surface, attempt, page, inspection
     scores,
     metrics,
     protocols,
-    diagnostics: lighthouseDiagnostics(result.lhr, {
-      tasks: executionTasks,
-      origin,
-      assetSources: ASSET_SOURCES,
-    }),
+    diagnostics: {
+      ...lighthouseDiagnostics(result.lhr, {
+        tasks: executionTasks,
+        origin,
+        assetSources: ASSET_SOURCES,
+      }),
+      ...(calibration !== undefined && {
+        calibration: {
+          measuredBenchmarkIndex: calibration.benchmarkIndex,
+          referenceBenchmarkIndex: REFERENCE_BENCHMARK_INDEX,
+          cpuSlowdownMultiplier: calibration.throttling.cpuSlowdownMultiplier,
+        },
+      }),
+    },
   }
 }
 
@@ -310,6 +334,11 @@ try {
     `# M19 ${FORM_FACTOR} ${IS_SAMPLE ? 'diagnostic sample - not certification' : 'certification'}`,
     '',
     `Runs per page: ${RUNS_PER_PAGE}. Performance and timing use medians; accessibility and best practices use the lowest observed score. Each trace runs in a new browser and profile, so storage, HTTP cache and the renderer process are cold.`,
+    ...(FORM_FACTOR === 'mobile'
+      ? [
+          `CPU slowdown is calibrated per trace: Lighthouse's 4x scaled by measured benchmark index / ${String(REFERENCE_BENCHMARK_INDEX)} (the median CI runner), so every runner simulates the same device. Each run's measured index and multiplier are in its diagnostics.`,
+        ]
+      : []),
     '',
     `Transport: ${TRANSPORT}. Normal hosted TLS and deployment performance remain separate release evidence.`,
     '',

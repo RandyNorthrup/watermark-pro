@@ -87,6 +87,16 @@ by about −6% at equal runner speed, within noise. Further code changes of this
 size cannot clear the budget on slow runners; how the gate samples runners is
 an owner decision (STATUS.md, deploy blocker).
 
+**Calibrated measurement (owner decision 2026-12-04, PLAN Q21).** The
+mobile audit now measures each host with Lighthouse's own benchmark before
+every trace (median of three) and sets the CPU slowdown to
+`4 × measured index ÷ 2970`, where 2970 is the median benchmark index of 252
+CI audit jobs in the seven Deploy runs of 2026-12-03/04 (1260 samples, range
+2002–4532). Every runner therefore simulates the device a 4x slowdown gives on
+the median runner; the budgets are unchanged. Each run's measured index and
+multiplier are written to its diagnostics, and the summary states the
+calibration.
+
 To re-measure: rebase branch `diag/ci-traces` (it adds
 `TRACE_DUMP_DIR` trace capture and limits the audit to chosen pages), dispatch
 `audit-ui.yml` on it, build the same commit locally with
