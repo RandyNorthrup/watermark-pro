@@ -7,6 +7,13 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### E2E accessibility checks wait for animations — 2026-12-04
+
+- `expectAccessible` now waits for finite CSS animations and transitions to
+  finish before running axe. On iPad, axe sometimes measured the navigation
+  items mid fade-in (opacity 0 → 1) and reported 4.23:1 contrast for text whose
+  resting colours pass; infinite animations such as spinners are not awaited.
+
 ### Personal data export — 2026-12-04
 
 - **Account settings → Your data → Download your data**: one JSON file with

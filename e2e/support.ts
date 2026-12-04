@@ -229,7 +229,23 @@ export async function expectNoNavLink(page: Page, label: string) {
  * a page wider than its viewport puts tap targets off-screen on a phone,
  * which is how a long nowrap preset description broke the Android tab bar.
  */
+/**
+ * Waits for finite CSS animations and transitions to finish. axe measures
+ * colours as rendered, so text caught mid fade-in (for example the navigation
+ * items, which fade from opacity 0) reads as low contrast although its resting
+ * colours pass. Infinite animations (spinners) are left running.
+ */
+async function settleAnimations(page: Page) {
+  // A string, like the other in-page checks here: e2e code has no DOM types.
+  await page.evaluate<undefined>(
+    'Promise.all(document.getAnimations()' +
+      '.filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)' +
+      '.map((animation) => animation.finished.catch(() => animation))).then(() => undefined)',
+  )
+}
+
 export async function expectAccessible(page: Page) {
+  await settleAnimations(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
   const overflow = await page.evaluate<number>(
