@@ -90,14 +90,16 @@ test('the editor page is accessible while the editor itself is still loading', a
   page,
   request,
 }) => {
-  await signUpAndVerify(page, request, { ...owner, email: `loading-editor-${runId}@example.test` })
   // Hold the editor's own module (the one holding its toolbox) unanswered, so
   // the page stays on the loading view a slow phone shows for a second or two.
+  // Held from the start: a module this page once loaded can come from WebKit's
+  // memory cache without reaching the route.
   await page.route('**/assets/*.js', async (route) => {
     const response = await route.fetch()
     const source = await response.text()
     if (!source.includes('data-toolbox-scroll')) await route.fulfill({ response })
   })
+  await signUpAndVerify(page, request, { ...owner, email: `loading-editor-${runId}@example.test` })
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Images')
   await expect(page.getByRole('status', { name: 'Loading tools', exact: true })).toBeVisible()

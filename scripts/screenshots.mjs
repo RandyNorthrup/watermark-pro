@@ -203,6 +203,14 @@ async function settleBeforeNavigation(page, destination) {
     from: diagnosticUrl(page.url()),
     to: diagnosticUrl(destination),
   }
+  const abandoned = state.requests.snapshot().abandoned.length
+  if (abandoned > state.reportedAbandoned) {
+    // Logged so CI shows how often the worker-load accounting decides a settle.
+    console.info(
+      `${state.profileName}/${state.colorScheme}: ${String(abandoned)} worker script load(s) ended with their worker before ${state.navigation.to}`,
+    )
+    state.reportedAbandoned = abandoned
+  }
   state.phase = 'surface-actions'
 }
 
@@ -392,8 +400,10 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
   const browserErrors = []
   const state = {
     outputDir,
+    profileName,
     colorScheme,
     browserErrors,
+    reportedAbandoned: 0,
     phase: 'capture-setup',
     currentSurfaceId: 'other',
     nextSurfaceId: 'other',
@@ -403,8 +413,6 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
     lastActivity: Date.now(),
     navigation: null,
   }
-  NAVIGATION_STATE.set(page, state)
-  ACTIVE_PAGES.set(profileName, page)
   state.requests = await trackPageRequests(page, {
     describe: (request) => {
       let ownerFrame = 'unavailable'
@@ -437,6 +445,8 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
       if (state.failedRequests.length > MAX_FAILED_REQUEST_DIAGNOSTICS) state.failedRequests.shift()
     },
   })
+  NAVIGATION_STATE.set(page, state)
+  ACTIVE_PAGES.set(profileName, page)
   page.on('response', (response) => {
     const entry = state.requests.entry(response.request())
     if (entry !== undefined) entry.responseStatus = response.status()
