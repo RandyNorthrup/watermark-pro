@@ -79,7 +79,7 @@ async function boot(rootElement: Element): Promise<void> {
   // The private route installs offline services before admission, including an
   // in-app navigation from sign-in. Public startup does not restore private data.
   const router = createAppRouter(queryClient)
-  followPageHeadings(router)
+  followPageHeadings()
   await yieldToMain()
 
   // The routes for this URL need their code as soon as the session check

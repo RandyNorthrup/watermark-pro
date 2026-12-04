@@ -1,8 +1,13 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { followPageHeadings, syncPageTitle } from './page-title'
 
-const unsubscribe = vi.fn()
+const stops: (() => void)[] = []
+
+afterEach(() => {
+  for (const stop of stops.splice(0)) stop()
+  document.body.replaceChildren();
+})
 
 describe('page titles', () => {
   it('names the page after its heading, then the app', () => {
@@ -17,22 +22,24 @@ describe('page titles', () => {
     expect(document.title).toBe('Lumafoil')
   })
 
-  it('updates after each rendered navigation', () => {
-    const listeners: (() => void)[] = []
-    const router = {
-      subscribe: (_event: 'onRendered', listener: () => void) => {
-        listeners.push(listener)
-        return unsubscribe
-      },
-    }
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      callback(0)
-      return 0
-    })
-    followPageHeadings(router)
-    document.body.innerHTML = '<h1>Account settings</h1>'
-    for (const listener of listeners) listener()
+  it('follows a heading that appears after a request finishes', async () => {
+    document.body.innerHTML = '<main><p role="status">Loading</p></main>'
+    stops.push(followPageHeadings())
+    expect(document.title).toBe('Lumafoil')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const main = document.querySelector('main')
+    if (main === null) throw new Error('fixture missing')
+    main.innerHTML = '<h1>Shared photo</h1>'
+    await expect.poll(() => document.title).toBe('Shared photo · Lumafoil')
+  })
+
+  it('follows a heading whose text changes, as when the language changes', async () => {
+    document.body.innerHTML = '<main><h1>Account settings</h1></main>'
+    stops.push(followPageHeadings())
     expect(document.title).toBe('Account settings · Lumafoil')
-    vi.unstubAllGlobals()
+    const heading = document.querySelector('h1')?.firstChild
+    if (heading === null || heading === undefined) throw new Error('fixture missing')
+    heading.textContent = 'Kontoeinstellungen'
+    await expect.poll(() => document.title).toBe('Kontoeinstellungen · Lumafoil')
   })
 })
