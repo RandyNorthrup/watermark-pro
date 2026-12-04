@@ -31,7 +31,7 @@ const OFFLINE_CACHE_DECLARATION = /^const CACHE_NAME = '[^'\r\n]+'$/gm
  * package emits six) is fetched when someone first opens a RAW photo instead
  * of being installed with the offline shell, which most people would never use.
  */
-const OFFLINE_EXCLUDED_ASSET = /^assets\/flashraw[\w-]*\.wasm$/
+const OFFLINE_EXCLUDED_ASSET = /^assets\/(?:flashraw[\w-]*|libheif[\w-]*)\.wasm$/
 
 /** Each build gets a complete offline asset inventory and a changed service-worker version. */
 function offlineAssetsPlugin(): Plugin {

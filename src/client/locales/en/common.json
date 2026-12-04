@@ -453,6 +453,7 @@
     "notAnImage": "That file is not an image the browser can read.",
     "rawUnsupported": "This camera's RAW format isn't supported yet. Export a JPEG from your camera software and use that.",
     "rawFailed": "This RAW file couldn't be read. It may be damaged or too large for this device.",
+    "heicFailed": "This HEIC photo couldn't be read. It may be damaged, or too large for this device.",
     "previewFailed": "Preview failed",
     "exportFailed": "Export failed",
     "savedToGallery": "Saved {{name}} to <galleryLink>Watermarked Images</galleryLink>.",

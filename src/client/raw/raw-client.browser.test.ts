@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { readPhotoMetadata } from '../lib/photo-metadata'
+import { pixelAt } from '../test-support/pixel-at'
 import { convertRawFile, RawReadError, readRawMetadata } from './raw-client'
 import { buildDng } from './test-support/dng'
 
@@ -23,15 +24,6 @@ function dngFile(bytes: Uint8Array, name = 'IMG_0001.DNG'): File {
 }
 
 const PREVIEW_RED = '#c00000'
-
-async function pixelAt(file: File, x: number, y: number): Promise<number[]> {
-  const bitmap = await createImageBitmap(file)
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-  const context = canvas.getContext('2d')
-  if (context === null) throw new Error('No 2D context.')
-  context.drawImage(bitmap, 0, 0)
-  return [...context.getImageData(x, y, 1, 1).data.slice(0, 3)]
-}
 
 /** The camera's embedded preview: a solid red JPEG, unlike the decoded gradient. */
 async function previewJpeg(width = WIDTH, height = HEIGHT): Promise<Uint8Array> {

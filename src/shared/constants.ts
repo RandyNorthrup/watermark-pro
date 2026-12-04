@@ -333,6 +333,15 @@ export const RAW_CONVERSION = {
   touchFullDecodeMaxPixels: 24_000_000,
 } as const
 /**
+ * HEIC/HEIF photos (iPhone and many Android cameras). The editor and Bulk
+ * receive them as a JPEG made on the device: by the browser's own decoder
+ * where it has one (Safari), otherwise by libheif (WASM, in a worker).
+ */
+export const HEIC_EXTENSIONS = ['heic', 'heif'] as const
+export const HEIC_MIME_TYPES = ['image/heic', 'image/heif'] as const
+/** Quality of the JPEG a decoded HEIC photo is handed on as. */
+export const HEIC_JPEG_QUALITY = 0.95
+/**
  * Video export time-left estimate: shown only once the pace is meaningful
  * (enough of the video done and enough time elapsed), rounded up to whole
  * minutes or to steps of a few seconds so it does not flicker.

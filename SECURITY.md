@@ -390,6 +390,17 @@ never the camera's maker notes) continues through the app. The decoder is
 loaded from Lumafoil's own origin under the existing `wasm-unsafe-eval` CSP
 allowance.
 
+### HEIC parsing (on main, not yet deployed)
+
+HEIC/HEIF photos are untrusted binary input too. Where the browser has its own
+decoder (Safari) it reads them; elsewhere libheif and libde265 (LGPL-3.0,
+compiled to WASM) parse them only inside a dedicated Web Worker, loaded from
+Lumafoil's own origin under the same `wasm-unsafe-eval` allowance, so a
+malformed file can at worst fail that worker. The HEIC file is never uploaded:
+it becomes a JPEG on the device, carrying only a compact Exif block built from
+parsed camera fields. License text and source pointers are in
+`public/open-source.md`.
+
 ## Handling secrets
 
 Local secrets go in `.dev.vars` (git-ignored). Production secrets are set with

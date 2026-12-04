@@ -40,9 +40,11 @@ describe('scanDirectory', () => {
       'scan.dng',
       new File([new Uint8Array(1)], 'scan.dng', { type: 'application/octet-stream' }),
     )
+    directory.put('IMG_4521.HEIC', new File([new Uint8Array(1)], 'IMG_4521.HEIC', { type: '' }))
     directory.put('data.bin', new File([new Uint8Array(1)], 'data.bin', { type: '' }))
     const scanned = await scanDirectory(directory)
     expect(scanned.map((item) => item.entry.name).toSorted((a, b) => a.localeCompare(b))).toEqual([
+      'IMG_4521.HEIC',
       'scan.dng',
       'shot.NEF',
     ])

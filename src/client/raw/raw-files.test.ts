@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { convertedRawName, isRawFile, RAW_ACCEPT } from './raw-files'
+import { isRawFile, RAW_ACCEPT } from './raw-files'
 
 describe('RAW admission', () => {
   it('recognises the major camera formats by extension, in any case', () => {
@@ -24,9 +24,7 @@ describe('RAW admission', () => {
       expect(isRawFile({ name })).toBe(false)
   })
 
-  it('offers dotted extensions to pickers and names the converted JPEG', () => {
+  it('offers dotted extensions to pickers', () => {
     expect(RAW_ACCEPT.split(',')).toContain('.cr3')
-    expect(convertedRawName('IMG_0001.CR3')).toBe('IMG_0001.jpg')
-    expect(convertedRawName('shoot.day1.nef')).toBe('shoot.day1.jpg')
   })
 })

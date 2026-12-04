@@ -454,6 +454,7 @@
     "notAnImage": "Ce fichier n'est pas une image lisible par le navigateur.",
     "rawUnsupported": "Le format RAW de cet appareil n'est pas encore pris en charge. Exportez un JPEG depuis le logiciel de votre appareil et utilisez-le.",
     "rawFailed": "Impossible de lire ce fichier RAW. Il est peut-être endommagé ou trop volumineux pour cet appareil.",
+    "heicFailed": "Impossible de lire cette photo HEIC. Elle est peut-être endommagée ou trop volumineuse pour cet appareil.",
     "previewFailed": "Échec de l'aperçu",
     "exportFailed": "Échec de l'exportation",
     "savedToGallery": "{{name}} enregistré dans la <galleryLink>galerie</galleryLink>.",

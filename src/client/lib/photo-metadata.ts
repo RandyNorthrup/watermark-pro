@@ -7,6 +7,7 @@
  */
 import { EMPTY_PHOTO_METADATA, type PhotoMetadata } from '../../shared/metadata'
 import { extractJpegMetadata, extractPngMetadata } from '../engine/metadata/segments'
+import { isHeicFile } from '../heic/heic-files'
 import { isRawFile } from '../raw/raw-files'
 
 /** exifr blocks we read; values stay numeric (`translateValues: false`) so Orientation is a number. */
@@ -61,6 +62,11 @@ function locationOf(fields: Record<string, unknown>): PhotoMetadata['location'] 
 }
 
 export async function readPhotoMetadata(file: File): Promise<PhotoMetadata> {
+  if (isHeicFile(file)) {
+    // Exif is read from the container; the converted JPEG carries the same fields.
+    const { readHeicMetadata } = await import('../heic/heic-client')
+    return await readHeicMetadata(file)
+  }
   if (isRawFile(file)) {
     const { readRawMetadata, RawReadError } = await import('../raw/raw-client')
     try {

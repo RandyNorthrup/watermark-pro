@@ -59,3 +59,20 @@ await writeFile(
 console.info(
   `Packaged ${PACKAGE} ${installed.version}: ${Object.keys(entries).length} source/license files.`,
 )
+
+// libheif (LGPL-3.0) ships unmodified as its own WASM file; the notice must
+// name the exact installed version and carry its license text.
+const HEIF = 'libheif-js'
+const heifInstalled = JSON.parse(
+  await readFile(path.join('node_modules', HEIF, 'package.json'), 'utf8'),
+)
+if (heifInstalled.version !== project.dependencies[HEIF])
+  throw new Error('The HEIC decoder notice must match the exact installed dependency pin.')
+const heifLicense = `${HEIF}-${heifInstalled.version}-LICENSE.txt`
+if (!offer.includes(heifLicense) || !offer.includes(`libheif-js **${heifInstalled.version}**`))
+  throw new Error('Update the HEIC decoder notice when changing the libheif-js version.')
+const shippedLicense = await readFile(path.join('public', 'open-source', heifLicense))
+const packageLicense = await readFile(path.join('node_modules', HEIF, 'libheif-wasm', 'LICENSE'))
+if (!shippedLicense.equals(packageLicense))
+  throw new Error('The shipped HEIC decoder license must be the one in the installed package.')
+console.info(`Verified the ${HEIF} ${heifInstalled.version} notice and license.`)
