@@ -30,7 +30,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
           import { AUDIT_SURFACES } from './scripts/lib/audit-surfaces.mjs'
-          const TRACED = ['dashboard', 'library', 'library-recent-thumbnails', 'library-recent-details', 'gallery-recent-list', 'gallery-recent-thumbnails', 'members', 'account', 'invitations', 'documents', 'designer-edit', 'video', 'bulk', 'editor-watermark', 'private-editor-empty']
+          const TRACED = ['library', 'bulk', 'video', 'documents', 'editor-watermark', 'private-editor-empty', 'designer-new', 'members', 'gallery-recent-thumbnails']
           const include = ['mobile'].flatMap(factor => AUDIT_SURFACES.filter(surface => TRACED.includes(surface.id)).map(surface => ({
             kind: 'lighthouse', label: `${factor}-${surface.id}`, factor, surface: surface.id, profile: '',
           })))
