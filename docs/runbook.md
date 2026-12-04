@@ -227,7 +227,7 @@ injected analytics. A health response alone does not prove these flows.
 
 ### Signed commits
 
-Not required yet (owner decision pending, PLAN.md §4 Q21). Squash merges made in
+Not required yet (owner decision pending, PLAN.md §4 Q23). Squash merges made in
 the GitHub web interface are already signed by GitHub; commits pushed from
 workstations and by AI agents are not. To sign your own commits with the SSH key
 you already push with (Git 2.34 or later):

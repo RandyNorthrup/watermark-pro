@@ -72,7 +72,7 @@ Supply-chain evidence (2026-12-04):
   or critical advisories in runtime or development dependencies fail it, and
   runtime dependencies must use a licence on its allow list (the comments
   there explain the MPL-2.0, LGPL-3.0 and OFL-1.1 entries). It is not yet a
-  required check (PLAN §4 Q22).
+  required check (PLAN §4 Q24).
 
 Main and production have administrator bypass disabled. Tokens default to
 read-only and cannot approve PRs. All external fork workflow

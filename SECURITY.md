@@ -506,7 +506,7 @@ Repository controls are in [docs/ci-cd.md](docs/ci-cd.md).
   (no GPL or AGPL in the distributed app; MPL-2.0, LGPL-3.0 for the separately
   loaded HEIC decoder, and OFL-1.1 fonts are allowed with reasons).
 - **Signed commits** are not yet required; see the runbook's "Signed commits"
-  section and PLAN.md §4 Q21.
+  section and PLAN.md §4 Q23.
 
 Verify a deployed release (GitHub CLI 2.49 or later; `gh auth login` first):
 

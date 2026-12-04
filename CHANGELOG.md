@@ -41,7 +41,7 @@ what was planned; superseded entries stay.
 - The workflow-shell helper in `scripts/ci-policy.test.mjs` now stops a step's
   script at the next step instead of reading on into it.
 - Signed commits: how to sign and how to enforce are in the runbook; the
-  rule is not enabled (owner decision, PLAN §4 Q21).
+  rule is not enabled (owner decision, PLAN §4 Q23).
 
 ### E2E accessibility checks wait for animations — 2026-12-04
 
