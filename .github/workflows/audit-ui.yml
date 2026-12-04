@@ -1,6 +1,7 @@
 name: UI release audits
 
 on:
+  # Deploy calls this with no inputs, so it always runs the complete matrix.
   workflow_call:
     outputs:
       audits_ran:
@@ -10,6 +11,12 @@ on:
           one. Deploy's owner exception (PLAN Q25) waives only that.
         value: ${{ jobs.complete.outputs.audits_ran }}
   workflow_dispatch:
+    inputs:
+      kinds:
+        description: Audits to run (a manual dispatch may measure one kind; Deploy always runs both)
+        type: choice
+        options: [all, lighthouse, screenshots]
+        default: all
 
 permissions:
   contents: read
@@ -34,14 +41,22 @@ jobs:
       - id: matrix
         name: Derive the complete audit matrix from the shared page inventory
         shell: bash
+        env:
+          # Empty under workflow_call: the Deploy gate never narrows the matrix.
+          AUDIT_KINDS: ${{ inputs.kinds || 'all' }}
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
           import { AUDIT_SURFACES } from './scripts/lib/audit-surfaces.mjs'
-          const include = ['desktop', 'mobile'].flatMap(factor => AUDIT_SURFACES.map(surface => ({
-            kind: 'lighthouse', label: `${factor}-${surface.id}`, factor, surface: surface.id, profile: '',
-          })))
-          for (const profile of ['desktop', 'phone', 'tablet', 'android'])
-            include.push({ kind: 'screenshots', label: profile, profile, factor: '', surface: '' })
+          const kinds = process.env.AUDIT_KINDS
+          if (!['all', 'lighthouse', 'screenshots'].includes(kinds)) throw new Error('Unknown audit kinds')
+          const include = []
+          if (kinds !== 'screenshots')
+            include.push(...['desktop', 'mobile'].flatMap(factor => AUDIT_SURFACES.map(surface => ({
+              kind: 'lighthouse', label: `${factor}-${surface.id}`, factor, surface: surface.id, profile: '',
+            }))))
+          if (kinds !== 'lighthouse')
+            for (const profile of ['desktop', 'phone', 'tablet', 'android'])
+              include.push({ kind: 'screenshots', label: profile, profile, factor: '', surface: '' })
           process.stdout.write(`entries=${JSON.stringify({ include })}\n`)
           NODE
 
@@ -103,7 +118,13 @@ jobs:
             docs/lighthouse/m19-ci/**/*.json
             docs/lighthouse/m19-ci/**/summary.md
             docs/screenshots/m19-ci/**/*.png
-            docs/screenshots/m19-ci/inventory.json
+            docs/screenshots/m19-ci/**/*.json
+      # The gate log itself stays on the runner: Worker output can carry
+      # one-time links. Its own failure lines are fixed classifications.
+      - name: Show the gate's classified request failures
+        if: failure()
+        shell: bash
+        run: grep -E '^Gate (startup|request failed|shutdown)' temp/ui-gate.log || printf 'The gate logged no request failures.\n'
 
   complete:
     name: UI release audits complete

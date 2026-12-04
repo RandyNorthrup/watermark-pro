@@ -7,6 +7,42 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Screenshot audit reliability — 2026-12-04
+
+The four screenshot profiles of the UI audit failed intermittently in almost
+every Deploy run (16 of 36 profile jobs in Deploy runs 47200229740 to
+47368214025 and audit 47379635078), which alone stopped deploys. Root causes, from the job logs and from
+reproductions against the built gate:
+
+- **The empty editor was captured while the editor was still loading**
+  (9 failures, WebKit phone and tablet: `scrollable-region-focusable`, once
+  `aria-valid-attr-value`). The script waited only for the page heading, which
+  paints before the editor's code arrives. The editor's loading view really
+  was inaccessible: its preview area overflows by a few pixels and was a
+  scrollable region no keyboard could reach (reproduced on all four profiles
+  by holding the editor module). It now clips, as the designer's loading view
+  already did. The script waits until no tool is loading before every capture,
+  and for the editor's selected tool panel (its panels commit one render after
+  its tabs, whose `aria-controls` dangled meanwhile) before the empty-editor
+  capture. New e2e test: the editor page passes axe while its module is held.
+- **"Requests did not settle before screenshot navigation"** (5 failures,
+  Chromium desktop and Android, always the first hard navigation after the
+  library-to-editor step). Chromium reports a dedicated worker's script
+  request on the page but its completion on the worker's own session; the
+  library's preset thumbnails start a worker that the editor navigation
+  terminates before its script arrives, so Playwright never ends that request
+  and the settle guard waited on it forever. `scripts/lib/request-ledger.mjs`
+  counts, from Chromium's own target events, the worker loads whose worker is
+  already destroyed, per script URL; any other open request, including a later
+  load of the same script, still holds navigation. Browser tests reproduce the
+  Playwright behaviour and cover the negative cases.
+- Failure evidence now survives: every profile failure records the failing
+  page's view (`failed-final-<scheme>.png`) and its open, abandoned and failed
+  requests (URLs redacted as before) beside the captures and in the job log;
+  the artifact uploads that JSON, and a failed job prints the gate's classified
+  request failures. `audit-ui.yml` takes a manual `kinds` input to measure one
+  audit kind; Deploy (`workflow_call`) always runs the full matrix.
+
 ### Workspace sign-in policy; absolute session lifetime — 2026-12-04
 
 - **Require two-step sign-in or a passkey** (production-readiness §7 security

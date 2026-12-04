@@ -86,6 +86,25 @@ test('first photo goes from an empty library to a real watermarked export in the
   ).toBeVisible()
 })
 
+test('the editor page is accessible while the editor itself is still loading', async ({
+  page,
+  request,
+}) => {
+  await signUpAndVerify(page, request, { ...owner, email: `loading-editor-${runId}@example.test` })
+  // Hold the editor's own module (the one holding its toolbox) unanswered, so
+  // the page stays on the loading view a slow phone shows for a second or two.
+  await page.route('**/assets/*.js', async (route) => {
+    const response = await route.fetch()
+    const source = await response.text()
+    if (!source.includes('data-toolbox-scroll')) await route.fulfill({ response })
+  })
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Images')
+  await expect(page.getByRole('status', { name: 'Loading tools', exact: true })).toBeVisible()
+  await expect(page.getByRole('tablist', { name: 'Editor tools', exact: true })).toHaveCount(0)
+  await expectAccessible(page)
+})
+
 async function expectRendered(page: Page, name: RegExp) {
   const image = page.getByRole('img', { name })
   await expect(image).toBeVisible()
