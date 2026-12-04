@@ -35,7 +35,7 @@ describe('names in email', () => {
       'Mallory Bcc: victim@example.test',
     )
     expect(emailDisplayName('Ann\0 \u{7}Lee')).toBe('Ann Lee')
-    expect(emailDisplayName('invoice‮fdp.exe')).toBe('invoicefdp.exe')
+    expect(emailDisplayName('invoice\u{202E}fdp.exe')).toBe('invoicefdp.exe')
     expect(emailDisplayName('  Café   Team 🎨 ')).toBe('Café Team 🎨')
   })
 
