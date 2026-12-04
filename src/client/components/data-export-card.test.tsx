@@ -59,3 +59,28 @@ it('explains a refusal', async () => {
   expect(await screen.findByRole('alert')).toBeInTheDocument()
   expect(screen.queryByText('Your data was downloaded.')).toBeNull()
 })
+
+it('saves nothing when another account takes over before the file arrives', async () => {
+  const body: { controller: ReadableStreamDefaultController<Uint8Array> | null } = {
+    controller: null,
+  }
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      body.controller = controller
+    },
+  })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(() => Promise.resolve(new Response(stream, { status: 200 }))),
+  )
+  downloads.mockClear()
+  const user = userEvent.setup()
+  renderCard()
+  await user.click(screen.getByRole('button', { name: 'Download your data' }))
+  await vi.waitFor(() => expect(body.controller).not.toBeNull())
+  setOfflineUser('user-2')
+  body.controller?.enqueue(new TextEncoder().encode('{"format":"lumafoil-account-export"}'))
+  body.controller?.close()
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(downloads).not.toHaveBeenCalled()
+})

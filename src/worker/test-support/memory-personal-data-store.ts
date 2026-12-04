@@ -123,6 +123,7 @@ export function createMemoryPersonalDataStore(tables: AuthTables): PersonalDataS
         workspaces: workspacesOf(userId, tables),
         workspaceInvitationsSent: [],
         workspaceInvitationsReceived: [],
+        workspaceAccessReceived: [],
         workspaceAccessLinks: [],
         siteInvitationsSent: [],
         referralLink: null,

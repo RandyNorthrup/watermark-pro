@@ -9,7 +9,7 @@ import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { passkey, user } from '../db/schema'
+import { passkey, user, workspaceAccessLink } from '../db/schema'
 import { createApp } from '../index'
 import { getServices } from '../services'
 import { TestClient } from '../test-support/client'
@@ -21,12 +21,15 @@ const PERSON = {
   password: 'a download fixture passphrase',
 }
 const PUBLIC_KEY_MARKER = 'stored-public-key-never-exported'
+const TOKEN_HASH_MARKER = 'stored-token-hash-never-exported'
 const auditEntrySchema = z.object({ action: z.string() })
 const exportedPasskeySchema = z.object({ name: z.string().nullable(), backedUp: z.boolean() })
+const accessReceivedSchema = z.object({ role: z.string(), accepted: z.boolean() })
 const referralSchema = z.object({ createdAt: z.string(), revokedAt: z.string().nullable() })
 const exportSchema = z.object({
   profile: z.object({ id: z.string(), locale: z.string().nullable() }),
   passkeys: z.array(exportedPasskeySchema),
+  workspaceAccessReceived: z.array(accessReceivedSchema),
   referralLink: referralSchema.nullable(),
   auditEntries: z.array(auditEntrySchema),
 })
@@ -67,14 +70,29 @@ describe('POST /api/me/export over D1', () => {
       createdAt: new Date(),
     })
 
+    const workspace = await client.post('/api/me/workspace', {})
+    expect(workspace.status).toBe(200)
+    await db.insert(workspaceAccessLink).values({
+      id: 'access-export-fixture',
+      organizationId: `personal-${account.id}`,
+      createdBy: account.id,
+      tokenHash: TOKEN_HASH_MARKER,
+      role: 'viewer',
+      email: PERSON.email,
+      createdAt: new Date(),
+      expiresAt: new Date(Date.now() + 86_400_000),
+    })
+
     const first = await client.post('/api/me/export', {})
     expect(first.status).toBe(200)
     const text = await first.text()
     expect(text).not.toContain(PUBLIC_KEY_MARKER)
     expect(text).not.toContain('credential-export-fixture')
+    expect(text).not.toContain(TOKEN_HASH_MARKER)
     const document = exportSchema.parse(JSON.parse(text))
     expect(document.profile).toEqual({ id: account.id, locale: 'fr' })
     expect(document.passkeys).toEqual([{ name: 'Studio Mac', backedUp: true }])
+    expect(document.workspaceAccessReceived).toEqual([{ role: 'viewer', accepted: false }])
     expect(document.referralLink?.revokedAt).toBeNull()
     expect(document.auditEntries.map((entry) => entry.action)).toContain('referral.created')
 

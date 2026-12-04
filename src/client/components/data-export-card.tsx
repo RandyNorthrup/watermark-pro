@@ -11,6 +11,7 @@ import { ACCOUNT_EXPORT_FILE_PREFIX, ISO_DATE_LENGTH } from '../../shared/consta
 import { apiRequest } from '../lib/api'
 import { downloadBlob } from '../lib/download'
 import { describeError } from '../lib/errors'
+import { captureOfflineOwner } from '../lib/offline-context'
 import { Alert } from './ui/alert'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
@@ -19,9 +20,14 @@ export function DataExportCard() {
   const { t } = useTranslation()
   const download = useMutation({
     mutationFn: async () => {
+      // The file is one account's personal data: if that account signs out or
+      // another signs in before the body has arrived, it must not be saved.
+      const owner = captureOfflineOwner()
       const response = await apiRequest('/api/me/export', { method: 'POST' })
+      const file = await response.blob()
+      owner.assertCurrent()
       const day = new Date().toISOString().slice(0, ISO_DATE_LENGTH)
-      downloadBlob(await response.blob(), `${ACCOUNT_EXPORT_FILE_PREFIX}-${day}.json`)
+      downloadBlob(file, `${ACCOUNT_EXPORT_FILE_PREFIX}-${day}.json`)
     },
   })
   return (

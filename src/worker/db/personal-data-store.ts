@@ -3,7 +3,7 @@
  * selected by the account's own id (or, for invitations addressed to it, its
  * email). Columns holding secrets are never selected.
  */
-import { and, asc, desc, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, or } from 'drizzle-orm'
 
 import {
   ACCOUNT_EXPORT_FORMAT,
@@ -43,6 +43,11 @@ export function createDrizzlePersonalDataStore(db: Database): PersonalDataStore 
     async exportFor(userId, now) {
       const [profile] = await db.select().from(user).where(eq(user.id, userId))
       if (profile === undefined) return null
+      // Access invitations sent to this account; unaddressed links belong to their creators.
+      const addressedToAccount = or(
+        eq(workspaceAccessLink.email, profile.email),
+        eq(workspaceAccessLink.acceptedUserId, userId),
+      )
       // Admissions sent by hand; referral-link admissions are covered by `referralLink`.
       const directSiteInvitations = and(
         eq(siteInvitation.inviterId, userId),
@@ -56,6 +61,7 @@ export function createDrizzlePersonalDataStore(db: Database): PersonalDataStore 
         sent,
         received,
         links,
+        accessReceived,
         siteInvitations,
         referrals,
         connections,
@@ -134,6 +140,17 @@ export function createDrizzlePersonalDataStore(db: Database): PersonalDataStore 
           })
           .from(workspaceAccessLink)
           .where(eq(workspaceAccessLink.createdBy, userId)),
+        db
+          .select({
+            workspaceId: workspaceAccessLink.organizationId,
+            role: workspaceAccessLink.role,
+            createdAt: workspaceAccessLink.createdAt,
+            expiresAt: workspaceAccessLink.expiresAt,
+            revokedAt: workspaceAccessLink.revokedAt,
+            acceptedUserId: workspaceAccessLink.acceptedUserId,
+          })
+          .from(workspaceAccessLink)
+          .where(addressedToAccount),
         db
           .select({
             email: siteInvitation.email,
@@ -248,6 +265,14 @@ export function createDrizzlePersonalDataStore(db: Database): PersonalDataStore 
           status: entry.status,
           createdAt: optionalInstant(entry.createdAt),
           expiresAt: instant(entry.expiresAt),
+        })),
+        workspaceAccessReceived: accessReceived.map((entry) => ({
+          workspaceId: entry.workspaceId,
+          role: entry.role,
+          createdAt: instant(entry.createdAt),
+          expiresAt: instant(entry.expiresAt),
+          revokedAt: optionalInstant(entry.revokedAt),
+          accepted: entry.acceptedUserId === userId,
         })),
         workspaceAccessLinks: links.map((entry) => ({
           workspaceId: entry.workspaceId,

@@ -66,6 +66,15 @@ export interface AccountExport {
     createdAt: OptionalInstant
     expiresAt: Instant
   }[]
+  /** Workspace access invitations addressed to this account's email or accepted by it. */
+  workspaceAccessReceived: {
+    workspaceId: string
+    role: string
+    createdAt: Instant
+    expiresAt: Instant
+    revokedAt: OptionalInstant
+    accepted: boolean
+  }[]
   workspaceAccessLinks: {
     workspaceId: string
     role: string
