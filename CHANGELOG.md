@@ -7,6 +7,42 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Supply chain: SBOM, build provenance, Scorecard, dependency review — 2026-12-04
+
+- **CycloneDX SBOM on every CI run** (`npm run sbom -- <file>`, artifact
+  `sbom-cyclonedx`): npm's own `npm sbom`, no new dependency. npm's
+  `--omit dev` turned out to drop react, react-dom, zod,
+  @tanstack/react-router and Better Auth's core packages (they are also
+  reached from devDependencies), so the script takes the full tree, removes
+  what the lockfile marks `dev`/`devOptional`, names the root after the
+  package instead of the checkout folder, and fails unless every production
+  dependency is present at its locked version. 217 components in a local
+  (macOS) run on 2026-12-04; npm's `--omit dev` output had 184.
+- **Deploy attests what it ships**: after `npm run deploy`, SLSA build
+  provenance (`actions/attest` 4.2.2) for every Worker bundle file, a SHA-256
+  manifest of the 2,500+ static assets and the SBOM, plus an SBOM attestation
+  for the bundle; the files are kept as the `release-<commit>` artifact. The
+  SBOM is fetched from the same run's CI before the deploy starts. Only the
+  deploy job gets `id-token` and `attestations` write. The collection step
+  refuses `.dev.vars`/`.env` files, and its shell is exercised by
+  `test:ci` (digests, names, missing SBOM, missing bundle, env file).
+- **OpenSSF Scorecard** weekly, on main pushes and on branch-protection
+  changes; results published to the public Scorecard API and code scanning.
+- **Dependency review** on pull requests: high or critical advisories in
+  runtime or development dependencies fail it; runtime dependencies must use
+  an allow-listed licence (no GPL/AGPL; MPL-2.0, LGPL-3.0 for the HEIC
+  decoder WASM and OFL-1.1 fonts allowed with reasons).
+- New Actions pins, each the signed release commit of its tag and on the
+  allowlist in `.github/repository-policy.json`: `actions/attest` 4.2.2,
+  `actions/download-artifact` 8.0.2, `ossf/scorecard-action` 2.6.0,
+  `github/codeql-action/upload-sarif` 4.39.5,
+  `actions/dependency-review-action` 5.0.1. `actions/attest` is used instead
+  of `actions/attest-build-provenance`, now only a wrapper around it.
+- The workflow-shell helper in `scripts/ci-policy.test.mjs` now stops a step's
+  script at the next step instead of reading on into it.
+- Signed commits: how to sign and how to enforce are in the runbook; the
+  rule is not enabled (owner decision, PLAN §4 Q21).
+
 ### E2E accessibility checks wait for animations — 2026-12-04
 
 - `expectAccessible` now waits for finite CSS animations and transitions to

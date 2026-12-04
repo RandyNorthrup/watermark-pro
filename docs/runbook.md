@@ -210,12 +210,50 @@ Repository copies are removed only after successful scope relocation.
 Scope credentials to the account, zone and Worker/D1/R2/email/DNS actions actually
 needed. Never publish their values or raw configuration output.
 
+The Deploy job also attests what it deployed (build provenance for the Worker
+bundle, the static-asset manifest and the SBOM, and an SBOM attestation) and
+keeps those files as the run's `release-<commit>` artifact for 14 days. To check
+a release, follow "Verify a deployed release" in
+[SECURITY.md](../SECURITY.md#supply-chain). A failed attestation step fails the
+job after the deploy has already happened: the release is live, but treat it as
+unattested and rerun Deploy from the same `main` commit.
+
 After deployment, verify health/config, invite-only admission, returning
 Google/Microsoft login, verification/reset delivery, cross-account gallery and
 preset denial, administrator totals, cloud read/write/native sharing, offline
 edits/reconnect, and expired/revoked gallery links. Check the canonical origin,
 legal pages, provider callbacks/branding and absence of legacy redirects or
 injected analytics. A health response alone does not prove these flows.
+
+### Signed commits
+
+Not required yet (owner decision pending, PLAN.md §4 Q21). Squash merges made in
+the GitHub web interface are already signed by GitHub; commits pushed from
+workstations and by AI agents are not. To sign your own commits with the SSH key
+you already push with (Git 2.34 or later):
+
+```sh
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+```
+
+Then add the same public key on GitHub under Settings → SSH and GPG keys → New
+SSH key, with key type **Signing key** (an authentication key alone does not
+verify signatures). `git log --show-signature -1` checks a commit locally once
+`gpg.ssh.allowedSignersFile` lists your key; GitHub shows "Verified" on pushed
+commits.
+
+Enforcing it: add a `required_signatures` rule to the `main` ruleset
+(`22389750`) and the same entry to its `rules` in
+`.github/repository-policy.json`, then run `npm run github:verify`. Only do this
+once every committer signs, including AI agents working in local worktrees
+(Dependabot's and web-interface commits are signed by GitHub): the rule refuses
+unsigned commits on `main`, and GitHub may refuse to merge a pull request that
+contains unsigned commits. The repository squash-merges, so the commit that
+lands on `main` is created and signed by GitHub; try one pull request with an
+unsigned commit right after enabling the rule to see which case applies.
 
 ## Secrets and provider configuration
 

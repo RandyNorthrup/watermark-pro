@@ -50,6 +50,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [gates, ui]
+    # id-token signs the attestations with a short-lived Sigstore certificate
+    # naming this workflow; attestations stores them on the repository.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     environment:
       name: production
       url: https://lumafoil.com
@@ -62,12 +68,64 @@ jobs:
           install-browsers: 'false'
       # A newer main merge must not be overwritten by an older queued release.
       - uses: ./.github/actions/verify-production-source
+      # The SBOM the CI gates made from this commit; fetched before deploying
+      # so a release never ships without one.
+      - name: Fetch the SBOM from the CI gates
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom-cyclonedx
+          path: ${{ runner.temp }}/sbom
       - name: Build, migrate, deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CI: 'true'
         run: npm run deploy
+      # Attestation subjects: every file of the Worker bundle wrangler deployed
+      # and one SHA-256 manifest of the static assets (2,500+ files, over the
+      # 1,024-subject limit), plus the SBOM for the provenance attestation.
+      - name: Collect the deployed release files
+        env:
+          RELEASE_DIR: ${{ runner.temp }}/release
+          SUBJECTS_DIR: ${{ runner.temp }}/subjects
+          SBOM_FILE: ${{ runner.temp }}/sbom/lumafoil.cdx.json
+        run: |
+          set -euo pipefail
+          checksums() { find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sed 's#  \./#  #'; }
+          # The Cloudflare Vite plugin records where it wrote the deployed config.
+          config_path="$(node -p 'require("./.wrangler/deploy/config.json").configPath')"
+          worker_dir="$(dirname -- ".wrangler/deploy/$config_path")"
+          test -f "$worker_dir/wrangler.json"
+          test -d dist/client
+          mkdir -p -- "$RELEASE_DIR" "$SUBJECTS_DIR"
+          cp -R -- "$worker_dir" "$RELEASE_DIR/worker"
+          (cd dist/client && checksums) > "$RELEASE_DIR/client-assets.sha256"
+          # The files are published as an artifact; local secrets never belong in it.
+          if [[ -n "$(find "$RELEASE_DIR" -name '.dev.vars*' -o -name '.env*')" ]]; then
+            printf '::error::An environment file is in the release files.\n'
+            exit 1
+          fi
+          (cd "$RELEASE_DIR" && checksums) > "$SUBJECTS_DIR/bundle.sha256"
+          cp -- "$SBOM_FILE" "$RELEASE_DIR/lumafoil.cdx.json"
+          (cat -- "$SUBJECTS_DIR/bundle.sha256" && cd "$RELEASE_DIR" && sha256sum lumafoil.cdx.json) \
+            > "$SUBJECTS_DIR/provenance.sha256"
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/subjects/provenance.sha256
+      - name: Attest the SBOM for the deployed bundle
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/subjects/bundle.sha256
+          sbom-path: ${{ runner.temp }}/release/lumafoil.cdx.json
+      - name: Upload the attested release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.sha }}
+          path: ${{ runner.temp }}/release/
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: error
       - name: Smoke-check the deployment
         run: |
           curl --fail --silent --show-error --retry 3 --max-time 30 https://lumafoil.com/api/health \

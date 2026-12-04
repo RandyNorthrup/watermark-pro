@@ -33,12 +33,46 @@ application has passed those budgets.
 
 ## Supply chain and credentials
 
-Only reviewed full-SHA checkout, setup-node and upload-artifact actions are
-allowed. Updating an action pin requires changing both the workflow/composite and
-the GitHub allowlist in `.github/repository-policy.json`; read back the live
-allowlist before running the new pin. Local/reusable workflows within this
-repository remain available. Gitleaks and actionlint downloads are checksum-pinned;
-Semgrep's container is digest-pinned. Checkout does not retain GitHub credentials.
+Only reviewed full-SHA actions are allowed: checkout, setup-node, cache,
+upload-artifact and download-artifact, plus (since 2026-12-04) `actions/attest`,
+`actions/dependency-review-action`, `ossf/scorecard-action` and
+`github/codeql-action/upload-sarif`. Updating an action pin requires changing
+both the workflow/composite and the GitHub allowlist in
+`.github/repository-policy.json`; read back the live allowlist before running the
+new pin. The allowlist also applies to actions that a composite action calls, so
+a wrapper such as `actions/attest-build-provenance` (which calls
+`actions/attest`) would need both entries; the repository calls `actions/attest`
+directly, as its upstream now recommends. Local/reusable workflows within this
+repository remain available. Gitleaks and actionlint downloads are
+checksum-pinned; Semgrep's container is digest-pinned. Checkout does not retain
+GitHub credentials.
+
+Supply-chain evidence (2026-12-04):
+
+- **SBOM.** The Quality job writes a CycloneDX SBOM of the production dependency
+  tree (`npm run sbom`, npm's own `npm sbom` narrowed with the lockfile's
+  `dev`/`devOptional` flags and checked against it) and uploads it as the `sbom-cyclonedx` artifact
+  on every run, including the CI that Deploy runs on `main`.
+- **Build provenance.** After `npm run deploy`, the Deploy job attests every
+  file of the Worker bundle wrangler deployed, a SHA-256 manifest of the static
+  assets (`client-assets.sha256`; they exceed the 1,024-subject limit) and the
+  SBOM with SLSA build provenance, then attests the SBOM itself for the same
+  bundle. Both are signed through Sigstore with the workflow's identity and
+  stored on the repository; the files are kept as the `release-<sha>` artifact
+  for 14 days. Only that job has `attestations: write`; it and the Scorecard
+  job are the only ones with `id-token: write`.
+  How to verify: [SECURITY.md](../SECURITY.md#supply-chain).
+- **OpenSSF Scorecard** (`scorecard.yml`) runs on every main push, weekly and
+  on branch-protection changes, publishes to the public Scorecard API and files
+  findings in code scanning. It needs no token secret; without an admin token
+  the Branch-Protection check reports what the default token can read. The
+  upstream example's `cache-mode: none` key is left out because actionlint
+  1.7.12 rejects it; add it when actionlint is upgraded.
+- **Dependency review** (`dependency-review.yml`) runs on pull requests: high
+  or critical advisories in runtime or development dependencies fail it, and
+  runtime dependencies must use a licence on its allow list (the comments
+  there explain the MPL-2.0, LGPL-3.0 and OFL-1.1 entries). It is not yet a
+  required check (PLAN §4 Q22).
 
 Main and production have administrator bypass disabled. Tokens default to
 read-only and cannot approve PRs. All external fork workflow

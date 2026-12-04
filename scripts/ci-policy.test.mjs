@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmod, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
@@ -11,7 +12,8 @@ async function stepScripts(filename, name) {
   const sections = source.split(`- name: ${name}\n`).slice(1)
   assert.ok(sections.length > 0, `Missing workflow step: ${name}`)
   return sections.map((section) => {
-    const block = /( +)run: \|\n((?: +[^\n]*\n)+)/.exec(section)
+    // The script is every line indented past `run:`; the next step is not.
+    const block = /( +)run: \|\n((?:\1 {2}[^\n]*\n)+)/.exec(section)
     assert.ok(block, `Missing shell for ${name}`)
     const indentation = block[1].length + 2
     return block[2]
@@ -137,4 +139,83 @@ test('every remote action is pinned to a full SHA that the Actions allowlist per
   }
   for (const pattern of allowed)
     assert.ok(pins.has(pattern), `Allowlist entry ${pattern} is no longer used; remove it`)
+})
+
+const digest = (content) => createHash('sha256').update(content).digest('hex')
+const lines = (text) => text.trim().split('\n')
+
+test('Deploy attests every Worker bundle file, an asset manifest and the SBOM, and refuses env files', async () => {
+  const [script] = await stepScripts('workflows/deploy.yml', 'Collect the deployed release files')
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'lumafoil-release-'))
+  const project = path.join(directory, 'project')
+  const write = async (file, content) => {
+    await mkdir(path.dirname(file), { recursive: true })
+    await writeFile(file, content)
+  }
+  try {
+    await write(
+      path.join(project, '.wrangler/deploy/config.json'),
+      JSON.stringify({ configPath: '../../dist/worker_env/wrangler.json' }),
+    )
+    const worker = {
+      'wrangler.json': '{}',
+      'index.js': 'export default {}',
+      '.vite/manifest.json': '{"hidden":true}',
+    }
+    for (const [name, content] of Object.entries(worker))
+      await write(path.join(project, 'dist/worker_env', name), content)
+    await write(path.join(project, 'dist/client/index.html'), '<!doctype html>')
+    await write(path.join(project, 'dist/client/assets/app.js'), 'app()')
+    const sbom = '{"bomFormat":"CycloneDX"}'
+    await write(path.join(directory, 'sbom/lumafoil.cdx.json'), sbom)
+    const env = {
+      RELEASE_DIR: path.join(directory, 'release'),
+      SUBJECTS_DIR: path.join(directory, 'subjects'),
+      SBOM_FILE: path.join(directory, 'sbom/lumafoil.cdx.json'),
+    }
+    const run = () =>
+      spawnSync('bash', ['-e', '-o', 'pipefail', '-c', script], {
+        cwd: project,
+        encoding: 'utf8',
+        env: { ...process.env, ...env },
+      })
+
+    const result = run()
+    assert.equal(result.status, 0, result.stderr)
+    const assets = await readFile(path.join(env.RELEASE_DIR, 'client-assets.sha256'), 'utf8')
+    assert.deepEqual(lines(assets), [
+      `${digest('app()')}  assets/app.js`,
+      `${digest('<!doctype html>')}  index.html`,
+    ])
+    const bundle = [
+      `${digest(assets)}  client-assets.sha256`,
+      `${digest(worker['.vite/manifest.json'])}  worker/.vite/manifest.json`,
+      `${digest(worker['index.js'])}  worker/index.js`,
+      `${digest(worker['wrangler.json'])}  worker/wrangler.json`,
+    ]
+    const subjects = (name) => readFile(path.join(env.SUBJECTS_DIR, name), 'utf8')
+    assert.deepEqual(lines(await subjects('bundle.sha256')), bundle)
+    assert.deepEqual(lines(await subjects('provenance.sha256')), [
+      ...bundle,
+      `${digest(sbom)}  lumafoil.cdx.json`,
+    ])
+    assert.equal(await readFile(path.join(env.RELEASE_DIR, 'lumafoil.cdx.json'), 'utf8'), sbom)
+
+    await rm(env.RELEASE_DIR, { recursive: true })
+    await write(path.join(project, 'dist/worker_env/.dev.vars'), 'SECRET=value')
+    const withEnvironmentFile = run()
+    assert.equal(withEnvironmentFile.status, 1)
+    assert.match(withEnvironmentFile.stdout, /environment file/)
+    await rm(path.join(project, 'dist/worker_env/.dev.vars'))
+
+    await rm(env.RELEASE_DIR, { recursive: true })
+    await rm(env.SBOM_FILE)
+    assert.notEqual(run().status, 0, 'a missing SBOM must stop the release')
+
+    await rm(env.RELEASE_DIR, { recursive: true })
+    await rm(path.join(project, '.wrangler'), { recursive: true })
+    assert.notEqual(run().status, 0, 'an unknown Worker bundle must stop the release')
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 })

@@ -164,6 +164,7 @@ docs/         Plans, evidence, operations, threat model, and screenshots
 | `npm run quality`           | Format, lint, types, dead code, cycles, duplication, secret/dependency checks, tests, and production build |
 | `npm run test:e2e`          | Four-profile Playwright journeys with axe checks                                                           |
 | `npm run security:sast`     | Semgrep security and correctness rulesets                                                                  |
+| `npm run sbom -- <file>`    | CycloneDX SBOM of the production dependency tree, checked against the lockfile                             |
 | `npm run test:drill`        | Deliberate-failure drills proving named gates turn red                                                     |
 | `npm run audit:lighthouse`  | Desktop performance and accessibility budgets; add `-- m19 mobile` for the mobile budgets                  |
 | `npm run audit:screenshots` | English/Arabic, light/dark, responsive screenshot and axe inventory                                        |
