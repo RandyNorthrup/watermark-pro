@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-import { OWNER } from '../test-support/fake-auth-client'
+import { type FakePasskey, OWNER } from '../test-support/fake-auth-client'
 import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 import { PasskeysCard } from './passkeys-card'
 
@@ -13,6 +13,21 @@ beforeEach(() => {
   installFakeAuth()
   fakeAuth().state.user = { ...OWNER }
 })
+
+/** One passkey kept on this device only. */
+function workLaptop(): FakePasskey {
+  return {
+    id: 'passkey-1',
+    name: 'Work laptop',
+    userId: OWNER.id,
+    credentialID: 'credential-1',
+    publicKey: 'public-key',
+    counter: 0,
+    deviceType: 'singleDevice',
+    backedUp: false,
+    createdAt: new Date('2026-12-01T09:00:00Z'),
+  }
+}
 
 function renderCard() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -55,19 +70,7 @@ it('says nothing when the device prompt is closed, and explains a real refusal',
 
 it('shows a later failure even after a cancelled add', async () => {
   const user = userEvent.setup()
-  fakeAuth().state.passkeys = [
-    {
-      id: 'passkey-1',
-      name: 'Work laptop',
-      userId: OWNER.id,
-      credentialID: 'credential-1',
-      publicKey: 'public-key',
-      counter: 0,
-      deviceType: 'singleDevice',
-      backedUp: false,
-      createdAt: new Date('2026-12-01T09:00:00Z'),
-    },
-  ]
+  fakeAuth().state.passkeys = [workLaptop()]
   renderCard()
   fakeAuth().state.nextPasskeyResult = 'cancelled'
   await user.click(await screen.findByRole('button', { name: 'Add a passkey' }))
@@ -87,19 +90,7 @@ it('shows a later failure even after a cancelled add', async () => {
 
 it('renames and removes a passkey', async () => {
   const user = userEvent.setup()
-  fakeAuth().state.passkeys = [
-    {
-      id: 'passkey-1',
-      name: 'Work laptop',
-      userId: OWNER.id,
-      credentialID: 'credential-1',
-      publicKey: 'public-key',
-      counter: 0,
-      deviceType: 'singleDevice',
-      backedUp: false,
-      createdAt: new Date('2026-12-01T09:00:00Z'),
-    },
-  ]
+  fakeAuth().state.passkeys = [workLaptop()]
   renderCard()
   expect(await screen.findByText('This device only')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Rename Work laptop' }))
