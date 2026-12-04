@@ -28,6 +28,11 @@ what was planned; superseded entries stay.
   fresh-proof requirement, forged assertions), page tests for the card and the
   sign-in option, and an e2e journey with Chromium's virtual authenticator that
   adds a passkey and signs in with it in a fresh browser.
+- Review fixes: a failed passkey request (for example a dropped connection)
+  shows its message instead of silently resetting; if the page-load autofill
+  request starts late and aborts the button's device prompt, the button asks
+  once more and wins; a cancelled "Add a passkey" no longer hides a later
+  rename or removal failure.
 - E2E locators for the "Sign in" button match exactly, since "Sign in with a
   passkey" now shares its first words.
 

@@ -89,16 +89,29 @@ export function PasskeysCard({ userId }: { userId: string }) {
     onSuccess: () => setConfirmingRemoval(null),
     onSettled: refresh,
   })
-  const failure = passkeys.error ?? add.error ?? rename.error ?? remove.error
+  /** Each action replaces the previous one's outcome, so an old error never lingers. */
+  function startAction() {
+    add.reset()
+    rename.reset()
+    remove.reset()
+  }
+  // A cancelled device prompt leaves an error with no description; it must not
+  // hide a later failure, so only errors worth a message are considered.
+  const failure = [passkeys.error, add.error, rename.error, remove.error].find(
+    (error) =>
+      error !== null && !(error instanceof PasskeyActionError && error.description === null),
+  )
   let failureMessage: string | null = null
   if (failure instanceof PasskeyActionError) failureMessage = failure.description
-  else if (failure !== null) failureMessage = describeError(failure)
+  else if (failure !== undefined && failure !== null) failureMessage = describeError(failure)
 
   function submitRename(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (renaming === null) return
     const name = renaming.name.trim()
-    if (name !== '') rename.mutate({ id: renaming.id, name })
+    if (name === '') return
+    startAction()
+    rename.mutate({ id: renaming.id, name })
   }
 
   return (
@@ -114,7 +127,14 @@ export function PasskeysCard({ userId }: { userId: string }) {
             <p className="text-sm text-ink-muted">{t('accountAuth.passkeys.description')}</p>
           </div>
         </div>
-        <Button variant="secondary" isPending={add.isPending} onClick={() => add.mutate()}>
+        <Button
+          variant="secondary"
+          isPending={add.isPending}
+          onClick={() => {
+            startAction()
+            add.mutate()
+          }}
+        >
           {t('accountAuth.passkeys.add')}
         </Button>
       </div>
@@ -184,7 +204,10 @@ export function PasskeysCard({ userId }: { userId: string }) {
                           size="sm"
                           variant="danger"
                           isPending={remove.isPending}
-                          onClick={() => remove.mutate(passkey.id)}
+                          onClick={() => {
+                            startAction()
+                            remove.mutate(passkey.id)
+                          }}
                         >
                           {t('accountAuth.passkeys.remove')}
                         </Button>

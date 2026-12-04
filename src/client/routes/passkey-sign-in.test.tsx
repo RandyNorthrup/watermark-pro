@@ -59,6 +59,27 @@ describe('passkey sign-in', () => {
     )
   })
 
+  it('reports a failed request instead of silently resetting', async () => {
+    installWebAuthn({ hasAutofill: false })
+    fakeAuth().signIn.passkey.mockImplementationOnce(() =>
+      Promise.reject(new Error('The connection dropped.')),
+    )
+    const user = userEvent.setup()
+    renderApp('/login')
+    await user.click(await screen.findByRole('button', { name: 'Sign in with a passkey' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The connection dropped.')
+  })
+
+  it('asks again when a late autofill request aborted the button prompt', async () => {
+    installWebAuthn({ hasAutofill: false })
+    fakeAuth().state.nextPasskeyResult = { code: 'ERROR_CEREMONY_ABORTED', message: 'Aborted' }
+    const user = userEvent.setup()
+    const { router } = renderApp('/login?redirect=/app/account')
+    await user.click(await screen.findByRole('button', { name: 'Sign in with a passkey' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/account'))
+    expect(fakeAuth().signIn.passkey).toHaveBeenCalledTimes(2)
+  })
+
   it('hides the option where the browser has no passkeys', async () => {
     renderApp('/login')
     await screen.findByLabelText('Email')

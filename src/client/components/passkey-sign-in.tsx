@@ -11,8 +11,8 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { authClient } from '../lib/auth-client'
-import { describeAuthError } from '../lib/errors'
-import { isPasskeyCancellation } from '../lib/passkeys'
+import { describeAuthError, describeError } from '../lib/errors'
+import { isPasskeyCancellation, isPasskeySuperseded } from '../lib/passkeys'
 import { Button } from './ui/button'
 
 function hasWebAuthn(): boolean {
@@ -37,15 +37,37 @@ export function PasskeySignIn({
   const { t } = useTranslation()
   const [isPending, setIsPending] = useState(false)
 
-  async function signIn(isAutofill: boolean) {
-    const result = await authClient.signIn.passkey({ autoFill: isAutofill })
-    if (result.error !== null) {
-      // Closing the device prompt, or starting another sign-in, is not a failure.
-      if (!isPasskeyCancellation(result.error)) onError(describeAuthError(result.error))
-      return
+  /**
+   * One passkey request. `superseded` means another passkey request started its
+   * device prompt and aborted this one; closing the prompt is `cancelled`.
+   * Neither is a failure worth a message.
+   */
+  async function signIn(isAutofill: boolean): Promise<'done' | 'superseded' | 'stopped'> {
+    try {
+      const result = await authClient.signIn.passkey({ autoFill: isAutofill })
+      if (result.error !== null) {
+        if (isPasskeySuperseded(result.error)) return 'superseded'
+        if (!isPasskeyCancellation(result.error)) onError(describeAuthError(result.error))
+        return 'stopped'
+      }
+      onError(null)
+      await onSignedIn(result.data.user.id)
+      return 'done'
+    } catch (error) {
+      // The options request itself failed (for example, the connection dropped).
+      onError(describeError(error))
+      return 'stopped'
     }
-    onError(null)
-    await onSignedIn(result.data.user.id)
+  }
+
+  /**
+   * The autofill request fetches its options before starting its (silent)
+   * prompt, so if the button is pressed during that fetch, the autofill prompt
+   * can start second and abort the button's. The button then asks once more:
+   * by then the autofill prompt is running, and the new request aborts it.
+   */
+  async function signInFromButton() {
+    if ((await signIn(false)) === 'superseded') await signIn(false)
   }
 
   // Started once per visit; a request from the button supersedes it.
@@ -65,7 +87,7 @@ export function PasskeySignIn({
       isPending={isPending}
       onClick={() => {
         setIsPending(true)
-        void signIn(false).finally(() => setIsPending(false))
+        void signInFromButton().finally(() => setIsPending(false))
       }}
     >
       <KeyRound aria-hidden="true" className="size-4" />

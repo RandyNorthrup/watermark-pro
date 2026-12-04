@@ -53,6 +53,38 @@ it('says nothing when the device prompt is closed, and explains a real refusal',
   ).toBeInTheDocument()
 })
 
+it('shows a later failure even after a cancelled add', async () => {
+  const user = userEvent.setup()
+  fakeAuth().state.passkeys = [
+    {
+      id: 'passkey-1',
+      name: 'Work laptop',
+      userId: OWNER.id,
+      credentialID: 'credential-1',
+      publicKey: 'public-key',
+      counter: 0,
+      deviceType: 'singleDevice',
+      backedUp: false,
+      createdAt: new Date('2026-12-01T09:00:00Z'),
+    },
+  ]
+  renderCard()
+  fakeAuth().state.nextPasskeyResult = 'cancelled'
+  await user.click(await screen.findByRole('button', { name: 'Add a passkey' }))
+  await vi.waitFor(() => expect(fakeAuth().passkey.addPasskey).toHaveBeenCalledTimes(1))
+  fakeAuth().passkey.deletePasskey.mockImplementationOnce(() =>
+    Promise.resolve({
+      data: null,
+      error: { code: 'PASSKEY_NOT_FOUND', message: 'Not found', status: 404 },
+    }),
+  )
+  await user.click(screen.getByRole('button', { name: 'Remove Work laptop' }))
+  await user.click(screen.getByRole('button', { name: 'Remove' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "This passkey isn't saved for any Lumafoil account.",
+  )
+})
+
 it('renames and removes a passkey', async () => {
   const user = userEvent.setup()
   fakeAuth().state.passkeys = [
