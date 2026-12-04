@@ -7,6 +7,17 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### CI robustness — 2026-12-04
+
+- **A browser-cache miss restores the nearest older cache** (same runner image
+  first, then any): a lockfile or runner-image change now only downloads what
+  differs instead of every browser and Ubuntu package. A cold miss on
+  2026-12-04 spent the whole 30-minute Quality job on the Ubuntu mirror and
+  was cancelled before any test ran.
+- **The audit certificate test fails instead of hanging** when it cannot set
+  up (for example without OpenSSL 3 on PATH): it now closes the server it had
+  already started, so the test process, and `npm run quality`, exit.
+
 ### Error and limit messages in the interface language — 2026-12-03
 
 - The empty `errors` catalogue now holds 117 keys in all 12 languages. All 14
