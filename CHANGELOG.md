@@ -7,6 +7,16 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mark and offline-store schemas built on first parse — 2026-12-03
+
+- `watermark.ts` and `offline-model.ts`, which every app page loads, build their
+  discriminated unions and private parts in one memoized builder on first
+  parse; the exports are `z.lazy` wrappers. `styleSchema` stays eager because
+  the video keyframe schema reads its structure. Paired CI runs put the effect
+  at about −6% Total Blocking Time at equal runner speed, within noise; the
+  same fit shows TBT scaling roughly as benchmarkIndex^-3 (production-readiness
+  §1a). 3173 unit and browser tests pass unchanged.
+
 ### Shared boot cost measured — 2026-12-03
 
 - production-readiness §1a records what every app page still pays at boot
