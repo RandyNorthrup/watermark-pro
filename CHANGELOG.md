@@ -7,6 +7,49 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Operations and assurance documents; health alert email — 2026-12-04
+
+- **Health alert email** (production-readiness §7 item 11): when the
+  five-minute health check fails three times in a row, the site owner gets an
+  email through the existing sender (`src/worker/health-alert.ts`, called from
+  `runHealthCheck`). Its state lives in R2 (`ops/health-alert-state.json`), not
+  in the D1 it checks, and it remembers the owner's verified address from the
+  last healthy run (new `UserStore.findSiteOwnerEmail`, read through the
+  `site_owner` anchor). One alert per failing streak, at most one per 6 hours,
+  one "passing again" email after an alert; nothing is sent if the state
+  cannot be saved, so a broken bucket cannot cause repeats. Constants
+  `HEALTH_ALERT_*` in `src/shared/constants.ts`. No new secret, binding,
+  service or cost. Tests: `src/worker/health-alert.test.ts` (thresholds,
+  deduplication, minimum interval, every failure path, console email sender),
+  `src/worker/index.test.ts` (through `runHealthCheck`) and
+  `src/worker/observability.workers.test.ts` (real D1 and R2, then an
+  unreachable D1). Silent by design when the Worker, the cron, R2 or email
+  sending itself is down; an outside uptime check stays open (§7 item 7).
+- **Operations documents** (§7 item 11): `docs/operations/slos.md` (objectives
+  for availability, database health, auth success, API p95 and share links;
+  how each is measured today and what is not; error budgets; SEV1–SEV4 with
+  Lumafoil examples), `docs/operations/incident-response.md` (one-person
+  roles, detection sources, triage checklist, status note and customer email
+  templates, links to the runbook procedures) and
+  `docs/operations/postmortem-template.md` (blameless).
+- **Assurance documents** (§7 item 10): `docs/assurance/asvs-5.0-l2.md`, an
+  OWASP ASVS 5.0.0 Level 2 self-assessment of all 253 L1/L2 requirements from
+  the official release CSV (88 Met, 96 Partly, 14 Not met, 55 Not applicable;
+  Met only with a named test or configuration);
+  `docs/assurance/accessibility-statement.md` (WCAG 2.2 AA target, how it is
+  tested, known gaps) and `docs/assurance/acr-vpat-2.5.md`, a self-written
+  Accessibility Conformance Report in the VPAT 2.5 INT structure (4 Supports,
+  1 Partially supports, 6 Not applicable, 45 Not evaluated of 56 A/AA rows).
+  The manual screen-reader pass (VoiceOver, NVDA, TalkBack) has not been done.
+- **Documentation fix:** `docs/private-accounts.md` said a personal
+  workspace's owner is its only member. The code and tests say otherwise: the
+  owner can share it through the Members screen's access routes
+  (`src/worker/routes/workspace-access.ts`, three seats on the private plan,
+  `src/worker/routes/workspace-access.test.ts`); only Better Auth's own
+  organization endpoints refuse personal-workspace membership changes. The
+  page and `docs/self-hosting.md` now say so.
+- Linked from `SECURITY.md`, `docs/runbook.md` and production-readiness §7.
+
 ### Calibrated mobile Lighthouse gate — 2026-12-04
 
 - **The mobile audit simulates the same device on every CI runner** (owner

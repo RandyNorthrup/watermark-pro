@@ -787,7 +787,11 @@ Organizations are the tenancy boundary. Roles inside an organization:
 | viewer | read       | read   | —    | —             | —                  | —             | —         |
 
 Permissions are declared once with Better Auth's `createAccessControl` in
-`src/worker/auth/permissions.ts` and enforced by middleware. A platform-level
+`src/worker/auth/permissions.ts` and enforced by middleware. _Stale, found by
+the ASVS self-assessment 2026-12-04 (V8.1.1 in
+`docs/assurance/asvs-5.0-l2.md`): the roles now live in
+`src/shared/permissions.ts`, and member invitation, removal and role changes
+are owner-only there; this table has not been rewritten yet._ A platform-level
 site role model (migration `0012`) is one anchored Owner, appointed Admins and
 ordinary Users; Owner and Admins can list and ban non-owner users through the
 Better Auth admin plugin, and those actions are audit-logged. Impersonation is
@@ -806,7 +810,18 @@ disabled (`/admin/impersonate-user` is refused in
   the client), dimension limit, EXIF stripped by re-encode on the client.
 - Rate limiting on auth endpoints and upload endpoints via the Workers Rate
   Limiting binding.
-- Audit log table written for every mutating action (who, what, target, when, IP hash).
+- Audit log table written for every mutating action (who, what, target, when).
+  The `ip_hash` column exists but no route fills it (ASVS V16.2.1,
+  2026-12-04).
+- Service objectives and the health alert (decided 2026-12-04,
+  `docs/operations/slos.md`): 99.5% over 30 days for Worker availability,
+  database health, auth and share links, API p95 under 500 ms; SEV1–SEV4
+  definitions. The health check emails the site owner after
+  `HEALTH_ALERT_FAILURE_THRESHOLD` (3) consecutive failures, at most once per
+  `HEALTH_ALERT_MIN_INTERVAL_HOURS` (6), with state in R2 because the check
+  exists for D1 outages. Uses only the existing sender, bucket and the owner's
+  verified address: no new secret or paid service. An outside uptime check
+  remains open (production-readiness §7 item 7).
 - Secrets only via `wrangler secret` / `.dev.vars`; `.dev.vars` and `.env` are git-ignored;
   `.dev.vars.example` documents every variable.
 - gitleaks in pre-commit and CI; `npm audit` in CI; semgrep in CI.

@@ -19,6 +19,7 @@ import { authenticationDiagnostic } from './auth/logger'
 import { isWorkspaceCreationQuotaFailure } from './auth/workspace-creation'
 import { EnvValidationError } from './env'
 import { apiErrors } from './errors'
+import { processHealthAlert } from './health-alert'
 import { limitApiRequestBody } from './middleware/body-limit'
 import { requireSameOrigin } from './middleware/same-origin'
 import { accountExportRoutes } from './routes/account-export'
@@ -191,9 +192,10 @@ const app = createApp()
 /**
  * Scheduled health check (M19 observability, wrangler `triggers.crons`). Confirms
  * the database is reachable with one D1 read, times it, and records the outcome
- * so the admin console can show recent uptime without any dashboard. Never
- * throws: a failure is recorded and logged, not propagated. Exported so the
- * Workers test can await it directly (the cron wrapper only schedules it).
+ * so the admin console can show recent uptime without any dashboard. Repeated
+ * failures email the site owner (`health-alert.ts`). Never throws: a failure is
+ * recorded and logged, not propagated. Exported so the Workers test can await
+ * it directly (the cron wrapper only schedules it).
  */
 export async function runHealthCheck(env: Env): Promise<void> {
   const services = getServices(env)
@@ -218,6 +220,15 @@ export async function runHealthCheck(env: Env): Promise<void> {
   if (!isHealthy) {
     console.error('health check failed', detail)
   }
+  await processHealthAlert(
+    {
+      objects: services.objects,
+      users: services.users,
+      email: services.email,
+      appUrl: services.config.APP_URL,
+    },
+    isHealthy,
+  )
 }
 
 /**

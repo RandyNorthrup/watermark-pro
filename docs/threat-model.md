@@ -54,7 +54,9 @@ new binding, a new public route, a new third-party origin).
    account the app last admitted, after the server confirms its session.
 9. **Scheduler → Worker**: the five-minute cron in `wrangler.jsonc` runs
    without a user session; it runs the health check and the durable upload
-   cleanup (`scheduled` in `src/worker/index.ts`).
+   cleanup (`scheduled` in `src/worker/index.ts`). After three failed checks
+   in a row it emails the site owner's verified address
+   (`src/worker/health-alert.ts`, state in R2; on main, not yet deployed).
 10. **Worker invocation → platform telemetry**: Cloudflare can enrich a sanitized
     application log with the original request URL, independently of the
     application's formatter. The local deployment configuration disables

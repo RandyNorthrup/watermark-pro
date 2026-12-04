@@ -177,6 +177,27 @@ export const OBSERVABILITY_RETENTION_MS =
 export const CLIENT_ERROR_PAGE_SIZE = 100
 export const HEALTH_CHECK_PAGE_SIZE = 288
 
+/**
+ * Health alert email (docs/operations/slos.md). The cron runs every five
+ * minutes, so three failures in a row is about fifteen minutes of a database
+ * the Worker cannot read: long enough to skip one-off blips, short enough to
+ * act on. One alert per outage, and never more than one per interval, so a
+ * flapping database cannot fill the owner's inbox.
+ */
+export const HEALTH_ALERT_FAILURE_THRESHOLD = 3
+export const HEALTH_ALERT_MIN_INTERVAL_HOURS = 6
+const SECONDS_PER_HOUR = 3600
+export const HEALTH_ALERT_MIN_INTERVAL_MS =
+  HEALTH_ALERT_MIN_INTERVAL_HOURS * SECONDS_PER_HOUR * MILLISECONDS_PER_SECOND
+/**
+ * R2 key of the alert's own state. It lives in R2, not D1, because the alert
+ * exists for the case where D1 cannot be read or written. Operational state,
+ * not user content: deleting it only resets the failure count.
+ */
+export const HEALTH_ALERT_STATE_KEY = 'ops/health-alert-state.json'
+/** Where the alert email sends the owner: the admin console's health tab. */
+export const HEALTH_ALERT_CONSOLE_PATH = '/app/admin?section=health'
+
 /** Ring buffer size for the console email provider's captured messages (dev/test only). */
 export const DEV_MAILBOX_CAPACITY = 20
 

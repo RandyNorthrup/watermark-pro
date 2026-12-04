@@ -1,6 +1,6 @@
 import { escapeToBuffer, type StringBuffer } from 'hono/utils/html'
 
-import { APP_NAME } from '../../shared/constants'
+import { APP_NAME, HEALTH_ALERT_MIN_INTERVAL_HOURS } from '../../shared/constants'
 import type { WorkspaceGrantRole } from '../../shared/workspace-access'
 import type { EmailMessage } from '../email/sender'
 
@@ -112,5 +112,39 @@ export function workspaceInvitationEmail(
       '</body>',
       () => `${signupHtml}</body>`,
     ),
+  }
+}
+
+/**
+ * Operator alert: the scheduled health check failed `failures` times in a row.
+ * Worded as facts the check can establish, with no promise about cause or fix.
+ */
+export function healthAlertEmail(
+  to: string,
+  failures: number,
+  since: Date,
+  consoleUrl: string,
+): EmailMessage {
+  const body = `The scheduled health check has failed ${String(failures)} times in a row, starting at about ${since.toISOString()}. The check reads the ${APP_NAME} database (D1) every five minutes; while it fails, signed-in pages, uploads and share links are likely to fail too. No further alert is sent until the check passes again, and at most one alert is sent per ${String(HEALTH_ALERT_MIN_INTERVAL_HOURS)} hours. Next steps are in docs/operations/incident-response.md.`
+  return {
+    to,
+    subject: `${APP_NAME} health check failing`,
+    text: `${body}\n\nHealth history: ${consoleUrl}`,
+    html: layout(`${APP_NAME} health check failing`, body, consoleUrl, 'Open health history'),
+  }
+}
+
+/** Sent once, after an alert, when the health check passes again. */
+export function healthRecoveredEmail(
+  to: string,
+  failures: number,
+  consoleUrl: string,
+): EmailMessage {
+  const body = `The scheduled health check passed again after ${String(failures)} consecutive failures. Confirm in the health history, then record the incident with docs/operations/postmortem-template.md.`
+  return {
+    to,
+    subject: `${APP_NAME} health check passing again`,
+    text: `${body}\n\nHealth history: ${consoleUrl}`,
+    html: layout(`${APP_NAME} health check passing again`, body, consoleUrl, 'Open health history'),
   }
 }

@@ -182,6 +182,11 @@ export interface UserStore {
    * Resolves false when no such account exists.
    */
   promoteToSiteOwner(email: string): Promise<boolean>
+  /**
+   * The anchored site owner's address when it is verified, for operator alerts
+   * (`health-alert.ts`); null when there is no owner or the address is unproved.
+   */
+  findSiteOwnerEmail(): Promise<string | null>
 }
 
 export interface ClientErrorRecord {
