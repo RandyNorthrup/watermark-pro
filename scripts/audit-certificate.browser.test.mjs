@@ -16,18 +16,26 @@ test('owned Chromium accepts the pinned HTTP2 certificate and rejects a differen
     response.setHeader('content-type', 'text/html')
     response.end('<!doctype html><title>Loopback TLS proof</title><main>Real proxy response</main>')
   })
-  await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve))
-  const address = upstream.address()
-  assert.ok(address !== null && typeof address !== 'string')
-  const origin = 'http://127.0.0.1:' + String(address.port)
-  const trusted = await createAuditCertificate()
-  const wrong = await createAuditCertificate()
-  const correctProxy = await startCompressingProxy({ upstream: origin, port: 0, tls: trusted })
-  const wrongProxy = await startCompressingProxy({ upstream: origin, port: 0, tls: wrong })
+  // Everything is created inside the try so a setup failure (for example no
+  // OpenSSL 3 on PATH) still closes what was opened; a listening server left
+  // behind kept the test process, and the whole quality gate, from exiting.
+  let trusted
+  let wrong
+  let correctProxy
+  let wrongProxy
   let browser
   let chrome
-  let stage = 'chrome-launch'
+  let stage = 'setup'
   try {
+    await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve))
+    const address = upstream.address()
+    assert.ok(address !== null && typeof address !== 'string')
+    const origin = 'http://127.0.0.1:' + String(address.port)
+    trusted = await createAuditCertificate()
+    wrong = await createAuditCertificate()
+    correctProxy = await startCompressingProxy({ upstream: origin, port: 0, tls: trusted })
+    wrongProxy = await startCompressingProxy({ upstream: origin, port: 0, tls: wrong })
+    stage = 'chrome-launch'
     assert.notEqual(trusted.browserFlag, wrong.browserFlag)
     assert.match(trusted.browserFlag, /^--ignore-certificate-errors-spki-list=/)
     const profile = path.join(trusted.directory, 'browser')
@@ -67,10 +75,10 @@ test('owned Chromium accepts the pinned HTTP2 certificate and rejects a differen
   } finally {
     await browser?.close()
     await chrome?.kill()
-    await correctProxy.close()
-    await wrongProxy.close()
-    await trusted.dispose()
-    await wrong.dispose()
-    await new Promise((resolve) => upstream.close(resolve))
+    await correctProxy?.close()
+    await wrongProxy?.close()
+    await trusted?.dispose()
+    await wrong?.dispose()
+    if (upstream.listening) await new Promise((resolve) => upstream.close(resolve))
   }
 })

@@ -60,7 +60,10 @@ runs:
     # jobs hit their time limit before any test ran. apt checks every cached
     # package against the signed package index and downloads any that differ,
     # so the cache only saves time. The key changes with the runner image and
-    # the lockfile (which pins the Playwright browser builds).
+    # the lockfile (which pins the Playwright browser builds); on a miss the
+    # newest cache for the same image, else any image, is restored instead, so
+    # a lockfile or image change only downloads what actually changed (a cold
+    # miss on 2026-12-04 spent 30 minutes on the mirror and was cancelled).
     # Hosted runners describe their image in environment variables, which the
     # expression `env` context does not include; read them in the shell.
     - name: Identify the runner image
@@ -78,6 +81,9 @@ runs:
           ~/.cache/ms-playwright
           ~/.cache/lumafoil-apt
         key: browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-${{ hashFiles('package-lock.json') }}
+        restore-keys: |
+          browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-
+          browsers-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Install browsers and their system packages
       if: inputs.install-browsers == 'true'
