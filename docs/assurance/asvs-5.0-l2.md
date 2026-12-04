@@ -92,14 +92,12 @@ affects.
    and the unlimited number of concurrent sessions are not documented, and
    signing in again does not end the previous session. (V7.3.2, V7.1.1,
    V7.1.2 Not met; V7.3.1, V7.2.4)
-4. **OIDC client checks rely on library behaviour that falls short.** Better
-   Auth's direct ID-token sign-in (`POST /api/auth/sign-in/social` with an
-   `idToken`) is enabled (`disableIdTokenSignIn` is not set) and checks a
-   nonce only when the caller sends one; in the redirect flow the library
-   decodes the provider's ID token without checking its signature or
-   audience; no `acr`, `amr` or `auth_time` is checked. Better Auth's
-   `/api/auth/refresh-token` returns the decrypted provider refresh token to
-   the browser (gated by a recent sign-in; the app never calls it).
+4. **OIDC client checks rely on library behaviour that falls short.** In the
+   redirect flow the library decodes the provider's ID token without checking
+   its signature or audience; no `acr`, `amr` or `auth_time` is checked.
+   (Fixed 2026-12-04: direct ID-token sign-in is off — `disableIdTokenSignIn`
+   — and `/get-access-token` and `/refresh-token`, which returned provider
+   tokens to the browser, are disabled; `src/worker/auth/hardening.test.ts`.)
    (V6.8.4 Not met; V6.8.2, V10.1.1, V10.5.1, V10.5.4)
 5. **One secret does many jobs, and cannot be rotated without breaking
    them.** `BETTER_AUTH_SECRET` signs sessions, OAuth state, share and
@@ -111,8 +109,12 @@ affects.
    a used authenticator code can be replayed within its validity window,
    which the library accepts for about 90 seconds. (V6.5.2 Not met; V6.5.1,
    V6.5.5)
-7. **Display names are not validated on the server** and are placed
-   unescaped into email subject lines (the HTML body is escaped).
+7. **Display names are not validated on the server** (no length or
+   character limit at sign-up or update). Since 2026-12-04 every name placed
+   in an email is cleaned first — control, line-break and bidirectional
+   characters removed, length capped (`emailDisplayName`,
+   `src/worker/auth/hardening.test.ts`) — but audit records keep the raw
+   name.
    (V2.2.1, V1.3.3, V1.3.11)
 8. **Browser hardening is short of L2.** No cookie uses the `__Host-` prefix;
    the session token is also returned in JSON bodies by Better Auth; the SPA's

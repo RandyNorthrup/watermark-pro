@@ -39,9 +39,6 @@ the absence of the failures those rules detect, not conformance.
   over images, gradients or translucent "glass" surfaces.
 - **Target size (WCAG 2.5.8) is not checked.** axe's `target-size` rule is
   off by default in axe-core 4.13.0 and the project does not enable it.
-- **Page titles.** Every page of the signed-in app has the same document
-  title, "Lumafoil" (`index.html`); titles do not name the current page
-  (WCAG 2.4.2).
 - **Canvas editing.** Placing and resizing marks on the image, video and PDF
   canvases is designed for pointer and touch; arrow keys move the mark and
   crop box, but whether every canvas operation has a keyboard and
