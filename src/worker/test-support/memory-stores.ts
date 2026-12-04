@@ -275,7 +275,7 @@ export function createMemoryShareStore(): ShareStore {
 
 /** The rows Better Auth's memory adapter keeps for tenants; shared by reference. */
 export interface MemoryTenantTables {
-  user: { email: string; role?: string | null }[]
+  user: { email: string; role?: string | null; emailVerified?: boolean }[]
   organization: { id: string; name: string; slug: string; createdAt: Date }[]
   member: { organizationId: string }[]
 }
@@ -292,6 +292,12 @@ export function createMemoryUserStore(tables: Pick<MemoryTenantTables, 'user'>):
       }
       row.role = SITE_ROLE.owner
       return Promise.resolve(true)
+    },
+    findSiteOwnerEmail() {
+      const owner = tables.user.find(
+        (candidate) => candidate.role === SITE_ROLE.owner && candidate.emailVerified === true,
+      )
+      return Promise.resolve(owner?.email ?? null)
     },
   }
 }

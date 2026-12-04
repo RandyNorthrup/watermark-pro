@@ -1,6 +1,10 @@
 # Operations runbook
 
-This runbook covers release and recovery for `https://lumafoil.com`. Select the
+This runbook covers release and recovery for `https://lumafoil.com`. How to run
+an incident (roles, triage, communication) is in
+[incident response](operations/incident-response.md); objectives, alerting and
+severity levels are in [SLOs](operations/slos.md); write postmortems with the
+[template](operations/postmortem-template.md). Select the
 production environment explicitly. Keep account/database/user identifiers,
 exports, bookmarks, credentials, cookies and raw provider responses in private
 operator records, outside version control. The ignored `temp/` directory is for
@@ -336,7 +340,13 @@ envelope still contains URLs, including path and query values, so use it only
 for an authorized investigation and keep captured output in private operator
 storage. Do not publish raw tails, provider events, identifiers or screenshots.
 Application D1 diagnostics, scheduled health checks and audit records remain
-independent of platform-log persistence. The site administrator can inspect
+independent of platform-log persistence. Three failed health checks in a row
+email the site owner's verified address (`src/worker/health-alert.ts`; on
+`main`, not yet deployed). The alert keeps its state in the R2 object
+`ops/health-alert-state.json`: it is operational state, not user content, so
+ignore it in R2 inventories and reconciliations; deleting it only resets the
+failure count. What the alert cannot see (Worker, cron, R2 or email down) is
+listed in [SLOs](operations/slos.md#alerting). The site administrator can inspect
 totals, moderation, audits, health and errors; workspace audit routes require
 that workspace's owner/admin role. Recent-work history is user-specific.
 

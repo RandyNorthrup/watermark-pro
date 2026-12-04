@@ -6,6 +6,17 @@ security controls. The threat model and accepted residual risks live in
 receipts that used to sit here are in
 [docs/history/security-receipts-2026-10-to-2026-11.md](docs/history/security-receipts-2026-10-to-2026-11.md).
 
+For reviewers: an OWASP ASVS 5.0 Level 2 self-assessment with evidence and
+gaps for every Level 1 and 2 requirement is in
+[docs/assurance/asvs-5.0-l2.md](docs/assurance/asvs-5.0-l2.md) (self-written,
+not an audit; Lumafoil does not meet Level 2 today). Service objectives,
+severity levels and incident handling are in
+[docs/operations/slos.md](docs/operations/slos.md) and
+[docs/operations/incident-response.md](docs/operations/incident-response.md).
+Accessibility: [docs/assurance/accessibility-statement.md](docs/assurance/accessibility-statement.md)
+and the self-written conformance report
+[docs/assurance/acr-vpat-2.5.md](docs/assurance/acr-vpat-2.5.md).
+
 ## Reporting a vulnerability
 
 Please do not open a public issue for security problems. Email
@@ -370,7 +381,15 @@ controls were already in the deployed build.
 - The threat model in [docs/threat-model.md](docs/threat-model.md) lists the
   assets, trust boundaries, mitigations and accepted residual risks; the
   operational playbook (rollback, secret rotation, Time Travel restores,
-  bans, share revocation) is in [docs/runbook.md](docs/runbook.md).
+  bans, share revocation) is in [docs/runbook.md](docs/runbook.md), and how an
+  incident is run and communicated is in
+  [docs/operations/incident-response.md](docs/operations/incident-response.md).
+- Health alert email **(on main, not yet deployed)**: three failed health
+  checks in a row email the site owner's verified address through the
+  existing sender; state is kept in R2 so a D1 outage can still be counted,
+  and nothing is sent unless the state was saved, so it cannot repeat-send
+  (`src/worker/health-alert.ts`; limits in
+  [docs/operations/slos.md](docs/operations/slos.md#alerting)).
 
 ### Breached-password check (on main, not yet deployed)
 

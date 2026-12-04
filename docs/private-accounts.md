@@ -24,11 +24,26 @@ every verified, signed-in user can invite.)
 | Invite a workspace member        | An already admitted account can deliberately join that separate collaboration workspace | Workspace membership and role, as allowed by the workspace permissions                                 |
 
 A site invitation never creates membership in the inviter's workspace. New
-accounts start with a separate personal workspace. Its owner is its only member;
-membership invitations, member changes, and deleting the personal workspace are
-refused by the authentication server. A separate workspace can be created for
-intentional collaboration. The Members screen explicitly explains that a
-workspace invitation grants access to its photos and presets.
+accounts start with a separate personal workspace whose owner is, at first, its
+only member. The owner can then deliberately share it from the Members screen
+(`src/worker/routes/workspace-access.ts`): a direct View or Edit grant to an
+existing account, or an expiring access link. Those routes are owner-only,
+require recent credential proof, and are bounded by the workspace's seat limit:
+a private-cohort personal workspace allows three members including its owner
+(`PRIVATE_PLAN_CAPACITY.sharedMembers` in `src/shared/plans.ts`, enforced inside
+the D1 insert by `src/worker/db/plan-capacity.ts`); a Free-plan personal
+workspace stays solo. `src/worker/routes/workspace-access.test.ts` proves a
+granted account can read the owner's personal workspace, a viewer cannot write,
+revocation removes access, the fourth account is refused and no other
+workspace is exposed.
+
+Better Auth's own organization endpoints still refuse membership invitations,
+member additions, removals and role changes, and deletion for a personal
+workspace (`requireSharedWorkspace` in `src/worker/auth/options.ts`, error code
+`PRIVATE_WORKSPACE`); sharing goes only through the access routes above. A
+separate workspace can still be created for intentional collaboration. The
+Members screen explicitly explains that a workspace invitation grants access to
+its photos and presets.
 
 The two-admission budget is reserved atomically in D1: pending email
 invitations and reusable-link reservations share it, so competing requests

@@ -87,8 +87,11 @@ revocable invitation link. Each private member can admit two new accounts in
 total (migration 0018): pending email invitations and reusable-link
 reservations share that budget, and accepted admissions stay spent. Accounts
 outside the private cohort cannot invite. Invitees receive their own accounts
-and personal workspaces. These actions share no photos or presets. Create a separate workspace
-and use its Members screen only when intentional collaboration is wanted.
+and personal workspaces. These actions share no photos or presets. Sharing is a
+separate, deliberate step on a workspace's Members screen: a private-cohort
+owner can grant up to two other accounts access to their personal workspace
+(three seats in all), or create a separate workspace for collaboration. See
+[Private accounts](private-accounts.md#admission-and-workspace-access).
 
 The owner's Administration page shows registered and verified account totals and
 pending/accepted invitation counts. Confirm an ordinary test account cannot open

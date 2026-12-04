@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { apiErrorSchema, healthResponseSchema } from '../shared/api'
-import { API_ERROR_CODE, HEALTH_PATH, HTTP_STATUS } from '../shared/constants'
+import {
+  API_ERROR_CODE,
+  HEALTH_ALERT_FAILURE_THRESHOLD,
+  HEALTH_PATH,
+  HTTP_STATUS,
+} from '../shared/constants'
 import handler, { createApp, runHealthCheck } from './index'
 import * as serviceContainer from './services'
 import { createTestEnv, createTestHarness, TEST_APP_URL } from './test-support/test-app'
@@ -184,6 +189,27 @@ describe('default worker handler', () => {
       expect.objectContaining({ message: 'Health record failed' }),
     )
     expect(JSON.stringify(logger.mock.calls)).not.toContain('PRIVATE_WRITE_CANARY')
+  })
+
+  it('emails the site owner through the configured sender after repeated failed probes', async () => {
+    const harness = createTestHarness()
+    vi.spyOn(serviceContainer, 'getServices').mockReturnValue(harness.services)
+    silenceConsoleError()
+    vi.spyOn(console, 'info').mockImplementation(() => {
+      // The console sender logs each message; the mailbox is the assertion.
+    })
+    vi.spyOn(harness.services.users, 'findSiteOwnerEmail').mockResolvedValue('owner@cron.test')
+    await runHealthCheck(harness.env)
+    vi.spyOn(harness.services.observability, 'listHealthChecks').mockRejectedValue(
+      new Error('PRIVATE_DATABASE_CANARY'),
+    )
+    for (let run = 0; run < HEALTH_ALERT_FAILURE_THRESHOLD; run += 1) {
+      await runHealthCheck(harness.env)
+    }
+    expect(harness.mailbox.messages()).toMatchObject([
+      { to: 'owner@cron.test', subject: 'Lumafoil health check failing' },
+    ])
+    expect(JSON.stringify(harness.mailbox.messages())).not.toContain('PRIVATE_DATABASE_CANARY')
   })
 })
 
