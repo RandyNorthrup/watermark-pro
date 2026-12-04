@@ -7,6 +7,23 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Hardening from the ASVS self-assessment — 2026-12-04
+
+- **Provider token endpoints switched off.** Better Auth's `/get-access-token`
+  and `/refresh-token` (which hand a sign-in provider's access or refresh token
+  to the browser) are in `disabledPaths`; the app never used them, and cloud
+  storage keeps its own tokens on the server. Both answer 404 (tested).
+- **No ID-token sign-in.** Google and Microsoft sign-in set
+  `disableIdTokenSignIn`, so the only way in is the redirect flow with its
+  state and PKCE checks.
+- **Names in email are cleaned.** Display and workspace names placed in email
+  subjects and bodies lose control characters and line breaks (no header or
+  line injection) and bidirectional overrides (no spoofed text order), and are
+  shortened past 80 characters (tested).
+- **Every page has its own browser title** (WCAG 2.4.2): the page's visible
+  heading, in the interface language, then "Lumafoil". Set once per rendered
+  navigation.
+
 ### Smaller application shell — 2026-12-04
 
 - **Feature-only constants left the application shell.** Rolldown places a

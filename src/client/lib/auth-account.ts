@@ -13,8 +13,6 @@ import { UserFacingError } from './user-facing-error'
 
 const AUTH_ACCOUNT_PATHS = new Set([
   '/account-info',
-  '/get-access-token',
-  '/refresh-token',
   '/list-accounts',
   '/link-social',
   '/unlink-account',

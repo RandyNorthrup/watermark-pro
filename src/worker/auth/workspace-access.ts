@@ -16,8 +16,6 @@ const PRIVATE_READ_PATHS = new Set([
 const SIGNED_IN_PATHS = new Set([
   '/get-session',
   '/account-info',
-  '/get-access-token',
-  '/refresh-token',
   '/list-sessions',
   '/list-accounts',
   '/link-social',
