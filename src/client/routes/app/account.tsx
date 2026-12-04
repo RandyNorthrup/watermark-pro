@@ -114,7 +114,15 @@ function AccountPage() {
           {error === undefined ? null : <Alert tone="error">{t('accountAuth.linkError')}</Alert>}
           {accounts.isError ? <Alert tone="error">{describeError(accounts.error)}</Alert> : null}
           {accounts.isPending ? (
-            <p role="status">{t('accountAuth.loading')}</p>
+            // Row-shaped, like the sign-in method that always follows, so the
+            // cards below do not move when the list arrives.
+            <div
+              role="status"
+              className="glass-control flex min-h-11 items-center gap-3 rounded-xl border px-3 text-sm text-ink-muted"
+            >
+              <KeyRound aria-hidden="true" className="size-5 opacity-0" />
+              {t('accountAuth.loading')}
+            </div>
           ) : (
             <ul className="flex flex-col gap-2 text-sm">
               {accounts.data?.map((account) => {

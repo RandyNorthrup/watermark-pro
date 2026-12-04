@@ -7,6 +7,15 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Account page no longer shifts while it loads — 2026-12-04
+
+- The sign-in methods list and the signed-in devices list now load as a
+  row-shaped placeholder the height of the row that always follows (every
+  account has a sign-in method and a current session), so the cards below no
+  longer move when the lists arrive. The desktop audit had measured the account
+  page at 0.0223 cumulative layout shift against its 0.02 budget, with the
+  passkeys and devices cards being pushed down.
+
 ### Operations and assurance documents; health alert email — 2026-12-04
 
 - **Health alert email** (production-readiness §7 item 11): when the
