@@ -7,6 +7,31 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### HEIC photos — 2026-12-03
+
+- **iPhone HEIC/HEIF photos open in the editor, Bulk and the watch folder in
+  every browser.** Safari decodes them itself; elsewhere libheif 1.23.5 and
+  libde265 1.0.15 (LGPL-3.0, WASM, in a dedicated worker loaded only when a
+  HEIC photo is opened) do. Either way the photo becomes an upright JPEG on the
+  device, with the same base name and a compact Exif block built from the
+  camera fields (make, model, lens, exposure, capture time with offset, GPS),
+  so `{camera}`, `{taken}`, `{location}` and the metadata policy work as for
+  any photo. The decoder is not part of the offline install.
+- **Licensing:** the decoder ships unmodified from its own files; the notice,
+  the full LGPL text and source pointers are in `/open-source.md`, and the build
+  fails if they fall out of step with the installed version. Libraries used
+  only in Web Workers (FlashRaw, libheif) were missing from
+  `/third-party-licenses.md`, which Vite generates from the main bundle only;
+  `scripts/worker-licenses.mjs` now adds them and the built-output test checks
+  both.
+- **Tests:** a real 96x64 HEIC fixture (made with macOS `sips`, tagged with
+  `exiftool`) through the libheif worker in Chromium (pixels, size, Exif, GPS,
+  capture time, damaged file); admission by extension and reported type; the
+  watch folder; and an editor and Bulk e2e journey on desktop Chrome (libheif)
+  and WebKit (native decoder).
+- The "same base name, `.jpg`" rule for converted photos is now one helper
+  (`lib/converted-jpeg-name.ts`) shared by RAW and HEIC.
+
 ### Signed-in devices — 2026-12-03
 
 - **Account settings lists every signed-in device** ("Safari on iPhone",

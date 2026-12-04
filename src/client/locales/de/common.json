@@ -453,6 +453,7 @@
     "notAnImage": "Diese Datei ist kein Bild, das der Browser lesen kann.",
     "rawUnsupported": "Das RAW-Format dieser Kamera wird noch nicht unterstützt. Exportieren Sie ein JPEG aus Ihrer Kamerasoftware und verwenden Sie dieses.",
     "rawFailed": "Diese RAW-Datei konnte nicht gelesen werden. Sie ist möglicherweise beschädigt oder für dieses Gerät zu groß.",
+    "heicFailed": "Dieses HEIC-Foto konnte nicht gelesen werden. Es ist möglicherweise beschädigt oder zu groß für dieses Gerät.",
     "previewFailed": "Vorschau fehlgeschlagen",
     "exportFailed": "Export fehlgeschlagen",
     "savedToGallery": "{{name}} in der <galleryLink>Galerie</galleryLink> gespeichert.",

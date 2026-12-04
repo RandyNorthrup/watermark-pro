@@ -8,6 +8,7 @@ const vite = binOf('vite', 'vite')
 runNode('scripts/patch-mediabunny.mjs')
 runNode('scripts/build-open-source.mjs')
 runNode(vite, { args: ['build'] })
+runNode('scripts/worker-licenses.mjs')
 runNode(vite, { args: ['build', '--config', 'vite.prerender.config.ts'] })
 runNode('scripts/prerender.mjs')
 const artifactEnvironment = { LUMAFOIL_CLIENT_DIR: path.resolve('dist/client') }

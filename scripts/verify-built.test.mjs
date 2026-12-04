@@ -179,6 +179,10 @@ test('bundled software ships its licenses and the pinned media source offer', ()
   assert.match(notices, /Meta Platforms/)
   assert.match(notices, /mediabunny/)
   assert.match(notices, /Mozilla Public License/)
+  // Worker-only decoders are added after the Vite build (scripts/worker-licenses.mjs).
+  assert.match(notices, /^## flashraw - /m)
+  assert.match(notices, /^## libheif-js - [^\n]*\(LGPL-3\.0\)$/m)
+  assert.match(notices, /GNU LESSER GENERAL PUBLIC LICENSE/)
   const entries = notices.matchAll(/^## (.+) - ([0-9][^\n]*)$/gm).toArray()
   for (const [index, entry] of entries.entries()) {
     const body = notices.slice(entry.index + entry[0].length, entries[index + 1]?.index).trim()

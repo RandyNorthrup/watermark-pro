@@ -26,6 +26,7 @@ import { orientedSize } from '../engine/orient'
 import { transformedOutputSize } from '../engine/output-size'
 import type { Border, Transform } from '../engine/pipeline'
 import { seedFor } from '../engine/random'
+import { isHeicFile } from '../heic/heic-files'
 import type { MarkResources } from '../lib/mark-resources'
 import { baseName, specForPhoto } from '../lib/spec-tokens'
 import { isRawFile } from '../raw/raw-files'
@@ -170,6 +171,10 @@ export function extensionFor(format: EncodeOptions['format']): string {
 
 /** A camera RAW file is converted on the device first (`raw/raw-client.ts`, loaded on demand). */
 async function decode(file: File): Promise<ImageBitmap> {
+  if (isHeicFile(file)) {
+    const { convertHeicFile } = await import('../heic/heic-client')
+    return await createImageBitmap(await convertHeicFile(file))
+  }
   if (isRawFile(file)) {
     const { convertRawFile } = await import('../raw/raw-client')
     return await createImageBitmap(await convertRawFile(file))

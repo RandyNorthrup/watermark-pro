@@ -6,6 +6,7 @@
  * result file into the chosen output folder. The polling loop and the browser
  * handles live in the UI.
  */
+import { isHeicFile } from '../heic/heic-files'
 import { isRawFile } from '../raw/raw-files'
 
 export const WATCH_INTERVAL_MS = 5000
@@ -59,7 +60,7 @@ export async function scanDirectory(directory: DirectoryHandleLike): Promise<Sca
       continue
     }
     const file = await handle.getFile()
-    if (!file.type.startsWith('image/') && !isRawFile(file)) {
+    if (!file.type.startsWith('image/') && !isHeicFile(file) && !isRawFile(file)) {
       continue
     }
     found.push({ entry: { name, size: file.size, lastModified: file.lastModified }, file })

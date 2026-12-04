@@ -79,6 +79,7 @@ import type { EncodeOptions } from '../../engine/encode'
 import type { Size } from '../../engine/layout'
 import { orientedFrame } from '../../engine/orient'
 import type { Border } from '../../engine/pipeline'
+import { HEIC_ACCEPT, isHeicFile } from '../../heic/heic-files'
 import { downloadBlob } from '../../lib/download'
 import { describeError } from '../../lib/errors'
 import { uploadPhoto } from '../../lib/gallery'
@@ -158,25 +159,31 @@ const TOOLS = [
 ] as const satisfies readonly { value: Tool; label: string; icon: typeof Stamp }[]
 
 /**
- * A camera RAW photo becomes a JPEG on the device before the editor sees it
- * (`raw/raw-client.ts`, loaded only when a RAW file is picked); anything else
- * is used as it is.
+ * Camera RAW and HEIC photos become a JPEG on the device before the editor
+ * sees them (`raw/raw-client.ts`, `heic/heic-client.ts`, each loaded only when
+ * such a file is picked); anything else is used as it is.
  */
 async function photoFileFrom(file: File): Promise<File> {
+  if (isHeicFile(file)) {
+    const { convertHeicFile } = await import('../../heic/heic-client')
+    return await convertHeicFile(file)
+  }
   if (!isRawFile(file)) return file
   const { convertRawFile } = await import('../../raw/raw-client')
   return await convertRawFile(file)
 }
 
-/** RAW read failures say why; anything else is "not an image". */
+/** RAW and HEIC read failures say why; anything else is "not an image". */
 function photoErrorKey(error: unknown) {
-  if (!(error instanceof Error) || error.name !== 'RawReadError') return 'editor.notAnImage'
+  if (!(error instanceof Error)) return 'editor.notAnImage'
+  if (error.name === 'HeicReadError') return 'editor.heicFailed'
+  if (error.name !== 'RawReadError') return 'editor.notAnImage'
   return 'failure' in error && error.failure === 'unsupported'
     ? 'editor.rawUnsupported'
     : 'editor.rawFailed'
 }
 
-const ACCEPTED_PHOTO_TYPES = `image/png,image/jpeg,image/webp,image/avif,image/gif,${RAW_ACCEPT}`
+const ACCEPTED_PHOTO_TYPES = `image/png,image/jpeg,image/webp,image/avif,image/gif,${HEIC_ACCEPT},${RAW_ACCEPT}`
 const SAMPLE_SIZE: Size = { width: SAMPLE_PHOTO_WIDTH, height: SAMPLE_PHOTO_HEIGHT }
 
 function clampCanvasZoom(zoom: number): number {
