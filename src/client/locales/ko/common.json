@@ -109,6 +109,9 @@
       "body": "이 민감한 변경 사항은 적용되지 않았습니다. 다시 로그인한 뒤 재시도하세요. 이 페이지로 돌아옵니다. 완료하지 않은 편집 내용을 먼저 저장하거나 내보내세요.",
       "cancel": "계속 작업",
       "signIn": "다시 로그인"
+    },
+    "passkey": {
+      "signIn": "패스키로 로그인"
     }
   },
   "dashboard": {
@@ -1077,7 +1080,12 @@
       "twoFactorInvalidBackupCode": "백업 코드가 올바르지 않거나 이미 사용되었습니다.",
       "twoFactorLocked": "잘못된 코드를 너무 많이 입력했습니다. 15분 후 다시 시도하세요.",
       "twoFactorTooManyAttempts": "잘못된 코드를 너무 많이 입력했습니다. 돌아가서 비밀번호로 다시 로그인하세요.",
-      "twoFactorExpired": "로그인 시간이 초과되었습니다. 돌아가서 비밀번호를 다시 입력하세요."
+      "twoFactorExpired": "로그인 시간이 초과되었습니다. 돌아가서 비밀번호를 다시 입력하세요.",
+      "passkeyNotFound": "이 패스키는 어떤 Lumafoil 계정에도 저장되어 있지 않습니다. 비밀번호로 로그인한 후 계정 설정에서 추가하세요.",
+      "passkeyFailed": "패스키를 확인하지 못했습니다. 다시 시도하세요.",
+      "passkeyExpired": "시간이 너무 오래 걸렸습니다. 다시 시도하세요.",
+      "passkeyAlreadyAdded": "이 기기에는 이미 이 계정의 패스키가 있습니다.",
+      "passkeyRegistrationFailed": "패스키를 추가하지 못했습니다. 다시 시도하세요."
     },
     "client": {
       "imageNotDecodable": "{{name}}은(는) 이 브라우저에서 열 수 있는 이미지가 아닙니다.",
@@ -1498,6 +1506,26 @@
         "cancel": "뒤로",
         "submit": "확인"
       }
+    },
+    "passkeys": {
+      "title": "패스키",
+      "description": "비밀번호 대신 지문, 얼굴 또는 기기 PIN으로 로그인하세요. 패스키는 피싱으로 탈취되거나 다른 사이트에서 재사용될 수 없습니다.",
+      "add": "패스키 추가",
+      "added": "패스키를 추가했습니다. 다음부터는 “패스키로 로그인”을 선택하세요.",
+      "loading": "패스키 불러오는 중",
+      "empty": "아직 패스키가 없습니다.",
+      "defaultName": "패스키",
+      "created": "{{date}}에 추가됨",
+      "synced": "동기화됨",
+      "deviceOnly": "이 기기 전용",
+      "rename": "이름 변경",
+      "renameNamed": "{{name}} 이름 변경",
+      "nameLabel": "패스키 이름",
+      "save": "저장",
+      "cancel": "취소",
+      "remove": "삭제",
+      "removeNamed": "{{name}} 삭제",
+      "confirmRemove": "이 패스키를 삭제할까요?"
     }
   },
   "referral": {

@@ -47,12 +47,14 @@ export function requiresRecentAuthentication(method: string, path: string): bool
  * Only successful password/identity sign-in creates proof; verification and
  * renewal cannot. With two-factor on, the session is created when the second
  * factor is checked, after the password, so that completes the sign-in proof.
+ * A passkey requires the device to verify the person, so it is proof alone.
  */
 const SIGN_IN_COMPLETION_PATHS = new Set([
   '/sign-in/email',
   '/sign-in/social',
   '/two-factor/verify-totp',
   '/two-factor/verify-backup-code',
+  '/passkey/verify-authentication',
 ])
 
 export async function credentialProofForNewSession(path: string | undefined): Promise<Date | null> {
@@ -78,6 +80,9 @@ const SENSITIVE_ACCOUNT_PATHS = new Set([
   '/two-factor/disable',
   '/two-factor/get-totp-uri',
   '/two-factor/generate-backup-codes',
+  '/passkey/generate-register-options',
+  '/passkey/verify-registration',
+  '/passkey/delete-passkey',
 ])
 const ORGANIZATION_READ_PATHS = new Set([
   '/organization/list',

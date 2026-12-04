@@ -57,6 +57,7 @@ describe('recent credential proof', () => {
     '/admin/create-user',
     '/two-factor/enable',
     '/two-factor/send-otp',
+    '/passkey/verify-registration',
   ])('cannot create credential proof from %s', async (path) =>
     expect(await credentialProofForNewSession(path)).toBeNull(),
   )
@@ -65,6 +66,7 @@ describe('recent credential proof', () => {
     '/sign-in/social',
     '/two-factor/verify-totp',
     '/two-factor/verify-backup-code',
+    '/passkey/verify-authentication',
   ])('can create proof only inside successful %s session creation', async (path) =>
     expect(await credentialProofForNewSession(path)).toBeInstanceOf(Date),
   )

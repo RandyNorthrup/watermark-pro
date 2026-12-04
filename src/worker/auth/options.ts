@@ -7,6 +7,7 @@
  * generator with stub dependencies, so the D1 schema can never drift from
  * the runtime configuration.
  */
+import { passkey } from '@better-auth/passkey'
 import type { BetterAuthOptions } from 'better-auth'
 import type { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
@@ -445,6 +446,14 @@ export function buildAuthOptions(deps: AuthDependencies) {
       // takes effect only after a code from the app is confirmed; repeated
       // wrong codes lock the account temporarily (the plugin's defaults).
       twoFactor({ issuer: APP_NAME }),
+      // Passkeys sign in without a password. The device must verify the person
+      // (biometric or PIN), so a passkey is two factors in one and a passkey
+      // sign-in counts as full credential proof (recent-authentication.ts).
+      passkey({
+        rpID: appOrigin.hostname,
+        rpName: APP_NAME,
+        authenticatorSelection: { userVerification: 'required', residentKey: 'required' },
+      }),
     ],
     hooks: {
       before: invitationAdmission(deps.accounts, deps.canSignUpWithoutInvitation === true),

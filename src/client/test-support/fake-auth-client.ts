@@ -63,6 +63,9 @@ export interface FakeAuthState {
   allUsers: FakeUser[]
   /** Where this account is signed in; `session-1` is the current one. */
   sessions: FakeSession[]
+  /** Passkeys on this account; `nextPasskeyResult` scripts the device prompt. */
+  passkeys: FakePasskey[]
+  nextPasskeyResult: 'ok' | 'cancelled' | { code: string; message: string }
   /** Two-step sign-in: whether it is on, and the codes that still work. */
   twoFactor: {
     isEnabled: boolean
@@ -83,6 +86,18 @@ export const FAKE_TOTP_URI = `otpauth://totp/Lumafoil:olivia%40example.test?${ne
   secret: FAKE_TOTP_KEY,
   issuer: 'Lumafoil',
 }).toString()}`
+
+export interface FakePasskey {
+  id: string
+  name?: string
+  userId: string
+  credentialID: string
+  publicKey: string
+  counter: number
+  deviceType: 'singleDevice' | 'multiDevice'
+  backedUp: boolean
+  createdAt: Date
+}
 
 export interface FakeSession {
   id: string
@@ -125,6 +140,17 @@ export function createFakeAuthClient() {
     allUsers: [],
     sessions: [],
     twoFactor: { isEnabled: false, isPendingSetup: false, challengeEmail: null, backupCodes: [] },
+    passkeys: [],
+    nextPasskeyResult: 'ok',
+  }
+
+  /** What the device prompt would answer; resets to success after each use. */
+  const devicePrompt = () => {
+    const outcome = state.nextPasskeyResult
+    state.nextPasskeyResult = 'ok'
+    if (outcome === 'cancelled') return fail<never>('Cancelled', 'AUTH_CANCELLED', 400)
+    if (outcome !== 'ok') return fail<never>(outcome.message, outcome.code, 400)
+    return null
   }
 
   const signedInAs = (email: string) => {
@@ -177,6 +203,12 @@ export function createFakeAuthClient() {
     }),
     signIn: {
       social: vi.fn(() => ok({ url: 'https://accounts.google.com/fixture', redirect: true })),
+      passkey: vi.fn((_input?: { autoFill?: boolean }) => {
+        const refused = devicePrompt()
+        if (refused !== null) return refused
+        const user = signedInAs('olivia@example.test')
+        return ok({ session: { id: 'session-1', userId: user.id }, user })
+      }),
       email: vi.fn((input: { email: string; password: string }) => {
         if (state.nextSignInError !== null) {
           const error = state.nextSignInError
@@ -188,6 +220,36 @@ export function createFakeAuthClient() {
           return ok({ twoFactorRedirect: true as const, twoFactorMethods: ['totp'] })
         }
         return ok({ user: signedInAs(input.email) })
+      }),
+    },
+    passkey: {
+      addPasskey: vi.fn((input: { name?: string }) => {
+        const refused = devicePrompt()
+        if (refused !== null) return refused
+        const created: FakePasskey = {
+          id: `passkey-${String(state.passkeys.length + 1)}`,
+          userId: state.user?.id ?? 'user-1',
+          credentialID: `credential-${String(state.passkeys.length + 1)}`,
+          publicKey: 'public-key',
+          counter: 0,
+          deviceType: 'multiDevice',
+          backedUp: true,
+          createdAt: new Date('2026-12-04T09:00:00Z'),
+          ...(input.name !== undefined && { name: input.name }),
+        }
+        state.passkeys = [...state.passkeys, created]
+        return ok(created)
+      }),
+      listUserPasskeys: vi.fn(() => ok(state.passkeys)),
+      deletePasskey: vi.fn((input: { id: string }) => {
+        state.passkeys = state.passkeys.filter((entry) => entry.id !== input.id)
+        return ok({ status: true })
+      }),
+      updatePasskey: vi.fn((input: { id: string; name: string }) => {
+        state.passkeys = state.passkeys.map((entry) =>
+          entry.id === input.id ? { ...entry, name: input.name } : entry,
+        )
+        return ok({ passkey: state.passkeys.find((entry) => entry.id === input.id) })
       }),
     },
     twoFactor: {

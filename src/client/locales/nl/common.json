@@ -109,6 +109,9 @@
       "body": "Deze gevoelige wijziging is niet toegepast. Meld je opnieuw aan en probeer het daarna nog eens. Je keert terug naar deze pagina. Sla onvoltooide bewerkingen eerst op of exporteer ze.",
       "cancel": "Verder werken",
       "signIn": "Opnieuw aanmelden"
+    },
+    "passkey": {
+      "signIn": "Aanmelden met een toegangssleutel"
     }
   },
   "dashboard": {
@@ -1091,7 +1094,12 @@
       "twoFactorInvalidBackupCode": "Die back-upcode klopt niet of is al gebruikt.",
       "twoFactorLocked": "Te veel onjuiste codes. Wacht 15 minuten en probeer het opnieuw.",
       "twoFactorTooManyAttempts": "Te veel onjuiste codes. Ga terug en meld je opnieuw aan met je wachtwoord.",
-      "twoFactorExpired": "Deze aanmelding is verlopen. Ga terug en voer je wachtwoord opnieuw in."
+      "twoFactorExpired": "Deze aanmelding is verlopen. Ga terug en voer je wachtwoord opnieuw in.",
+      "passkeyNotFound": "Deze toegangssleutel is niet opgeslagen voor een Lumafoil-account. Meld je aan met je wachtwoord en voeg hem daarna toe bij Accountinstellingen.",
+      "passkeyFailed": "De toegangssleutel kan niet worden geverifieerd. Probeer het opnieuw.",
+      "passkeyExpired": "Dat duurde te lang. Probeer het opnieuw.",
+      "passkeyAlreadyAdded": "Dit apparaat heeft al een toegangssleutel voor je account.",
+      "passkeyRegistrationFailed": "De toegangssleutel kan niet worden toegevoegd. Probeer het opnieuw."
     },
     "client": {
       "imageNotDecodable": "{{name}} is geen afbeelding die deze browser kan openen.",
@@ -1515,6 +1523,26 @@
         "cancel": "Terug",
         "submit": "Verifiëren"
       }
+    },
+    "passkeys": {
+      "title": "Toegangssleutels",
+      "description": "Meld je aan met je vingerafdruk, gezicht of apparaatpincode in plaats van een wachtwoord. Toegangssleutels kunnen niet via phishing worden buitgemaakt of op andere sites worden hergebruikt.",
+      "add": "Toegangssleutel toevoegen",
+      "added": "Toegangssleutel toegevoegd. Kies de volgende keer “Aanmelden met een toegangssleutel”.",
+      "loading": "Toegangssleutels laden",
+      "empty": "Nog geen toegangssleutels.",
+      "defaultName": "Toegangssleutel",
+      "created": "Toegevoegd op {{date}}",
+      "synced": "Gesynchroniseerd",
+      "deviceOnly": "Alleen dit apparaat",
+      "rename": "Naam wijzigen",
+      "renameNamed": "Naam van {{name}} wijzigen",
+      "nameLabel": "Naam van toegangssleutel",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "remove": "Verwijderen",
+      "removeNamed": "{{name}} verwijderen",
+      "confirmRemove": "Deze toegangssleutel verwijderen?"
     }
   },
   "referral": {

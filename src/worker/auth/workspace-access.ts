@@ -37,6 +37,11 @@ const SIGNED_IN_PATHS = new Set([
   '/two-factor/disable',
   '/two-factor/get-totp-uri',
   '/two-factor/generate-backup-codes',
+  '/passkey/generate-register-options',
+  '/passkey/verify-registration',
+  '/passkey/list-user-passkeys',
+  '/passkey/delete-passkey',
+  '/passkey/update-passkey',
 ])
 const activeWorkspaceSchema = z.object({ activeOrganizationId: z.nullish(accountIdSchema) })
 const OWNER_MUTATION_PATHS = new Set([

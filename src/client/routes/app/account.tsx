@@ -9,6 +9,7 @@ import { accountSearchSchema } from '../../../shared/client-search'
 import { SITE_ROLE } from '../../../shared/site-roles'
 import { CloudConnectionsCard } from '../../components/cloud-connections-card'
 import { requestProductTour } from '../../components/guidance/product-tour'
+import { PasskeysCard } from '../../components/passkeys-card'
 import { ProviderLogo } from '../../components/provider-logo'
 import { SessionsCard } from '../../components/sessions-card'
 import { SocialAuth } from '../../components/social-auth'
@@ -144,6 +145,7 @@ function AccountPage() {
         // Until the sign-in methods load, assume a password; the server checks it anyway.
         hasPassword={accounts.data?.some((account) => account.providerId === 'credential') ?? true}
       />
+      <PasskeysCard key={`passkeys-${session.user.id}`} userId={session.user.id} />
       <SessionsCard
         key={`sessions-${session.user.id}`}
         userId={session.user.id}

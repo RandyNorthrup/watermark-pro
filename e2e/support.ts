@@ -343,7 +343,7 @@ export async function signIn(
   await page.goto('/login')
   await page.getByLabel('Email').fill(person.email)
   await page.getByLabel('Password').fill(person.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).toHaveURL(expectsSiteOverview ? /\/app\/?$/ : /\/app\/editor\/?$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     expectsSiteOverview ? 'Overview' : 'Images',
