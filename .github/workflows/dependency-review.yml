@@ -1,0 +1,57 @@
+name: Dependency review
+
+# Compares the dependency graph of a pull request's base and head (npm
+# lockfile and Actions pins) through GitHub's dependency review API, free for
+# public repositories. No checkout: the configuration is inline. Results are
+# written to the run summary, not a PR comment, so no write permission is
+# needed.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Development tooling runs in CI and on contributors' machines, so a
+      # high or critical advisory blocks it as well as runtime code (the same
+      # bar as `npm run security:audit`).
+      - name: Block high-severity vulnerabilities
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime, development
+          license-check: false
+
+      # Licences matter for what is distributed: the runtime dependencies
+      # bundled into the MIT-licensed app (development tools are not shipped).
+      # An allow list, because GitHub deprecated deny-licenses; anything not
+      # listed fails, including GPL-2.0-only, GPL-3.0-only and AGPL-3.0,
+      # whose terms would extend to the whole distributed client. A licence
+      # GitHub cannot resolve also fails, for a person to check.
+      # - MPL-2.0: mediabunny. File-level copyleft; the patched files' source
+      #   is public in this repository (scripts/patch-mediabunny.mjs).
+      # - LGPL-3.0 (deprecated id), -only, -or-later: libheif-js with libde265,
+      #   loaded unmodified as a separate, replaceable WASM module in its own
+      #   worker, which the LGPL permits (notice and source pointers in
+      #   public/open-source.md). A new LGPL dependency needs the same check.
+      # - OFL-1.1: the self-hosted @fontsource fonts.
+      - name: Block licences incompatible with MIT distribution
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          vulnerability-check: false
+          fail-on-scopes: runtime
+          show-openssf-scorecard: false
+          allow-licenses: >-
+            MIT, MIT-0, ISC, 0BSD, BSD-2-Clause, BSD-3-Clause, Apache-2.0, Zlib,
+            BlueOak-1.0.0, CC0-1.0, Unlicense, OFL-1.1, MPL-2.0,
+            LGPL-3.0, LGPL-3.0-only, LGPL-3.0-or-later

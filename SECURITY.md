@@ -474,6 +474,56 @@ Passkeys use WebAuthn signatures (EdDSA, ES256 or RS256) because browsers offer
 no post-quantum option yet; the accepted algorithm list will be widened when
 they do, and password plus two-step sign-in stays available.
 
+## Supply chain
+
+Added 2026-12-04; the attestations start with the next production deploy.
+Repository controls are in [docs/ci-cd.md](docs/ci-cd.md).
+
+- **Pinning.** npm versions are exact with a seven-day minimum release age;
+  every GitHub Action is pinned to a full commit SHA that the repository's
+  Actions allowlist names (`.github/repository-policy.json`, checked by
+  `npm run test:ci`); the Semgrep container is pinned by digest. One exception
+  is upstream's: the pinned Scorecard action starts its own container image by
+  tag (PLAN.md §9).
+- **SBOM.** Every CI run writes a CycloneDX 1.5 SBOM of the production
+  dependency tree (`npm run sbom -- <file>`), artifact `sbom-cyclonedx`.
+  It lists the packages the lockfile installs for production, including
+  optional platform packages present on the build runner, and leaves out
+  development tooling. npm's own `--omit dev` is not used: it dropped react,
+  react-dom, zod, @tanstack/react-router and Better Auth's core packages,
+  which test tooling also reaches.
+- **Build provenance.** Each production deploy signs SLSA build provenance
+  (Sigstore, GitHub's public-good instance) for every Worker bundle file, the
+  static-asset manifest `client-assets.sha256` and the SBOM, plus an SBOM
+  attestation binding the SBOM to the same bundle. The files are the Deploy
+  run's `release-<commit>` artifact (kept 14 days); the attestations stay on
+  the repository.
+- **OpenSSF Scorecard** runs weekly and on each main push; results are public
+  at `https://scorecard.dev/viewer/?uri=github.com/RandyNorthrup/watermark-pro`
+  and appear in code scanning.
+- **Dependency review** on every pull request fails on a new high or critical
+  advisory and on a runtime dependency whose licence is not on the allow list
+  (no GPL or AGPL in the distributed app; MPL-2.0, LGPL-3.0 for the separately
+  loaded HEIC decoder, and OFL-1.1 fonts are allowed with reasons).
+- **Signed commits** are not yet required; see the runbook's "Signed commits"
+  section and PLAN.md §4 Q23.
+
+Verify a deployed release (GitHub CLI 2.49 or later; `gh auth login` first):
+
+```sh
+gh run download <deploy run id> --repo RandyNorthrup/watermark-pro --name release-<commit sha>
+gh attestation verify worker/index.js --repo RandyNorthrup/watermark-pro \
+  --signer-workflow RandyNorthrup/watermark-pro/.github/workflows/deploy.yml \
+  --source-ref refs/heads/main
+gh attestation verify lumafoil.cdx.json --repo RandyNorthrup/watermark-pro
+# The SBOM attached to the bundle, from the attestation itself:
+gh attestation verify worker/index.js --repo RandyNorthrup/watermark-pro \
+  --predicate-type https://cyclonedx.org/bom --format json
+# Any static asset: its digest must be in the attested manifest.
+gh attestation verify client-assets.sha256 --repo RandyNorthrup/watermark-pro
+sha256sum <asset> && grep '  assets/<asset name>$' client-assets.sha256
+```
+
 ## Handling secrets
 
 Local secrets go in `.dev.vars` (git-ignored). Production secrets are set with

@@ -218,7 +218,7 @@ vendor pages, standards and papers, not hands-on product tests).
 3. Self-service account deletion, honouring sole-owner workspaces and R2 cleanup; ~~personal data export~~ (shipped 2026-12-04: one JSON file from Account settings).
 4. Privacy notice completed (controller, lawful bases, retention, rights, transfers, complaints route), subprocessor list, DPA template, "we do not sell or share" statement.
 5. Audit log: paging, CSV/JSON export, database append-only triggers, stated retention.
-6. SBOM (CycloneDX) and build provenance attestations, OpenSSF Scorecard, dependency review, signed commits (each new action added to the repository policy allowlist).
+6. ~~SBOM (CycloneDX) and build provenance attestations, OpenSSF Scorecard, dependency review~~ (built 2026-12-04, branch `ci/supply-chain`; the five new action pins must be on the live Actions allowlist before it merges, and attestations start with the next deploy). Signed commits: documented in the runbook, enforcement waits for the owner (PLAN §4 Q21); making dependency review a required check is PLAN §4 Q22.
 7. External uptime check and alerting on free tiers; scheduled off-platform D1 export plus R2 copies with bucket locks; quarterly D1+R2 restore drill.
 8. Workspace policy to require two-factor; locked brand presets (apply, not edit).
 9. Separate keys for sessions, share links and token encryption, with rotation.

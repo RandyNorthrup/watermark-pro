@@ -1,6 +1,6 @@
 # Resume here
 
-Last updated: 2026-12-03. **Update this file whenever work pauses or a PR
+Last updated: 2026-12-04. **Update this file whenever work pauses or a PR
 merges.** It is the entry point for people and AI agents picking the project
 back up. Rules: [AGENTS.md](AGENTS.md). Open work and agreed enhancements:
 [docs/plans/production-readiness.md](docs/plans/production-readiness.md).
@@ -61,10 +61,12 @@ From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 
 ## Open pull requests
 
-- `feat/data-export`: download your personal data as one JSON file from
-  Account settings.
-- Account deletion (honouring sole-owner workspaces, R2 cleanup) is being
-  ported from the integration branch.
+- #84 `ci/supply-chain`: CycloneDX SBOM in CI, build provenance and SBOM
+  attestations in Deploy, OpenSSF Scorecard, dependency review. Its five
+  action pins are already on the live Actions allowlist (2026-12-04). Owner
+  questions: signed commits (PLAN §4 Q23) and whether dependency review becomes
+  a required check (Q24).
+- #86 account deletion (honouring sole-owner workspaces, R2 cleanup).
 
 Next on the security list (production-readiness §7): a workspace policy
 requiring two-step sign-in or a passkey.
