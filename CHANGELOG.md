@@ -7,6 +7,33 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Two-step sign-in — 2026-12-03
+
+- **Password accounts can turn on two-step sign-in** (Account settings): scan
+  a QR code (or type the key) into any authenticator app, save ten one-time
+  backup codes (copy or download), then confirm with a code from the app.
+  Nothing changes until that code is right. Backup codes can be replaced and
+  two-step sign-in turned off, each with the password.
+- **Sign-in asks for the code after the password**, in place on the sign-in
+  page, with "Use a backup code" and "Don't ask again on this device for 30
+  days". A correct password alone no longer opens a session for these
+  accounts; the finished sign-in counts as fresh credential proof.
+- Server: Better Auth's `twoFactor` plugin (TOTP + encrypted backup codes,
+  account lockout) with migration `0024_two_factor`. Settings changes need the
+  account binding and recent credential proof; code checks and the
+  enable/disable password checks use the strict rate limiter.
+- Tests: real Better Auth worker tests (setup, wrong and right codes, a code
+  without the password step, single-use backup codes, the five-try limit,
+  fresh-proof requirement, disable) using an independent RFC 6238
+  implementation; page tests for the card and the sign-in step; an e2e journey
+  that sets it up and signs in with a backup code and an authenticator code.
+- Review fixes: the settings calls carry the client's account binding, so an
+  expired recent sign-in opens the shared re-sign-in prompt; administrators
+  cannot clear `twoFactorEnabled` through the generic user update; and the
+  password checks behind showing the key and replacing backup codes use the
+  strict rate limiter.
+- SECURITY.md gains a cryptography inventory and post-quantum position.
+
 ### CI robustness — 2026-12-04
 
 - **A browser-cache miss restores the nearest older cache** (same runner image

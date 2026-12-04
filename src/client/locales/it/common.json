@@ -1100,7 +1100,12 @@
       "invalidWorkspace": "Usa un nome valido per lo spazio di lavoro e un identificatore URL non riservato.",
       "workspaceCreationUnavailable": "La creazione di spazi di lavoro condivisi non è disponibile per questo account.",
       "workspaceInvitationLimit": "Troppi inviti allo spazio di lavoro. Riprova tra un'ora.",
-      "workspaceHasContent": "Rimuovi i contenuti salvati e completa la pulizia dello spazio di archiviazione prima di eliminare lo spazio di lavoro."
+      "workspaceHasContent": "Rimuovi i contenuti salvati e completa la pulizia dello spazio di archiviazione prima di eliminare lo spazio di lavoro.",
+      "twoFactorInvalidCode": "Il codice non è corretto. Controlla l’ora sul telefono e prova il codice più recente.",
+      "twoFactorInvalidBackupCode": "Il codice di backup non è corretto o è già stato usato.",
+      "twoFactorLocked": "Troppi codici errati. Attendi 15 minuti, poi riprova.",
+      "twoFactorTooManyAttempts": "Troppi codici errati. Torna indietro e accedi di nuovo con la password.",
+      "twoFactorExpired": "L’accesso è scaduto. Torna indietro e inserisci di nuovo la password."
     },
     "client": {
       "imageNotDecodable": "{{name}} non è un'immagine che questo browser può aprire.",
@@ -1481,6 +1486,52 @@
       "signOut": "Disconnetti",
       "signOutNamed": "Disconnetti {{name}}",
       "signOutOthers": "Disconnetti tutti gli altri dispositivi"
+    },
+    "twoFactor": {
+      "title": "Verifica in due passaggi",
+      "description": "Chiedi un codice da un’app di autenticazione dopo la password, così una password rubata da sola non basta per aprire il tuo account.",
+      "statusOn": "Attivata",
+      "statusOff": "Disattivata",
+      "turnOn": "Attiva",
+      "turnOff": "Disattiva",
+      "newCodes": "Nuovi codici di backup",
+      "cancel": "Annulla",
+      "done": "Fine",
+      "confirmPassword": "Inserisci la password per continuare.",
+      "passwordRequired": "Inserisci la password.",
+      "needsPassword": "La verifica in due passaggi protegge l’accesso con password. Questo account accede con Google o Microsoft; attiva la verifica in due passaggi nelle impostazioni di sicurezza di quell’account.",
+      "enabledNotice": "La verifica in due passaggi è attiva. La prossima volta che accedi con la password, inserirai anche un codice dalla tua app di autenticazione.",
+      "disabledNotice": "La verifica in due passaggi è disattivata. Ora per accedere basta la password.",
+      "newCodesReady": "I tuoi nuovi codici di backup sono qui sotto. Quelli vecchi non funzionano più.",
+      "backupCodes": "Codici di backup",
+      "backupExplain": "Ogni codice ti fa accedere una volta se perdi il telefono. Conservali in un posto sicuro, come un gestore di password. Non verranno mostrati di nuovo.",
+      "backupFileHeading": "Codici di backup di {{app}}. Ogni codice funziona una sola volta.",
+      "copyCodes": "Copia",
+      "downloadCodes": "Scarica",
+      "copied": "Copiato.",
+      "copyFailed": "Copia non riuscita. Seleziona i codici e copiali tu.",
+      "setup": {
+        "scanTitle": "1. Aggiungi il tuo account a un’app di autenticazione",
+        "scanBody": "Scansiona questo codice con un’app come Google Authenticator, Microsoft Authenticator, 1Password o Bitwarden.",
+        "qrLabel": "Codice QR per la tua app di autenticazione",
+        "manualKey": "Non riesci a scansionarlo? Digita invece questa chiave:",
+        "saveTitle": "2. Salva i codici di backup",
+        "confirmTitle": "3. Inserisci il codice dell’app",
+        "confirm": "Conferma e attiva"
+      },
+      "challenge": {
+        "title": "Inserisci il codice di accesso",
+        "authenticatorBody": "Apri l’app di autenticazione e inserisci il codice a 6 cifre per questo account.",
+        "backupBody": "Inserisci uno dei codici di backup che hai salvato. Ogni codice funziona una sola volta.",
+        "codeLabel": "Codice a 6 cifre",
+        "backupLabel": "Codice di backup",
+        "codeRequired": "Inserisci il codice.",
+        "trustDevice": "Non chiedere più su questo dispositivo per 30 giorni",
+        "useBackup": "Usa un codice di backup",
+        "useAuthenticator": "Usa l’app di autenticazione",
+        "cancel": "Indietro",
+        "submit": "Verifica"
+      }
     }
   },
   "referral": {

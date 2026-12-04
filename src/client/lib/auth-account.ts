@@ -30,6 +30,12 @@ const AUTH_ACCOUNT_PATHS = new Set([
   '/revoke-other-sessions',
   '/delete-user',
   '/sign-out',
+  // Two-step settings. The code checks (`/two-factor/verify-*`) stay unbound:
+  // during sign-in they run before any account is rendered.
+  '/two-factor/enable',
+  '/two-factor/disable',
+  '/two-factor/get-totp-uri',
+  '/two-factor/generate-backup-codes',
 ])
 
 const HOOK_NAMES = ['onRequest', 'onResponse', 'onSuccess', 'onError', 'onRetry'] as const

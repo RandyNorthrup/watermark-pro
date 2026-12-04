@@ -12,6 +12,7 @@ import { requestProductTour } from '../../components/guidance/product-tour'
 import { ProviderLogo } from '../../components/provider-logo'
 import { SessionsCard } from '../../components/sessions-card'
 import { SocialAuth } from '../../components/social-auth'
+import { TwoFactorCard } from '../../components/two-factor-card'
 import { Alert } from '../../components/ui/alert'
 import { Avatar } from '../../components/ui/avatar'
 import { Badge } from '../../components/ui/badge'
@@ -137,6 +138,12 @@ function AccountPage() {
           <SocialAuth mode="link" />
         </Card>
       </div>
+      <TwoFactorCard
+        key={`two-factor-${session.user.id}`}
+        userId={session.user.id}
+        // Until the sign-in methods load, assume a password; the server checks it anyway.
+        hasPassword={accounts.data?.some((account) => account.providerId === 'credential') ?? true}
+      />
       <SessionsCard
         key={`sessions-${session.user.id}`}
         userId={session.user.id}

@@ -1086,7 +1086,12 @@
       "invalidWorkspace": "Use a valid workspace name and a URL identifier that is not reserved.",
       "workspaceCreationUnavailable": "Shared workspace creation is unavailable for this account.",
       "workspaceInvitationLimit": "Too many workspace invitations. Try again in one hour.",
-      "workspaceHasContent": "Remove saved content and finish storage cleanup before deleting the workspace."
+      "workspaceHasContent": "Remove saved content and finish storage cleanup before deleting the workspace.",
+      "twoFactorInvalidCode": "That code isn't right. Check the time on your phone and try the newest code.",
+      "twoFactorInvalidBackupCode": "That backup code isn't right, or it has already been used.",
+      "twoFactorLocked": "Too many wrong codes. Wait 15 minutes, then try again.",
+      "twoFactorTooManyAttempts": "Too many wrong codes. Go back and sign in with your password again.",
+      "twoFactorExpired": "This sign-in timed out. Go back and enter your password again."
     },
     "client": {
       "imageNotDecodable": "{{name}} is not an image this browser can open.",
@@ -1464,6 +1469,52 @@
       "signOut": "Sign out",
       "signOutNamed": "Sign out {{name}}",
       "signOutOthers": "Sign out of all other devices"
+    },
+    "twoFactor": {
+      "title": "Two-step sign-in",
+      "description": "Ask for a code from an authenticator app after your password, so a stolen password alone can't open your account.",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "newCodes": "New backup codes",
+      "cancel": "Cancel",
+      "done": "Done",
+      "confirmPassword": "Enter your password to continue.",
+      "passwordRequired": "Enter your password.",
+      "needsPassword": "Two-step sign-in protects password sign-in. This account signs in with Google or Microsoft; turn on two-step verification in that account's own security settings.",
+      "enabledNotice": "Two-step sign-in is on. Next time you sign in with your password, you'll also enter a code from your authenticator app.",
+      "disabledNotice": "Two-step sign-in is off. Your password alone now signs you in.",
+      "newCodesReady": "Your new backup codes are below. The old ones no longer work.",
+      "backupCodes": "Backup codes",
+      "backupExplain": "Each code signs you in once if you lose your phone. Keep them somewhere safe, such as a password manager. They won't be shown again.",
+      "backupFileHeading": "{{app}} backup codes. Each code works once.",
+      "copyCodes": "Copy",
+      "downloadCodes": "Download",
+      "copied": "Copied.",
+      "copyFailed": "Couldn't copy. Select the codes and copy them yourself.",
+      "setup": {
+        "scanTitle": "1. Add your account to an authenticator app",
+        "scanBody": "Scan this code with an app such as Google Authenticator, Microsoft Authenticator, 1Password or Bitwarden.",
+        "qrLabel": "QR code for your authenticator app",
+        "manualKey": "Can't scan? Type this key instead:",
+        "saveTitle": "2. Save your backup codes",
+        "confirmTitle": "3. Enter the code from the app",
+        "confirm": "Confirm and turn on"
+      },
+      "challenge": {
+        "title": "Enter your sign-in code",
+        "authenticatorBody": "Open your authenticator app and enter the 6-digit code for this account.",
+        "backupBody": "Enter one of the backup codes you saved. Each code works once.",
+        "codeLabel": "6-digit code",
+        "backupLabel": "Backup code",
+        "codeRequired": "Enter the code.",
+        "trustDevice": "Don't ask again on this device for 30 days",
+        "useBackup": "Use a backup code",
+        "useAuthenticator": "Use the authenticator app",
+        "cancel": "Back",
+        "submit": "Verify"
+      }
     }
   },
   "referral": {

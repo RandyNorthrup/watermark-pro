@@ -1072,7 +1072,12 @@
       "invalidWorkspace": "올바른 워크스페이스 이름과 예약되지 않은 URL 식별자를 사용하세요.",
       "workspaceCreationUnavailable": "이 계정에서는 공유 워크스페이스를 만들 수 없습니다.",
       "workspaceInvitationLimit": "워크스페이스 초대가 너무 많습니다. 1시간 후에 다시 시도하세요.",
-      "workspaceHasContent": "워크스페이스를 삭제하기 전에 저장된 콘텐츠를 제거하고 저장소 정리를 완료하세요."
+      "workspaceHasContent": "워크스페이스를 삭제하기 전에 저장된 콘텐츠를 제거하고 저장소 정리를 완료하세요.",
+      "twoFactorInvalidCode": "코드가 올바르지 않습니다. 휴대전화의 시간을 확인하고 가장 최근 코드를 입력하세요.",
+      "twoFactorInvalidBackupCode": "백업 코드가 올바르지 않거나 이미 사용되었습니다.",
+      "twoFactorLocked": "잘못된 코드를 너무 많이 입력했습니다. 15분 후 다시 시도하세요.",
+      "twoFactorTooManyAttempts": "잘못된 코드를 너무 많이 입력했습니다. 돌아가서 비밀번호로 다시 로그인하세요.",
+      "twoFactorExpired": "로그인 시간이 초과되었습니다. 돌아가서 비밀번호를 다시 입력하세요."
     },
     "client": {
       "imageNotDecodable": "{{name}}은(는) 이 브라우저에서 열 수 있는 이미지가 아닙니다.",
@@ -1447,6 +1452,52 @@
       "signOut": "로그아웃",
       "signOutNamed": "{{name}} 로그아웃",
       "signOutOthers": "다른 모든 기기에서 로그아웃"
+    },
+    "twoFactor": {
+      "title": "2단계 인증",
+      "description": "비밀번호 다음에 인증 앱의 코드를 요청하므로, 비밀번호가 도용되어도 그것만으로는 계정을 열 수 없습니다.",
+      "statusOn": "켜짐",
+      "statusOff": "꺼짐",
+      "turnOn": "켜기",
+      "turnOff": "끄기",
+      "newCodes": "새 백업 코드",
+      "cancel": "취소",
+      "done": "완료",
+      "confirmPassword": "계속하려면 비밀번호를 입력하세요.",
+      "passwordRequired": "비밀번호를 입력하세요.",
+      "needsPassword": "2단계 인증은 비밀번호 로그인을 보호합니다. 이 계정은 Google 또는 Microsoft로 로그인하므로, 해당 계정의 보안 설정에서 2단계 인증을 켜세요.",
+      "enabledNotice": "2단계 인증이 켜졌습니다. 다음에 비밀번호로 로그인할 때 인증 앱의 코드도 입력하게 됩니다.",
+      "disabledNotice": "2단계 인증이 꺼졌습니다. 이제 비밀번호만으로 로그인됩니다.",
+      "newCodesReady": "새 백업 코드는 아래에 있습니다. 이전 코드는 더 이상 사용할 수 없습니다.",
+      "backupCodes": "백업 코드",
+      "backupExplain": "휴대전화를 잃어버리면 각 코드로 한 번 로그인할 수 있습니다. 비밀번호 관리자 등 안전한 곳에 보관하세요. 다시 표시되지 않습니다.",
+      "backupFileHeading": "{{app}} 백업 코드. 각 코드는 한 번만 사용할 수 있습니다.",
+      "copyCodes": "복사",
+      "downloadCodes": "다운로드",
+      "copied": "복사했습니다.",
+      "copyFailed": "복사하지 못했습니다. 코드를 선택해 직접 복사하세요.",
+      "setup": {
+        "scanTitle": "1. 인증 앱에 계정 추가",
+        "scanBody": "Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden 같은 앱으로 이 코드를 스캔하세요.",
+        "qrLabel": "인증 앱용 QR 코드",
+        "manualKey": "스캔할 수 없나요? 대신 이 키를 입력하세요:",
+        "saveTitle": "2. 백업 코드 저장",
+        "confirmTitle": "3. 앱의 코드 입력",
+        "confirm": "확인하고 켜기"
+      },
+      "challenge": {
+        "title": "로그인 코드 입력",
+        "authenticatorBody": "인증 앱을 열고 이 계정의 6자리 코드를 입력하세요.",
+        "backupBody": "저장해 둔 백업 코드 중 하나를 입력하세요. 각 코드는 한 번만 사용할 수 있습니다.",
+        "codeLabel": "6자리 코드",
+        "backupLabel": "백업 코드",
+        "codeRequired": "코드를 입력하세요.",
+        "trustDevice": "이 기기에서 30일 동안 다시 묻지 않기",
+        "useBackup": "백업 코드 사용",
+        "useAuthenticator": "인증 앱 사용",
+        "cancel": "뒤로",
+        "submit": "확인"
+      }
     }
   },
   "referral": {

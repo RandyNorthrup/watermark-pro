@@ -14,6 +14,7 @@ import { admin } from 'better-auth/plugins/admin'
 import { adminAc, userAc } from 'better-auth/plugins/admin/access'
 import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned'
 import { organization } from 'better-auth/plugins/organization'
+import { twoFactor } from 'better-auth/plugins/two-factor'
 import { z } from 'zod'
 
 import { MEMBERSHIP_COHORT, membershipCohortSchema } from '../../shared/api-accounts'
@@ -440,6 +441,10 @@ export function buildAuthOptions(deps: AuthDependencies) {
         enabled: deps.checkBreachedPasswords === true,
         customPasswordCompromisedMessage: BREACHED_PASSWORD_MESSAGE,
       }),
+      // Authenticator-app codes with single-use backup codes. Turning it on
+      // takes effect only after a code from the app is confirmed; repeated
+      // wrong codes lock the account temporarily (the plugin's defaults).
+      twoFactor({ issuer: APP_NAME }),
     ],
     hooks: {
       before: invitationAdmission(deps.accounts, deps.canSignUpWithoutInvitation === true),

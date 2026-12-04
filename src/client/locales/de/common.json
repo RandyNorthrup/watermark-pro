@@ -1086,7 +1086,12 @@
       "invalidWorkspace": "Verwenden Sie einen gültigen Arbeitsbereichsnamen und eine nicht reservierte URL-Kennung.",
       "workspaceCreationUnavailable": "Für dieses Konto ist das Erstellen geteilter Arbeitsbereiche nicht verfügbar.",
       "workspaceInvitationLimit": "Zu viele Einladungen in Arbeitsbereiche. Versuchen Sie es in einer Stunde erneut.",
-      "workspaceHasContent": "Entfernen Sie gespeicherte Inhalte und schließen Sie die Speicherbereinigung ab, bevor Sie den Arbeitsbereich löschen."
+      "workspaceHasContent": "Entfernen Sie gespeicherte Inhalte und schließen Sie die Speicherbereinigung ab, bevor Sie den Arbeitsbereich löschen.",
+      "twoFactorInvalidCode": "Dieser Code ist falsch. Prüfen Sie die Uhrzeit auf Ihrem Handy und versuchen Sie den neuesten Code.",
+      "twoFactorInvalidBackupCode": "Dieser Backup-Code ist falsch oder wurde schon verwendet.",
+      "twoFactorLocked": "Zu viele falsche Codes. Warten Sie 15 Minuten und versuchen Sie es dann erneut.",
+      "twoFactorTooManyAttempts": "Zu viele falsche Codes. Gehen Sie zurück und melden Sie sich erneut mit Ihrem Passwort an.",
+      "twoFactorExpired": "Diese Anmeldung ist abgelaufen. Gehen Sie zurück und geben Sie Ihr Passwort erneut ein."
     },
     "client": {
       "imageNotDecodable": "{{name}} ist kein Bild, das dieser Browser öffnen kann.",
@@ -1464,6 +1469,52 @@
       "signOut": "Abmelden",
       "signOutNamed": "{{name}} abmelden",
       "signOutOthers": "Alle anderen Geräte abmelden"
+    },
+    "twoFactor": {
+      "title": "Bestätigung in zwei Schritten",
+      "description": "Nach deinem Passwort wird ein Code aus einer Authenticator-App abgefragt, damit ein gestohlenes Passwort allein dein Konto nicht öffnet.",
+      "statusOn": "An",
+      "statusOff": "Aus",
+      "turnOn": "Aktivieren",
+      "turnOff": "Deaktivieren",
+      "newCodes": "Neue Backup-Codes",
+      "cancel": "Abbrechen",
+      "done": "Fertig",
+      "confirmPassword": "Gib dein Passwort ein, um fortzufahren.",
+      "passwordRequired": "Gib dein Passwort ein.",
+      "needsPassword": "Die Bestätigung in zwei Schritten schützt die Anmeldung mit Passwort. Dieses Konto meldet sich mit Google oder Microsoft an; aktiviere die Bestätigung in zwei Schritten in den Sicherheitseinstellungen dieses Kontos.",
+      "enabledNotice": "Die Bestätigung in zwei Schritten ist aktiviert. Wenn du dich das nächste Mal mit deinem Passwort anmeldest, gibst du zusätzlich einen Code aus deiner Authenticator-App ein.",
+      "disabledNotice": "Die Bestätigung in zwei Schritten ist deaktiviert. Zum Anmelden reicht jetzt dein Passwort.",
+      "newCodesReady": "Deine neuen Backup-Codes stehen unten. Die alten funktionieren nicht mehr.",
+      "backupCodes": "Backup-Codes",
+      "backupExplain": "Mit jedem Code kannst du dich einmal anmelden, falls du dein Handy verlierst. Bewahre sie sicher auf, etwa in einem Passwort-Manager. Sie werden nicht noch einmal angezeigt.",
+      "backupFileHeading": "Backup-Codes für {{app}}. Jeder Code funktioniert nur einmal.",
+      "copyCodes": "Kopieren",
+      "downloadCodes": "Herunterladen",
+      "copied": "Kopiert.",
+      "copyFailed": "Kopieren fehlgeschlagen. Markiere die Codes und kopiere sie selbst.",
+      "setup": {
+        "scanTitle": "1. Konto zu einer Authenticator-App hinzufügen",
+        "scanBody": "Scanne diesen Code mit einer App wie Google Authenticator, Microsoft Authenticator, 1Password oder Bitwarden.",
+        "qrLabel": "QR-Code für deine Authenticator-App",
+        "manualKey": "Scannen klappt nicht? Gib stattdessen diesen Schlüssel ein:",
+        "saveTitle": "2. Backup-Codes speichern",
+        "confirmTitle": "3. Code aus der App eingeben",
+        "confirm": "Bestätigen und aktivieren"
+      },
+      "challenge": {
+        "title": "Anmeldecode eingeben",
+        "authenticatorBody": "Öffnen Sie Ihre Authenticator-App und geben Sie den 6-stelligen Code für dieses Konto ein.",
+        "backupBody": "Geben Sie einen Ihrer gespeicherten Backup-Codes ein. Jeder Code funktioniert nur einmal.",
+        "codeLabel": "6-stelliger Code",
+        "backupLabel": "Backup-Code",
+        "codeRequired": "Geben Sie den Code ein.",
+        "trustDevice": "Auf diesem Gerät 30 Tage lang nicht mehr fragen",
+        "useBackup": "Backup-Code verwenden",
+        "useAuthenticator": "Authenticator-App verwenden",
+        "cancel": "Zurück",
+        "submit": "Bestätigen"
+      }
     }
   },
   "referral": {

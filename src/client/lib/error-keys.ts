@@ -87,6 +87,11 @@ const AUTH_ERROR_KEYS = {
   WORKSPACE_CREATION_QUOTA: 'errors.auth.workspaceCreationUnavailable',
   WORKSPACE_INVITATION_LIMIT: 'errors.auth.workspaceInvitationLimit',
   WORKSPACE_HAS_CONTENT: 'errors.auth.workspaceHasContent',
+  INVALID_CODE: 'errors.auth.twoFactorInvalidCode',
+  INVALID_BACKUP_CODE: 'errors.auth.twoFactorInvalidBackupCode',
+  ACCOUNT_TEMPORARILY_LOCKED: 'errors.auth.twoFactorLocked',
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: 'errors.auth.twoFactorTooManyAttempts',
+  INVALID_TWO_FACTOR_COOKIE: 'errors.auth.twoFactorExpired',
 } as const satisfies Record<string, MessageKey>
 
 // Maps, so a code such as `constructor` never resolves through the prototype.

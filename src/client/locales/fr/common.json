@@ -1100,7 +1100,12 @@
       "invalidWorkspace": "Utilisez un nom d'espace de travail valide et un identifiant d'URL non réservé.",
       "workspaceCreationUnavailable": "La création d'espaces de travail partagés n'est pas disponible pour ce compte.",
       "workspaceInvitationLimit": "Trop d'invitations à l'espace de travail. Réessayez dans une heure.",
-      "workspaceHasContent": "Supprimez le contenu enregistré et terminez le nettoyage du stockage avant de supprimer l'espace de travail."
+      "workspaceHasContent": "Supprimez le contenu enregistré et terminez le nettoyage du stockage avant de supprimer l'espace de travail.",
+      "twoFactorInvalidCode": "Ce code est incorrect. Vérifiez l’heure de votre téléphone et essayez le code le plus récent.",
+      "twoFactorInvalidBackupCode": "Ce code de secours est incorrect ou a déjà été utilisé.",
+      "twoFactorLocked": "Trop de codes erronés. Patientez 15 minutes, puis réessayez.",
+      "twoFactorTooManyAttempts": "Trop de codes erronés. Revenez en arrière et reconnectez-vous avec votre mot de passe.",
+      "twoFactorExpired": "Cette connexion a expiré. Revenez en arrière et saisissez à nouveau votre mot de passe."
     },
     "client": {
       "imageNotDecodable": "{{name}} n'est pas une image que ce navigateur peut ouvrir.",
@@ -1481,6 +1486,52 @@
       "signOut": "Déconnecter",
       "signOutNamed": "Déconnecter {{name}}",
       "signOutOthers": "Déconnecter tous les autres appareils"
+    },
+    "twoFactor": {
+      "title": "Validation en deux étapes",
+      "description": "Demandez un code d’une application d’authentification après votre mot de passe, pour qu’un mot de passe volé ne suffise pas à ouvrir votre compte.",
+      "statusOn": "Activée",
+      "statusOff": "Désactivée",
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "newCodes": "Nouveaux codes de secours",
+      "cancel": "Annuler",
+      "done": "Terminé",
+      "confirmPassword": "Saisissez votre mot de passe pour continuer.",
+      "passwordRequired": "Saisissez votre mot de passe.",
+      "needsPassword": "La validation en deux étapes protège la connexion par mot de passe. Ce compte se connecte avec Google ou Microsoft ; activez la validation en deux étapes dans les paramètres de sécurité de ce compte.",
+      "enabledNotice": "La validation en deux étapes est activée. À votre prochaine connexion avec votre mot de passe, vous saisirez aussi un code de votre application d’authentification.",
+      "disabledNotice": "La validation en deux étapes est désactivée. Votre mot de passe suffit désormais pour vous connecter.",
+      "newCodesReady": "Vos nouveaux codes de secours sont ci-dessous. Les anciens ne fonctionnent plus.",
+      "backupCodes": "Codes de secours",
+      "backupExplain": "Chaque code vous connecte une seule fois si vous perdez votre téléphone. Conservez-les en lieu sûr, par exemple dans un gestionnaire de mots de passe. Ils ne seront plus affichés.",
+      "backupFileHeading": "Codes de secours {{app}}. Chaque code ne fonctionne qu’une fois.",
+      "copyCodes": "Copier",
+      "downloadCodes": "Télécharger",
+      "copied": "Copié.",
+      "copyFailed": "Copie impossible. Sélectionnez les codes et copiez-les vous-même.",
+      "setup": {
+        "scanTitle": "1. Ajoutez votre compte à une application d’authentification",
+        "scanBody": "Scannez ce code avec une application comme Google Authenticator, Microsoft Authenticator, 1Password ou Bitwarden.",
+        "qrLabel": "QR code pour votre application d’authentification",
+        "manualKey": "Impossible de scanner ? Saisissez plutôt cette clé :",
+        "saveTitle": "2. Enregistrez vos codes de secours",
+        "confirmTitle": "3. Saisissez le code de l’application",
+        "confirm": "Confirmer et activer"
+      },
+      "challenge": {
+        "title": "Saisissez votre code de connexion",
+        "authenticatorBody": "Ouvrez votre application d’authentification et saisissez le code à 6 chiffres de ce compte.",
+        "backupBody": "Saisissez l’un des codes de secours que vous avez enregistrés. Chaque code ne fonctionne qu’une fois.",
+        "codeLabel": "Code à 6 chiffres",
+        "backupLabel": "Code de secours",
+        "codeRequired": "Saisissez le code.",
+        "trustDevice": "Ne plus demander sur cet appareil pendant 30 jours",
+        "useBackup": "Utiliser un code de secours",
+        "useAuthenticator": "Utiliser l’application d’authentification",
+        "cancel": "Retour",
+        "submit": "Valider"
+      }
     }
   },
   "referral": {

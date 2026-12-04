@@ -1072,7 +1072,12 @@
       "invalidWorkspace": "有効なワークスペース名と、予約されていないURL識別子を使用してください。",
       "workspaceCreationUnavailable": "このアカウントでは共有ワークスペースを作成できません。",
       "workspaceInvitationLimit": "ワークスペースへの招待が多すぎます。1時間後にもう一度お試しください。",
-      "workspaceHasContent": "ワークスペースを削除する前に、保存済みのコンテンツを削除し、ストレージのクリーンアップを完了してください。"
+      "workspaceHasContent": "ワークスペースを削除する前に、保存済みのコンテンツを削除し、ストレージのクリーンアップを完了してください。",
+      "twoFactorInvalidCode": "コードが正しくありません。スマートフォンの時刻を確認し、最新のコードを入力してください。",
+      "twoFactorInvalidBackupCode": "バックアップコードが正しくないか、すでに使用されています。",
+      "twoFactorLocked": "間違ったコードが多すぎます。15分待ってからもう一度お試しください。",
+      "twoFactorTooManyAttempts": "間違ったコードが多すぎます。戻ってパスワードでもう一度サインインしてください。",
+      "twoFactorExpired": "サインインの有効期限が切れました。戻ってパスワードをもう一度入力してください。"
     },
     "client": {
       "imageNotDecodable": "{{name}} は、このブラウザーで開ける画像ではありません。",
@@ -1447,6 +1452,52 @@
       "signOut": "サインアウト",
       "signOutNamed": "{{name}} をサインアウト",
       "signOutOthers": "他のすべてのデバイスからサインアウト"
+    },
+    "twoFactor": {
+      "title": "2段階認証",
+      "description": "パスワードの後に認証アプリのコードを求めるため、パスワードが盗まれてもそれだけではアカウントを開けません。",
+      "statusOn": "オン",
+      "statusOff": "オフ",
+      "turnOn": "オンにする",
+      "turnOff": "オフにする",
+      "newCodes": "新しいバックアップコード",
+      "cancel": "キャンセル",
+      "done": "完了",
+      "confirmPassword": "続行するにはパスワードを入力してください。",
+      "passwordRequired": "パスワードを入力してください。",
+      "needsPassword": "2段階認証はパスワードでのサインインを保護します。このアカウントはGoogleまたはMicrosoftでサインインしているため、そのアカウント自体のセキュリティ設定で2段階認証をオンにしてください。",
+      "enabledNotice": "2段階認証がオンになりました。次回パスワードでサインインするときは、認証アプリのコードも入力します。",
+      "disabledNotice": "2段階認証がオフになりました。今後はパスワードだけでサインインできます。",
+      "newCodesReady": "新しいバックアップコードは下にあります。古いコードは使えなくなりました。",
+      "backupCodes": "バックアップコード",
+      "backupExplain": "スマートフォンをなくしたときは、各コードで1回サインインできます。パスワードマネージャーなど安全な場所に保管してください。コードは再表示されません。",
+      "backupFileHeading": "{{app}} のバックアップコード。各コードは1回だけ使えます。",
+      "copyCodes": "コピー",
+      "downloadCodes": "ダウンロード",
+      "copied": "コピーしました。",
+      "copyFailed": "コピーできませんでした。コードを選択して手動でコピーしてください。",
+      "setup": {
+        "scanTitle": "1. 認証アプリにアカウントを追加",
+        "scanBody": "Google Authenticator、Microsoft Authenticator、1Password、Bitwardenなどのアプリでこのコードをスキャンしてください。",
+        "qrLabel": "認証アプリ用のQRコード",
+        "manualKey": "スキャンできない場合は、代わりにこのキーを入力してください:",
+        "saveTitle": "2. バックアップコードを保存",
+        "confirmTitle": "3. アプリのコードを入力",
+        "confirm": "確認してオンにする"
+      },
+      "challenge": {
+        "title": "サインインコードを入力",
+        "authenticatorBody": "認証アプリを開き、このアカウントの6桁のコードを入力してください。",
+        "backupBody": "保存したバックアップコードのいずれかを入力してください。各コードは1回だけ使えます。",
+        "codeLabel": "6桁のコード",
+        "backupLabel": "バックアップコード",
+        "codeRequired": "コードを入力してください。",
+        "trustDevice": "このデバイスでは30日間確認しない",
+        "useBackup": "バックアップコードを使う",
+        "useAuthenticator": "認証アプリを使う",
+        "cancel": "戻る",
+        "submit": "確認"
+      }
     }
   },
   "referral": {

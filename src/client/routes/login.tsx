@@ -10,6 +10,7 @@ import { EmailField, PasswordField } from '../components/auth-fields'
 import { AuthLayout } from '../components/auth-layout'
 import { SocialAuth } from '../components/social-auth'
 import { Turnstile } from '../components/turnstile'
+import { TwoFactorChallenge } from '../components/two-factor-challenge'
 import { Alert } from '../components/ui/alert'
 import { Button } from '../components/ui/button'
 import { authClient } from '../lib/auth-client'
@@ -35,8 +36,23 @@ function LoginPage() {
   const [isPending, setIsPending] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [needsVerification, setNeedsVerification] = useState(false)
+  const [needsSecondFactor, setNeedsSecondFactor] = useState(false)
   const { errors, validate } = useFormErrors<SignInValues>()
   const captcha = useCaptcha()
+
+  async function finishSignIn(userId: string) {
+    // Query keys are organization-scoped. A different account must never inherit
+    // the previous account's in-memory local overlays, even in a shared workspace.
+    try {
+      await activateOfflineAccount(queryClient, userId)
+    } catch (error) {
+      setServerError(describeError(error))
+      return
+    }
+    clearPendingInvitation()
+    queryClient.clear()
+    await navigate({ to: redirect ?? '/app' })
+  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -58,17 +74,11 @@ function LoginPage() {
         }
         return
       }
-      // Query keys are organization-scoped. A different account must never inherit
-      // the previous account's in-memory local overlays, even in a shared workspace.
-      try {
-        await activateOfflineAccount(queryClient, result.data.user.id)
-      } catch (error) {
-        setServerError(describeError(error))
+      if ('twoFactorRedirect' in result.data) {
+        setNeedsSecondFactor(true)
         return
       }
-      clearPendingInvitation()
-      queryClient.clear()
-      await navigate({ to: redirect ?? '/app' })
+      await finishSignIn(result.data.user.id)
     } catch (error) {
       setServerError(describeError(error))
     } finally {
@@ -111,49 +121,64 @@ function LoginPage() {
       {captcha.siteKey === null ? null : (
         <Turnstile key={captcha.generation} siteKey={captcha.siteKey} onToken={captcha.onToken} />
       )}
-      <SocialAuth invitation={invitation} callbackURL={redirect} captcha={captcha} />
-      <form
-        onSubmit={(event) => void handleSubmit(event)}
-        noValidate
-        className="flex flex-col gap-4"
-      >
-        {serverError === null ? null : <Alert tone="error">{serverError}</Alert>}
-        {needsVerification ? (
-          <Alert tone="info" title={t('auth.login.verifyTitle')}>
-            {t('auth.login.verifyBody', { email: values.email })}{' '}
-            <Link
-              to="/check-email"
-              search={{ email: values.email }}
-              className="font-medium underline"
-            >
-              {t('auth.login.resendIt')}
-            </Link>
-          </Alert>
-        ) : null}
-        <EmailField
-          value={values.email}
-          error={errors.email}
-          onChange={(email) => {
-            setValues({ ...values, email })
-          }}
-        />
-        <PasswordField
-          value={values.password}
-          error={errors.password}
-          autoComplete="current-password"
-          onChange={(password) => {
-            setValues({ ...values, password })
-          }}
-        />
-        <div className="flex items-center justify-between">
-          <Link to="/forgot-password" className="text-sm text-ink-muted hover:text-ink">
-            {t('auth.login.forgotPassword')}
-          </Link>
-          <Button type="submit" isPending={isPending} disabled={!captcha.isReady}>
-            {t('auth.login.submit')}
-          </Button>
-        </div>
-      </form>
+      {needsSecondFactor ? (
+        <>
+          {serverError === null ? null : <Alert tone="error">{serverError}</Alert>}
+          <TwoFactorChallenge
+            onVerified={finishSignIn}
+            onCancel={() => {
+              setNeedsSecondFactor(false)
+              setValues({ ...values, password: '' })
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <SocialAuth invitation={invitation} callbackURL={redirect} captcha={captcha} />
+          <form
+            onSubmit={(event) => void handleSubmit(event)}
+            noValidate
+            className="flex flex-col gap-4"
+          >
+            {serverError === null ? null : <Alert tone="error">{serverError}</Alert>}
+            {needsVerification ? (
+              <Alert tone="info" title={t('auth.login.verifyTitle')}>
+                {t('auth.login.verifyBody', { email: values.email })}{' '}
+                <Link
+                  to="/check-email"
+                  search={{ email: values.email }}
+                  className="font-medium underline"
+                >
+                  {t('auth.login.resendIt')}
+                </Link>
+              </Alert>
+            ) : null}
+            <EmailField
+              value={values.email}
+              error={errors.email}
+              onChange={(email) => {
+                setValues({ ...values, email })
+              }}
+            />
+            <PasswordField
+              value={values.password}
+              error={errors.password}
+              autoComplete="current-password"
+              onChange={(password) => {
+                setValues({ ...values, password })
+              }}
+            />
+            <div className="flex items-center justify-between">
+              <Link to="/forgot-password" className="text-sm text-ink-muted hover:text-ink">
+                {t('auth.login.forgotPassword')}
+              </Link>
+              <Button type="submit" isPending={isPending} disabled={!captcha.isReady}>
+                {t('auth.login.submit')}
+              </Button>
+            </div>
+          </form>
+        </>
+      )}
     </AuthLayout>
   )
 }

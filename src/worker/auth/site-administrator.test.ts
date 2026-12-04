@@ -117,6 +117,7 @@ describe('protected site owner', () => {
       { banned: true },
       { banReason: 'Generic update must not bypass moderation' },
       { banExpires: Date.now() },
+      { twoFactorEnabled: false },
     ]) {
       expect(
         await responseStatus(owner.post('/api/auth/admin/update-user', { userId: otherId, data })),

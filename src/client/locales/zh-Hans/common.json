@@ -1072,7 +1072,12 @@
       "invalidWorkspace": "请使用有效的工作区名称和未被保留的 URL 标识符。",
       "workspaceCreationUnavailable": "此账户无法创建共享工作区。",
       "workspaceInvitationLimit": "工作区邀请过多，请一小时后重试。",
-      "workspaceHasContent": "删除工作区前，请移除已保存的内容并完成存储清理。"
+      "workspaceHasContent": "删除工作区前，请移除已保存的内容并完成存储清理。",
+      "twoFactorInvalidCode": "验证码不正确。请检查手机上的时间，并尝试最新的验证码。",
+      "twoFactorInvalidBackupCode": "备用码不正确，或已被使用。",
+      "twoFactorLocked": "错误次数过多。请等待 15 分钟后重试。",
+      "twoFactorTooManyAttempts": "错误次数过多。请返回并重新使用密码登录。",
+      "twoFactorExpired": "此次登录已超时。请返回并重新输入密码。"
     },
     "client": {
       "imageNotDecodable": "{{name}} 不是此浏览器能打开的图片。",
@@ -1447,6 +1452,52 @@
       "signOut": "退出登录",
       "signOutNamed": "退出 {{name}}",
       "signOutOthers": "退出所有其他设备"
+    },
+    "twoFactor": {
+      "title": "两步验证",
+      "description": "输入密码后再要求输入身份验证器应用中的验证码，这样即使密码被盗，也无法单凭密码打开你的账号。",
+      "statusOn": "已开启",
+      "statusOff": "已关闭",
+      "turnOn": "开启",
+      "turnOff": "关闭",
+      "newCodes": "新的备用码",
+      "cancel": "取消",
+      "done": "完成",
+      "confirmPassword": "请输入密码以继续。",
+      "passwordRequired": "请输入密码。",
+      "needsPassword": "两步验证用于保护密码登录。此账号使用 Google 或 Microsoft 登录；请在该账号自己的安全设置中开启两步验证。",
+      "enabledNotice": "两步验证已开启。下次使用密码登录时，你还需要输入身份验证器应用中的验证码。",
+      "disabledNotice": "两步验证已关闭。现在仅凭密码即可登录。",
+      "newCodesReady": "新的备用码如下。旧的备用码已失效。",
+      "backupCodes": "备用码",
+      "backupExplain": "如果手机丢失，每个备用码可用于登录一次。请将它们保存在安全的地方，例如密码管理器。备用码不会再次显示。",
+      "backupFileHeading": "{{app}} 备用码。每个码只能使用一次。",
+      "copyCodes": "复制",
+      "downloadCodes": "下载",
+      "copied": "已复制。",
+      "copyFailed": "无法复制。请选中备用码并手动复制。",
+      "setup": {
+        "scanTitle": "1. 将账号添加到身份验证器应用",
+        "scanBody": "使用 Google Authenticator、Microsoft Authenticator、1Password 或 Bitwarden 等应用扫描此二维码。",
+        "qrLabel": "用于身份验证器应用的二维码",
+        "manualKey": "无法扫描？请改为输入此密钥：",
+        "saveTitle": "2. 保存备用码",
+        "confirmTitle": "3. 输入应用中的验证码",
+        "confirm": "确认并开启"
+      },
+      "challenge": {
+        "title": "输入登录验证码",
+        "authenticatorBody": "打开身份验证器应用，输入此账号的 6 位验证码。",
+        "backupBody": "输入您保存的任一备用码。每个备用码只能使用一次。",
+        "codeLabel": "6 位验证码",
+        "backupLabel": "备用码",
+        "codeRequired": "请输入验证码。",
+        "trustDevice": "30 天内在此设备上不再询问",
+        "useBackup": "使用备用码",
+        "useAuthenticator": "使用身份验证器应用",
+        "cancel": "返回",
+        "submit": "验证"
+      }
     }
   },
   "referral": {

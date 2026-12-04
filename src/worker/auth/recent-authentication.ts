@@ -43,9 +43,20 @@ export function requiresRecentAuthentication(method: string, path: string): bool
   )
 }
 
-/** Only successful password/identity sign-in creates proof; verification and renewal cannot. */
+/**
+ * Only successful password/identity sign-in creates proof; verification and
+ * renewal cannot. With two-factor on, the session is created when the second
+ * factor is checked, after the password, so that completes the sign-in proof.
+ */
+const SIGN_IN_COMPLETION_PATHS = new Set([
+  '/sign-in/email',
+  '/sign-in/social',
+  '/two-factor/verify-totp',
+  '/two-factor/verify-backup-code',
+])
+
 export async function credentialProofForNewSession(path: string | undefined): Promise<Date | null> {
-  if (path === '/sign-in/email' || path === '/sign-in/social') return new Date(Date.now())
+  if (path !== undefined && SIGN_IN_COMPLETION_PATHS.has(path)) return new Date(Date.now())
   if (path?.startsWith('/callback/') === true) {
     const state = await getOAuthState()
     if (signInStateSchema.safeParse(state?.serverContext).success && state?.link === undefined)
@@ -63,6 +74,10 @@ const SENSITIVE_ACCOUNT_PATHS = new Set([
   '/delete-user',
   '/get-access-token',
   '/refresh-token',
+  '/two-factor/enable',
+  '/two-factor/disable',
+  '/two-factor/get-totp-uri',
+  '/two-factor/generate-backup-codes',
 ])
 const ORGANIZATION_READ_PATHS = new Set([
   '/organization/list',
