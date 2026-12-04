@@ -9,20 +9,24 @@ function fakeLimiter(isAllowed: boolean) {
 const rule = { window: 10, max: 100 }
 
 describe('createBindingRateLimitStorage', () => {
-  it.each(['/sign-in/email', '/request-password-reset', '/sign-in/social'])(
-    'sends %s to the strict limiter',
-    async (path) => {
-      const strict = fakeLimiter(true)
-      const general = fakeLimiter(true)
-      const storage = createBindingRateLimitStorage(strict, general)
+  it.each([
+    '/sign-in/email',
+    '/request-password-reset',
+    '/sign-in/social',
+    '/two-factor/verify-totp',
+    '/two-factor/verify-backup-code',
+    '/two-factor/disable',
+  ])('sends %s to the strict limiter', async (path) => {
+    const strict = fakeLimiter(true)
+    const general = fakeLimiter(true)
+    const storage = createBindingRateLimitStorage(strict, general)
 
-      const key = `203.0.113.9|${path}`
-      await storage.consume(key, rule)
+    const key = `203.0.113.9|${path}`
+    await storage.consume(key, rule)
 
-      expect(strict.limit).toHaveBeenCalledWith({ key })
-      expect(general.limit).not.toHaveBeenCalled()
-    },
-  )
+    expect(strict.limit).toHaveBeenCalledWith({ key })
+    expect(general.limit).not.toHaveBeenCalled()
+  })
 
   it('sends everything else to the general limiter', async () => {
     const strict = fakeLimiter(true)

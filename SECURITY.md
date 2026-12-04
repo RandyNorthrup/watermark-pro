@@ -401,6 +401,52 @@ it becomes a JPEG on the device, carrying only a compact Exif block built from
 parsed camera fields. License text and source pointers are in
 `public/open-source.md`.
 
+### Two-step sign-in (on main, not yet deployed)
+
+People who sign in with a password can turn on two-step sign-in from Account
+settings: an authenticator-app code (TOTP, RFC 6238) after the password, with
+ten one-time backup codes. Turning it on, off, or replacing the backup codes
+needs the password and a sign-in within the recent-authentication window; it
+takes effect only once a code from the app confirms the setup. With it on, a
+correct password ends in a short-lived challenge rather than a session, and
+only a correct code or unused backup code completes the sign-in, which then
+counts as fresh credential proof. Code checks use the strict rate limiter and
+Better Auth's lockout (10 wrong codes lock the account's second step for 15
+minutes; one sign-in challenge allows 5 tries). The authenticator secret and backup
+codes are stored encrypted. "Don't ask again on this device" lasts 30 days and
+is revocable server-side. Google and Microsoft sign-in rely on that provider's
+own second step; a workspace policy requiring two-step sign-in is planned.
+
+### Cryptography inventory
+
+Lumafoil's own code uses only symmetric primitives and hashes; it creates no
+public-key signatures or key exchanges of its own (no RSA, ECDSA, EdDSA or
+JWTs).
+
+| Use                                     | Algorithm                                                |
+| --------------------------------------- | -------------------------------------------------------- |
+| Session and signed cookies              | HMAC-SHA-256 (Better Auth)                               |
+| Password storage                        | scrypt (Better Auth)                                     |
+| Breached-password lookup                | SHA-1 prefix, k-anonymity only (not a security control)  |
+| Two-step secrets and backup codes       | XChaCha20-Poly1305, key = SHA-256 of the auth secret     |
+| Two-step codes                          | HMAC-SHA-1 TOTP (the authenticator-app standard)         |
+| Share and referral links                | HMAC-SHA-256                                             |
+| Stored cloud-provider tokens            | AES-256-GCM, key from HKDF-SHA-256, versioned envelope   |
+| Audit and sync fingerprints             | SHA-256                                                  |
+| Transport (browser ↔ Cloudflare ↔ APIs) | TLS terminated by Cloudflare; certificates managed by it |
+
+Post-quantum position (reviewed 2026-12-03 against the NSA's December 2026
+post-quantum advisory, which binds National Security Systems only): 256-bit
+symmetric keys and SHA-256 are not meaningfully weakened by known quantum
+attacks. The public-key exposure is in transport, where Cloudflare offers
+hybrid X25519MLKEM768 key agreement to clients that support it and plans
+post-quantum certificates. Checked from outside on 2026-12-03: lumafoil.com
+negotiates TLS 1.3 with X25519MLKEM768 by default, still accepts TLS 1.2
+(classical ECDHE) for older clients, and presents an ECDSA P-256 certificate.
+Passkeys, when added, use WebAuthn signatures (ES256 or EdDSA) because browsers
+offer no post-quantum option yet; the accepted algorithm list will be widened
+when they do, and password plus two-step sign-in stays available.
+
 ## Handling secrets
 
 Local secrets go in `.dev.vars` (git-ignored). Production secrets are set with

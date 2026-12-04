@@ -33,6 +33,10 @@ const SIGNED_IN_PATHS = new Set([
   '/revoke-other-sessions',
   '/sign-out',
   '/delete-user',
+  '/two-factor/enable',
+  '/two-factor/disable',
+  '/two-factor/get-totp-uri',
+  '/two-factor/generate-backup-codes',
 ])
 const activeWorkspaceSchema = z.object({ activeOrganizationId: z.nullish(accountIdSchema) })
 const OWNER_MUTATION_PATHS = new Set([

@@ -71,6 +71,8 @@ export const user = sqliteTable(
      * against `SUPPORTED_LOCALES`, so only a shipped locale code is ever stored.
      */
     locale: text('locale'),
+    /** Set by Better Auth's two-factor plugin once an authenticator app is confirmed. */
+    twoFactorEnabled: integer('two_factor_enabled', { mode: 'boolean' }).default(false),
   },
   (table) => [
     uniqueIndex('user_email_unique').on(table.email),
@@ -100,6 +102,30 @@ export const session = sqliteTable(
   (table) => [
     uniqueIndex('session_token_unique').on(table.token),
     index('session_user_id_idx').on(table.userId),
+  ],
+)
+
+/**
+ * Two-factor secrets (Better Auth `twoFactor` model): the TOTP secret and the
+ * backup codes, both encrypted by Better Auth with the auth secret before they
+ * are stored, plus the brute-force lockout state. One row per user.
+ */
+export const twoFactor = sqliteTable(
+  'two_factor',
+  {
+    id: text('id').primaryKey(),
+    secret: text('secret').notNull(),
+    backupCodes: text('backup_codes').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    verified: integer('verified', { mode: 'boolean' }).default(true),
+    failedVerificationCount: integer('failed_verification_count').default(0),
+    lockedUntil: integer('locked_until', { mode: 'timestamp_ms' }),
+  },
+  (table) => [
+    index('two_factor_secret_idx').on(table.secret),
+    uniqueIndex('two_factor_user_id_unique').on(table.userId),
   ],
 )
 

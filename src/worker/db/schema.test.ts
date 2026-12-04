@@ -44,6 +44,7 @@ const drizzleTables: Record<string, Record<string, { notNull: boolean }>> = {
   organization: getTableColumns(schema.organization),
   member: getTableColumns(schema.member),
   invitation: getTableColumns(schema.invitation),
+  twoFactor: getTableColumns(schema.twoFactor),
 }
 
 describe('drizzle schema matches Better Auth expectations', () => {

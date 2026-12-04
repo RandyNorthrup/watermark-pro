@@ -79,6 +79,10 @@ export const SENSITIVE_AUTH_PATHS = [
   '/send-verification-email',
   '/verify-email',
   '/change-password',
+  '/two-factor/enable',
+  '/two-factor/disable',
+  '/two-factor/verify-totp',
+  '/two-factor/verify-backup-code',
 ] as const
 
 /** Editor-sized derivative of the licensed coast photograph used on the landing page. */

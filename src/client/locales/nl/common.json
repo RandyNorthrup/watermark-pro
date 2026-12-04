@@ -1086,7 +1086,12 @@
       "invalidWorkspace": "Gebruik een geldige werkruimtenaam en een URL-identificatie die niet is gereserveerd.",
       "workspaceCreationUnavailable": "Het maken van gedeelde werkruimten is niet beschikbaar voor dit account.",
       "workspaceInvitationLimit": "Te veel uitnodigingen voor de werkruimte. Probeer het over een uur opnieuw.",
-      "workspaceHasContent": "Verwijder opgeslagen inhoud en rond het opschonen van de opslag af voordat je de werkruimte verwijdert."
+      "workspaceHasContent": "Verwijder opgeslagen inhoud en rond het opschonen van de opslag af voordat je de werkruimte verwijdert.",
+      "twoFactorInvalidCode": "Die code klopt niet. Controleer de tijd op je telefoon en probeer de nieuwste code.",
+      "twoFactorInvalidBackupCode": "Die back-upcode klopt niet of is al gebruikt.",
+      "twoFactorLocked": "Te veel onjuiste codes. Wacht 15 minuten en probeer het opnieuw.",
+      "twoFactorTooManyAttempts": "Te veel onjuiste codes. Ga terug en meld je opnieuw aan met je wachtwoord.",
+      "twoFactorExpired": "Deze aanmelding is verlopen. Ga terug en voer je wachtwoord opnieuw in."
     },
     "client": {
       "imageNotDecodable": "{{name}} is geen afbeelding die deze browser kan openen.",
@@ -1464,6 +1469,52 @@
       "signOut": "Uitloggen",
       "signOutNamed": "{{name}} uitloggen",
       "signOutOthers": "Alle andere apparaten uitloggen"
+    },
+    "twoFactor": {
+      "title": "Tweestapsverificatie",
+      "description": "Vraag na je wachtwoord om een code uit een authenticator-app, zodat een gestolen wachtwoord alleen niet genoeg is om je account te openen.",
+      "statusOn": "Aan",
+      "statusOff": "Uit",
+      "turnOn": "Inschakelen",
+      "turnOff": "Uitschakelen",
+      "newCodes": "Nieuwe back-upcodes",
+      "cancel": "Annuleren",
+      "done": "Klaar",
+      "confirmPassword": "Voer je wachtwoord in om door te gaan.",
+      "passwordRequired": "Voer je wachtwoord in.",
+      "needsPassword": "Tweestapsverificatie beschermt aanmelden met een wachtwoord. Dit account meldt zich aan met Google of Microsoft; schakel tweestapsverificatie in bij de beveiligingsinstellingen van dat account.",
+      "enabledNotice": "Tweestapsverificatie staat aan. Als je je de volgende keer met je wachtwoord aanmeldt, voer je ook een code uit je authenticator-app in.",
+      "disabledNotice": "Tweestapsverificatie staat uit. Je wachtwoord is nu genoeg om je aan te melden.",
+      "newCodesReady": "Je nieuwe back-upcodes staan hieronder. De oude werken niet meer.",
+      "backupCodes": "Back-upcodes",
+      "backupExplain": "Met elke code kun je je één keer aanmelden als je je telefoon kwijtraakt. Bewaar ze op een veilige plek, zoals een wachtwoordmanager. Ze worden niet opnieuw getoond.",
+      "backupFileHeading": "Back-upcodes voor {{app}}. Elke code werkt één keer.",
+      "copyCodes": "Kopiëren",
+      "downloadCodes": "Downloaden",
+      "copied": "Gekopieerd.",
+      "copyFailed": "Kopiëren mislukt. Selecteer de codes en kopieer ze zelf.",
+      "setup": {
+        "scanTitle": "1. Voeg je account toe aan een authenticator-app",
+        "scanBody": "Scan deze code met een app zoals Google Authenticator, Microsoft Authenticator, 1Password of Bitwarden.",
+        "qrLabel": "QR-code voor je authenticator-app",
+        "manualKey": "Lukt scannen niet? Typ dan deze sleutel:",
+        "saveTitle": "2. Bewaar je back-upcodes",
+        "confirmTitle": "3. Voer de code uit de app in",
+        "confirm": "Bevestigen en inschakelen"
+      },
+      "challenge": {
+        "title": "Voer je aanmeldcode in",
+        "authenticatorBody": "Open je authenticator-app en voer de 6-cijferige code voor dit account in.",
+        "backupBody": "Voer een van je bewaarde back-upcodes in. Elke code werkt één keer.",
+        "codeLabel": "6-cijferige code",
+        "backupLabel": "Back-upcode",
+        "codeRequired": "Voer de code in.",
+        "trustDevice": "30 dagen niet meer vragen op dit apparaat",
+        "useBackup": "Back-upcode gebruiken",
+        "useAuthenticator": "Authenticator-app gebruiken",
+        "cancel": "Terug",
+        "submit": "Verifiëren"
+      }
     }
   },
   "referral": {

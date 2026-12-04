@@ -1100,7 +1100,12 @@
       "invalidWorkspace": "Use um nome de espaço de trabalho válido e um identificador de URL que não esteja reservado.",
       "workspaceCreationUnavailable": "A criação de espaços de trabalho compartilhados não está disponível para esta conta.",
       "workspaceInvitationLimit": "Muitos convites para o espaço de trabalho. Tente novamente daqui a uma hora.",
-      "workspaceHasContent": "Remova o conteúdo salvo e conclua a limpeza do armazenamento antes de excluir o espaço de trabalho."
+      "workspaceHasContent": "Remova o conteúdo salvo e conclua a limpeza do armazenamento antes de excluir o espaço de trabalho.",
+      "twoFactorInvalidCode": "Esse código não está correto. Confira o horário do seu celular e tente o código mais recente.",
+      "twoFactorInvalidBackupCode": "Esse código de backup não está correto ou já foi usado.",
+      "twoFactorLocked": "Muitos códigos errados. Aguarde 15 minutos e tente novamente.",
+      "twoFactorTooManyAttempts": "Muitos códigos errados. Volte e entre novamente com sua senha.",
+      "twoFactorExpired": "Este acesso expirou. Volte e digite sua senha novamente."
     },
     "client": {
       "imageNotDecodable": "{{name}} não é uma imagem que este navegador consiga abrir.",
@@ -1481,6 +1486,52 @@
       "signOut": "Sair",
       "signOutNamed": "Sair de {{name}}",
       "signOutOthers": "Sair de todos os outros dispositivos"
+    },
+    "twoFactor": {
+      "title": "Verificação em duas etapas",
+      "description": "Peça um código de um app autenticador depois da senha, para que uma senha roubada não baste para abrir sua conta.",
+      "statusOn": "Ativada",
+      "statusOff": "Desativada",
+      "turnOn": "Ativar",
+      "turnOff": "Desativar",
+      "newCodes": "Novos códigos de backup",
+      "cancel": "Cancelar",
+      "done": "Concluir",
+      "confirmPassword": "Digite sua senha para continuar.",
+      "passwordRequired": "Digite sua senha.",
+      "needsPassword": "A verificação em duas etapas protege o acesso com senha. Esta conta entra com Google ou Microsoft; ative a verificação em duas etapas nas configurações de segurança dessa conta.",
+      "enabledNotice": "A verificação em duas etapas está ativada. Na próxima vez que você entrar com sua senha, também vai digitar um código do seu app autenticador.",
+      "disabledNotice": "A verificação em duas etapas está desativada. Agora basta sua senha para entrar.",
+      "newCodesReady": "Seus novos códigos de backup estão abaixo. Os antigos não funcionam mais.",
+      "backupCodes": "Códigos de backup",
+      "backupExplain": "Cada código permite entrar uma vez se você perder o celular. Guarde-os em um lugar seguro, como um gerenciador de senhas. Eles não serão mostrados novamente.",
+      "backupFileHeading": "Códigos de backup do {{app}}. Cada código funciona uma vez.",
+      "copyCodes": "Copiar",
+      "downloadCodes": "Baixar",
+      "copied": "Copiado.",
+      "copyFailed": "Não foi possível copiar. Selecione os códigos e copie você mesmo.",
+      "setup": {
+        "scanTitle": "1. Adicione sua conta a um app autenticador",
+        "scanBody": "Escaneie este código com um app como Google Authenticator, Microsoft Authenticator, 1Password ou Bitwarden.",
+        "qrLabel": "Código QR para seu app autenticador",
+        "manualKey": "Não consegue escanear? Digite esta chave:",
+        "saveTitle": "2. Salve seus códigos de backup",
+        "confirmTitle": "3. Digite o código do app",
+        "confirm": "Confirmar e ativar"
+      },
+      "challenge": {
+        "title": "Digite seu código de acesso",
+        "authenticatorBody": "Abra seu app autenticador e digite o código de 6 dígitos desta conta.",
+        "backupBody": "Digite um dos códigos de backup que você salvou. Cada código funciona uma vez.",
+        "codeLabel": "Código de 6 dígitos",
+        "backupLabel": "Código de backup",
+        "codeRequired": "Digite o código.",
+        "trustDevice": "Não perguntar de novo neste dispositivo por 30 dias",
+        "useBackup": "Usar um código de backup",
+        "useAuthenticator": "Usar o app autenticador",
+        "cancel": "Voltar",
+        "submit": "Verificar"
+      }
     }
   },
   "referral": {

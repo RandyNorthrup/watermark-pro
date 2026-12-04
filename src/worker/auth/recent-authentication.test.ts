@@ -49,13 +49,24 @@ describe('recent credential proof', () => {
       ),
     ).toBe(true)
   })
-  it.each([undefined, '/verify-email', '/get-session', '/reset-password', '/admin/create-user'])(
-    'cannot create credential proof from %s',
-    async (path) => expect(await credentialProofForNewSession(path)).toBeNull(),
+  it.each([
+    undefined,
+    '/verify-email',
+    '/get-session',
+    '/reset-password',
+    '/admin/create-user',
+    '/two-factor/enable',
+    '/two-factor/send-otp',
+  ])('cannot create credential proof from %s', async (path) =>
+    expect(await credentialProofForNewSession(path)).toBeNull(),
   )
-  it.each(['/sign-in/email', '/sign-in/social'])(
-    'can create proof only inside successful %s session creation',
-    async (path) => expect(await credentialProofForNewSession(path)).toBeInstanceOf(Date),
+  it.each([
+    '/sign-in/email',
+    '/sign-in/social',
+    '/two-factor/verify-totp',
+    '/two-factor/verify-backup-code',
+  ])('can create proof only inside successful %s session creation', async (path) =>
+    expect(await credentialProofForNewSession(path)).toBeInstanceOf(Date),
   )
   it.each([
     ['POST', '/api/me/invitations'],

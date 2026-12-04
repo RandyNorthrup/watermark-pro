@@ -20,6 +20,7 @@ export interface FakeUser {
   banned?: boolean
   banReason?: string | null
   createdAt?: string
+  twoFactorEnabled?: boolean
 }
 
 export interface FakeMember {
@@ -62,7 +63,26 @@ export interface FakeAuthState {
   allUsers: FakeUser[]
   /** Where this account is signed in; `session-1` is the current one. */
   sessions: FakeSession[]
+  /** Two-step sign-in: whether it is on, and the codes that still work. */
+  twoFactor: {
+    isEnabled: boolean
+    /** Set by `enable` until a correct code confirms the setup. */
+    isPendingSetup: boolean
+    /** Email waiting for its second factor after a correct password. */
+    challengeEmail: string | null
+    backupCodes: string[]
+  }
 }
+
+/** The password and authenticator code the fake accepts for two-step actions. */
+export const FAKE_PASSWORD = 'correct horse battery staple'
+export const FAKE_TOTP_CODE = '123456'
+/** A synthetic authenticator key: the base32 alphabet, not a generated secret. */
+export const FAKE_TOTP_KEY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+export const FAKE_TOTP_URI = `otpauth://totp/Lumafoil:olivia%40example.test?${new URLSearchParams({
+  secret: FAKE_TOTP_KEY,
+  issuer: 'Lumafoil',
+}).toString()}`
 
 export interface FakeSession {
   id: string
@@ -88,6 +108,14 @@ function fail<T>(message: string, code = 'FAILED', status = 400): Result<T> {
   return Promise.resolve({ data: null, error: { message, code, status } })
 }
 
+function newBackupCodes(round: string): string[] {
+  return Array.from({ length: 10 }, (_, index) => `${round}${String(index).padStart(4, '0')}-CODE`)
+}
+
+function wrongPassword() {
+  return fail<never>('Invalid password', 'INVALID_PASSWORD', 400)
+}
+
 export function createFakeAuthClient() {
   const state: FakeAuthState = {
     user: null,
@@ -96,6 +124,23 @@ export function createFakeAuthClient() {
     nextSignInError: null,
     allUsers: [],
     sessions: [],
+    twoFactor: { isEnabled: false, isPendingSetup: false, challengeEmail: null, backupCodes: [] },
+  }
+
+  const signedInAs = (email: string) => {
+    state.user = {
+      id: 'user-1',
+      name: 'Olivia Owner',
+      email,
+      emailVerified: true,
+      image: null,
+      twoFactorEnabled: state.twoFactor.isEnabled,
+    }
+    return state.user
+  }
+  const setTwoFactorEnabled = (isEnabled: boolean) => {
+    state.twoFactor.isEnabled = isEnabled
+    if (state.user !== null) state.user = { ...state.user, twoFactorEnabled: isEnabled }
   }
 
   const activeOrganization = () =>
@@ -138,14 +183,57 @@ export function createFakeAuthClient() {
           state.nextSignInError = null
           return fail(error.message, error.code, 403)
         }
-        state.user = {
-          id: 'user-1',
-          name: 'Olivia Owner',
-          email: input.email,
-          emailVerified: true,
-          image: null,
+        if (state.twoFactor.isEnabled) {
+          state.twoFactor.challengeEmail = input.email
+          return ok({ twoFactorRedirect: true as const, twoFactorMethods: ['totp'] })
         }
-        return ok({ user: state.user })
+        return ok({ user: signedInAs(input.email) })
+      }),
+    },
+    twoFactor: {
+      enable: vi.fn((input: { password: string }) => {
+        if (input.password !== FAKE_PASSWORD) return wrongPassword()
+        state.twoFactor.isPendingSetup = true
+        state.twoFactor.backupCodes = newBackupCodes('A')
+        return ok({
+          method: 'totp' as const,
+          totpURI: FAKE_TOTP_URI,
+          backupCodes: state.twoFactor.backupCodes,
+        })
+      }),
+      disable: vi.fn((input: { password: string }) => {
+        if (input.password !== FAKE_PASSWORD) return wrongPassword()
+        setTwoFactorEnabled(false)
+        state.twoFactor.backupCodes = []
+        return ok({ status: true })
+      }),
+      generateBackupCodes: vi.fn((input: { password: string }) => {
+        if (input.password !== FAKE_PASSWORD) return wrongPassword()
+        state.twoFactor.backupCodes = newBackupCodes('B')
+        return ok({ status: true, backupCodes: state.twoFactor.backupCodes })
+      }),
+      verifyTotp: vi.fn((input: { code: string; trustDevice?: boolean }) => {
+        if (input.code !== FAKE_TOTP_CODE) return fail('Invalid code', 'INVALID_CODE', 401)
+        if (state.twoFactor.isPendingSetup) {
+          state.twoFactor.isPendingSetup = false
+          setTwoFactorEnabled(true)
+          return ok({ token: 'token-1', user: state.user })
+        }
+        const email = state.twoFactor.challengeEmail
+        if (email === null) return fail('No sign-in waiting', 'INVALID_TWO_FACTOR_COOKIE', 401)
+        state.twoFactor.challengeEmail = null
+        return ok({ token: 'token-1', user: signedInAs(email) })
+      }),
+      verifyBackupCode: vi.fn((input: { code: string; trustDevice?: boolean }) => {
+        const email = state.twoFactor.challengeEmail
+        if (email === null) return fail('No sign-in waiting', 'INVALID_TWO_FACTOR_COOKIE', 401)
+        if (!state.twoFactor.backupCodes.includes(input.code))
+          return fail('Invalid backup code', 'INVALID_BACKUP_CODE', 401)
+        state.twoFactor.backupCodes = state.twoFactor.backupCodes.filter(
+          (code) => code !== input.code,
+        )
+        state.twoFactor.challengeEmail = null
+        return ok({ token: 'token-1', user: signedInAs(email) })
       }),
     },
     signUp: {

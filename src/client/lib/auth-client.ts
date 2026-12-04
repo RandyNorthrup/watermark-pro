@@ -1,4 +1,4 @@
-import { adminClient, organizationClient } from 'better-auth/client/plugins'
+import { adminClient, organizationClient, twoFactorClient } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
 
 import { accessControl, roles } from '../../shared/permissions'
@@ -15,7 +15,9 @@ export const authClient = withAuthAccountBoundary(
   createAuthClient({
     basePath: '/api/auth',
     fetchOptions: createAuthAccountHooks(),
-    plugins: [organizationClient({ ac: accessControl, roles }), adminClient()],
+    // Without a redirect option the two-factor plugin leaves the second step to
+    // the sign-in page, which asks for the code in place.
+    plugins: [organizationClient({ ac: accessControl, roles }), adminClient(), twoFactorClient()],
   }),
 )
 
