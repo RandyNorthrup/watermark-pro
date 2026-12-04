@@ -50,9 +50,10 @@ stops unless every Lighthouse budget passes. Latest full audit (Deploy run
 goes and what to try next is in production-readiness §1a. Budgets are never
 lowered.
 
-#66 and #68–#70 cut main-thread work on the failing pages; single audits swing
-with CI runner speed (the same page measured 147–424 ms), so judge progress
-over several Deploy runs. The iPhone/iPad e2e flakes were a WebKit (Linux)
+#66 and #68–#70 cut main-thread work on the failing pages. Single audits used
+to swing with CI runner speed (the same page measured 147–424 ms); since
+2026-12-04 the mobile CPU slowdown is calibrated to the median CI runner
+(PLAN Q21), so results no longer depend on which runner a job gets. The iPhone/iPad e2e flakes were a WebKit (Linux)
 page crash, fixed by #73; CI setup is cached since #72.
 
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all

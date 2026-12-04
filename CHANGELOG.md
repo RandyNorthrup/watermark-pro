@@ -7,6 +7,20 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Calibrated mobile Lighthouse gate — 2026-12-04
+
+- **The mobile audit simulates the same device on every CI runner** (owner
+  decision, PLAN Q21). Before each trace the audit measures the host with
+  Lighthouse's own benchmark (median of three) and sets the CPU slowdown to
+  Lighthouse's 4x scaled by measured index ÷ 2970, the median of 252 CI audit
+  jobs. Previously the fixed 4x made results depend on runner speed (the same
+  page measured 147–424 ms Total Blocking Time). Budgets are unchanged;
+  desktop is unaffected.
+- Each mobile run records its measured benchmark index, the reference and the
+  multiplier in its diagnostics; the summary states the calibration.
+- `scripts/lib/cpu-calibration.mjs` with tests in
+  `scripts/cpu-calibration.test.mjs` (part of `test:performance`).
+
 ### Supply chain: SBOM, build provenance, Scorecard, dependency review — 2026-12-04
 
 - **CycloneDX SBOM on every CI run** (`npm run sbom -- <file>`, artifact
