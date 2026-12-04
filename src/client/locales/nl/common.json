@@ -1324,7 +1324,19 @@
     "identityOnly": "Alleen voor je Lumafoil-account. Cloudopslag koppel je apart.",
     "linkError": "Koppelen mislukt. Gebruik hetzelfde e-mailadres en meld je opnieuw aan.",
     "verifyEmail": "Verifieer je account via e-mail en meld je opnieuw aan.",
-    "signInError": "Aanmelden mislukt. Meld je hieronder aan met je bestaande wachtwoord en koppel de provider bij Accountinstellingen."
+    "signInError": "Aanmelden mislukt. Meld je hieronder aan met je bestaande wachtwoord en koppel de provider bij Accountinstellingen.",
+    "sessions": {
+      "title": "Ingelogde apparaten",
+      "description": "Overal waar dit account is ingelogd. Log uit wat je niet herkent en wijzig daarna je wachtwoord.",
+      "loading": "Ingelogde apparaten laden…",
+      "device": "{{browser}} op {{system}}",
+      "unknownDevice": "Onbekend apparaat",
+      "lastActive": "Laatst actief {{date}}",
+      "thisDevice": "Dit apparaat",
+      "signOut": "Uitloggen",
+      "signOutNamed": "{{name}} uitloggen",
+      "signOutOthers": "Alle andere apparaten uitloggen"
+    }
   },
   "referral": {
     "heading": "Je uitnodigingslink",

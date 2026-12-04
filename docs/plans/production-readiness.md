@@ -219,7 +219,7 @@ vendor pages, standards and papers, not hands-on product tests).
 **Security, privacy and enterprise**
 
 1. Better Auth to the newest eligible patch; TOTP two-factor with backup codes; passkeys; both wired into the recent-credential proof, client plugins lazily loaded.
-2. Sessions and devices screen (list, revoke one, revoke others).
+2. ~~Sessions and devices screen (list, revoke one, revoke others).~~ Shipped 2026-12-03.
 3. Self-service account deletion and data export, honouring sole-owner workspaces and R2 cleanup.
 4. Privacy notice completed (controller, lawful bases, retention, rights, transfers, complaints route), subprocessor list, DPA template, "we do not sell or share" statement.
 5. Audit log: paging, CSV/JSON export, database append-only triggers, stated retention.

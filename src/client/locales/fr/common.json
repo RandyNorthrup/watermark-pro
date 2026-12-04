@@ -1341,7 +1341,19 @@
     "identityOnly": "Pour votre compte Lumafoil uniquement. Le stockage cloud se connecte séparément.",
     "linkError": "Association impossible. Utilisez la même adresse et reconnectez-vous.",
     "verifyEmail": "Vérifiez votre compte via votre e-mail puis reconnectez-vous.",
-    "signInError": "Connexion incomplète. Si vous avez un mot de passe, connectez-vous ci-dessous puis associez le fournisseur dans les paramètres du compte."
+    "signInError": "Connexion incomplète. Si vous avez un mot de passe, connectez-vous ci-dessous puis associez le fournisseur dans les paramètres du compte.",
+    "sessions": {
+      "title": "Appareils connectés",
+      "description": "Tous les endroits où ce compte est connecté. Déconnectez tout appareil inconnu, puis changez votre mot de passe.",
+      "loading": "Chargement des appareils connectés…",
+      "device": "{{browser}} sur {{system}}",
+      "unknownDevice": "Appareil inconnu",
+      "lastActive": "Dernière activité : {{date}}",
+      "thisDevice": "Cet appareil",
+      "signOut": "Déconnecter",
+      "signOutNamed": "Déconnecter {{name}}",
+      "signOutOthers": "Déconnecter tous les autres appareils"
+    }
   },
   "referral": {
     "heading": "Votre lien d’invitation",

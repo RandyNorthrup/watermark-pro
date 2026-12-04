@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Signed-in devices — 2026-12-03
+
+- **Account settings lists every signed-in device** ("Safari on iPhone",
+  "Chrome on Windows"), this device first and the rest by latest activity,
+  with when each was last active. Any other device can be signed out, or all
+  of them at once ("Sign out of all other devices"); this one cannot be signed
+  out from the list. Signing out elsewhere is protective, so it needs no fresh
+  password; the Worker already allowed Better Auth's session endpoints for
+  signed-in accounts. IP addresses are not shown. Strings in all twelve
+  languages.
+- Tests: device naming for the common browsers and systems (unknown stays
+  unknown); the card's order, per-device and all-others sign-out and load
+  failure; and an e2e journey on desktop and iPhone where a second sign-in in
+  another browser is listed and, once signed out, its next request is signed
+  out.
+
 ### Mark and offline-store schemas built on first parse — 2026-12-03
 
 - `watermark.ts` and `offline-model.ts`, which every app page loads, build their

@@ -1341,7 +1341,19 @@
     "identityOnly": "Somente para sua conta Lumafoil. O armazenamento em nuvem é conectado separadamente.",
     "linkError": "Não foi possível vincular. Use o mesmo e-mail e entre novamente.",
     "verifyEmail": "Verifique sua conta pelo e-mail e tente entrar novamente.",
-    "signInError": "O acesso não foi concluído. Se já tem uma senha, entre abaixo e vincule o provedor nas configurações da conta."
+    "signInError": "O acesso não foi concluído. Se já tem uma senha, entre abaixo e vincule o provedor nas configurações da conta.",
+    "sessions": {
+      "title": "Dispositivos conectados",
+      "description": "Todos os lugares em que esta conta está conectada. Saia de qualquer dispositivo que você não reconheça e depois altere sua senha.",
+      "loading": "Carregando dispositivos conectados…",
+      "device": "{{browser}} no {{system}}",
+      "unknownDevice": "Dispositivo desconhecido",
+      "lastActive": "Última atividade: {{date}}",
+      "thisDevice": "Este dispositivo",
+      "signOut": "Sair",
+      "signOutNamed": "Sair de {{name}}",
+      "signOutOthers": "Sair de todos os outros dispositivos"
+    }
   },
   "referral": {
     "heading": "Seu link de convite",

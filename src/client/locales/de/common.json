@@ -1324,7 +1324,19 @@
     "identityOnly": "Nur für dein Lumafoil-Konto. Cloudspeicher wird separat verbunden.",
     "linkError": "Verknüpfung fehlgeschlagen. Nutze dieselbe E-Mail und melde dich erneut an.",
     "verifyEmail": "Bestätige dein Konto per E-Mail und melde dich erneut an.",
-    "signInError": "Anmeldung fehlgeschlagen. Melde dich bei einem bestehenden Passwortkonto unten an und verknüpfe den Anbieter in den Kontoeinstellungen."
+    "signInError": "Anmeldung fehlgeschlagen. Melde dich bei einem bestehenden Passwortkonto unten an und verknüpfe den Anbieter in den Kontoeinstellungen.",
+    "sessions": {
+      "title": "Angemeldete Geräte",
+      "description": "Überall, wo dieses Konto angemeldet ist. Melde unbekannte Geräte ab und ändere dann dein Passwort.",
+      "loading": "Angemeldete Geräte werden geladen…",
+      "device": "{{browser}} auf {{system}}",
+      "unknownDevice": "Unbekanntes Gerät",
+      "lastActive": "Zuletzt aktiv {{date}}",
+      "thisDevice": "Dieses Gerät",
+      "signOut": "Abmelden",
+      "signOutNamed": "{{name}} abmelden",
+      "signOutOthers": "Alle anderen Geräte abmelden"
+    }
   },
   "referral": {
     "heading": "Dein Einladungslink",

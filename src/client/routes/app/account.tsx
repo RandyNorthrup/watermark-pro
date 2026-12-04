@@ -10,6 +10,7 @@ import { SITE_ROLE } from '../../../shared/site-roles'
 import { CloudConnectionsCard } from '../../components/cloud-connections-card'
 import { requestProductTour } from '../../components/guidance/product-tour'
 import { ProviderLogo } from '../../components/provider-logo'
+import { SessionsCard } from '../../components/sessions-card'
 import { SocialAuth } from '../../components/social-auth'
 import { Alert } from '../../components/ui/alert'
 import { Avatar } from '../../components/ui/avatar'
@@ -135,6 +136,11 @@ function AccountPage() {
           <SocialAuth mode="link" />
         </Card>
       </div>
+      <SessionsCard
+        key={`sessions-${session.user.id}`}
+        userId={session.user.id}
+        currentSessionId={session.session.id}
+      />
       <CloudConnectionsCard key={session.user.id} userId={session.user.id} />
       <Card className="flex flex-col gap-3 p-6">
         <h2 className="text-xl font-semibold">{t('tour.settingsTitle')}</h2>
