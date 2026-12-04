@@ -599,6 +599,7 @@
       "finished": "{{done}} van {{total}} klaar",
       "failed": ", {{n}} mislukt",
       "cancelled": ", {{n}} geannuleerd",
+      "custom": ", eigen aanpassingen: {{n}}",
       "rate": " in {{seconds}} s ({{rate}} foto's/s)",
       "end": "."
     },

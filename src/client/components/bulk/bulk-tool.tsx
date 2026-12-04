@@ -301,6 +301,7 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
     return tally
   }, [snapshot.jobs])
   const finished = counts.done + counts.failed + counts.cancelled
+  const customCount = snapshot.jobs.filter((job) => job.input.override !== null).length
   const results = snapshot.jobs.filter((job) => job.output !== null)
   const photoResults = results.filter((job) => job.output?.blob.type.startsWith('image/') === true)
   const hasVideos = files.some((entry) => bulkMediaKind(entry.file) === 'video')
@@ -731,6 +732,7 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
                       {counts.cancelled > 0
                         ? t('bulk.progress.cancelled', { n: counts.cancelled })
                         : ''}
+                      {customCount > 0 ? t('bulk.progress.custom', { n: customCount }) : ''}
                       {elapsedSeconds === null || elapsedSeconds === 0
                         ? ''
                         : t('bulk.progress.rate', {

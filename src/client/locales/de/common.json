@@ -599,6 +599,7 @@
       "finished": "{{done}} von {{total}} fertig",
       "failed": ", {{n}} fehlgeschlagen",
       "cancelled": ", {{n}} abgebrochen",
+      "custom": ", eigene Anpassungen: {{n}}",
       "rate": " in {{seconds}} s ({{rate}} Fotos/s)",
       "end": "."
     },

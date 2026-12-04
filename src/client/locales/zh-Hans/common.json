@@ -595,6 +595,7 @@
       "finished": "{{done}}/{{total}} 已完成",
       "failed": "，{{n}} 个失败",
       "cancelled": "，{{n}} 个已取消",
+      "custom": "，单独调整：{{n}}",
       "rate": "，用时 {{seconds}} 秒（{{rate}} 张/秒）",
       "end": "。"
     },
