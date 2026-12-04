@@ -1095,6 +1095,11 @@
       "twoFactorLocked": "Te veel onjuiste codes. Wacht 15 minuten en probeer het opnieuw.",
       "twoFactorTooManyAttempts": "Te veel onjuiste codes. Ga terug en meld je opnieuw aan met je wachtwoord.",
       "twoFactorExpired": "Deze aanmelding is verlopen. Ga terug en voer je wachtwoord opnieuw in.",
+      "accountDeletionSiteOwner": "Het account van de site-eigenaar kan niet worden verwijderd.",
+      "accountDeletionPersonalShared": "Andere mensen hebben toegang tot je persoonlijke werkruimte. Trek hun toegang in en probeer het opnieuw.",
+      "accountDeletionSoleOwner": "Je bent de enige eigenaar van een gedeelde werkruimte met andere leden. Maak een ander lid eigenaar, of verwijder de leden en de werkruimte, en probeer het daarna opnieuw.",
+      "accountDeletionWorkspaceHasContent": "Een gedeelde werkruimte waarvan alleen jij lid bent, bevat nog opgeslagen inhoud. Verwijder die inhoud of de werkruimte en probeer het opnieuw.",
+      "accountDeletionPending": "Je account kon zojuist niet worden verwijderd en is nog actief. Probeer het zo meteen opnieuw.",
       "passkeyNotFound": "Deze toegangssleutel is niet opgeslagen voor een Lumafoil-account. Meld je aan met je wachtwoord en voeg hem daarna toe bij Accountinstellingen.",
       "passkeyFailed": "De toegangssleutel kan niet worden geverifieerd. Probeer het opnieuw.",
       "passkeyExpired": "Dat duurde te lang. Probeer het opnieuw.",
@@ -1313,6 +1318,11 @@
         "p2": "Sessies gebruiken HttpOnly- en SameSite=Lax-cookies, met Secure op HTTPS. Wachtwoordresetlinks verlopen na een uur en trekken bij gebruik andere serversessies in.",
         "p3": "Wanneer je een wachtwoord kiest, controleert Lumafoil het tegen een openbare lijst met wachtwoorden uit datalekken (Have I Been Pwned). Alleen de eerste vijf tekens van een eenrichtingshash van het wachtwoord worden verstuurd; het wachtwoord en je accountgegevens verlaten Lumafoil nooit."
       },
+      "deletion": {
+        "heading": "Je account verwijderen",
+        "p1": "Je kunt je account verwijderen bij Accountinstellingen nadat je je opnieuw hebt aangemeld. Verwijderen wist je persoonlijke werkruimte met opgeslagen foto’s, miniaturen, logo’s, voorinstellingen, mappen en deellinks, je aanmeldmethoden, tweestapsverificatie, ingelogde apparaten en koppelingen met cloudopslag; Lumafoil vraagt Google en Dropbox om de toegang van Lumafoil in te trekken. Opgeslagen bestanden worden binnen enkele dagen door een achtergrondtaak gewist.",
+        "p2": "Bewaard blijven de auditgeschiedenis, die ook de verwijdering zelf vastlegt; gedeelde werkruimten en het werk dat andere leden daar hebben opgeslagen; en kopieën die al zijn gedownload of via deellinks zijn verstuurd. Lumafoil heeft op dit moment geen betaalde abonnementen en bewaart dus geen factuurgegevens. Verwijderen wordt geweigerd zolang je de enige eigenaar bent van een gedeelde werkruimte met andere leden, of zolang anderen toegang hebben tot je persoonlijke werkruimte."
+      },
       "analytics": {
         "heading": "Cookies en externe diensten",
         "p1": "Lumafoil bevat geen analysebeacon of advertentiecookies. Essentiële cookies houden sessies bij; apparaatopslag bewaart instellingen, offlinekopieën en wachtende wijzigingen.",
@@ -1523,6 +1533,19 @@
         "cancel": "Terug",
         "submit": "Verifiëren"
       }
+    },
+    "deletion": {
+      "title": "Account verwijderen",
+      "description": "Verwijder dit account definitief. Dit kan niet ongedaan worden gemaakt.",
+      "removes": "Verwijderd: je persoonlijke werkruimte met opgeslagen foto’s, voorinstellingen, logo’s, mappen en deellinks, je aanmeldmethoden en tweestapsverificatie, je ingelogde apparaten en je koppelingen met cloudopslag.",
+      "keeps": "Bewaard: gedeelde werkruimten en werk van andere mensen, de auditgeschiedenis en kopieën die je al hebt gedownload of gedeeld. Opgeslagen bestanden worden binnen enkele dagen door een achtergrondtaak gewist.",
+      "siteOwner": "Het account van de site-eigenaar kan niet worden verwijderd.",
+      "start": "Account verwijderen",
+      "confirmLabel": "Typ je e-mailadres, {{email}}, om te bevestigen",
+      "confirm": "Mijn account verwijderen",
+      "cancel": "Annuleren",
+      "pendingWork": "Wijzigingen op dit apparaat wachten nog om te worden opgeslagen. Laat ze eerst afronden en verwijder daarna het account.",
+      "deletedNotice": "Je account is verwijderd. Opgeslagen bestanden worden binnen enkele dagen gewist."
     },
     "passkeys": {
       "title": "Toegangssleutels",

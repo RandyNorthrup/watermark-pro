@@ -1109,6 +1109,11 @@
       "twoFactorLocked": "Trop de codes erronés. Patientez 15 minutes, puis réessayez.",
       "twoFactorTooManyAttempts": "Trop de codes erronés. Revenez en arrière et reconnectez-vous avec votre mot de passe.",
       "twoFactorExpired": "Cette connexion a expiré. Revenez en arrière et saisissez à nouveau votre mot de passe.",
+      "accountDeletionSiteOwner": "Le compte du propriétaire du site ne peut pas être supprimé.",
+      "accountDeletionPersonalShared": "D’autres personnes ont accès à votre espace de travail personnel. Retirez-leur cet accès, puis réessayez.",
+      "accountDeletionSoleOwner": "Vous êtes le seul propriétaire d’un espace de travail partagé qui compte d’autres membres. Désignez un autre membre comme propriétaire, ou retirez les membres et supprimez l’espace de travail, puis réessayez.",
+      "accountDeletionWorkspaceHasContent": "Un espace de travail partagé dont vous êtes le seul membre contient encore du contenu enregistré. Supprimez ce contenu ou l’espace de travail, puis réessayez.",
+      "accountDeletionPending": "Votre compte n’a pas pu être supprimé pour l’instant et reste actif. Réessayez dans un instant.",
       "passkeyNotFound": "Cette clé d’accès n’est enregistrée pour aucun compte Lumafoil. Connectez-vous avec votre mot de passe, puis ajoutez-la dans les paramètres du compte.",
       "passkeyFailed": "Impossible de vérifier la clé d’accès. Réessayez.",
       "passkeyExpired": "Le délai est dépassé. Réessayez.",
@@ -1329,6 +1334,11 @@
         "p2": "Les sessions utilisent des cookies HttpOnly, SameSite=Lax et Secure sous HTTPS. Les liens de réinitialisation expirent après une heure et révoquent les autres sessions serveur lorsqu’ils sont utilisés.",
         "p3": "Lorsque vous choisissez un mot de passe, Lumafoil le compare à une liste publique de mots de passe exposés lors de fuites de données (Have I Been Pwned). Seuls les cinq premiers caractères d’une empreinte à sens unique du mot de passe sont envoyés ; ni le mot de passe ni les données de votre compte ne quittent Lumafoil."
       },
+      "deletion": {
+        "heading": "Supprimer votre compte",
+        "p1": "Vous pouvez supprimer votre compte dans les paramètres du compte après vous être reconnecté. La suppression efface votre espace de travail personnel avec ses photos enregistrées, miniatures, logos, préréglages, dossiers et liens de partage, vos méthodes de connexion, la validation en deux étapes, les appareils connectés et les connexions au stockage cloud ; Lumafoil demande à Google et Dropbox de révoquer son accès. Les fichiers stockés sont effacés par une tâche en arrière-plan sous quelques jours.",
+        "p2": "La suppression conserve le journal d’audit, qui enregistre aussi la suppression elle-même ; les espaces de travail partagés et le travail que leurs autres membres y ont enregistré ; ainsi que les copies déjà téléchargées ou envoyées par des liens de partage. Lumafoil ne propose aucune offre payante pour le moment et ne conserve donc aucune donnée de facturation. La suppression est refusée tant que vous êtes le seul propriétaire d’un espace de travail partagé comptant d’autres membres, ou tant que d’autres personnes ont accès à votre espace de travail personnel."
+      },
       "analytics": {
         "heading": "Cookies et services externes",
         "p1": "Lumafoil n’intègre ni balise d’analyse ni cookies publicitaires. Les cookies essentiels maintiennent les sessions ; le stockage local conserve préférences, copies hors ligne et changements en attente.",
@@ -1540,6 +1550,19 @@
         "cancel": "Retour",
         "submit": "Valider"
       }
+    },
+    "deletion": {
+      "title": "Supprimer le compte",
+      "description": "Supprimez définitivement ce compte. Cette action est irréversible.",
+      "removes": "Supprimé : votre espace de travail personnel avec ses photos enregistrées, préréglages, logos, dossiers et liens de partage, vos méthodes de connexion et la validation en deux étapes, vos appareils connectés et vos connexions au stockage cloud.",
+      "keeps": "Conservé : les espaces de travail partagés et le travail appartenant à d’autres personnes, le journal d’audit, ainsi que les copies que vous avez déjà téléchargées ou partagées. Les fichiers stockés sont effacés par une tâche en arrière-plan sous quelques jours.",
+      "siteOwner": "Le compte du propriétaire du site ne peut pas être supprimé.",
+      "start": "Supprimer le compte",
+      "confirmLabel": "Saisissez votre adresse e-mail, {{email}}, pour confirmer",
+      "confirm": "Supprimer mon compte",
+      "cancel": "Annuler",
+      "pendingWork": "Des modifications sur cet appareil attendent encore d’être enregistrées. Laissez-les se terminer, puis supprimez le compte.",
+      "deletedNotice": "Votre compte a été supprimé. Les fichiers stockés sont effacés sous quelques jours."
     },
     "passkeys": {
       "title": "Clés d’accès",

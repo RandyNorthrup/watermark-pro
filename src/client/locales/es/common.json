@@ -1109,6 +1109,11 @@
       "twoFactorLocked": "Demasiados códigos incorrectos. Espera 15 minutos y vuelve a intentarlo.",
       "twoFactorTooManyAttempts": "Demasiados códigos incorrectos. Vuelve atrás e inicia sesión de nuevo con tu contraseña.",
       "twoFactorExpired": "Este inicio de sesión ha caducado. Vuelve atrás e introduce tu contraseña de nuevo.",
+      "accountDeletionSiteOwner": "La cuenta del propietario del sitio no se puede eliminar.",
+      "accountDeletionPersonalShared": "Otras personas tienen acceso a tu espacio de trabajo personal. Quítales el acceso y vuelve a intentarlo.",
+      "accountDeletionSoleOwner": "Eres el único propietario de un espacio de trabajo compartido que tiene otros miembros. Haz propietario a otro miembro, o quita a los miembros y elimina el espacio de trabajo, y vuelve a intentarlo.",
+      "accountDeletionWorkspaceHasContent": "Un espacio de trabajo compartido al que solo perteneces tú todavía tiene contenido guardado. Elimina ese contenido o el espacio de trabajo y vuelve a intentarlo.",
+      "accountDeletionPending": "No se pudo eliminar tu cuenta en este momento y sigue activa. Vuelve a intentarlo en unos instantes.",
       "passkeyNotFound": "Esta llave de acceso no está guardada en ninguna cuenta de Lumafoil. Inicia sesión con tu contraseña y luego añádela en Ajustes de cuenta.",
       "passkeyFailed": "No se pudo verificar la llave de acceso. Inténtalo de nuevo.",
       "passkeyExpired": "Se agotó el tiempo. Inténtalo de nuevo.",
@@ -1329,6 +1334,11 @@
         "p2": "Las sesiones usan cookies HttpOnly y SameSite=Lax, con Secure en HTTPS. Los enlaces para restablecer la contraseña caducan en una hora y revocan las demás sesiones del servidor al usarse.",
         "p3": "Cuando eliges una contraseña, Lumafoil la compara con una lista pública de contraseñas expuestas en filtraciones de datos (Have I Been Pwned). Solo se envían los cinco primeros caracteres de un hash unidireccional de la contraseña; ni la contraseña ni los datos de tu cuenta salen de Lumafoil."
       },
+      "deletion": {
+        "heading": "Eliminar tu cuenta",
+        "p1": "Puedes eliminar tu cuenta en Ajustes de cuenta después de volver a iniciar sesión. La eliminación borra tu espacio de trabajo personal con sus fotos guardadas, miniaturas, logotipos, preajustes, carpetas y enlaces para compartir, tus métodos de acceso, la verificación en dos pasos, los dispositivos con sesión iniciada y las conexiones de almacenamiento en la nube; Lumafoil pide a Google y Dropbox que revoquen su acceso. Un proceso en segundo plano borra los archivos almacenados en unos pocos días.",
+        "p2": "La eliminación conserva el historial de auditoría, que también registra la propia eliminación; los espacios de trabajo compartidos y el trabajo que sus otros miembros guardaron en ellos; y las copias ya descargadas o enviadas mediante enlaces para compartir. Lumafoil no tiene planes de pago por ahora, así que no guarda registros de facturación. La eliminación se rechaza mientras seas el único propietario de un espacio de trabajo compartido con otros miembros o mientras otras personas tengan acceso a tu espacio de trabajo personal."
+      },
       "analytics": {
         "heading": "Cookies y servicios externos",
         "p1": "Lumafoil no incluye balizas de analítica ni cookies publicitarias. Las cookies esenciales mantienen las sesiones; el almacenamiento del dispositivo guarda preferencias, copias sin conexión y cambios pendientes.",
@@ -1540,6 +1550,19 @@
         "cancel": "Atrás",
         "submit": "Verificar"
       }
+    },
+    "deletion": {
+      "title": "Eliminar cuenta",
+      "description": "Elimina esta cuenta de forma permanente. Esto no se puede deshacer.",
+      "removes": "Se elimina: tu espacio de trabajo personal con sus fotos guardadas, preajustes, logotipos, carpetas y enlaces para compartir, tus métodos de acceso y la verificación en dos pasos, tus dispositivos con sesión iniciada y tus conexiones de almacenamiento en la nube.",
+      "keeps": "Se conserva: los espacios de trabajo compartidos y el trabajo que pertenece a otras personas, el historial de auditoría y las copias que ya hayas descargado o compartido. Un proceso en segundo plano borra los archivos almacenados en unos pocos días.",
+      "siteOwner": "La cuenta del propietario del sitio no se puede eliminar.",
+      "start": "Eliminar cuenta",
+      "confirmLabel": "Escribe tu correo electrónico, {{email}}, para confirmar",
+      "confirm": "Eliminar mi cuenta",
+      "cancel": "Cancelar",
+      "pendingWork": "Hay cambios en este dispositivo que aún esperan guardarse. Deja que terminen y luego elimina la cuenta.",
+      "deletedNotice": "Tu cuenta se ha eliminado. Los archivos almacenados se borran en unos pocos días."
     },
     "passkeys": {
       "title": "Llaves de acceso",

@@ -37,11 +37,14 @@ import { WORKSPACE_CREATION_KIND, workspaceCapacity } from '../../shared/plans'
 import { SITE_ROLE } from '../../shared/site-roles'
 import { newOrganizationSchema } from '../../shared/validation'
 import { WORKSPACE_ACCESS_POLICY } from '../../shared/workspace-access'
+import type { AccountDeletionStore } from '../account-deletion-store'
 import type { AccountStore } from '../account-store'
 import type { AuditStore } from '../audit'
+import type { CloudRevocation } from '../cloud/connections'
 import type { EmailSender } from '../email/sender'
 import type { PlanStore } from '../plan-store'
 import type { WorkspaceAccessStore } from '../workspace-access-store'
+import { accountDeletionHook } from './account-deletion'
 import { humanVerificationPlugins } from './human-verification'
 import {
   acceptSiteAdmission,
@@ -104,6 +107,10 @@ export interface AuthDependencies {
   checkBreachedPasswords?: boolean | undefined
   /** CLI schema generation does not send email; runtime construction supplies the durable guard. */
   reserveWorkspaceInvitation?: WorkspaceAccessStore['reserveInvitationEmail']
+  /** Account deletion's policy queries and storage staging (`./account-deletion`). */
+  deletions: AccountDeletionStore
+  /** Disconnects a deleted account's cloud storage connections, revoking them at the provider. */
+  revokeCloudConnections: (userId: string) => Promise<CloudRevocation[]>
 }
 
 /** Shown when a new password appears in a known breach. */
@@ -145,6 +152,12 @@ export function buildAuthOptions(deps: AuthDependencies) {
       },
     },
     user: {
+      // Deletion needs a recent sign-in (`/delete-user` is a sensitive path in
+      // ./recent-authentication), not an emailed link, so accounts that sign in
+      // only with Google or Microsoft can delete themselves too. The checks and
+      // cleanup live in the `user.delete.before` hook below, which the
+      // administrator removal path runs as well.
+      deleteUser: { enabled: true },
       validateUserInfo: validateAccountAdmission(
         deps.accounts,
         deps.canSignUpWithoutInvitation === true,
@@ -246,6 +259,15 @@ export function buildAuthOptions(deps: AuthDependencies) {
         update: { before: (account) => Promise.resolve({ data: { ...account, idToken: null } }) },
       },
       user: {
+        delete: {
+          before: accountDeletionHook({
+            accounts: deps.accounts,
+            deletions: deps.deletions,
+            hasWorkspaceContent: deps.hasWorkspaceContent,
+            revokeCloudConnections: deps.revokeCloudConnections,
+            audit: deps.audit,
+          }),
+        },
         update: {
           after: async (user) => {
             if ('banned' in user && user['banned'] === true)

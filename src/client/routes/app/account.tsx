@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { accountSearchSchema } from '../../../shared/client-search'
 import { SITE_ROLE } from '../../../shared/site-roles'
+import { AccountDeletionCard } from '../../components/account-deletion-card'
 import { CloudConnectionsCard } from '../../components/cloud-connections-card'
 import { DataExportCard } from '../../components/data-export-card'
 import { requestProductTour } from '../../components/guidance/product-tour'
@@ -232,6 +233,12 @@ function AccountPage() {
           </ul>
         </details>
       </Card>
+      <AccountDeletionCard
+        key={`deletion-${session.user.id}`}
+        userId={session.user.id}
+        email={session.user.email}
+        isSiteOwner={session.user.role === SITE_ROLE.owner}
+      />
     </div>
   )
 }

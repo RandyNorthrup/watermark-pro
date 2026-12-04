@@ -311,3 +311,39 @@ export async function disconnectCloudConnection(
     return { providerRevoked: false }
   }
 }
+
+/** What happened to one stored provider connection when its account was deleted. */
+export interface CloudRevocation {
+  provider: CloudProvider
+  /** False when the provider refused, could not be reached or has no revocation API. */
+  providerRevoked: boolean
+}
+
+/**
+ * Disconnects every provider connection an account still holds tokens for,
+ * revoking them at the provider where it supports that, exactly as a manual
+ * disconnect does. A provider failure is reported rather than thrown, so it
+ * cannot keep an account from being deleted; the stored tokens go either way.
+ */
+export async function revokeAccountCloudConnections(
+  services: CloudServices,
+  userId: string,
+): Promise<CloudRevocation[]> {
+  const connections = await services.cloud.list(userId)
+  const held = connections.filter(
+    (connection) =>
+      connection.status !== 'disconnected' ||
+      connection.accessCipher !== null ||
+      connection.refreshCipher !== null,
+  )
+  const revocations: CloudRevocation[] = []
+  for (const connection of held) {
+    const { providerRevoked } = await disconnectCloudConnection(
+      services,
+      userId,
+      connection.provider,
+    )
+    revocations.push({ provider: connection.provider, providerRevoked })
+  }
+  return revocations
+}

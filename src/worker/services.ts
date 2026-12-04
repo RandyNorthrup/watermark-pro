@@ -5,11 +5,14 @@
  */
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 
+import type { AccountDeletionStore } from './account-deletion-store'
 import type { AccountStore } from './account-store'
 import type { AuditStore } from './audit'
 import { type Auth, createAuth } from './auth/auth'
 import { createBindingRateLimitStorage, type RateLimitStorage } from './auth/rate-limit'
+import { revokeAccountCloudConnections } from './cloud/connections'
 import type { CloudStore } from './cloud-store'
+import { createDrizzleAccountDeletionStore } from './db/account-deletion-store'
 import { createDrizzleAccountStore } from './db/account-store'
 import { createDrizzleAuditStore } from './db/audit-store'
 import { createDatabase, type Database } from './db/client'
@@ -61,6 +64,7 @@ export interface Services {
   db: Database
   auth: Auth
   accounts: AccountStore
+  deletions: AccountDeletionStore
   workspaceAccess: WorkspaceAccessStore
   cloud: CloudStore
   folders: FolderStore
@@ -119,6 +123,8 @@ export function buildServices(config: ValidatedEnv): Services {
   const plans = createDrizzlePlanStore(db)
   const workspaceAccess = createDrizzleWorkspaceAccessStore(db)
   const uploads = createDrizzleUploadStore(db)
+  const deletions = createDrizzleAccountDeletionStore(db)
+  const cloud = createDrizzleCloudStore(db)
   const { email, devMailbox } = createEmailSender(config)
   const rateLimit = createBindingRateLimitStorage(config.AUTH_RATE_LIMITER, config.API_RATE_LIMITER)
   const auth = createAuth({
@@ -131,6 +137,9 @@ export function buildServices(config: ValidatedEnv): Services {
     reserveWorkspaceInvitation: async (organizationId, actorId, invitationId) =>
       await workspaceAccess.reserveInvitationEmail(organizationId, actorId, invitationId),
     hasWorkspaceContent: async (organizationId) => await uploads.hasContent(organizationId),
+    deletions,
+    revokeCloudConnections: async (userId) =>
+      await revokeAccountCloudConnections({ config, cloud }, userId),
     accountOAuth: {
       ...(config.GOOGLE_AUTH_CLIENT_ID !== undefined &&
         config.GOOGLE_AUTH_CLIENT_SECRET !== undefined && {
@@ -165,8 +174,9 @@ export function buildServices(config: ValidatedEnv): Services {
     auth,
     email,
     accounts,
+    deletions,
     workspaceAccess,
-    cloud: createDrizzleCloudStore(db),
+    cloud,
     folders: createDrizzleFolderStore(db),
     guidance: createDrizzleGuidanceStore(db),
     recents: createDrizzleRecentStore(db),

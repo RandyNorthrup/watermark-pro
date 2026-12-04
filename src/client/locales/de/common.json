@@ -1095,6 +1095,11 @@
       "twoFactorLocked": "Zu viele falsche Codes. Warten Sie 15 Minuten und versuchen Sie es dann erneut.",
       "twoFactorTooManyAttempts": "Zu viele falsche Codes. Gehen Sie zurück und melden Sie sich erneut mit Ihrem Passwort an.",
       "twoFactorExpired": "Diese Anmeldung ist abgelaufen. Gehen Sie zurück und geben Sie Ihr Passwort erneut ein.",
+      "accountDeletionSiteOwner": "Das Konto des Websiteinhabers kann nicht gelöscht werden.",
+      "accountDeletionPersonalShared": "Andere Personen haben Zugriff auf Ihren persönlichen Arbeitsbereich. Entfernen Sie deren Zugriff und versuchen Sie es dann erneut.",
+      "accountDeletionSoleOwner": "Sie sind der einzige Inhaber eines geteilten Arbeitsbereichs mit weiteren Mitgliedern. Machen Sie ein anderes Mitglied zum Inhaber oder entfernen Sie die Mitglieder und löschen Sie den Arbeitsbereich. Versuchen Sie es dann erneut.",
+      "accountDeletionWorkspaceHasContent": "Ein geteilter Arbeitsbereich, dem nur Sie angehören, enthält noch gespeicherte Inhalte. Löschen Sie diese Inhalte oder den Arbeitsbereich und versuchen Sie es dann erneut.",
+      "accountDeletionPending": "Ihr Konto konnte gerade nicht gelöscht werden und ist weiterhin aktiv. Versuchen Sie es gleich noch einmal.",
       "passkeyNotFound": "Dieser Passkey ist für kein Lumafoil-Konto gespeichert. Melden Sie sich mit Ihrem Passwort an und fügen Sie ihn dann in den Kontoeinstellungen hinzu.",
       "passkeyFailed": "Der Passkey konnte nicht bestätigt werden. Versuchen Sie es erneut.",
       "passkeyExpired": "Das hat zu lange gedauert. Versuchen Sie es erneut.",
@@ -1313,6 +1318,11 @@
         "p2": "Sitzungen verwenden HttpOnly- und SameSite=Lax-Cookies, bei HTTPS mit Secure. Passwort-Reset-Links laufen nach einer Stunde ab und widerrufen bei Verwendung andere Serversitzungen.",
         "p3": "Wenn Sie ein Passwort wählen, prüft Lumafoil es gegen eine öffentliche Liste von Passwörtern aus Datenlecks (Have I Been Pwned). Gesendet werden nur die ersten fünf Zeichen eines Einweg-Hashes des Passworts; das Passwort und Ihre Kontodaten verlassen Lumafoil nie."
       },
+      "deletion": {
+        "heading": "Ihr Konto löschen",
+        "p1": "Sie können Ihr Konto in den Kontoeinstellungen löschen, nachdem Sie sich erneut angemeldet haben. Die Löschung entfernt Ihren persönlichen Arbeitsbereich mit gespeicherten Fotos, Vorschaubildern, Logos, Vorlagen, Ordnern und Freigabelinks sowie Ihre Anmeldemethoden, die Bestätigung in zwei Schritten, angemeldete Geräte und Cloudspeicher-Verbindungen; Lumafoil bittet Google und Dropbox, seinen Zugriff zu widerrufen. Gespeicherte Dateien werden innerhalb weniger Tage von einem Hintergrundprozess gelöscht.",
+        "p2": "Erhalten bleiben der Audit-Verlauf, der auch die Löschung selbst festhält, geteilte Arbeitsbereiche samt der Arbeit, die deren andere Mitglieder dort gespeichert haben, sowie Kopien, die bereits heruntergeladen oder über Freigabelinks weitergegeben wurden. Lumafoil hat derzeit keine kostenpflichtigen Tarife und speichert daher keine Abrechnungsdaten. Die Löschung wird abgelehnt, solange Sie der einzige Inhaber eines geteilten Arbeitsbereichs mit weiteren Mitgliedern sind oder andere Personen Zugriff auf Ihren persönlichen Arbeitsbereich haben."
+      },
       "analytics": {
         "heading": "Cookies und externe Dienste",
         "p1": "Lumafoil enthält weder Analysebeacons noch Werbecookies. Notwendige Cookies erhalten Sitzungen; der Gerätespeicher hält Einstellungen, Offlinekopien und ausstehende Änderungen.",
@@ -1523,6 +1533,19 @@
         "cancel": "Zurück",
         "submit": "Bestätigen"
       }
+    },
+    "deletion": {
+      "title": "Konto löschen",
+      "description": "Dieses Konto endgültig löschen. Das kann nicht rückgängig gemacht werden.",
+      "removes": "Gelöscht werden: dein persönlicher Arbeitsbereich mit gespeicherten Fotos, Vorlagen, Logos, Ordnern und Freigabelinks, deine Anmeldemethoden und die Bestätigung in zwei Schritten, deine angemeldeten Geräte und deine Cloudspeicher-Verbindungen.",
+      "keeps": "Erhalten bleiben: geteilte Arbeitsbereiche und Arbeit, die anderen Personen gehört, der Audit-Verlauf sowie Kopien, die du bereits heruntergeladen oder geteilt hast. Gespeicherte Dateien werden innerhalb weniger Tage von einem Hintergrundprozess gelöscht.",
+      "siteOwner": "Das Konto des Websiteinhabers kann nicht gelöscht werden.",
+      "start": "Konto löschen",
+      "confirmLabel": "Gib zur Bestätigung deine E-Mail-Adresse ({{email}}) ein",
+      "confirm": "Mein Konto löschen",
+      "cancel": "Abbrechen",
+      "pendingWork": "Änderungen auf diesem Gerät warten noch darauf, gespeichert zu werden. Warte, bis sie abgeschlossen sind, und lösche dann das Konto.",
+      "deletedNotice": "Dein Konto wurde gelöscht. Gespeicherte Dateien werden innerhalb weniger Tage gelöscht."
     },
     "passkeys": {
       "title": "Passkeys",

@@ -3,10 +3,12 @@ import { memoryAdapter } from 'better-auth/adapters/memory'
 import { createAuth } from '../auth/auth'
 import { type RateLimitStorage, unlimitedRateLimitStorage } from '../auth/rate-limit'
 import type { AccountOAuthConfiguration } from '../auth/social-providers'
+import { revokeAccountCloudConnections } from '../cloud/connections'
 import { createConsoleEmailSender, type DevMailbox } from '../email/console'
 import { validateEnv } from '../env'
 import { createApp } from '../index'
 import type { ImportLimiter, Services } from '../services'
+import { createMemoryAccountDeletionStore } from './memory-account-deletion-store'
 import { createMemoryAccountStore } from './memory-account-store'
 import { createMemoryAuditStore } from './memory-audit-store'
 import { createMemoryCloudStore } from './memory-cloud-store'
@@ -163,6 +165,16 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     watermarks,
     plans,
   })
+  const shares = createMemoryShareStore()
+  const cloud = createMemoryCloudStore()
+  const deletions = createMemoryAccountDeletionStore(tables, {
+    accounts,
+    uploads,
+    photos,
+    assets,
+    watermarks,
+    shares,
+  })
   const auth = createAuth({
     database: memoryAdapter(tables),
     secret: config.BETTER_AUTH_SECRET,
@@ -174,6 +186,9 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
       await workspaceAccess.reserveInvitationEmail(organizationId, actorId, invitationId),
     accountOAuth: options.accountOAuth,
     hasWorkspaceContent: async (organizationId) => await uploads.hasContent(organizationId),
+    deletions,
+    revokeCloudConnections: async (userId) =>
+      await revokeAccountCloudConnections({ config, cloud }, userId),
     audit,
     rateLimit: unlimitedRateLimitStorage,
     rateLimitEnabled: false,
@@ -194,9 +209,10 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     auth,
     email: mailbox,
     accounts,
+    deletions,
     audit,
     workspaceAccess,
-    cloud: createMemoryCloudStore(),
+    cloud,
     folders: createMemoryFolderStore(tables, photos, watermarks, audit),
     personalData: createMemoryPersonalDataStore(tables),
     guidance: createMemoryGuidanceStore(),
@@ -205,7 +221,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     assets,
     photos,
     uploads,
-    shares: createMemoryShareStore(),
+    shares,
     organizations,
     users: createMemoryUserStore(tables),
     observability: createMemoryObservabilityStore(),

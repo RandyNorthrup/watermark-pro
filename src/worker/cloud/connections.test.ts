@@ -9,6 +9,7 @@ import {
 } from '../../shared/cloud-connections'
 import { shellSessionSchema } from '../../shared/shell-cache'
 import { TestClient } from '../test-support/client'
+import { dropboxConnectionFetch } from '../test-support/dropbox-replies'
 import { responseJson, responseStatus } from '../test-support/response'
 import { createTestHarness, type TestHarnessOptions } from '../test-support/test-app'
 import { cloudDigest } from './crypto'
@@ -235,23 +236,7 @@ describe('durable cloud connections through authenticated API', () => {
         DROPBOX_APP_KEY: 'fixture-dropbox-app',
         DROPBOX_APP_SECRET: 'fixture-dropbox-secret',
       })
-      const fetcher = vi
-        .fn<typeof fetch>()
-        .mockResolvedValueOnce(
-          Response.json({
-            access_token: 'dropbox-access',
-            refresh_token: 'dropbox-refresh',
-            expires_in: 3600,
-            token_type: 'Bearer',
-          }),
-        )
-        .mockResolvedValueOnce(
-          Response.json({
-            account_id: 'dropbox-owner',
-            email: 'dropbox@example.test',
-            name: { display_name: 'Cloud Owner' },
-          }),
-        )
+      const fetcher = dropboxConnectionFetch()
       switch (failure) {
         case 'refused': {
           fetcher.mockResolvedValueOnce(new Response(null, { status: 403 }))

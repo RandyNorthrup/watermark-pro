@@ -1,13 +1,13 @@
 import { and, eq, inArray, lte, sql, type SQL } from 'drizzle-orm'
-import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 
-import type { AuditEntry } from '../audit'
+import { WORKSPACE_CREATION_KIND } from '../../shared/plans'
 import { apiErrors } from '../errors'
 import type { StorageUsage } from '../stores'
 import { UPLOAD_POLICY, type UploadReservation, type UploadStore } from '../upload-store'
 import type { Database } from './client'
 import { folderDestination, workspaceWriter } from './folder-guards'
 import { workspaceCapacitySql } from './plan-capacity'
+import { auditInsert, rawBatch } from './raw-statements'
 import { asset, organization, photo, uploadReservation } from './schema'
 
 function ticket(row: typeof uploadReservation.$inferSelect): UploadReservation {
@@ -35,14 +35,6 @@ function uploadCount(organizationId: string, kind: 'photo' | 'logo'): SQL {
   `
 }
 
-function auditInsert(entry: AuditEntry, condition: SQL): SQL {
-  return sql`
-    INSERT INTO audit_log (id, organization_id, actor_user_id, actor_name, action, target_type, target_id, metadata, created_at)
-        SELECT ${crypto.randomUUID()}, ${entry.organizationId ?? null}, ${entry.actorUserId ?? null}, ${entry.actorName ?? null}, ${entry.action}, ${entry.targetType}, ${entry.targetId ?? null}, ${entry.metadata === undefined ? null : JSON.stringify(entry.metadata)}, ${Date.now()}
-        WHERE ${condition}
-  `
-}
-
 function deletionReceipt(
   organizationId: string,
   id: string,
@@ -57,16 +49,28 @@ function deletionReceipt(
   `
 }
 
+/**
+ * Removes a deleted account's personal workspace once its last stored file is
+ * gone. Account deletion keeps the row while cleanup is queued, because the
+ * cleanup reservations belong to it; deleting the account then clears the
+ * owner, membership and personal mapping, which marks the workspace retired.
+ */
+function retiredPersonalWorkspace(organizationId: string): SQL {
+  return sql`
+    DELETE FROM organization WHERE id = ${organizationId}
+      AND creation_kind = ${WORKSPACE_CREATION_KIND.personal} AND creation_owner_id IS NULL
+      AND NOT EXISTS (SELECT 1 FROM private_workspace WHERE organization_id = ${organizationId})
+      AND NOT EXISTS (SELECT 1 FROM member WHERE organization_id = ${organizationId})
+      AND NOT EXISTS (SELECT 1 FROM photo WHERE organization_id = ${organizationId})
+      AND NOT EXISTS (SELECT 1 FROM asset WHERE organization_id = ${organizationId})
+      AND NOT EXISTS (SELECT 1 FROM watermark WHERE organization_id = ${organizationId})
+      AND NOT EXISTS (SELECT 1 FROM upload_reservation WHERE organization_id = ${organizationId} AND status IN ('pending', 'cleanup'))
+  `
+}
+
 /** D1 serializes quota admission and commits metadata/audit/reservation release as a batch. */
 export function createDrizzleUploadStore(db: Database): UploadStore {
-  const dialect = new SQLiteSyncDialect()
-  async function batch(statements: SQL[]) {
-    const prepared = statements.map((statement) => {
-      const query = dialect.sqlToQuery(statement)
-      return db.$client.prepare(query.sql).bind(...query.params)
-    })
-    return await db.$client.batch(prepared)
-  }
+  const batch = async (statements: SQL[]) => await rawBatch(db, statements)
   async function currentUsage(organizationId: string): Promise<StorageUsage> {
     const [row] = await db.all<{ count: number; bytes: number }>(sql`
       SELECT
@@ -228,9 +232,15 @@ export function createDrizzleUploadStore(db: Database): UploadStore {
       return rows.map((row) => ticket(row))
     },
     async release(id) {
-      await db
-        .delete(uploadReservation)
+      const [released] = await db
+        .select({ organizationId: uploadReservation.organizationId })
+        .from(uploadReservation)
         .where(and(eq(uploadReservation.id, id), eq(uploadReservation.status, 'cleanup')))
+      if (released === undefined) return
+      await batch([
+        sql`DELETE FROM upload_reservation WHERE id = ${id} AND status = 'cleanup'`,
+        retiredPersonalWorkspace(released.organizationId),
+      ])
     },
     async deletePhotos(organizationId, ids, audit) {
       const selected = and(eq(photo.organizationId, organizationId), inArray(photo.id, [...ids]))

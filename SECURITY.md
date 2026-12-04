@@ -461,6 +461,39 @@ recorded in the audit log. Password hashes, session tokens, passkey public
 keys, invitation token hashes and encrypted provider tokens are never
 selected; tests check that none of them appear in the file.
 
+### Account deletion (on main, not yet deployed)
+
+People delete their own account from Account settings; site administrators
+remove accounts with `/admin/remove-user`. Both go through one Better Auth
+`user.delete.before` hook (`src/worker/auth/account-deletion.ts`):
+
+- **Authority.** Self-deletion needs a sign-in within the recent-authentication
+  window (`/delete-user` is a sensitive path), not an emailed link, so it works
+  for accounts without a password. The client also asks for the account's email
+  address, which grants nothing. Administrator removal keeps its existing
+  checks (site-management role, recent proof, never the site owner).
+- **Refused before anything changes:** the site owner; a personal workspace
+  other people were given access to; being the only owner of a shared
+  workspace that has other members, or the only member of one that still has
+  content. Each refusal has its own code.
+- **Quiesced while it runs.** A temporary ban with a marked reason stops new
+  sessions, API requests (the session middleware refuses banned accounts),
+  upload commits and personal-workspace creation. Any failure lifts only that
+  marked ban; a moderator's ban placed meanwhile is never undone, and the
+  final user-row delete requires the marked ban to still hold.
+- **Nothing is deleted from storage directly.** One D1 batch queues every
+  personal photo, thumbnail and logo key as an upload cleanup reservation and
+  removes the records and sharing links; the existing 5-minute cleanup cron
+  erases the R2 objects and then retires the workspace row. Keys outside the
+  workspace's own prefix make the batch refuse.
+- **Third-party tokens.** Every stored cloud connection is disconnected and
+  revoked at the provider before the user row goes; a provider that cannot be
+  reached does not block deletion and is recorded in the audit entry.
+- **Kept on purpose:** audit rows (PLAN.md §4 Q3, no auto-delete), including
+  an `account.deleted` entry with the account id and who deleted it but no
+  email address; shared workspaces and content owned by others; copies
+  already downloaded or shared. A copy of the account's data can be downloaded first (Personal data export, above).
+
 ### Cryptography inventory
 
 Lumafoil's own code creates no public-key signatures or key exchanges (no RSA,

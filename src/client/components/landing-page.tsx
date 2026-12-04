@@ -8,6 +8,7 @@ import { LandingFeatures } from './landing-features'
 import { LanguageMenu } from './language-menu'
 import { ProviderLogo } from './provider-logo'
 import { ThemeToggle } from './theme-toggle'
+import { Alert } from './ui/alert'
 
 const STEPS = [
   { title: 'landing.steps.openTitle', body: 'landing.steps.openBody' },
@@ -31,7 +32,8 @@ function heroThemeMedia() {
   return resolvedTheme === 'dark' ? 'all' : 'not all'
 }
 
-export function LandingPage() {
+/** `isAccountDeleted` confirms a deletion that just finished on this device. */
+export function LandingPage({ isAccountDeleted = false }: { isAccountDeleted?: boolean }) {
   const { t } = useTranslation()
   return (
     <div className="workspace-scene flex min-h-svh flex-col">
@@ -62,6 +64,11 @@ export function LandingPage() {
         </div>
       </header>
       <main className="flex-1">
+        {isAccountDeleted ? (
+          <div className="mx-auto max-w-3xl px-5 pt-8 sm:px-8">
+            <Alert tone="success">{t('accountAuth.deletion.deletedNotice')}</Alert>
+          </div>
+        ) : null}
         <section className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 sm:pt-16 lg:pt-20">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
             <p className="glass-control rounded-full border px-4 py-2 text-sm font-semibold text-brand-700 dark:text-brand-200">

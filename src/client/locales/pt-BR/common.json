@@ -1109,6 +1109,11 @@
       "twoFactorLocked": "Muitos códigos errados. Aguarde 15 minutos e tente novamente.",
       "twoFactorTooManyAttempts": "Muitos códigos errados. Volte e entre novamente com sua senha.",
       "twoFactorExpired": "Este acesso expirou. Volte e digite sua senha novamente.",
+      "accountDeletionSiteOwner": "A conta do proprietário do site não pode ser excluída.",
+      "accountDeletionPersonalShared": "Outras pessoas têm acesso ao seu espaço de trabalho pessoal. Remova o acesso delas e tente novamente.",
+      "accountDeletionSoleOwner": "Você é o único proprietário de um espaço de trabalho compartilhado que tem outros membros. Torne outro membro proprietário, ou remova os membros e exclua o espaço de trabalho, e tente novamente.",
+      "accountDeletionWorkspaceHasContent": "Um espaço de trabalho compartilhado do qual só você faz parte ainda tem conteúdo salvo. Exclua esse conteúdo ou o espaço de trabalho e tente novamente.",
+      "accountDeletionPending": "Não foi possível excluir sua conta agora, e ela continua ativa. Tente novamente em instantes.",
       "passkeyNotFound": "Esta chave de acesso não está salva em nenhuma conta Lumafoil. Entre com sua senha e depois adicione-a nas configurações da conta.",
       "passkeyFailed": "Não foi possível verificar a chave de acesso. Tente novamente.",
       "passkeyExpired": "Demorou demais. Tente novamente.",
@@ -1329,6 +1334,11 @@
         "p2": "As sessões usam cookies HttpOnly, SameSite=Lax e Secure em HTTPS. Links de redefinição expiram em uma hora e revogam outras sessões do servidor ao serem usados.",
         "p3": "Quando você escolhe uma senha, o Lumafoil a compara com uma lista pública de senhas expostas em vazamentos de dados (Have I Been Pwned). Só são enviados os cinco primeiros caracteres de um hash unidirecional da senha; a senha e os dados da sua conta nunca saem do Lumafoil."
       },
+      "deletion": {
+        "heading": "Excluir sua conta",
+        "p1": "Você pode excluir sua conta nas Configurações da conta depois de entrar novamente. A exclusão remove seu espaço de trabalho pessoal com fotos salvas, miniaturas, logotipos, predefinições, pastas e links de compartilhamento, seus métodos de acesso, a verificação em duas etapas, os dispositivos conectados e as conexões de armazenamento em nuvem; o Lumafoil pede ao Google e ao Dropbox que revoguem o acesso dele. Os arquivos armazenados são apagados por um processo em segundo plano em poucos dias.",
+        "p2": "A exclusão mantém a trilha de auditoria, que também registra a própria exclusão; os espaços de trabalho compartilhados e o trabalho que os outros membros salvaram neles; e as cópias já baixadas ou enviadas por links de compartilhamento. O Lumafoil não tem planos pagos hoje, por isso não guarda registros de cobrança. A exclusão é recusada enquanto você for o único proprietário de um espaço de trabalho compartilhado com outros membros, ou enquanto outras pessoas tiverem acesso ao seu espaço de trabalho pessoal."
+      },
       "analytics": {
         "heading": "Cookies e serviços externos",
         "p1": "O Lumafoil não inclui beacons de análise nem cookies publicitários. Cookies essenciais mantêm sessões; o armazenamento do dispositivo guarda preferências, cópias offline e alterações pendentes.",
@@ -1540,6 +1550,19 @@
         "cancel": "Voltar",
         "submit": "Verificar"
       }
+    },
+    "deletion": {
+      "title": "Excluir conta",
+      "description": "Exclua esta conta permanentemente. Isso não pode ser desfeito.",
+      "removes": "Excluído: seu espaço de trabalho pessoal com fotos salvas, predefinições, logotipos, pastas e links de compartilhamento, seus métodos de acesso e a verificação em duas etapas, seus dispositivos conectados e suas conexões de armazenamento em nuvem.",
+      "keeps": "Mantido: espaços de trabalho compartilhados e trabalhos que pertencem a outras pessoas, a trilha de auditoria e cópias que você já baixou ou compartilhou. Os arquivos armazenados são apagados por um processo em segundo plano em poucos dias.",
+      "siteOwner": "A conta do proprietário do site não pode ser excluída.",
+      "start": "Excluir conta",
+      "confirmLabel": "Digite seu endereço de e-mail, {{email}}, para confirmar",
+      "confirm": "Excluir minha conta",
+      "cancel": "Cancelar",
+      "pendingWork": "Ainda há alterações neste dispositivo aguardando para serem salvas. Espere que terminem e depois exclua a conta.",
+      "deletedNotice": "Sua conta foi excluída. Os arquivos armazenados são apagados em poucos dias."
     },
     "passkeys": {
       "title": "Chaves de acesso",
