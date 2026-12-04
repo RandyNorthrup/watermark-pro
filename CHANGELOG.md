@@ -166,6 +166,60 @@ what was planned; superseded entries stay.
 - E2E locators for the "Sign in" button match exactly, since "Sign in with a
   passkey" now shares its first words.
 
+### Account deletion — 2026-12-04
+
+- **People can delete their own account** from a "Delete account" card at the
+  bottom of Account settings. The card says what goes (the personal workspace
+  with its photos, presets, logos, folders and sharing links; sign-in methods
+  and two-step sign-in; signed-in devices; cloud storage connections) and what
+  stays (shared workspaces and work that belong to others, the audit history,
+  copies already downloaded or shared). Typing the account's email address
+  arms the button; a sign-in from the last ten minutes is required (the shared
+  re-sign-in prompt covers it), so Google- and Microsoft-only accounts can
+  delete themselves too. Afterwards this device's offline data is cleared like
+  a sign-out and a full page load opens the landing page, which confirms the
+  deletion (the Worker serves the app shell instead of the static landing for
+  `/?accountDeleted=…`, since the static page runs no script).
+- **Refusals change nothing and say why**, in all 12 languages: the site
+  owner (`ACCOUNT_DELETION_SITE_OWNER`); a personal workspace other people
+  were given access to (`ACCOUNT_DELETION_PERSONAL_WORKSPACE_SHARED`); being
+  the only owner of a shared workspace that has other members
+  (`ACCOUNT_DELETION_SOLE_OWNER`); being the only member of a shared workspace
+  that still has content (`ACCOUNT_DELETION_WORKSPACE_HAS_CONTENT`). An empty
+  shared workspace the person alone owns is deleted with the account;
+  memberships and co-owned workspaces only lose the membership.
+- **Administrator removal (`/admin/remove-user`) runs the same checks and
+  cleanup.** Before this change it deleted the user row only, leaving the
+  personal workspace, its records and its stored files behind with no owner.
+- Server: the work happens in Better Auth's `user.delete.before` database hook,
+  which both endpoints reach (`src/worker/auth/account-deletion.ts`). Order: the
+  refusals; a temporary ban with a marked reason (no new sign-ins, API calls,
+  uploads or personal workspace); every stored cloud connection disconnected
+  and revoked at Google/Dropbox (provider failures recorded in the audit entry,
+  not fatal); one D1 batch that queues every personal photo, thumbnail and logo
+  as upload cleanup, revokes personal sharing links, removes presets, photos,
+  logos and folders (in the order the foreign keys and triggers need) and
+  deletes the planned empty workspaces; then the user row, only while the
+  marked ban still holds, which takes sessions, sign-in methods (password,
+  linked providers, passkeys), two-step secrets and memberships with it. Any failure lifts the temporary ban (never
+  a moderator's) and answers `ACCOUNT_DELETION_PENDING`; sign-in methods stay
+  until the very last step. An `account.deleted` audit entry (no email)
+  records who deleted it and the cloud revocation results.
+- **Storage is emptied by the existing 5-minute cleanup cron**; when it
+  releases the last queued file of a deleted account's personal workspace, the
+  workspace row itself is removed. Personal workspace creation now refuses a
+  banned account, so a request racing the deletion cannot recreate it. No
+  migration.
+- Tests: real Better Auth Node tests (recent sign-in required, each refusal,
+  moderator bans, resuming an unfinished deletion, rollback, Dropbox
+  revocation, administrator removal that would orphan a shared workspace);
+  D1/R2 worker tests for self and administrator deletion (every key queued, no
+  orphaned rows, finalisation after cleanup, shared content kept), each
+  refusal, batch rollback and retry, a moderator ban during deletion, the
+  bootstrap race and a paused upload; page tests for the card; an e2e journey.
+- Privacy notice gains a "Deleting your account" section in every language;
+  SECURITY.md gains an "Account deletion" section.
+
 ### Two-step sign-in — 2026-12-03
 
 - **Password accounts can turn on two-step sign-in** (Account settings): scan

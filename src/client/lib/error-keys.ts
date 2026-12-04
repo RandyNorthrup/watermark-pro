@@ -6,7 +6,11 @@
  * until it gains a key.
  */
 import type { ApiError } from '../../shared/api-core'
-import { API_ERROR_CODE, AUTH_RECENT_AUTHENTICATION_REQUIRED } from '../../shared/constants'
+import {
+  ACCOUNT_DELETION_ERROR,
+  API_ERROR_CODE,
+  AUTH_RECENT_AUTHENTICATION_REQUIRED,
+} from '../../shared/constants'
 import type { MessageKey } from './user-facing-error'
 
 const API_ERROR_KEYS = {
@@ -98,6 +102,11 @@ const AUTH_ERROR_KEYS = {
   ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: 'errors.auth.passkeyAlreadyAdded',
   FAILED_TO_VERIFY_REGISTRATION: 'errors.auth.passkeyRegistrationFailed',
   UNABLE_TO_CREATE_SESSION: 'errors.auth.failedToCreateSession',
+  [ACCOUNT_DELETION_ERROR.siteOwner]: 'errors.auth.accountDeletionSiteOwner',
+  [ACCOUNT_DELETION_ERROR.personalWorkspaceShared]: 'errors.auth.accountDeletionPersonalShared',
+  [ACCOUNT_DELETION_ERROR.soleOwner]: 'errors.auth.accountDeletionSoleOwner',
+  [ACCOUNT_DELETION_ERROR.workspaceHasContent]: 'errors.auth.accountDeletionWorkspaceHasContent',
+  [ACCOUNT_DELETION_ERROR.pending]: 'errors.auth.accountDeletionPending',
 } as const satisfies Record<string, MessageKey>
 
 // Maps, so a code such as `constructor` never resolves through the prototype.

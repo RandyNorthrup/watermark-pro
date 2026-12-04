@@ -5,6 +5,8 @@ import type { AssetRecord, PhotoRecord, StorageUsage } from './stores'
 export const UPLOAD_POLICY = {
   leaseMs: 300_000,
   cleanupBatch: 20,
+  /** Random bytes in a cleanup reservation id generated inside SQL (hex, like a UUID's 128 bits). */
+  sqlIdBytes: 16,
 } as const
 
 export interface UploadReservation {

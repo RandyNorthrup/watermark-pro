@@ -26,6 +26,17 @@ const options = buildAuthOptions({
     },
   },
   hasWorkspaceContent: () => Promise.resolve(false),
+  deletions: {
+    scope() {
+      throw new Error('Schema-only fixture deletes no accounts.')
+    },
+    stage() {
+      throw new Error('Schema-only fixture deletes no accounts.')
+    },
+  },
+  revokeCloudConnections() {
+    throw new Error('Schema-only fixture holds no cloud connections.')
+  },
   secret: TEST_SECRET,
   appUrl: 'http://localhost:5273',
   email: createConsoleEmailSender(),

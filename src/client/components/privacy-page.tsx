@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { LegalPage, type LegalSection } from './legal-page'
 
-const LAST_UPDATED = '2026-10-01'
+const LAST_UPDATED = '2026-12-04'
 
 export function PrivacyPage() {
   const { t } = useTranslation()
@@ -30,6 +30,10 @@ export function PrivacyPage() {
         t('legal.privacy.account.p2'),
         t('legal.privacy.account.p3'),
       ],
+    },
+    {
+      heading: t('legal.privacy.deletion.heading'),
+      paragraphs: [t('legal.privacy.deletion.p1'), t('legal.privacy.deletion.p2')],
     },
     {
       heading: t('legal.privacy.analytics.heading'),

@@ -1081,6 +1081,11 @@
       "twoFactorLocked": "错误次数过多。请等待 15 分钟后重试。",
       "twoFactorTooManyAttempts": "错误次数过多。请返回并重新使用密码登录。",
       "twoFactorExpired": "此次登录已超时。请返回并重新输入密码。",
+      "accountDeletionSiteOwner": "网站所有者的账户无法删除。",
+      "accountDeletionPersonalShared": "其他人可以访问你的个人工作区。请移除他们的访问权限，然后重试。",
+      "accountDeletionSoleOwner": "你是一个有其他成员的共享工作区的唯一所有者。请将其他成员设为所有者，或者移除成员并删除该工作区，然后重试。",
+      "accountDeletionWorkspaceHasContent": "一个只有你一人的共享工作区中仍有已保存的内容。请删除这些内容或该工作区，然后重试。",
+      "accountDeletionPending": "目前无法删除你的账户，账户仍然有效。请稍后重试。",
       "passkeyNotFound": "此通行密钥未保存到任何 Lumafoil 账号。请使用密码登录，然后在账号设置中添加。",
       "passkeyFailed": "无法验证通行密钥。请重试。",
       "passkeyExpired": "操作超时。请重试。",
@@ -1297,6 +1302,11 @@
         "p2": "会话使用 HttpOnly、SameSite=Lax Cookie，并在 HTTPS 下设置 Secure。密码重置链接一小时后失效，使用后会撤销其他服务器会话。",
         "p3": "当你设置密码时，Lumafoil 会将其与数据泄露中暴露的公开密码列表（Have I Been Pwned）进行比对。只会发送密码单向哈希值的前五个字符；密码和你的账户信息从不离开 Lumafoil。"
       },
+      "deletion": {
+        "heading": "删除账号",
+        "p1": "重新登录后，你可以在账号设置中删除账号。删除会移除你的个人工作区及其中保存的照片、缩略图、标志、预设、文件夹和分享链接，以及你的登录方式、两步验证、已登录的设备和云存储连接；Lumafoil 会请求 Google 和 Dropbox 撤销其访问权限。已存储的文件会在几天内由后台任务清除。",
+        "p2": "删除后仍会保留：审计记录（其中也会记录删除操作本身）；共享工作区以及其他成员在其中保存的工作；以及已经下载或通过分享链接发送的副本。Lumafoil 目前没有付费方案，因此不保留任何账单记录。如果你是某个有其他成员的共享工作区的唯一所有者，或者其他人可以访问你的个人工作区，删除请求将被拒绝。"
+      },
       "analytics": {
         "heading": "Cookie 与外部服务",
         "p1": "Lumafoil 不包含分析信标或广告 Cookie。必要 Cookie 用于维持会话；设备存储保存设置、离线副本和待处理修改。",
@@ -1506,6 +1516,19 @@
         "cancel": "返回",
         "submit": "验证"
       }
+    },
+    "deletion": {
+      "title": "删除账号",
+      "description": "永久删除此账号。此操作无法撤销。",
+      "removes": "将删除：你的个人工作区及其中保存的照片、预设、标志、文件夹和分享链接，你的登录方式和两步验证，已登录的设备，以及云存储连接。",
+      "keeps": "将保留：共享工作区和属于其他人的工作、审计记录，以及你已经下载或分享的副本。已存储的文件会在几天内由后台任务清除。",
+      "siteOwner": "网站所有者的账号无法删除。",
+      "start": "删除账号",
+      "confirmLabel": "请输入你的邮箱地址 {{email}} 以确认",
+      "confirm": "删除我的账号",
+      "cancel": "取消",
+      "pendingWork": "此设备上的更改仍在等待保存。请等待保存完成，然后再删除账号。",
+      "deletedNotice": "你的账号已删除。已存储的文件将在几天内清除。"
     },
     "passkeys": {
       "title": "通行密钥",

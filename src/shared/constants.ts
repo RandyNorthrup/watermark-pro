@@ -57,6 +57,31 @@ export const AUTH_RECENT_AUTHENTICATION_REQUIRED = 'RECENT_AUTHENTICATION_REQUIR
 /** Bound internal destinations retained across a new credential sign-in. */
 export const MAX_AUTH_REDIRECT_LENGTH = 2048
 
+/**
+ * Account deletion refusals and the retryable failure, in Better Auth's
+ * uppercase code namespace. Refusals change nothing; `pending` means nothing
+ * was removed, or that saved content was already queued for removal but the
+ * account itself remains (retrying finishes it).
+ */
+export const ACCOUNT_DELETION_ERROR = {
+  siteOwner: 'ACCOUNT_DELETION_SITE_OWNER',
+  personalWorkspaceShared: 'ACCOUNT_DELETION_PERSONAL_WORKSPACE_SHARED',
+  soleOwner: 'ACCOUNT_DELETION_SOLE_OWNER',
+  workspaceHasContent: 'ACCOUNT_DELETION_WORKSPACE_HAS_CONTENT',
+  pending: 'ACCOUNT_DELETION_PENDING',
+} as const
+/**
+ * Ban reasons that begin with this mark the temporary ban that quiets an
+ * account (no new sign-ins, uploads or workspaces) while it is being deleted.
+ * A moderator's ban never starts with it, so deletion can tell the two apart.
+ */
+export const ACCOUNT_DELETION_BAN_PREFIX = 'lumafoil-account-deletion:'
+/**
+ * Landing-page query flag set after a deletion. The Worker serves the app
+ * shell rather than the static landing for it, so the page can confirm.
+ */
+export const ACCOUNT_DELETED_SEARCH_PARAM = 'accountDeleted'
+
 /** Lifetime of email verification, password reset, and invitation tokens, in seconds. */
 export const VERIFICATION_TOKEN_TTL_SECONDS = 60 * 60
 export const INVITATION_TTL_SECONDS = 60 * 60 * 24 * 7

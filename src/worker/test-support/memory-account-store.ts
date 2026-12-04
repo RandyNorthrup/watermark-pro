@@ -11,6 +11,7 @@ import {
 } from '../../shared/plans'
 import { canManageSite, SITE_ROLE, type AssignableSiteRole } from '../../shared/site-roles'
 import type { AccountStore, ReferralLinkRecord, SiteInvitationRecord } from '../account-store'
+import { apiErrors } from '../errors'
 import { referralAdmissionHash } from '../referral'
 
 interface AccountTables {
@@ -244,6 +245,9 @@ export function createMemoryAccountStore(tables: AccountTables): AccountStore {
     },
     ensurePrivateWorkspace(userId) {
       const organizationId = `personal-${userId}`
+      // Mirrors D1: a banned (or being-deleted) account gets no workspace.
+      if (tables.user.every((person) => person.id !== userId || person.banned === true))
+        return Promise.reject(apiErrors.forbidden())
       if (!workspaces.has(userId)) {
         tables.organization.push({
           id: organizationId,

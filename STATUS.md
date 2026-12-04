@@ -69,6 +69,10 @@ From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
   a required check (Q24).
 - #86 account deletion (honouring sole-owner workspaces, R2 cleanup).
 
+Self-service account deletion (with the same cleanup for `/admin/remove-user`,
+which closes a gap where administrator removal left the personal workspace and
+its R2 files behind) is in PR #86.
+
 Next on the security list (production-readiness §7): a workspace policy
 requiring two-step sign-in or a passkey.
 
@@ -78,8 +82,8 @@ and update the next (`gh pr update-branch <n> --rebase`) after each merge.
 
 ## Unmerged work outside `main`
 
-- Stripe billing, public self-sign-up, the Starter tier, account removal and
-  upload hardening: branch `codex/lumafoil-integration` (worktree
+- Stripe billing, public self-sign-up, the Starter tier and upload hardening:
+  branch `codex/lumafoil-integration` (worktree
   `../watermark-pro-integration`). Port feature by feature (production-readiness §5).
 - Patch backups of older worktrees (billing, Stripe, PDF signing, support,
   notifications and others) live in the private `Lumafoil-checkpoints`

@@ -11,11 +11,18 @@
  *   then English, and the prerendered `dist/client/landing/<locale>.html` is
  *   served. When no prerender is present (local dev, CI) the SPA shell is served
  *   instead, so the app still works without the prerender step.
+ * - The landing reached after an account deletion (`?accountDeleted=…`) is the
+ *   SPA shell too: the static page runs no script, so it could not confirm.
  *
  * Runs before the Hono API app (src/worker/index.ts) and its locked-down API
  * CSP, so the landing keeps the SPA response headers from public/_headers.
  */
-import { AUTH_COOKIE_PREFIX, HSTS_MAX_AGE_SECONDS, HTTP_STATUS } from '../../shared/constants'
+import {
+  ACCOUNT_DELETED_SEARCH_PARAM,
+  AUTH_COOKIE_PREFIX,
+  HSTS_MAX_AGE_SECONDS,
+  HTTP_STATUS,
+} from '../../shared/constants'
 import {
   DEFAULT_LOCALE,
   isSupportedLocale,
@@ -143,10 +150,12 @@ export async function serveLanding(request: Request, env: AssetsEnv): Promise<Re
 
   const locale = negotiateLocale(request)
   const prefix = url.pathname === '/' ? '' : `${url.pathname.slice(1)}-`
-  const landing = await env.ASSETS.fetch(
-    new Request(new URL(`/landing/${prefix}${locale}.html`, url.origin)),
-  )
-  if (landing.status === HTTP_STATUS.notFound) {
+  const isDeletionConfirmation =
+    url.pathname === '/' && url.searchParams.has(ACCOUNT_DELETED_SEARCH_PARAM)
+  const landing = isDeletionConfirmation
+    ? null
+    : await env.ASSETS.fetch(new Request(new URL(`/landing/${prefix}${locale}.html`, url.origin)))
+  if (landing === null || landing.status === HTTP_STATUS.notFound) {
     const shellRequest = new Request(new URL('/index.html', url.origin))
     const shell = await env.ASSETS.fetch(shellRequest)
     return landingResponse(shell, request.method === 'HEAD')

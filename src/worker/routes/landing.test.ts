@@ -172,4 +172,13 @@ describe('serveLanding', () => {
     expect(await response?.text()).toBe('asset:/index.html')
     expect(env.requested).toEqual(['/landing/de.html', '/index.html'])
   })
+
+  it('serves the app shell, not the static page, to confirm an account deletion', async () => {
+    const env = fakeAssets(['/landing/en.html', '/landing/privacy-en.html'])
+    const response = await serveLanding(get('/?accountDeleted=true'), env)
+    expect(await response?.text()).toBe('asset:/index.html')
+    expect(env.requested).toEqual(['/index.html'])
+    await serveLanding(get('/privacy?accountDeleted=true'), env)
+    expect(env.requested).toEqual(['/index.html', '/landing/privacy-en.html'])
+  })
 })

@@ -66,6 +66,8 @@ export interface FakeAuthState {
   /** Passkeys on this account; `nextPasskeyResult` scripts the device prompt. */
   passkeys: FakePasskey[]
   nextPasskeyResult: 'ok' | 'cancelled' | { code: string; message: string }
+  /** Refusal to return from the next account deletion, if any. */
+  nextDeleteUserError: { code: string; message: string; status: number } | null
   /** Two-step sign-in: whether it is on, and the codes that still work. */
   twoFactor: {
     isEnabled: boolean
@@ -139,6 +141,7 @@ export function createFakeAuthClient() {
     nextSignInError: null,
     allUsers: [],
     sessions: [],
+    nextDeleteUserError: null,
     twoFactor: { isEnabled: false, isPendingSetup: false, challengeEmail: null, backupCodes: [] },
     passkeys: [],
     nextPasskeyResult: 'ok',
@@ -200,6 +203,14 @@ export function createFakeAuthClient() {
     signOut: vi.fn(() => {
       state.user = null
       return ok({ success: true })
+    }),
+    deleteUser: vi.fn(() => {
+      const refusal = state.nextDeleteUserError
+      state.nextDeleteUserError = null
+      if (refusal !== null) return fail<never>(refusal.message, refusal.code, refusal.status)
+      state.user = null
+      state.sessions = []
+      return ok({ success: true, message: 'User deleted' })
     }),
     signIn: {
       social: vi.fn(() => ok({ url: 'https://accounts.google.com/fixture', redirect: true })),

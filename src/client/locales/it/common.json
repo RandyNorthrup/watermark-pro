@@ -1109,6 +1109,11 @@
       "twoFactorLocked": "Troppi codici errati. Attendi 15 minuti, poi riprova.",
       "twoFactorTooManyAttempts": "Troppi codici errati. Torna indietro e accedi di nuovo con la password.",
       "twoFactorExpired": "L’accesso è scaduto. Torna indietro e inserisci di nuovo la password.",
+      "accountDeletionSiteOwner": "L’account del proprietario del sito non può essere eliminato.",
+      "accountDeletionPersonalShared": "Altre persone hanno accesso al tuo spazio di lavoro personale. Rimuovi il loro accesso, poi riprova.",
+      "accountDeletionSoleOwner": "Sei l’unico proprietario di uno spazio di lavoro condiviso che ha altri membri. Nomina proprietario un altro membro, oppure rimuovi i membri ed elimina lo spazio di lavoro, poi riprova.",
+      "accountDeletionWorkspaceHasContent": "Uno spazio di lavoro condiviso di cui fai parte solo tu contiene ancora contenuti salvati. Elimina quei contenuti o lo spazio di lavoro, poi riprova.",
+      "accountDeletionPending": "Al momento non è stato possibile eliminare il tuo account, che resta attivo. Riprova tra qualche istante.",
       "passkeyNotFound": "Questa passkey non è salvata per nessun account Lumafoil. Accedi con la password, poi aggiungila nelle impostazioni account.",
       "passkeyFailed": "Impossibile verificare la passkey. Riprova.",
       "passkeyExpired": "Tempo scaduto. Riprova.",
@@ -1329,6 +1334,11 @@
         "p2": "Le sessioni usano cookie HttpOnly, SameSite=Lax e Secure su HTTPS. I link di reimpostazione scadono dopo un’ora e revocano le altre sessioni del server quando vengono usati.",
         "p3": "Quando scegli una password, Lumafoil la confronta con un elenco pubblico di password esposte in violazioni di dati (Have I Been Pwned). Vengono inviati solo i primi cinque caratteri di un hash unidirezionale della password; né la password né i dati del tuo account lasciano mai Lumafoil."
       },
+      "deletion": {
+        "heading": "Eliminare il tuo account",
+        "p1": "Puoi eliminare il tuo account nelle impostazioni account dopo aver effettuato di nuovo l’accesso. L’eliminazione rimuove il tuo spazio di lavoro personale con foto salvate, miniature, loghi, preset, cartelle e link di condivisione, i metodi di accesso, la verifica in due passaggi, i dispositivi connessi e i collegamenti all’archiviazione cloud; Lumafoil chiede a Google e Dropbox di revocare il suo accesso. I file archiviati vengono cancellati da un processo in background entro pochi giorni.",
+        "p2": "L’eliminazione conserva la traccia di controllo, che registra anche l’eliminazione stessa; gli spazi di lavoro condivisi e il lavoro che gli altri membri vi hanno salvato; e le copie già scaricate o inviate tramite link di condivisione. Oggi Lumafoil non ha piani a pagamento, quindi non conserva dati di fatturazione. L’eliminazione viene rifiutata finché sei l’unico proprietario di uno spazio di lavoro condiviso con altri membri o finché altre persone hanno accesso al tuo spazio di lavoro personale."
+      },
       "analytics": {
         "heading": "Cookie e servizi esterni",
         "p1": "Lumafoil non include beacon di analisi o cookie pubblicitari. I cookie essenziali mantengono le sessioni; il dispositivo conserva preferenze, copie offline e modifiche in attesa.",
@@ -1540,6 +1550,19 @@
         "cancel": "Indietro",
         "submit": "Verifica"
       }
+    },
+    "deletion": {
+      "title": "Elimina account",
+      "description": "Elimina definitivamente questo account. L’operazione non può essere annullata.",
+      "removes": "Eliminati: il tuo spazio di lavoro personale con foto salvate, preset, loghi, cartelle e link di condivisione, i tuoi metodi di accesso e la verifica in due passaggi, i dispositivi connessi e i collegamenti all’archiviazione cloud.",
+      "keeps": "Conservati: gli spazi di lavoro condivisi e il lavoro che appartiene ad altre persone, la traccia di controllo e le copie che hai già scaricato o condiviso. I file archiviati vengono cancellati da un processo in background entro pochi giorni.",
+      "siteOwner": "L’account del proprietario del sito non può essere eliminato.",
+      "start": "Elimina account",
+      "confirmLabel": "Digita il tuo indirizzo email, {{email}}, per confermare",
+      "confirm": "Elimina il mio account",
+      "cancel": "Annulla",
+      "pendingWork": "Alcune modifiche su questo dispositivo sono ancora in attesa di salvataggio. Attendi che finiscano, poi elimina l’account.",
+      "deletedNotice": "Il tuo account è stato eliminato. I file archiviati vengono cancellati entro pochi giorni."
     },
     "passkeys": {
       "title": "Passkey",

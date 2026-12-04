@@ -1095,6 +1095,11 @@
       "twoFactorLocked": "Too many wrong codes. Wait 15 minutes, then try again.",
       "twoFactorTooManyAttempts": "Too many wrong codes. Go back and sign in with your password again.",
       "twoFactorExpired": "This sign-in timed out. Go back and enter your password again.",
+      "accountDeletionSiteOwner": "The site owner account can’t be deleted.",
+      "accountDeletionPersonalShared": "Other people have access to your personal workspace. Remove their access, then try again.",
+      "accountDeletionSoleOwner": "You’re the only owner of a shared workspace that has other members. Make another member an owner, or remove the members and delete the workspace, then try again.",
+      "accountDeletionWorkspaceHasContent": "A shared workspace that only you belong to still has saved content. Delete that content or the workspace, then try again.",
+      "accountDeletionPending": "Your account couldn’t be deleted just now and is still active. Try again in a moment.",
       "passkeyNotFound": "This passkey isn't saved for any Lumafoil account. Sign in with your password, then add it in Account settings.",
       "passkeyFailed": "The passkey couldn't be verified. Try again.",
       "passkeyExpired": "That took too long. Try again.",
@@ -1313,6 +1318,11 @@
         "p2": "Sessions use HttpOnly, SameSite=Lax cookies, marked Secure on HTTPS. Password-reset links expire after an hour and revoke other server sessions when used.",
         "p3": "When you choose a password, Lumafoil checks it against a public list of passwords exposed in data breaches (Have I Been Pwned). Only the first five characters of a one-way hash of the password are sent; the password and your account details never leave Lumafoil."
       },
+      "deletion": {
+        "heading": "Deleting your account",
+        "p1": "You can delete your account in Account settings after signing in again. Deletion removes your personal workspace with its saved photos, thumbnails, logos, presets, folders and sharing links, your sign-in methods, two-step sign-in, signed-in devices and cloud storage connections; Lumafoil asks Google and Dropbox to revoke its access. Stored files are erased by a background job within a few days.",
+        "p2": "Deletion keeps the audit history, which also records the deletion itself; shared workspaces and the work their other members saved there; and copies already downloaded or sent through sharing links. Lumafoil has no paid plans today, so it keeps no billing records. Deletion is refused while you are the only owner of a shared workspace with other members, or while other people have access to your personal workspace."
+      },
       "analytics": {
         "heading": "Cookies and outside services",
         "p1": "Lumafoil includes no analytics beacon or advertising cookies. Essential cookies maintain sessions; device storage holds settings, offline copies and queued changes.",
@@ -1523,6 +1533,19 @@
         "cancel": "Back",
         "submit": "Verify"
       }
+    },
+    "deletion": {
+      "title": "Delete account",
+      "description": "Permanently delete this account. This can’t be undone.",
+      "removes": "Deleted: your personal workspace with its saved photos, presets, logos, folders and sharing links, your sign-in methods and two-step sign-in, your signed-in devices and your cloud storage connections.",
+      "keeps": "Kept: shared workspaces and work that belong to other people, the audit history, and copies you’ve already downloaded or shared. Stored files are erased by a background job within a few days.",
+      "siteOwner": "The site owner account can’t be deleted.",
+      "start": "Delete account",
+      "confirmLabel": "Type your email address, {{email}}, to confirm",
+      "confirm": "Delete my account",
+      "cancel": "Cancel",
+      "pendingWork": "Changes on this device are still waiting to save. Let them finish, then delete the account.",
+      "deletedNotice": "Your account has been deleted. Stored files are erased within a few days."
     },
     "passkeys": {
       "title": "Passkeys",

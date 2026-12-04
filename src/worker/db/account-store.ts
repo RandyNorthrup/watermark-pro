@@ -20,17 +20,11 @@ import {
 import { PRIVATE_PLAN_CAPACITY, WORKSPACE_CREATION_KIND } from '../../shared/plans'
 import { SITE_ROLE } from '../../shared/site-roles'
 import type { AccountStore } from '../account-store'
+import { apiErrors } from '../errors'
 import { referralAdmissionHash } from '../referral'
 import type { Database } from './client'
-import {
-  member,
-  organization,
-  privateWorkspace,
-  referralLink,
-  siteInvitation,
-  siteOwner,
-  user,
-} from './schema'
+import { rawBatch } from './raw-statements'
+import { member, privateWorkspace, referralLink, siteInvitation, siteOwner, user } from './schema'
 
 const eligibleInviter = (id: SQLWrapper | string, role: SQLWrapper | string = SITE_ROLE.user) =>
   sql`
@@ -246,30 +240,46 @@ export function createDrizzleAccountStore(db: Database): AccountStore {
     },
     async ensurePrivateWorkspace(userId) {
       const organizationId = `personal-${userId}`
-      await db.batch([
-        db
-          .insert(organization)
-          .values({
-            id: organizationId,
-            name: 'My workspace',
-            slug: organizationId,
-            createdAt: new Date(),
-            creationOwnerId: userId,
-            creationKind: WORKSPACE_CREATION_KIND.personal,
-          })
-          .onConflictDoNothing(),
-        db
-          .insert(member)
-          .select(
-            sql`
-              SELECT ${organizationId}, ${organizationId}, ${userId}, 'owner', ${Date.now()}
-              WHERE NOT EXISTS (SELECT 1 FROM member
+      // A banned account (including one being deleted) gets no new personal
+      // workspace: otherwise a request that passed its session check just
+      // before deletion began could recreate the workspace deletion removed.
+      const active = sql`EXISTS (SELECT 1 FROM user WHERE id = ${userId} AND coalesce(banned, 0) = 0)`
+      const exists = sql`EXISTS (SELECT 1 FROM organization WHERE id = ${organizationId})`
+      await rawBatch(db, [
+        sql`
+          INSERT INTO organization (id, name, slug, created_at, creation_owner_id, creation_kind)
+            SELECT ${organizationId}, 'My workspace', ${organizationId}, ${Date.now()}, ${userId},
+              ${WORKSPACE_CREATION_KIND.personal}
+            WHERE ${active}
+            ON CONFLICT DO NOTHING
+        `,
+        sql`
+          INSERT INTO member (id, organization_id, user_id, role, created_at)
+            SELECT ${organizationId}, ${organizationId}, ${userId}, 'owner', ${Date.now()}
+            WHERE ${active} AND ${exists}
+              AND NOT EXISTS (SELECT 1 FROM member
                 WHERE organization_id = ${organizationId} AND user_id = ${userId})
-            `,
-          )
-          .onConflictDoNothing(),
-        db.insert(privateWorkspace).values({ userId, organizationId }).onConflictDoNothing(),
+            ON CONFLICT DO NOTHING
+        `,
+        sql`
+          INSERT INTO private_workspace (user_id, organization_id)
+            SELECT ${userId}, ${organizationId}
+            WHERE ${active} AND ${exists}
+            ON CONFLICT DO NOTHING
+        `,
       ])
+      const [provisioned] = await db
+        .select({ id: member.id })
+        .from(member)
+        .innerJoin(user, eq(user.id, member.userId))
+        .where(
+          and(
+            eq(member.organizationId, organizationId),
+            eq(member.userId, userId),
+            sql`coalesce(${user.banned}, 0) = 0`,
+          ),
+        )
+      if (provisioned === undefined) throw apiErrors.forbidden()
       return organizationId
     },
     async canCreateSharedWorkspace(userId) {

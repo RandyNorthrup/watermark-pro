@@ -1,13 +1,22 @@
 /** Eager route metadata validates untrusted URLs without loading the application's form-schema framework. */
 import { z } from 'zod/mini'
 
-import { EMAIL_MAX_LENGTH, MAX_AUTH_ERROR_LENGTH, MAX_AUTH_REDIRECT_LENGTH } from './constants'
+import {
+  ACCOUNT_DELETED_SEARCH_PARAM,
+  EMAIL_MAX_LENGTH,
+  MAX_AUTH_ERROR_LENGTH,
+  MAX_AUTH_REDIRECT_LENGTH,
+} from './constants'
 import { invitationIdSchema } from './invitation'
 
 const authCallbackErrorSchema = z.optional(z.string().check(z.maxLength(MAX_AUTH_ERROR_LENGTH)))
 /** URL parsers strip these bytes anywhere in a URL; reject them before origin checks. */
 const REDIRECT_STRIPPED_CHARACTERS = ['\r', '\n', '\t'] as const
 export const accountSearchSchema = z.lazy(() => z.object({ error: authCallbackErrorSchema }))
+/** Set only by the account deletion flow, to confirm the deletion on arrival. */
+export const landingSearchSchema = z.lazy(() =>
+  z.object({ [ACCOUNT_DELETED_SEARCH_PARAM]: z.optional(z.boolean()) }),
+)
 const redirectSchema = z.string().check(
   z.maxLength(MAX_AUTH_REDIRECT_LENGTH),
   z.startsWith('/'),
