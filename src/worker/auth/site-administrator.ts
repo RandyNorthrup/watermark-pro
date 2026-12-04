@@ -20,6 +20,9 @@ const PROTECTED_ACCOUNT_FIELDS = [
   'banned',
   'banReason',
   'banExpires',
+  // Turning two-step sign-in off goes through its own flow, which needs the
+  // account's password; an administrator must not switch it off for someone.
+  'twoFactorEnabled',
 ]
 const READ_ONLY_ADMIN_PATHS = new Set([
   '/admin/get-user',

@@ -81,6 +81,8 @@ export const SENSITIVE_AUTH_PATHS = [
   '/change-password',
   '/two-factor/enable',
   '/two-factor/disable',
+  '/two-factor/get-totp-uri',
+  '/two-factor/generate-backup-codes',
   '/two-factor/verify-totp',
   '/two-factor/verify-backup-code',
 ] as const

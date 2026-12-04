@@ -16,6 +16,8 @@ describe('createBindingRateLimitStorage', () => {
     '/two-factor/verify-totp',
     '/two-factor/verify-backup-code',
     '/two-factor/disable',
+    '/two-factor/get-totp-uri',
+    '/two-factor/generate-backup-codes',
   ])('sends %s to the strict limiter', async (path) => {
     const strict = fakeLimiter(true)
     const general = fakeLimiter(true)

@@ -27,6 +27,11 @@ what was planned; superseded entries stay.
   fresh-proof requirement, disable) using an independent RFC 6238
   implementation; page tests for the card and the sign-in step; an e2e journey
   that sets it up and signs in with a backup code and an authenticator code.
+- Review fixes: the settings calls carry the client's account binding, so an
+  expired recent sign-in opens the shared re-sign-in prompt; administrators
+  cannot clear `twoFactorEnabled` through the generic user update; and the
+  password checks behind showing the key and replacing backup codes use the
+  strict rate limiter.
 - SECURITY.md gains a cryptography inventory and post-quantum position.
 
 ### CI robustness — 2026-12-04

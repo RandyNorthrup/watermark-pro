@@ -27,13 +27,15 @@ describe('Better Auth account ownership', () => {
     '/list-accounts',
     '/link-social',
     '/sign-out',
+    '/two-factor/enable',
+    '/two-factor/generate-backup-codes',
   ])('binds %s to the rendered account', async (path) => {
     const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ ok: true })))
     const request = authFetch(fetcher)
     await request(path)
     expect(new Headers(fetcher.mock.calls[0]?.[1]?.headers).get(ACCOUNT_ID_HEADER)).toBe(OWNER)
   })
-  it.each(['/sign-in/email', '/sign-up/email', '/callback/google'])(
+  it.each(['/sign-in/email', '/sign-up/email', '/callback/google', '/two-factor/verify-totp'])(
     'allows %s to discover the live identity without an old account header',
     async (path) => {
       const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ ok: true })))
