@@ -99,7 +99,20 @@ export function SessionsCard({
       </div>
       {failure === null ? null : <Alert tone="error">{describeError(failure)}</Alert>}
       {sessions.isPending ? (
-        <p role="status">{t('accountAuth.sessions.loading')}</p>
+        // Shaped like the current device's row, which is always listed, so the
+        // cards below do not move when the list arrives.
+        <div
+          role="status"
+          className="glass-control flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2 text-sm"
+        >
+          <Laptop aria-hidden="true" className="size-5 shrink-0 opacity-0" />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium text-ink-muted">{t('accountAuth.sessions.loading')}</p>
+            <p aria-hidden="true" className="text-xs">
+              &nbsp;
+            </p>
+          </div>
+        </div>
       ) : (
         <ul aria-label={t('accountAuth.sessions.title')} className="flex flex-col gap-2 text-sm">
           {ordered.map((session) => {
