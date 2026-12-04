@@ -342,11 +342,11 @@ export const HEIC_MIME_TYPES = ['image/heic', 'image/heif'] as const
 /** Quality of the JPEG a decoded HEIC photo is handed on as. */
 export const HEIC_JPEG_QUALITY = 0.95
 /**
- * How much of a photo is read for its metadata. JPEG Exif and XMP segments
- * (64 KB each) precede the image data, as PNG's metadata chunks do in practice,
- * so a large photo is never loaded whole just to read its camera fields. One
- * megabyte, written out because knip reports an alias of another constant as
- * a duplicate export.
+ * How much of a JPEG is read for its metadata. Its Exif and XMP segments
+ * (64 KB each) must precede the image data, so a large photo is never loaded
+ * whole just to read its camera fields. Other formats may store metadata
+ * after the image data and are read whole. One megabyte, written out because
+ * knip reports an alias of another constant as a duplicate export.
  */
 export const METADATA_HEAD_BYTES = 1024 * 1024
 /**

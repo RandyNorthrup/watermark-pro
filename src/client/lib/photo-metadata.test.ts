@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { METADATA_HEAD_BYTES } from '../../shared/constants'
-import { buildExifTiff, jpegContainer } from '../test-support/exif-fixtures'
+import { insertPngChunks, xmpItxtData } from '../engine/metadata/segments'
+import { buildExifTiff, jpegContainer, minimalPng } from '../test-support/exif-fixtures'
 import { readPhotoMetadata } from './photo-metadata'
 
 /**
@@ -68,6 +69,18 @@ describe('readPhotoMetadata', () => {
     expect(metadata.exif).not.toBeNull()
     expect(whole).not.toHaveBeenCalled()
     expect(slice).toHaveBeenCalledWith(0, METADATA_HEAD_BYTES)
+  })
+
+  it('reads a whole PNG, whose metadata may follow megabytes of other chunks', async () => {
+    const xmp = new TextEncoder().encode('<x:xmpmeta xmlns:x="adobe:ns:meta/"></x:xmpmeta>')
+    const png = insertPngChunks(minimalPng(), [
+      // A private ancillary chunk standing in for large image data before the XMP.
+      { type: 'prVt', data: new Uint8Array(2 * METADATA_HEAD_BYTES) },
+      { type: 'iTXt', data: xmpItxtData(xmp) },
+    ])
+    const file = new File([png] as BlobPart[], 'late.png', { type: 'image/png' })
+    const metadata = await readPhotoMetadata(file)
+    expect([...(metadata.xmp ?? [])]).toEqual([...xmp])
   })
 
   it('joins make and model when the model does not repeat the make', async () => {

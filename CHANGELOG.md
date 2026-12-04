@@ -9,11 +9,12 @@ what was planned; superseded entries stay.
 
 ### Small defects from the readiness backlog — 2026-12-03
 
-- **Photo metadata reads only the first MiB of a file** (`METADATA_HEAD_BYTES`):
-  JPEG Exif and XMP segments and PNG's metadata chunks come before the image
-  data, so a 40 MB photo is no longer loaded whole to read its camera fields.
-  Both segment walkers already stopped cleanly at a truncated end; a test feeds
-  a large file and checks the whole file is never read.
+- **JPEG metadata reads only the first MiB of a file** (`METADATA_HEAD_BYTES`):
+  JPEG Exif and XMP segments must come before the image data, so a 40 MB JPEG
+  is no longer loaded whole to read its camera fields; the segment walker
+  already stopped cleanly at a truncated end. PNG and other formats may store
+  metadata after the image data, so they are still read whole. Tests feed a
+  large JPEG (never read whole) and a PNG whose XMP sits beyond the first MiB.
 - **Bulk's finish summary counts photos with their own adjustments**
   ("…, custom adjustments: 1"), in all twelve languages.
 - **The Emoji group has the 96 planned emoji** (🌊 and 🎯 added; ⚡ was already
