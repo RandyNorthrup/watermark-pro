@@ -59,7 +59,10 @@ what was planned; superseded entries stay.
   as the timeline above them instead of being pushed down by it (0.077). A
   first attempt also keyed the in-flow tab bar to the page; measurement run
   47489378229 showed the tab bar then pushed down as the studio grew (CLS
-  0.29), so the tab bar stays keyed to the studio.
+  0.29), so the tab bar was keyed back to the studio; run 47491740224 still
+  showed it landing on screen below the studio's first pass (0.12), so it now
+  leaves the bottom of the screen once the studio's timeline, its last section
+  to render, is in place.
 
 ### Screenshot audit reliability — 2026-12-04
 
