@@ -13,6 +13,10 @@ what was planned; superseded entries stay.
   California, United States, and names TechIT as controller, in all 12
   languages (owner, PLAN Q27 (a)). The DPA template and the privacy inventory
   say the same; the owner's legal name and postal address remain open.
+- The support mailbox was rechecked in the Microsoft 365 admin centre (shared,
+  sign-in blocked, one delegate) and privacy@, security@, abuse@ and
+  postmaster@lumafoil.com now deliver to it
+  (`docs/verification/m19/domain-migration.md`).
 
 ### Mobile calibration review — 2026-12-05
 

@@ -41,6 +41,13 @@ and contained neither the beacon script nor its injection marker.
 **support@lumafoil.com** is a working Microsoft 365 shared mailbox. Direct sign-in
 is blocked; access and Send As are limited to the existing licensed operator.
 No new mailbox license was purchased. Shared sent-item copies are enabled.
+On 2026-12-05 the owner asked for the mailbox setup to be confirmed: it is still
+a shared mailbox with sign-in blocked, and Full Access and Send As are limited
+to the one licensed operator. **privacy@**, **security@**, **abuse@** and
+**postmaster@lumafoil.com** were added as further addresses of the same
+mailbox (no licence, no group), so the conventional role addresses reach the
+support inbox; **support@lumafoil.com** stays the primary and reply address
+and the one the site publishes.
 
 Exchange MX, autodiscover, SPF and both Microsoft DKIM selectors are configured.
 Existing Cloudflare sending records remain, so **no-reply@lumafoil.com** can send
