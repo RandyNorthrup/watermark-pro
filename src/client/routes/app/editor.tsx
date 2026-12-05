@@ -12,6 +12,7 @@ import { editorTool } from '../../components/tool-modules'
 import { ToolSuspense } from '../../components/tool-suspense'
 import { Alert } from '../../components/ui/alert'
 import { useActiveOrganization } from '../../lib/active-organization'
+import { cn } from '../../lib/cn'
 import { readActiveMemberRole } from '../../lib/queries'
 import { canRole } from '../../lib/roles'
 
@@ -48,10 +49,15 @@ function EditorPage() {
   )
 }
 
-/** The editor's own first frame, the sample scene in its preview area, while the editor loads. */
+/**
+ * The editor's own first frame, the sample scene in its preview area, while the
+ * editor loads. The loaded editor's preview region scrolls and takes keyboard
+ * focus; this stand-in has nothing to scroll to or act on, so it clips instead
+ * of becoming a scrollable region no keyboard can reach.
+ */
 function EditorPending() {
   return (
-    <div className={`w-full ${PREVIEW_REGION_CLASS}`}>
+    <div className={cn('w-full', PREVIEW_REGION_CLASS, 'overflow-hidden')}>
       <div className={PREVIEW_GRID_CLASS}>
         <SampleScene className={SAMPLE_PREVIEW_CLASS} />
       </div>

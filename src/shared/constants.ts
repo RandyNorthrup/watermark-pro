@@ -331,6 +331,12 @@ export const CAMERA_ACCEPT = 'image/*'
 export const SHARED_FILES_DB = 'watermark-pro-shared'
 export const SHARED_FILES_STORE = 'pending'
 export const SHARED_FILES_TTL_MS = 10 * 60 * MILLISECONDS_PER_SECOND
+/**
+ * A page reloads at most once in this window after a lazily loaded module fails
+ * to download (`chunk-recovery.ts`); a second failure that soon shows the error,
+ * since another reload would only repeat it.
+ */
+export const CHUNK_RELOAD_GUARD_MS = 60 * MILLISECONDS_PER_SECOND
 
 /**
  * How much of a JPEG is read for its metadata. Its Exif and XMP segments

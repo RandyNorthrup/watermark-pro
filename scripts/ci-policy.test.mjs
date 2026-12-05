@@ -105,6 +105,45 @@ test('the audit workflow reports that audits ran only when the matrix ran them',
   }
 })
 
+test('a dispatch may narrow the audit matrix to one kind; a workflow call never does', async () => {
+  const source = await readFile(
+    new URL('../.github/workflows/audit-ui.yml', import.meta.url),
+    'utf8',
+  )
+  const call = /\n {2}workflow_call:\n((?: {4}[^\n]*\n)+)/.exec(source)
+  assert.ok(call, 'Missing workflow_call trigger')
+  assert.doesNotMatch(call[1], /^ {4}inputs:/m, 'Deploy must not be able to narrow the audits')
+  assert.match(source, /AUDIT_KINDS: \$\{\{ inputs\.kinds \|\| 'all' \}\}/)
+  const [script] = await stepScripts(
+    'workflows/audit-ui.yml',
+    'Derive the complete audit matrix from the shared page inventory',
+  )
+  const { AUDIT_SURFACES } = await import('./lib/audit-surfaces.mjs')
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'lumafoil-audit-matrix-'))
+  try {
+    const output = path.join(directory, 'output')
+    const kinds = async (AUDIT_KINDS) => {
+      await writeFile(output, '')
+      const result = shell(script, { AUDIT_KINDS, GITHUB_OUTPUT: output })
+      if (result.status !== 0) return null
+      const written = await readFile(output, 'utf8')
+      const { include } = JSON.parse(written.trim().replace(/^entries=/, ''))
+      return include.map((entry) => `${entry.kind}:${entry.label}`)
+    }
+    const screenshots = ['desktop', 'phone', 'tablet', 'android'].map((p) => `screenshots:${p}`)
+    const lighthouse = ['desktop', 'mobile'].flatMap((factor) =>
+      AUDIT_SURFACES.map((surface) => `lighthouse:${factor}-${surface.id}`),
+    )
+    assert.deepEqual(await kinds('all'), [...lighthouse, ...screenshots])
+    assert.deepEqual(await kinds('screenshots'), screenshots)
+    assert.deepEqual(await kinds('lighthouse'), lighthouse)
+    for (const value of ['', 'none', 'screenshots,lighthouse'])
+      assert.equal(await kinds(value), null, `kinds=${value || 'absent'} must be refused`)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
 test('both production guards reject non-main refs, stale commits and failed API reads', async () => {
   const workflow = await readFile(
     new URL('../.github/workflows/deploy.yml', import.meta.url),

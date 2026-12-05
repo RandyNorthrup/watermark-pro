@@ -7,6 +7,128 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Screenshot audit reliability — 2026-12-04
+
+The four screenshot profiles of the UI audit failed intermittently in almost
+every Deploy run (16 of 36 profile jobs in Deploy runs 47200229740 to
+47368214025 and audit 47379635078), which alone stopped deploys. Root causes, from the job logs and from
+reproductions against the built gate:
+
+- **The empty editor was captured while the editor was still loading**
+  (9 failures, WebKit phone and tablet: `scrollable-region-focusable`, once
+  `aria-valid-attr-value`). The script waited only for the page heading, which
+  paints before the editor's code arrives. The editor's loading view really
+  was inaccessible: its preview area overflows by a few pixels and was a
+  scrollable region no keyboard could reach (reproduced on all four profiles
+  by holding the editor module). It now clips, as the designer's loading view
+  already did. The script waits until no tool is loading before every capture,
+  and for the editor's selected tool panel (its panels commit one render after
+  its tabs, whose `aria-controls` dangled meanwhile) before the empty-editor
+  capture. New e2e test: the editor page passes axe while its module is held.
+- **"Requests did not settle before screenshot navigation"** (5 failures,
+  Chromium desktop and Android, always the first hard navigation after the
+  library-to-editor step). Chromium reports a dedicated worker's script
+  request on the page but its completion on the worker's own session; the
+  library's preset thumbnails start a worker that the editor navigation
+  terminates before its script arrives, so Playwright never ends that request
+  and the settle guard waited on it forever. `scripts/lib/request-ledger.mjs`
+  counts, from Chromium's own target events, the worker loads whose worker is
+  already destroyed, per script URL; any other open request, including a later
+  load of the same script, still holds navigation. Browser tests reproduce the
+  Playwright behaviour and cover the negative cases.
+- Failure evidence now survives: every profile failure records the failing
+  page's view (`failed-final-<scheme>.png`), its open, abandoned and failed
+  requests (URLs redacted as before), Chromium's own reason for each failed
+  load, the page's console errors and its service-worker state, beside the
+  captures and in the job log;
+  the artifact uploads that JSON, and a failed job prints the gate's classified
+  request failures. `audit-ui.yml` takes a manual `kinds` input to measure one
+  audit kind; Deploy (`workflow_call`) always runs the full matrix.
+- Measured on CI (screenshot-only dispatches of the branch): 47423359153,
+  47425668169, 47450194407, 47452541695 and 47454434250 passed all four
+  profiles; in 47450194407 and 47452541695 the Android log shows the worker-load
+  accounting deciding the settle before `/app/gallery`, where the old guard
+  failed. Still open: 47428027862, 47430780286 and 47456494288 failed on Android
+  and 47460422662 on desktop: a module the page imported lazily
+  (`documents-tool`, `offline-panel`, a dependency of `app-bootstrap`) was
+  aborted and the page fell back to the root error ("Failed to fetch dynamically
+  imported module"); the earlier desktop "editor tabs never appeared" and phone
+  "saved watermark never listed" failures fit the same pattern. The cause is not
+  yet proven. The first failure with the new evidence (47456494288, Android,
+  hard navigation editor → gallery) shows `app-bootstrap`'s static dependency
+  `offline-account` cancelled by the browser itself (`net::ERR_ABORTED`,
+  `canceled`) 27 ms after it started and 48 ms after the navigation began, with
+  the offline service worker controlling the page, no gate error and no failed
+  request for `app-bootstrap` itself. The second (47460422662, desktop, library
+  → gallery) shows the same shape without the error page: `icons` cancelled 63
+  ms after it started and the app layout's `route` chunk never answered (still
+  open after 36 s), again with the offline service worker in control; the settle
+  guard reported it correctly. Excluded by reproduction: a service worker
+  claiming the page mid-request, and the precache sharing the page's HTTP-cache
+  entry (with the gate's `max-age=0, must-revalidate` responses the page makes
+  its own request). Every case so far follows a hard navigation within about 50
+  ms, on a page the offline service worker controls; the next step is to record
+  the main frame's navigations and the worker's fetch outcomes around it.
+- After the rebase onto #93 (with the recovery below and the new evidence):
+  47475051198 failed all four profiles because the first recovery reloaded on
+  every `vite:preloadError` (see below); 47479049736 passed desktop and tablet,
+  failed Android on the open failure and phone on a page error the evidence
+  then recorded only as `unknown-error`; 47480956578 passed all four profiles,
+  with the desktop log again showing the worker-load accounting deciding a
+  settle. The Android failure in 47479049736 narrows the open failure: after a
+  full navigation (gallery → saved watermark), `alert`, a module the new
+  document needed, was cancelled by the browser 50 ms after it started; the
+  page had requested no navigation of its own before that; the `/app` error
+  boundary then reloaded once as intended; and in the reloaded document the
+  app layout's `route` chunk got no answer for 33 s, the same stall as
+  47460422662. The stall outlives a reload, so it lies on the request path
+  (the offline service worker's fetch handling, or the connections it shares
+  with the page) rather than in the page that made the request. The two
+  console 404s that appear in every run were, where recorded (47479049736),
+  `/api/orgs/:workspace/recent-work`, not a module.
+- **A module that failed to download now recovers with one reload** instead of
+  leaving the page on "Failed to fetch dynamically imported module"
+  (`lib/chunk-recovery.ts`; the `/app` error boundary asks for it). The browser
+  keeps a failed module for the life of the document, so only a reload loads
+  it again. TanStack Router already did this for its route components only;
+  the tools, panels and boot modules reach the `/app` error boundary, which had
+  no recovery. Only errors that reach the error screen reload: a first version
+  reloaded on every `vite:preloadError`, and screenshot audit 47475051198 showed
+  it reloading the library page 22 ms after a 404, at a step every earlier run
+  passed without any error on screen (the reload then left Playwright with
+  requests it never ended, failing the settle guard). A second failure within a minute (`CHUNK_RELOAD_GUARD_MS`) shows the
+  error rather than reload in a loop, and without session storage the error is
+  shown at once. A document that is being left cancels its own pending loads
+  (WebKit does so as the next navigation starts), and reloading then replaced
+  the navigation the user asked for (seen in an e2e run), so failures after
+  `beforeunload` are left alone until a back/forward restore (`pageshow`).
+  Unit tests cover the classification, the guard and the departing document; a
+  new e2e test fails the Documents tool's module once with a 503 and sees one
+  reload and a working tool on Chromium, and failed with the recovery removed.
+  On WebKit the same test showed the reloaded document failing the import again
+  without requesting the module (under Playwright's interception); whether
+  Safari does that on a real network failure is not established, so the test
+  runs on Chromium only and the guard bounds WebKit to one wasted reload. This
+  also covers users on flaky networks and users holding a page across a
+  release, whatever the screenshot audit's cancellation turns out to be.
+- **Pages taller than Playwright's screenshot limit are captured in slices.**
+  After #96 completed the privacy notice, `/privacy` on the 3x phone is taller
+  than the 32 767 device pixels Playwright accepts, so dispatch 47489986537
+  failed the phone profile there ("Cannot take screenshot larger than 32767
+  pixels"). A full-page capture of such a page is now written as consecutive
+  slices (`privacy-en-light.png`, `privacy-en-light-part2.png`, …); the
+  inventory records how many, and failure screenshots use the same path.
+- Failure evidence also records the cross-document navigations the page itself
+  requested (Chromium's `Page.frameRequestedNavigation`, with its reason), the
+  offline service worker's own failed requests, and the resource URL of each
+  console error (a "Failed to load resource" message names it only there); the
+  job log prints each page-requested navigation, so a recovery reload stays
+  visible when a profile passes.
+- After #93, `ci-policy.test.mjs` checks the matrix step itself: `kinds` narrows
+  a manual dispatch to one audit kind, refuses unknown values, and
+  `workflow_call` has no inputs, so Deploy always selects every audit and
+  `audits_ran` keeps meaning "every selected audit ran".
+
 ### Workspace sign-in policy; absolute session lifetime — 2026-12-04
 
 - **Require two-step sign-in or a passkey** (production-readiness §7 security

@@ -14,6 +14,7 @@ import { RecentAuthenticationNotice } from '../../components/recent-authenticati
 import { Alert } from '../../components/ui/alert'
 import { applyAccountLocale } from '../../lib/account-locale'
 import { ActiveOrganizationContext } from '../../lib/active-organization'
+import { recoverFromChunkLoadError } from '../../lib/chunk-recovery'
 import { describeError } from '../../lib/errors'
 import { OfflineAccessError } from '../../lib/offline-access'
 import { ACCOUNT_CHANGED_EVENT, lockOfflineAccount } from '../../lib/offline-account'
@@ -46,6 +47,10 @@ export const Route = createFileRoute('/app')({
 
 function AppErrorBoundary({ error }: ErrorComponentProps) {
   const { t } = useTranslation()
+  // A module that failed to download reloads once (`lib/chunk-recovery.ts`).
+  useEffect(() => {
+    recoverFromChunkLoadError(error)
+  }, [error])
   if (error instanceof OfflineAccessError) {
     return (
       <main className="mx-auto flex max-w-xl flex-col gap-4 p-8">

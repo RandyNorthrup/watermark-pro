@@ -33,6 +33,7 @@ import {
   WORKSPACE_SURFACES,
 } from './lib/audit-surfaces.mjs'
 import { waitForLink } from './lib/dev-mailbox.mjs'
+import { trackPageRequests } from './lib/request-ledger.mjs'
 import { ensureTestSiteOwner, TEST_SITE_OWNER } from './lib/test-site-owner.ts'
 
 const BASE_URL = process.env.APP_URL ?? 'http://localhost:5273'
@@ -59,7 +60,16 @@ const CAPTURES = new Map()
 const VISUAL_READY_TIMEOUT_MS = 30_000
 const NAVIGATION_QUIET_MS = 500
 const MAX_FAILED_REQUEST_DIAGNOSTICS = 50
+const MAX_CONSOLE_ERROR_DIAGNOSTICS = 20
+/** Playwright refuses a screenshot larger than this many device pixels on either side. */
+const MAX_SCREENSHOT_PIXELS = 32_767
+const ERROR_CLASS_NAME = /^[A-Z][A-Za-z]{0,40}(?:Error|Exception)$/u
+/** A stack frame's script URL with its line and column. */
+const STACK_FRAME_URL = /https?:\/\/[^\s)]+/u
+const MAX_DIAGNOSTIC_TEXT_LENGTH = 300
 const NAVIGATION_STATE = new WeakMap()
+/** The page each profile is currently driving, so a failure can record what that page shows. */
+const ACTIVE_PAGES = new Map()
 const SAVED_PHOTO_NAME = 'sample-photo-watermarked.png'
 const PROFILES = {
   desktop: { browser: chromium, options: { viewport: { width: 1440, height: 900 } } },
@@ -108,45 +118,65 @@ function diagnosticMessage(value) {
   return value.replaceAll(/https?:\/{1,2}[^\s"']+/gu, (url) => diagnosticUrl(url))
 }
 
+/** URLs pass through `diagnosticUrl`: no query string, workspace id or bearer token leaves the run. */
 function navigationEvidence(state) {
+  const now = Date.now()
+  const requests = state.requests.snapshot()
+  const describe = (request) => ({
+    url: request.url,
+    method: request.method,
+    resourceType: request.resourceType,
+    sameOrigin: request.sameOrigin,
+    requestCategory: request.requestCategory,
+    ownerFrame: request.ownerFrame,
+    responseStatus: request.responseStatus,
+    pendingForMs: now - Date.parse(request.at),
+  })
   return {
     phase: state.phase,
     currentSurfaceId: state.currentSurfaceId,
     nextSurfaceId: state.nextSurfaceId,
     lastCaptureId: state.lastCaptureId,
-    pendingRequests: state.pending
-      .values()
-      .map((request) => ({
-        method: request.method,
-        resourceType: request.resourceType,
-        sameOrigin: request.sameOrigin,
-        requestCategory: request.requestCategory,
-        ownerFrame: request.ownerFrame,
-        responseStatus: request.responseStatus,
-      }))
-      .toArray(),
+    quietForMs: now - state.lastActivity,
+    pendingRequests: requests.open.map((request) => describe(request)),
+    // Loads whose worker the browser already destroyed (`request-ledger.mjs`).
+    abandonedWorkerScripts: requests.abandoned.map((request) => describe(request)),
     failedRequests: state.failedRequests.map((request) => ({
+      url: request.url,
       method: request.method,
       resourceType: request.resourceType,
       sameOrigin: request.sameOrigin,
       requestCategory: request.requestCategory,
       aborted: request.error?.includes('ERR_ABORTED') === true,
+      error: request.error,
+      startedAt: request.at,
+      failedAt: request.completedAt,
     })),
+    lastNavigation: state.navigation,
+    consoleErrors: state.consoleErrors,
+    // Chromium's own report of each failed page load (`request-ledger.mjs`).
+    browserFailures: state.browserFailures,
+    // Cross-document navigations the page itself requested, and the offline
+    // service worker's own failed requests in this browser context.
+    navigationRequests: state.navigationRequests,
+    serviceWorkerFailures: state.serviceWorkerFailures,
     browserErrors: state.browserErrors.map((error) => ({
-      name: [
-        'Error',
-        'TypeError',
-        'RangeError',
-        'ReferenceError',
-        'SyntaxError',
-        'AbortError',
-      ].includes(error.name)
-        ? error.name
-        : 'unknown-error',
+      // A class name such as `NotFoundError` names the failure without its message.
+      name: ERROR_CLASS_NAME.test(error.name) ? error.name : 'unknown-error',
+      source: error.source,
       phase: error.phase,
       captureId: error.captureId,
     })),
   }
+}
+
+/**
+ * Writes the evidence beside the captures (uploaded with them) and repeats it in
+ * the job log, which is all a failed CI run is guaranteed to keep.
+ */
+async function recordEvidence(outputDir, filename, evidence) {
+  console.error(`Screenshot evidence ${filename}: ${JSON.stringify(evidence)}`)
+  await writeFile(path.join(outputDir, filename), JSON.stringify(evidence, null, 2))
 }
 
 /** A previous document must finish its requests, including language saves, before hard navigation. */
@@ -164,14 +194,17 @@ async function settleBeforeNavigation(page, destination) {
     try {
       await expect
         .poll(
-          () => state.pending.size === 0 && Date.now() - state.lastActivity >= NAVIGATION_QUIET_MS,
+          () =>
+            state.requests.snapshot().open.length === 0 &&
+            Date.now() - state.lastActivity >= NAVIGATION_QUIET_MS,
           { timeout: VISUAL_READY_TIMEOUT_MS },
         )
         .toBe(true)
     } catch (error) {
-      await writeFile(
-        path.join(state.outputDir, `failed-navigation-${state.colorScheme}.json`),
-        JSON.stringify(navigationEvidence(state), null, 2),
+      await recordEvidence(
+        state.outputDir,
+        `failed-navigation-${state.colorScheme}.json`,
+        navigationEvidence(state),
       )
       throw new Error('Requests did not settle before screenshot navigation', { cause: error })
     }
@@ -181,6 +214,15 @@ async function settleBeforeNavigation(page, destination) {
     from: diagnosticUrl(page.url()),
     to: diagnosticUrl(destination),
   }
+  const abandoned = state.requests.snapshot().abandoned.length
+  if (abandoned > state.reportedAbandoned) {
+    // Logged so CI shows how often the worker-load accounting decides a settle.
+    console.info(
+      `${state.profileName}/${state.colorScheme}: ${String(abandoned)} worker script load(s) ended with their worker before ${state.navigation.to}`,
+    )
+    state.reportedAbandoned = abandoned
+  }
+  state.phase = 'surface-actions'
 }
 
 async function gotoPage(page, destination, options) {
@@ -214,6 +256,54 @@ async function prepareReturningUser(context) {
         data: { topic },
       }),
     )
+}
+
+/**
+ * Tool pages paint their heading before the tool's code arrives
+ * (`tool-suspense.tsx`); a capture is of the tool, never of its loading view.
+ */
+async function toolsLoaded(page, locale) {
+  await expect(
+    page.getByRole('status', { name: label(locale, 'shell.loadingTools'), exact: true }),
+  ).toHaveCount(0, { timeout: VISUAL_READY_TIMEOUT_MS })
+}
+
+/** The editor's tool panels commit one render after its tabs (`AfterFirstCommit`). */
+async function editorReady(page, locale) {
+  const selected = page
+    .getByRole('tablist', { name: label(locale, 'editor.toolsLabel'), exact: true })
+    .getByRole('tab', { selected: true })
+  const panel = await selected.getAttribute('aria-controls')
+  if (panel === null) throw new Error('The selected editor tool names no panel')
+  await page.locator(`[id="${panel}"]`).waitFor()
+}
+
+/**
+ * Captures the whole page. A page taller than Playwright's screenshot limit (the
+ * privacy notice on a 3x phone) is captured in consecutive slices, `<name>.png`,
+ * `<name>-part2.png` and so on, so no part of it goes unrecorded. Returns the
+ * number of files written.
+ */
+async function captureFullPage(page, file) {
+  const { height, width, scale } = await page.evaluate(
+    '({ height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth, scale: devicePixelRatio })',
+  )
+  const sliceHeight = Math.floor(MAX_SCREENSHOT_PIXELS / scale)
+  if (height <= sliceHeight) {
+    await page.screenshot({ path: file, fullPage: true })
+    return 1
+  }
+  const base = file.replace(/\.png$/u, '')
+  let parts = 0
+  for (let top = 0; top < height; top += sliceHeight) {
+    parts += 1
+    await page.screenshot({
+      path: parts === 1 ? file : `${base}-part${String(parts)}.png`,
+      fullPage: true,
+      clip: { x: 0, y: top, width, height: Math.min(sliceHeight, height - top) },
+    })
+  }
+  return parts
 }
 
 async function imagesReady(page) {
@@ -343,67 +433,119 @@ async function navigateTo(page, destinationLabel, expectedHref) {
   throw new Error(`No visible navigation destination: ${destinationLabel}`)
 }
 
-function createCapture(page, outputDir, profileName, colorScheme) {
+async function createCapture(page, outputDir, profileName, colorScheme) {
   page.context().setDefaultTimeout(VISUAL_READY_TIMEOUT_MS)
   page.context().setDefaultNavigationTimeout(VISUAL_READY_TIMEOUT_MS)
   const browserErrors = []
   const state = {
     outputDir,
+    profileName,
     colorScheme,
     browserErrors,
+    reportedAbandoned: 0,
     phase: 'capture-setup',
     currentSurfaceId: 'other',
     nextSurfaceId: 'other',
     lastCaptureId: null,
-    pending: new Map(),
+    requests: null,
     failedRequests: [],
+    consoleErrors: [],
+    browserFailures: [],
+    navigationRequests: [],
+    serviceWorkerFailures: [],
     lastActivity: Date.now(),
     navigation: null,
   }
+  state.requests = await trackPageRequests(page, {
+    describe: (request) => {
+      let ownerFrame = 'unavailable'
+      try {
+        ownerFrame = request.frame() === page.mainFrame() ? 'main' : 'child'
+      } catch {
+        // Requests owned outside a frame remain explicit, not a settled success.
+      }
+      const pathname = new URL(request.url()).pathname
+      return {
+        at: new Date().toISOString(),
+        url: diagnosticUrl(request.url()),
+        method: request.method(),
+        resourceType: request.resourceType(),
+        requestCategory: /\/assets\/worker-[^/]+\.js$/.test(pathname) ? 'worker-script' : 'other',
+        ownerFrame,
+        responseStatus: null,
+        sameOrigin: new URL(request.url()).origin === new URL(BASE_URL).origin,
+      }
+    },
+    onActivity: () => {
+      state.lastActivity = Date.now()
+    },
+    onNavigationRequested: ({ reason, url, disposition }) => {
+      const request = {
+        at: new Date().toISOString(),
+        reason,
+        disposition,
+        url: diagnosticUrl(url),
+      }
+      state.navigationRequests.push(request)
+      if (state.navigationRequests.length > MAX_FAILED_REQUEST_DIAGNOSTICS)
+        state.navigationRequests.shift()
+      // In the job log, so a recovery reload is visible even when the profile passes.
+      console.info(
+        `${profileName}/${colorScheme}: the page requested a ${reason} navigation to ${request.url}`,
+      )
+    },
+    onBrowserFailure: (failure) => {
+      state.browserFailures.push({
+        ...failure,
+        at: new Date().toISOString(),
+        url: diagnosticUrl(failure.url),
+      })
+      if (state.browserFailures.length > MAX_FAILED_REQUEST_DIAGNOSTICS)
+        state.browserFailures.shift()
+    },
+    onFailed: (request, entry) => {
+      state.failedRequests.push({
+        ...entry,
+        completedAt: new Date().toISOString(),
+        error: diagnosticMessage(request.failure()?.errorText ?? 'Unknown request failure'),
+      })
+      if (state.failedRequests.length > MAX_FAILED_REQUEST_DIAGNOSTICS) state.failedRequests.shift()
+    },
+  })
   NAVIGATION_STATE.set(page, state)
-  page.on('request', (request) => {
-    state.lastActivity = Date.now()
-    let ownerFrame = 'unavailable'
-    try {
-      ownerFrame = request.frame() === page.mainFrame() ? 'main' : 'child'
-    } catch {
-      // Requests owned outside a frame remain explicit, not a settled success.
-    }
-    const pathname = new URL(request.url()).pathname
-    state.pending.set(request, {
+  ACTIVE_PAGES.set(profileName, page)
+  page.on('response', (response) => {
+    const entry = state.requests.entry(response.request())
+    if (entry !== undefined) entry.responseStatus = response.status()
+  })
+  page.context().on('requestfailed', (request) => {
+    if (request.serviceWorker() === null) return
+    state.serviceWorkerFailures.push({
       at: new Date().toISOString(),
       url: diagnosticUrl(request.url()),
-      method: request.method(),
-      resourceType: request.resourceType(),
-      requestCategory: /\/assets\/worker-[^/]+\.js$/.test(pathname) ? 'worker-script' : 'other',
-      ownerFrame,
-      responseStatus: null,
-      sameOrigin: new URL(request.url()).origin === new URL(BASE_URL).origin,
-    })
-  })
-  page.on('response', (response) => {
-    const request = response.request()
-    const pending = state.pending.get(request)
-    if (pending !== undefined) pending.responseStatus = response.status()
-  })
-  page.on('requestfinished', (request) => {
-    state.pending.delete(request)
-    state.lastActivity = Date.now()
-  })
-  page.on('requestfailed', (request) => {
-    state.failedRequests.push({
-      ...state.pending.get(request),
-      completedAt: new Date().toISOString(),
       error: diagnosticMessage(request.failure()?.errorText ?? 'Unknown request failure'),
     })
-    if (state.failedRequests.length > MAX_FAILED_REQUEST_DIAGNOSTICS) state.failedRequests.shift()
-    state.pending.delete(request)
-    state.lastActivity = Date.now()
+    if (state.serviceWorkerFailures.length > MAX_FAILED_REQUEST_DIAGNOSTICS)
+      state.serviceWorkerFailures.shift()
+  })
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return
+    // "Failed to load resource" names its URL only in the message location.
+    const { url } = message.location()
+    state.consoleErrors.push({
+      at: new Date().toISOString(),
+      text: diagnosticMessage(message.text()).slice(0, MAX_DIAGNOSTIC_TEXT_LENGTH),
+      source: url === '' ? null : diagnosticUrl(url),
+    })
+    if (state.consoleErrors.length > MAX_CONSOLE_ERROR_DIAGNOSTICS) state.consoleErrors.shift()
   })
   page.on('pageerror', (error) => {
+    // The first frame's script names the module that threw; it is redacted like any URL.
+    const frame = STACK_FRAME_URL.exec(error.stack ?? '')?.[0]
     browserErrors.push({
       at: new Date().toISOString(),
       name: error.name,
+      source: frame === undefined ? null : diagnosticMessage(frame),
       phase: state.phase,
       captureId: state.lastCaptureId,
     })
@@ -411,11 +553,15 @@ function createCapture(page, outputDir, profileName, colorScheme) {
   return async (name, { isFullPage = true, locale: expectedLocale } = {}) => {
     state.phase = 'capture-readiness'
     state.lastCaptureId = name
+    const locale = await page.locator('html').getAttribute('lang')
+    if (!LOCALES.includes(locale)) throw new Error('Unsupported screenshot locale')
+    await toolsLoaded(page, locale)
     await imagesReady(page)
     if (browserErrors.length > 0) {
-      await writeFile(
-        path.join(outputDir, `failed-${name}-${colorScheme}.json`),
-        JSON.stringify(navigationEvidence(state), null, 2),
+      await recordEvidence(
+        outputDir,
+        `failed-${name}-${colorScheme}.json`,
+        navigationEvidence(state),
       )
       throw new Error(`Browser error on screenshot surface ${name}`)
     }
@@ -428,32 +574,28 @@ function createCapture(page, outputDir, profileName, colorScheme) {
       'document.documentElement.scrollWidth - document.documentElement.clientWidth',
     )
     if (overflow > 0) {
-      await page.screenshot({
-        path: path.join(outputDir, `failed-${name}-${colorScheme}.png`),
-        fullPage: true,
-      })
+      await captureFullPage(page, path.join(outputDir, `failed-${name}-${colorScheme}.png`))
       throw new Error(`Document overflows horizontally on ${name}`)
     }
-    const locale = await page.locator('html').getAttribute('lang')
-    if (!LOCALES.includes(locale)) throw new Error('Unsupported screenshot locale')
     if (expectedLocale !== undefined)
       await expect(page.locator('html')).toHaveAttribute('lang', expectedLocale)
     const filename = `${name}-${locale}-${colorScheme}.png`
     const captureKey = `${profileName}/${filename}`
-    reserveCapture(CAPTURES, captureKey, {
+    const record = {
       profile: profileName,
       locale,
       theme: colorScheme,
       surface: name,
       file: captureKey,
+      parts: 1,
       reducedTransparency: await page.evaluate(
         "matchMedia('(prefers-reduced-transparency: reduce)').matches",
       ),
-    })
-    await page.screenshot({
-      path: path.join(outputDir, filename),
-      fullPage: isFullPage,
-    })
+    }
+    reserveCapture(CAPTURES, captureKey, record)
+    if (isFullPage) record.parts = await captureFullPage(page, path.join(outputDir, filename))
+    else await page.screenshot({ path: path.join(outputDir, filename) })
+    state.phase = 'surface-actions'
   }
 }
 
@@ -491,7 +633,7 @@ async function captureProfile(profileName) {
       page.on('response', (response) => {
         if (response.status() >= 400) responseFailures.push(response.status())
       })
-      let shoot = createCapture(page, outputDir, profileName, colorScheme)
+      let shoot = await createCapture(page, outputDir, profileName, colorScheme)
       await gotoPage(page, `${BASE_URL}/login`, { waitUntil: 'networkidle' })
 
       const runId = `${Date.now().toString(36)}-${profileName}-${colorScheme}`
@@ -535,6 +677,7 @@ async function captureProfile(profileName) {
       await page.getByRole('heading', { level: 1, name: 'Images' }).waitFor()
       for (const locale of LOCALES) {
         await chooseLocale(page, locale)
+        await editorReady(page, locale)
         await shoot('private-editor-empty', { locale })
       }
       await chooseLocale(page, 'en')
@@ -656,10 +799,10 @@ async function captureProfile(profileName) {
               throw new Error('An authenticated surface request failed.')
             await expectSeededSurface(page, locale, name)
           } catch (error) {
-            await page.screenshot({
-              path: path.join(outputDir, `failed-${name}-${locale}-${colorScheme}.png`),
-              fullPage: true,
-            })
+            await captureFullPage(
+              page,
+              path.join(outputDir, `failed-${name}-${locale}-${colorScheme}.png`),
+            )
             throw new Error(
               `Screenshot surface ${name}/${locale}/${colorScheme} did not load; HTTP statuses: ${responseFailures.join(',')}`,
               { cause: error },
@@ -758,7 +901,12 @@ async function captureProfile(profileName) {
         })
         try {
           const recipientPage = await recipientContext.newPage()
-          const shootRecipient = createCapture(recipientPage, outputDir, profileName, colorScheme)
+          const shootRecipient = await createCapture(
+            recipientPage,
+            outputDir,
+            profileName,
+            colorScheme,
+          )
           await gotoPage(recipientPage, `${BASE_URL}${acceptPath}`, { waitUntil: 'networkidle' })
           for (const locale of LOCALES) {
             await chooseLocale(recipientPage, locale)
@@ -796,7 +944,7 @@ async function captureProfile(profileName) {
       await context.close()
       context = await browser.newContext({ ...options, colorScheme, baseURL: BASE_URL })
       page = await context.newPage()
-      shoot = createCapture(page, outputDir, profileName, colorScheme)
+      shoot = await createCapture(page, outputDir, profileName, colorScheme)
       const signedIn = await context.request.post(`${BASE_URL}/api/auth/sign-in/email`, {
         data: TEST_SITE_OWNER,
         headers: { origin: BASE_URL },
@@ -849,7 +997,7 @@ async function captureProfile(profileName) {
 
       const visitorContext = await browser.newContext({ ...options, colorScheme })
       const visitor = await visitorContext.newPage()
-      const shootVisitor = createCapture(visitor, outputDir, profileName, colorScheme)
+      const shootVisitor = await createCapture(visitor, outputDir, profileName, colorScheme)
       for (const locale of LOCALES) {
         await gotoPage(visitor, `${BASE_URL}/login`, { waitUntil: 'networkidle' })
         await chooseLocale(visitor, locale)
@@ -879,8 +1027,43 @@ async function captureProfile(profileName) {
       await visitorContext.close()
     }
     console.info(`${profileName} screenshots written to ${outputDir}`)
+  } catch (error) {
+    await recordProfileFailure(profileName, outputDir)
+    throw error
   } finally {
     await browser.close()
+  }
+}
+
+/**
+ * Keeps what the failing page shows and which of its requests are open. The
+ * original error is always rethrown by the caller; a recording failure is
+ * reported beside it rather than replacing it.
+ */
+async function recordProfileFailure(profileName, outputDir) {
+  const page = ACTIVE_PAGES.get(profileName)
+  const state = page === undefined ? undefined : NAVIGATION_STATE.get(page)
+  if (page === undefined || state === undefined) {
+    console.error(`${profileName} failed before any page was tracked; no page evidence exists.`)
+    return
+  }
+  try {
+    await recordEvidence(outputDir, `failed-final-${state.colorScheme}.json`, {
+      pageUrl: diagnosticUrl(page.url()),
+      // The offline service worker serves assets once it controls the page.
+      serviceWorker: page.isClosed()
+        ? 'page-closed'
+        : await page.evaluate(
+            "navigator.serviceWorker?.controller ? navigator.serviceWorker.controller.state : 'not-controlling'",
+          ),
+      ...navigationEvidence(state),
+    })
+    if (!page.isClosed())
+      await captureFullPage(page, path.join(outputDir, `failed-final-${state.colorScheme}.png`))
+  } catch (error) {
+    console.error(
+      `${profileName} failure evidence could not be recorded: ${diagnosticMessage(String(error))}`,
+    )
   }
 }
 
