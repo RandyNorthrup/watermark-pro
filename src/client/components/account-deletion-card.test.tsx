@@ -13,6 +13,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 
 import { landingSearchSchema } from '../../shared/client-search'
 import { ACCOUNT_DELETION_ERROR, HTTP_STATUS } from '../../shared/constants'
+import { cancelPageExit, isPageExitPending } from '../lib/page-exit'
 import { createQueryClient } from '../lib/query-client'
 import { fakeAuth, installFakeAuth } from '../test-support/fake-auth-module'
 import { AccountDeletionCard } from './account-deletion-card'
@@ -24,6 +25,7 @@ const EMAIL = 'olivia@example.test'
 
 beforeEach(() => {
   installFakeAuth()
+  cancelPageExit()
 })
 
 /** The card on an account route, and the landing page reading its confirmation flag. */
@@ -106,14 +108,22 @@ it.each([
   expect(await screen.findByRole('alert')).toHaveTextContent(message)
   expect(router.state.location.pathname).toBe('/app/account')
   expect(leave).not.toHaveBeenCalled()
+  expect(isPageExitPending()).toBe(false)
 })
 
 it('deletes the account, then loads the landing page with its confirmation flag', async () => {
   const { leave } = renderCard()
+  // The /app session observer stands aside from before the session empties
+  // until this page is replaced.
+  const exitPendingAtLeave: boolean[] = []
+  leave.mockImplementation(() => {
+    exitPendingAtLeave.push(isPageExitPending())
+  })
   const user = await openConfirmation()
   await user.type(screen.getByRole('textbox'), EMAIL)
   await user.click(screen.getByRole('button', { name: 'Delete my account' }))
   await waitFor(() => expect(leave).toHaveBeenCalledWith('/?accountDeleted=true'))
+  expect(exitPendingAtLeave).toEqual([true])
   expect(fakeAuth().deleteUser).toHaveBeenCalledTimes(1)
 })
 

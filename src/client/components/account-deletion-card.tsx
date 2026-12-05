@@ -18,6 +18,7 @@ import { describeError } from '../lib/errors'
 import { loadAuthClient } from '../lib/load-auth-client'
 import { clearOfflineAccount } from '../lib/offline-account'
 import { hasOfflineDatabase } from '../lib/offline-context'
+import { beginPageExit, cancelPageExit } from '../lib/page-exit'
 import { UserFacingError } from '../lib/user-facing-error'
 import { Alert } from './ui/alert'
 import { Button } from './ui/button'
@@ -25,8 +26,8 @@ import { Card } from './ui/card'
 import { Field } from './ui/field'
 import { Input } from './ui/input'
 
-/** A full page load: nothing of the deleted account stays in memory, and it wins over
- * the session observer's own move to the sign-in page. */
+/** A full page load: nothing of the deleted account stays in memory. The session
+ * observer stands aside while it is pending (lib/page-exit.ts). */
 function loadPage(href: string) {
   window.location.replace(href)
 }
@@ -67,7 +68,15 @@ export function AccountDeletionCard({
           result.error.message,
           result.error.code ?? null,
         )
-      await clearOfflineAccount(queryClient, userId)
+      // Clearing empties the session; the /app layout's observer must not
+      // start its own move to the sign-in page before this page is replaced.
+      beginPageExit()
+      try {
+        await clearOfflineAccount(queryClient, userId)
+      } catch (error) {
+        cancelPageExit()
+        throw error
+      }
       leave(router.buildLocation({ to: '/', search: { accountDeleted: true } }).href)
     },
   })

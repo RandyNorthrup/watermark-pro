@@ -7,6 +7,23 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Account deletion lands on the landing page in Safari — 2026-12-05
+
+- **A deleted account no longer ends on the sign-in page instead of the
+  confirmation** (WebKit, about half the time: 3 of 6 local iPhone runs of
+  `e2e/account-deletion.spec.ts` on `main`, and all three attempts in CI run
+  47545704644). Clearing the deleted account's data empties the query cache;
+  the `/app` layout's session observer then found no session and started a
+  client-side move to `/login`, loading its route module. The deletion's full
+  page load to `/?accountDeleted=true` cancelled that module load in WebKit,
+  and the router's own recovery for a failed route module reloaded `/login`,
+  replacing the landing page. The deletion now marks a deliberate page exit
+  (`lib/page-exit.ts`) before clearing, and the observer still locks this
+  device's account data but leaves the move to that page load; a failed
+  clean-up cancels the mark. With the fix: 10 of 10 iPhone runs pass.
+  Tests: the observer stands aside only while an exit is pending, and the
+  deletion holds the mark from before clearing until it leaves.
+
 ### Privacy notice names the operator — 2026-12-05
 
 - The privacy notice now says Lumafoil is operated by TechIT, a business in

@@ -19,6 +19,7 @@ import { describeError } from '../../lib/errors'
 import { OfflineAccessError } from '../../lib/offline-access'
 import { ACCOUNT_CHANGED_EVENT, lockOfflineAccount } from '../../lib/offline-account'
 import { currentOfflineUser } from '../../lib/offline-context'
+import { isPageExitPending } from '../../lib/page-exit'
 import { clearPendingInvitation } from '../../lib/pending-invitation'
 import { activeOrganizationQueryOptions, sessionQueryOptions } from '../../lib/queries'
 
@@ -103,7 +104,8 @@ function AppLayout() {
   useEffect(() => {
     if (liveSession.data === null) {
       lockOfflineAccount(queryClient)
-      void navigate({ to: '/login' })
+      // A deleted account's page is about to load the landing page itself.
+      if (!isPageExitPending()) void navigate({ to: '/login' })
     } else if (liveSession.data !== undefined && liveSession.data.user.id !== session.user.id) {
       queryClient.clear()
       window.location.assign('/app')
