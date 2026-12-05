@@ -45,6 +45,7 @@ function PhotoThumbnail({
     <img
       src={url}
       alt=""
+      decoding="async"
       loading={isPriority ? 'eager' : 'lazy'}
       fetchPriority={isPriority ? 'high' : 'auto'}
       className="h-full w-full object-contain"

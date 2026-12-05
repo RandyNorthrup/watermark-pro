@@ -21,7 +21,9 @@ import {
   type ComponentProps,
   lazy,
   type ReactNode,
+  startTransition,
   Suspense,
+  useEffect,
   useState,
   useSyncExternalStore,
 } from 'react'
@@ -171,6 +173,20 @@ export function AppShell({ session, organization, organizations, children }: App
   const adminSection = currentAdminSection(search)
   const syncStatus = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
   const isIdle = useIsIdle()
+  // Stagger guidance one macrotask after offline sync starts so they never share
+  // a single blocking task on a phone (production-readiness §1a).
+  const [isGuidanceIdle, setGuidanceIdle] = useState(false)
+  useEffect(() => {
+    if (!isIdle) return
+    const timer = setTimeout(() => {
+      startTransition(() => {
+        setGuidanceIdle(true)
+      })
+    }, 0)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [isIdle])
   const [isSyncOpened, setSyncOpened] = useState(false)
   const syncMessage =
     syncStatus.pending > 0
@@ -307,7 +323,7 @@ export function AppShell({ session, organization, organizations, children }: App
           <div className="w-full">{children}</div>
         </main>
         <TabBar items={TAB_BAR_ITEMS} />
-        {isIdle ? (
+        {isGuidanceIdle ? (
           <Suspense fallback={null}>
             <FirstUseGuidance
               key={session.user.id}

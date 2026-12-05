@@ -5,6 +5,7 @@ import { folderSearchSchema } from '../../../shared/client-search'
 import { FolderBrowser } from '../../components/folders/folder-browser'
 import { Gallery } from '../../components/gallery/gallery'
 import { RecentWork } from '../../components/recent-work/recent-work'
+import { AfterFirstCommit } from '../../components/ui/after-first-commit'
 import { Alert } from '../../components/ui/alert'
 import { useActiveOrganization } from '../../lib/active-organization'
 import { readActiveMemberRole } from '../../lib/queries'
@@ -49,14 +50,16 @@ function GalleryPage() {
           await navigate({ search: { folderId: next ?? undefined } })
         }}
       />
-      <section aria-label={t('gallery.heading')}>
-        <Gallery
-          key={`${organization.id}-${folderId ?? 'root'}`}
-          organizationId={organization.id}
-          role={membership?.role}
-          folderId={folderId ?? null}
-        />
-      </section>
+      <AfterFirstCommit>
+        <section aria-label={t('gallery.heading')}>
+          <Gallery
+            key={`${organization.id}-${folderId ?? 'root'}`}
+            organizationId={organization.id}
+            role={membership?.role}
+            folderId={folderId ?? null}
+          />
+        </section>
+      </AfterFirstCommit>
     </div>
   )
 }

@@ -121,15 +121,14 @@ describe('recent work in Library and Gallery', () => {
     renderApp('/app/gallery')
     const recent = await recentRegion()
     expect(await recent.findByText(english)).toHaveAttribute('datetime', usedAt.toISOString())
-    expect(formatter).toHaveBeenCalledOnce()
+    expect(formatter).not.toHaveBeenCalled()
     await user.click(recent.getByRole('button', { name: 'Details' }))
     expect(await recent.findByRole('table')).toHaveTextContent(english)
-    expect(formatter).toHaveBeenCalledOnce()
+    expect(formatter).not.toHaveBeenCalled()
     await act(() => setLocale('fr'))
     expect(await recent.findByText(french)).toHaveAttribute('datetime', usedAt.toISOString())
     expect(recent.queryByText(english)).not.toBeInTheDocument()
-    expect(formatter).toHaveBeenCalledTimes(2)
-    expect(formatter).toHaveBeenLastCalledWith('fr', options)
+    expect(formatter).toHaveBeenCalledExactlyOnceWith('fr', options)
   })
 
   it('removes retained private rows when a later authorization refresh is denied', async () => {
