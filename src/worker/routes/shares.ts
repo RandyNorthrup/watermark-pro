@@ -55,9 +55,22 @@ async function parseJson(request: Request): Promise<unknown> {
   }
 }
 
+async function consumeShareLimit(c: Context<AppContext>, key: string): Promise<void> {
+  const { rateLimit } = c.get('services')
+  const result = await rateLimit.consume(key, {
+    window: API_RATE_LIMIT.windowSeconds,
+    max: API_RATE_LIMIT.max,
+  })
+  if (!result.allowed) {
+    throw apiErrors.rateLimited(result.retryAfter ?? API_RATE_LIMIT.windowSeconds)
+  }
+}
+
 /**
  * Resolves a public token to a live share. Expiry is checked in the token,
- * revocation in the database; both failures are a plain 404.
+ * revocation in the database; both failures are a plain 404. Valid tokens also
+ * consume a per-link rate limit so distributed clients cannot abuse one link as
+ * free hosting.
  */
 async function resolveShare(c: Context<AppContext>): Promise<ShareRecord> {
   const token = c.req.param('token')
@@ -67,6 +80,7 @@ async function resolveShare(c: Context<AppContext>): Promise<ShareRecord> {
   if (claims === null) {
     throw apiErrors.notFound()
   }
+  await consumeShareLimit(c, `share:${claims.id}|/api/share`)
   const record = await shares.findById(claims.id)
   const isLive = record?.revokedAt === null && record.expiresAt === claims.expiresAt
   if (record === null || !isLive) {
@@ -77,15 +91,8 @@ async function resolveShare(c: Context<AppContext>): Promise<ShareRecord> {
 
 /** Applies the general per-address limiter to a public route. */
 async function limitPublic(c: Context<AppContext>): Promise<void> {
-  const { rateLimit } = c.get('services')
   const address = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'unknown'
-  const result = await rateLimit.consume(`${address}|/api/share`, {
-    window: API_RATE_LIMIT.windowSeconds,
-    max: API_RATE_LIMIT.max,
-  })
-  if (!result.allowed) {
-    throw apiErrors.rateLimited(result.retryAfter ?? API_RATE_LIMIT.windowSeconds)
-  }
+  await consumeShareLimit(c, `${address}|/api/share`)
 }
 
 function streamPublic(stored: StoredObject, record: PhotoRecord, contentType: string): Response {
