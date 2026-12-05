@@ -7,6 +7,18 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile blocking time, second round — 2026-12-05
+
+- **First-use guidance card without a positioned popover.** CPU traces of
+  the nine mobile pages still over the 150 ms budget (diagnostic run
+  47534829168, branch `diag/tbt-traces-2`) show the card's first open as one
+  of the longest tasks on video (61 ms observed with the profiler: floating-ui
+  measuring the card, Radix presence checks and the popper's layout effects).
+  The card sat at a fixed point (bottom centre of the visible viewport), so
+  it is now a non-modal dialog positioned with CSS: same role, labels, focus
+  on each tour step, Escape to exit, ignored outside clicks and swipe paging,
+  and it still follows the visual viewport above an on-screen keyboard.
+
 ### Privacy notice names the operator — 2026-12-05
 
 - The privacy notice now says Lumafoil is operated by TechIT, a business in
