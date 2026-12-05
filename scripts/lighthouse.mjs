@@ -19,6 +19,7 @@
  */
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 import { chromium } from '@playwright/test'
 import lighthouse from 'lighthouse'
@@ -197,6 +198,9 @@ async function auditOwnedPage(origin, chrome, surface, attempt, page, inspection
       port: chrome.port,
       output: 'html',
       logLevel: 'error',
+      ...(process.env.TRACE_DUMP_DIR && {
+        additionalTraceCategories: 'disabled-by-default-v8.cpu_profiler',
+      }),
       onlyCategories: Object.keys(BUDGETS),
       ...(calibration !== undefined && { throttling: calibration.throttling }),
       clearStorageTypes: [
@@ -243,6 +247,28 @@ async function auditOwnedPage(origin, chrome, surface, attempt, page, inspection
     })
   }
   const executionTrace = result.artifacts?.Trace
+  if (process.env.TRACE_DUMP_DIR)
+    await writeFile(
+      path.join(process.env.TRACE_DUMP_DIR, `${surface.id}-${Date.now()}.lcp.json`),
+      JSON.stringify({
+        el: result.lhr.audits['largest-contentful-paint-element']?.details,
+        lcp: result.lhr.audits['largest-contentful-paint']?.numericValue,
+        fcp: result.lhr.audits['first-contentful-paint']?.numericValue,
+        insight: result.lhr.audits['lcp-breakdown-insight']?.details,
+        requests: result.lhr.audits['network-requests']?.details?.items?.map((r) => [
+          Math.round(r.networkRequestTime),
+          Math.round(r.networkEndTime),
+          r.url.replace(/^https?:\/\/[^/]+/, ''),
+          r.priority,
+          r.transferSize,
+        ]),
+      }),
+    )
+  if (process.env.TRACE_DUMP_DIR)
+    await writeFile(
+      path.join(process.env.TRACE_DUMP_DIR, `${surface.id}-${Date.now()}.trace.json.gz`),
+      gzipSync(JSON.stringify(executionTrace)),
+    )
   const executionTasks =
     Array.isArray(executionTrace?.traceEvents) && executionTrace.traceEvents.length > 0
       ? await MainThreadTasks.request(executionTrace, { computedCache: new Map() })

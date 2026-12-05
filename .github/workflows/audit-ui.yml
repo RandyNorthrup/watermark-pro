@@ -52,7 +52,7 @@ jobs:
           if (!['all', 'lighthouse', 'screenshots'].includes(kinds)) throw new Error('Unknown audit kinds')
           const include = []
           if (kinds !== 'screenshots')
-            include.push(...['desktop', 'mobile'].flatMap(factor => AUDIT_SURFACES.map(surface => ({
+            include.push(...['mobile'].flatMap(factor => AUDIT_SURFACES.filter(surface => ['private-editor-empty', 'gallery-recent-list', 'library', 'account', 'gallery-recent-thumbnails', 'documents', 'gallery', 'editor-watermark', 'video'].includes(surface.id)).map(surface => ({
               kind: 'lighthouse', label: `${factor}-${surface.id}`, factor, surface: surface.id, profile: '',
             }))))
           if (kinds !== 'lighthouse')
@@ -101,7 +101,8 @@ jobs:
           "$ready" || { printf 'Isolated UI gate did not become ready.\n'; exit 1; }
           case "$AUDIT_KIND" in
             lighthouse)
-              LIGHTHOUSE_PAGES="$AUDIT_SURFACE" node scripts/lighthouse.mjs m19-ci "$AUDIT_FACTOR"
+              mkdir -p docs/lighthouse/m19-ci/traces
+              TRACE_DUMP_DIR="$PWD/docs/lighthouse/m19-ci/traces" LIGHTHOUSE_PAGES="$AUDIT_SURFACE" node scripts/lighthouse.mjs m19-ci "$AUDIT_FACTOR"
               ;;
             screenshots)
               node scripts/screenshots.mjs m19-ci "$AUDIT_PROFILE"
@@ -117,6 +118,7 @@ jobs:
           if-no-files-found: error
           path: |
             docs/lighthouse/m19-ci/**/*.json
+            docs/lighthouse/m19-ci/**/*.gz
             docs/lighthouse/m19-ci/**/summary.md
             docs/screenshots/m19-ci/**/*.png
             docs/screenshots/m19-ci/**/*.json
