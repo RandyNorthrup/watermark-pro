@@ -9,16 +9,8 @@ import { PRODUCT_TOUR_STEPS } from './product-tour'
 const SWIPE_DISTANCE_PX = 40
 const VIEWPORT_INSET_PX = 12
 
-/**
- * Distance from the layout viewport's bottom edge to the visible one's, so the
- * card stays above an on-screen keyboard or a pinch-zoomed edge.
- */
-function hiddenBottom(): number {
-  const viewport = visibleViewport()
-  return viewport === null
-    ? 0
-    : Math.max(0, window.innerHeight - viewport.offsetTop - viewport.height)
-}
+/** The phone layout's bottom tab bar (app-shell), which the card must never cover. */
+const TAB_BAR_SELECTOR = '[data-mobile-tools]'
 
 /** The visual viewport; DOM implementations without one (jsdom) leave it undefined, not null. */
 function visibleViewport(): VisualViewport | null {
@@ -26,18 +18,37 @@ function visibleViewport(): VisualViewport | null {
   return viewport ?? null
 }
 
-/** The card's bottom offset, following the visual viewport as it resizes or scrolls. */
+/**
+ * How far above the layout viewport's bottom edge the card must end: above
+ * the part of the viewport an on-screen keyboard or pinch zoom hides, and
+ * above the phone tab bar whenever that bar is on screen (fixed at the
+ * bottom, or in the page flow on the video studio; hidden at wider layouts).
+ */
+function bottomClearance(): number {
+  const viewport = visibleViewport()
+  const visibleBottom =
+    viewport === null ? window.innerHeight : viewport.offsetTop + viewport.height
+  const bar = document.querySelector(TAB_BAR_SELECTOR)?.getBoundingClientRect()
+  const floor =
+    bar === undefined || bar.height === 0 ? visibleBottom : Math.min(visibleBottom, bar.top)
+  return Math.max(0, window.innerHeight - floor)
+}
+
+/** The card's bottom offset, following the visual viewport and page scroll. */
 function useBottomOffset(): number {
-  const [offset, setOffset] = useState(() => hiddenBottom() + VIEWPORT_INSET_PX)
+  const [offset, setOffset] = useState(() => bottomClearance() + VIEWPORT_INSET_PX)
   useEffect(() => {
+    const update = () => setOffset(bottomClearance() + VIEWPORT_INSET_PX)
     const viewport = visibleViewport()
-    if (viewport === null) return
-    const update = () => setOffset(hiddenBottom() + VIEWPORT_INSET_PX)
-    viewport.addEventListener('resize', update)
-    viewport.addEventListener('scroll', update)
+    viewport?.addEventListener('resize', update)
+    viewport?.addEventListener('scroll', update)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     return () => {
-      viewport.removeEventListener('resize', update)
-      viewport.removeEventListener('scroll', update)
+      viewport?.removeEventListener('resize', update)
+      viewport?.removeEventListener('scroll', update)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
     }
   }, [])
   return offset
@@ -61,7 +72,7 @@ interface GuidanceCardProps {
  * CSS instead drops floating-ui's measurements and the presence check, which
  * cost a long task on phones when the card first opened (production-readiness
  * §1a). Escape exits, clicks outside are ignored, and a tour step takes focus
- * without scrolling, as before.
+ * without scrolling, as before, and it rests above the phone tab bar.
  */
 export function GuidanceCard({
   step,

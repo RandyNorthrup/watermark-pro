@@ -17,7 +17,9 @@ what was planned; superseded entries stay.
   The card sat at a fixed point (bottom centre of the visible viewport), so
   it is now a non-modal dialog positioned with CSS: same role, labels, focus
   on each tour step, Escape to exit, ignored outside clicks and swipe paging,
-  and it still follows the visual viewport above an on-screen keyboard.
+  and it still follows the visual viewport above an on-screen keyboard. Like
+  the popover since #101, it rests above the phone tab bar whenever that bar
+  is on screen.
 
 ### Privacy notice names the operator — 2026-12-05
 
