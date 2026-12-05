@@ -128,10 +128,11 @@ Audit run 47455800891 (commit 99b772f): library 149, bulk 116, documents
 gallery 152, gallery-recent-list 172, gallery-recent-details 174,
 gallery-recent-thumbnails 340, invitations 196, video 289 (and CLS 0.091),
 designer-new 232 and editor-watermark 185. Several of those jobs ran on the
-fastest runners, which looked like a calibration bias; a review of all 282
-calibrated mobile jobs (docs/lighthouse/calibration-review-2026-12-05) found
-TBT ∝ index^0.19 ± 0.12 at equal page and code, close to flat, while job
-medians scatter by a factor of 0.71–1.37 regardless of runner speed. A page
+fastest runners, which looked like a calibration bias; a review of all 297
+calibrated mobile jobs to run 47511991134
+(docs/lighthouse/calibration-review-2026-12-05) found TBT ∝ index^0.23 ± 0.12
+at equal page and code, close to flat (about +9% on a 4400 runner), while job
+medians scatter by a factor of 0.70–1.38 regardless of runner speed. A page
 therefore passes nine times in ten only at a typical TBT of about 110 ms.
 
 The second round drops the Better Auth client from the idle sync check,
@@ -144,6 +145,21 @@ layout passes and its encoder probing (mediabunny evaluation and
 `isConfigSupported`, 30–60 ms), and the first-use guidance popover (Radix
 Popover with floating-ui, up to 80 ms profiled when it opens inside the
 window).
+
+Measurement run 47511991134 (commit bc8eab7, 15 mobile pages, median TBT in
+ms; runs 47489378229 and 47491740224 of the same round in brackets): video
+CLS is 0 in all five traces (0.292, 0.119). Within budget: invitations 57
+(92, 76), members 61 (53, 36), audit 112 (88, 109), gallery-recent-details
+129 (97, 165), designer-new 131 (65, 111), bulk 150 (196, 170). Still over:
+private-editor-empty 155 (151, 145), gallery-recent-list 169 (118, 195),
+library 171 (107, 202), account 200 (141, 186; LCP 2727, on the 2500 line in
+all three runs), gallery-recent-thumbnails 216 (95, 200), documents 235
+(142, 97), gallery 253 (168, 137), editor-watermark 256 (108, 195) and video
+260 (180, 206). Only the video phone layout changed between the last two
+runs, so the other pages' swings of up to 2x are job noise; the last four
+ran on 4100–4300 runners (slowdown 5.5–5.8). The longest tasks in a video
+trace are attributed to the main chunk (221 and 130 ms), the first-use
+guidance chunk (135 ms) and no script (176 and 131 ms).
 
 ## 2. Defects and missing promised behaviour
 

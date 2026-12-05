@@ -79,14 +79,16 @@ The same PR makes a failed module recover with one bounded reload from the
 for each failed load and each page error's class and module. Details in
 CHANGELOG.md.
 
-Branch `perf/mobile-tbt` (not merged) works through the calibrated failures:
-after its first round (audit run 47455800891) library, bulk, documents,
-members and private-editor-empty pass; the gallery pages, invitations, video
-(TBT and CLS), designer-new and editor-watermark were still over, several of
-them on the fastest runners. A review of all calibrated jobs found the
-calibration close to flat across runner speed and job-to-job noise of about
-±30% (docs/lighthouse/calibration-review-2026-12-05, a proposal for the
-owner).
+PR #91 (`perf/mobile-tbt`, ready for review) works through the calibrated
+failures. Its last measurement (run 47511991134, 15 mobile pages) has video
+CLS at 0 and invitations, members, audit, gallery-recent-details,
+designer-new and bulk within 150 ms; private-editor-empty, the other gallery
+and library pages, account, documents, editor-watermark and video are still
+over (155–260 ms). A review of all calibrated jobs found the calibration
+close to flat across runner speed and job-to-job noise of about ±30%, so a
+page needs a typical TBT near 110 ms to pass reliably
+(docs/lighthouse/calibration-review-2026-12-05, a proposal for the owner).
+Further cuts follow in a separate PR.
 
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.
