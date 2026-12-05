@@ -187,6 +187,11 @@ export interface UserStore {
    * (`health-alert.ts`); null when there is no owner or the address is unproved.
    */
   findSiteOwnerEmail(): Promise<string | null>
+  /**
+   * Deletes expired sessions and sessions past the absolute session lifetime
+   * so unpresented rows are not retained indefinitely; returns the count deleted.
+   */
+  purgeExpiredSessions(now?: Date): Promise<number>
 }
 
 export interface ClientErrorRecord {

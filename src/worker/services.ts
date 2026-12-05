@@ -87,7 +87,7 @@ export interface Services {
   objects: ObjectStore
   /** Per-address limiter shared with Better Auth; public routes consume it too. */
   rateLimit: RateLimitStorage
-  /** Checks and increments the per-address import-from-URL limit; true when the request may proceed. */
+  /** Checks and increments the per-account import-from-URL limit; true when the request may proceed. */
   importLimiter: ImportLimiter
   /** Present only with the console email provider (development and test). */
   devMailbox: DevMailbox | undefined

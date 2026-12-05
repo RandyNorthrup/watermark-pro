@@ -6,10 +6,22 @@
  */
 import { env, exports } from 'cloudflare:workers'
 
+import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 
 import { healthResponseSchema } from '../shared/api'
-import { HEALTH_PATH, HTTP_STATUS } from '../shared/constants'
+import {
+  HEALTH_PATH,
+  HTTP_STATUS,
+  MILLISECONDS_PER_SECOND,
+  SESSION_ABSOLUTE_LIFETIME_SECONDS,
+} from '../shared/constants'
+import { createDatabase } from './db/client'
+import * as schema from './db/schema'
+import { createDrizzleUserStore } from './db/user-store'
+
+const LIFETIME_MS = SESSION_ABSOLUTE_LIFETIME_SECONDS * MILLISECONDS_PER_SECOND
+const HOUR_MS = 3_600_000
 
 describe('Worker in workerd', () => {
   it('exposes the test environment through the real binding object', () => {
@@ -26,5 +38,56 @@ describe('Worker in workerd', () => {
       status: 'ok',
       environment: 'test',
     })
+  })
+
+  it('purges expired and past-absolute-lifetime sessions in D1 while keeping active ones', async () => {
+    const db = createDatabase(env.DB)
+    const now = new Date()
+    const userId = `purge-user-${crypto.randomUUID()}`
+    await db.insert(schema.user).values({
+      id: userId,
+      name: 'Purge Test',
+      email: `${userId}@example.test`,
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    })
+    const activeId = `active-${crypto.randomUUID()}`
+    const expiredId = `expired-${crypto.randomUUID()}`
+    const ancientId = `ancient-${crypto.randomUUID()}`
+    await db.insert(schema.session).values([
+      {
+        id: activeId,
+        userId,
+        token: `tok-${activeId}`,
+        createdAt: now,
+        updatedAt: now,
+        expiresAt: new Date(now.getTime() + HOUR_MS),
+      },
+      {
+        id: expiredId,
+        userId,
+        token: `tok-${expiredId}`,
+        createdAt: now,
+        updatedAt: now,
+        expiresAt: new Date(now.getTime() - HOUR_MS),
+      },
+      {
+        id: ancientId,
+        userId,
+        token: `tok-${ancientId}`,
+        createdAt: new Date(now.getTime() - LIFETIME_MS - HOUR_MS),
+        updatedAt: now,
+        expiresAt: new Date(now.getTime() + HOUR_MS),
+      },
+    ])
+    const store = createDrizzleUserStore(db)
+    expect(await store.purgeExpiredSessions(now)).toBe(2)
+    const remaining = await db
+      .select({ id: schema.session.id })
+      .from(schema.session)
+      .where(eq(schema.session.userId, userId))
+    expect(remaining).toEqual([{ id: activeId }])
+    await db.delete(schema.user).where(eq(schema.user.id, userId))
   })
 })

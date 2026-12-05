@@ -233,12 +233,24 @@ export async function runHealthCheck(env: Env): Promise<void> {
   )
 }
 
+async function cleanupExpiredSessions(services: Services): Promise<void> {
+  try {
+    await services.users.purgeExpiredSessions(new Date())
+  } catch (error) {
+    console.error(
+      'session cleanup failed',
+      authenticationDiagnostic('Expired session cleanup failed', [error]),
+    )
+  }
+}
+
 /**
  * The Worker serves the front door (GET /) as a prerendered, per-locale static
  * landing before the API app runs (src/worker/routes/landing.ts). Everything
  * else — the JSON API — is the Hono app. `run_worker_first` in wrangler.jsonc
  * routes `/api/*` and `/` here; all other paths are served from the asset store
- * without invoking this Worker. The cron trigger runs the health check.
+ * without invoking this Worker. The cron trigger runs the health check, upload
+ * lease cleanup, and expired-session purge.
  */
 export default {
   async fetch(request, env, ctx) {
@@ -246,7 +258,9 @@ export default {
     return landing ?? (await app.fetch(request, env, ctx))
   },
   scheduled(_event, env, ctx) {
+    const services = getServices(env)
     ctx.waitUntil(runHealthCheck(env))
-    ctx.waitUntil(cleanupUploads(getServices(env)))
+    ctx.waitUntil(cleanupUploads(services))
+    ctx.waitUntil(cleanupExpiredSessions(services))
   },
 } satisfies ExportedHandler<Env>

@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Scheduled expired-session purge and streaming per-account URL import — 2026-12-05
+
+- **Expired sessions are purged automatically on the five-minute cron.**
+  `UserStore.purgeExpiredSessions` deletes D1 `session` rows whose `expires_at`
+  has passed or whose `created_at` exceeds the 30-day absolute session
+  lifetime, closing the session-retention hygiene gap noted in the privacy
+  audit (`production-readiness.md` §7 item 4). Covered by unit tests in
+  `index.test.ts` and a real D1 workerd test in `index.workers.test.ts`.
+- **URL import streams instead of buffering 40 MB and rate-limits per account.**
+  `POST /api/orgs/:orgId/imports/url` now keys `importLimiter` by
+  `user:<id>|import` so users behind shared office or carrier-NAT addresses do
+  not block each other, and sniffs only the leading signature bytes before
+  streaming the image through a byte-capped `ReadableStream` (rejecting
+  non-image streams immediately and aborting oversized streams without
+  buffering the full payload in Worker memory).
+
 ### Credential-isolated prebuilt deploy and Arabic RTL locale E2E — 2026-12-05
 
 - **Credential-isolated production builds (`scripts/deploy.mjs`,
