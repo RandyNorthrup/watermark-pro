@@ -61,6 +61,9 @@ const VISUAL_READY_TIMEOUT_MS = 30_000
 const NAVIGATION_QUIET_MS = 500
 const MAX_FAILED_REQUEST_DIAGNOSTICS = 50
 const MAX_CONSOLE_ERROR_DIAGNOSTICS = 20
+const ERROR_CLASS_NAME = /^[A-Z][A-Za-z]{0,40}(?:Error|Exception)$/u
+/** A stack frame's script URL with its line and column. */
+const STACK_FRAME_URL = /https?:\/\/[^\s)]+/u
 const MAX_DIAGNOSTIC_TEXT_LENGTH = 300
 const NAVIGATION_STATE = new WeakMap()
 /** The page each profile is currently driving, so a failure can record what that page shows. */
@@ -156,16 +159,9 @@ function navigationEvidence(state) {
     navigationRequests: state.navigationRequests,
     serviceWorkerFailures: state.serviceWorkerFailures,
     browserErrors: state.browserErrors.map((error) => ({
-      name: [
-        'Error',
-        'TypeError',
-        'RangeError',
-        'ReferenceError',
-        'SyntaxError',
-        'AbortError',
-      ].includes(error.name)
-        ? error.name
-        : 'unknown-error',
+      // A class name such as `NotFoundError` names the failure without its message.
+      name: ERROR_CLASS_NAME.test(error.name) ? error.name : 'unknown-error',
+      source: error.source,
       phase: error.phase,
       captureId: error.captureId,
     })),
@@ -514,9 +510,12 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
     if (state.consoleErrors.length > MAX_CONSOLE_ERROR_DIAGNOSTICS) state.consoleErrors.shift()
   })
   page.on('pageerror', (error) => {
+    // The first frame's script names the module that threw; it is redacted like any URL.
+    const frame = STACK_FRAME_URL.exec(error.stack ?? '')?.[0]
     browserErrors.push({
       at: new Date().toISOString(),
       name: error.name,
+      source: frame === undefined ? null : diagnosticMessage(frame),
       phase: state.phase,
       captureId: state.lastCaptureId,
     })
