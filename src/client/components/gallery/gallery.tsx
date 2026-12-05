@@ -84,11 +84,14 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
   // so drawing every thumbnail on that update was one long task on a phone. The
   // deferred copy draws the grid in React's interruptible pass (PLAN.md §5.5).
   const photos = useDeferredValue(useInfiniteQuery(photosQueryOptions(organizationId, filters)))
-  // Storage usage too: its first sizes build the first number formatter on the
-  // page, whose locale data cost a phone 20–40 ms (production-readiness §1a);
-  // in the background pass that no longer lengthens the update drawing the
-  // other query results.
-  const usage = useDeferredValue(useQuery(storageUsageQueryOptions(organizationId)))
+  const usage = useQuery(storageUsageQueryOptions(organizationId))
+  // Storage usage first appears in the background pass: its first sizes build
+  // the page's first number formatter, whose locale data cost a phone 20–40 ms
+  // (production-readiness §1a), and in the background pass that no longer
+  // lengthens the update drawing the other query results. Only the first
+  // appearance waits; later usage updates render as before.
+  const isUsageShown = useDeferredValue(usage.data !== undefined)
+  const usageData = isUsageShown ? usage.data : undefined
   const presets = useQuery(watermarksQueryOptions(organizationId))
   const canDelete = canRole(role, { photo: ['delete'] })
   const canShare = canRole(role, { share: ['create'] })
@@ -114,8 +117,8 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
   const hasAllSelected = items.length > 0 && selected.size === items.length
   let usageCaption: string
   if (usage.isError) usageCaption = describeError(usage.error)
-  else if (usage.data === undefined) usageCaption = t('gallery.loadingPhotos')
-  else usageCaption = t('gallery.maxCount', { count: usage.data.maxCount })
+  else if (usageData === undefined) usageCaption = t('gallery.loadingPhotos')
+  else usageCaption = t('gallery.maxCount', { count: usageData.maxCount })
 
   function toggle(id: string) {
     setSelected((previous) => {
@@ -157,12 +160,12 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
       <Card aria-busy={usage.isPending} className="flex flex-col gap-2 p-4">
         <div className="grid gap-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
           <span data-testid="usage-summary" className="min-h-5">
-            {usage.data === undefined
+            {usageData === undefined
               ? t('gallery.storageUsed')
               : t('gallery.usage', {
-                  count: usage.data.count,
-                  used: formatBytes(usage.data.bytes),
-                  max: formatBytes(usage.data.maxBytes),
+                  count: usageData.count,
+                  used: formatBytes(usageData.bytes),
+                  max: formatBytes(usageData.maxBytes),
                 })}
           </span>
           <span
@@ -174,14 +177,14 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
         </div>
         <progress
           aria-label={t('gallery.storageUsed')}
-          max={usage.data?.maxBytes}
-          value={usage.data?.bytes}
+          max={usageData?.maxBytes}
+          value={usageData?.bytes}
           className="h-2 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-brand-600"
         />
-        {usage.data === undefined ? null : (
+        {usageData === undefined ? null : (
           <p className="sr-only">
             {t('gallery.storagePercent', {
-              percent: Math.round((usage.data.bytes / usage.data.maxBytes) * PERCENT),
+              percent: Math.round((usageData.bytes / usageData.maxBytes) * PERCENT),
             })}
           </p>
         )}
