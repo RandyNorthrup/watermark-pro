@@ -34,7 +34,8 @@ be corrected:
 - No `any`, `!`, `@ts-ignore`, blanket disables, lowered thresholds or budgets,
   or `--legacy-peer-deps`; any escape hatch needs an inline reason and a
   PLAN.md §9 row.
-- No dead code, no magic literals outside `src/shared/constants.ts`, no silent
+- No dead code, no magic literals outside the constants modules (`src/shared/constants.ts`,
+  `src/shared/<feature>/constants.ts`), no silent
   fallbacks, no mock data outside tests.
 - Update CHANGELOG.md (and PLAN.md when decisions change, STATUS.md when state
   changes) in the same change as the code.

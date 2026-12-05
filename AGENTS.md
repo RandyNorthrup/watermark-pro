@@ -87,8 +87,10 @@ machine-wide instructions from this repository.
 ## Code standards (enforced by the gates)
 
 - **Constants:** no unexplained magic numbers, strings, booleans, or timeouts.
-  Tunables live in `src/shared/constants.ts` or typed config objects. Idiomatic
-  literals (`0`, `1`, `-1`, `2`, `100`, empty collections, index `0`) are fine.
+  Tunables live in `src/shared/constants.ts`, in a feature's own
+  `src/shared/<feature>/constants.ts` when only that feature uses them (so they
+  stay out of the application shell: `video`, `cloud`, `camera`), or in typed
+  config objects. Idiomatic literals (`0`, `1`, `-1`, `2`, `100`, empty collections, index `0`) are fine.
 - **Dead code:** none. No commented-out code, unused exports, unused files,
   unused dependencies, or stale configuration. knip, tsc, and ESLint enforce
   this; do not add ignore entries to satisfy them without a written reason.

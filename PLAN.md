@@ -634,7 +634,11 @@ watermark-pro/
 ### 3.5 Code standards (enforced by the gates above and by the agent instruction files)
 
 - No unexplained magic numbers or strings. Tunables live in `src/shared/constants.ts`
-  (the one file where `no-magic-numbers` is off) or in typed config objects.
+  or, when only one feature uses them, in that feature's
+  `src/shared/<feature>/constants.ts` (both have `no-magic-numbers` off;
+  2026-12-04: rolldown puts a shared module in one chunk whole, so feature-only
+  constants in the shared file shipped with the application shell), or in typed
+  config objects.
 - No dead code, commented-out code, unused exports, or unused dependencies.
 - No silent fallbacks. A function that cannot do its job throws or returns a typed error.
 - No mock data outside `*.test.ts`, `e2e/`, and explicitly named fixtures.
