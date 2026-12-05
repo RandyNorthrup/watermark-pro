@@ -1276,9 +1276,14 @@
       "title": "隐私",
       "intro": "Lumafoil 的设计宗旨是让您的照片始终属于您。本页面以通俗的语言说明您的图片和账户信息会经历什么，内容源自本项目实际执行的各项控制措施。",
       "siblingLabel": "服务条款",
+      "controller": {
+        "heading": "责任方",
+        "p1": "Lumafoil（即 lumafoil.com 上的服务）是本页所述个人数据的控制者：由它决定为何以及如何使用这些数据。如有任何隐私问题或请求，请发送电子邮件至 <support>support@lumafoil.com</support>。",
+        "p2": "当某个组织将共享工作区用于自身工作时，由该组织决定其成员在其中存储什么内容，Lumafoil 代表该组织处理这些内容。组织可以通过同一地址索取数据处理协议。"
+      },
       "photos": {
         "heading": "照片在你的设备上处理",
-        "p1": "编辑和添加水印在本机执行。预览不会将原始照片上传到 Lumafoil。",
+        "p1": "照片在你的设备上添加水印。除非你选择保存或分享，否则不会上传任何内容，而原始照片永远不会上传。",
         "p2": "你可以选择下载结果、保存到图库、传输到已连接的云存储，或创建分享链接。"
       },
       "storage": {
@@ -1302,19 +1307,269 @@
         "p2": "会话使用 HttpOnly、SameSite=Lax Cookie，并在 HTTPS 下设置 Secure。密码重置链接一小时后失效，使用后会撤销其他服务器会话。",
         "p3": "当你设置密码时，Lumafoil 会将其与数据泄露中暴露的公开密码列表（Have I Been Pwned）进行比对。只会发送密码单向哈希值的前五个字符；密码和你的账户信息从不离开 Lumafoil。"
       },
+      "lawfulBasis": {
+        "heading": "Lumafoil 为何使用个人数据",
+        "p1": "在适用欧盟或英国 GDPR 等数据保护法律的情况下，每一项个人数据的使用都需要合法依据。Lumafoil 依据以下几项：",
+        "p2": "Lumafoil 不以同意作为依据：它不设置任何可选 Cookie，也不发送营销信息。它不作出任何产生法律效力或类似重大影响的自动化决策。",
+        "columns": {
+          "item": "目的与数据",
+          "detail": "合法依据"
+        },
+        "rows": {
+          "service": {
+            "item": "你的账号和你使用的功能：姓名、电子邮件地址、登录方式、语言、工作区、角色、已保存的内容、分享链接和云连接",
+            "detail": "合同：为提供你所请求的服务所必需。"
+          },
+          "email": {
+            "item": "服务邮件：邮箱验证、密码重置和邀请",
+            "detail": "合同。Lumafoil 不发送营销邮件。"
+          },
+          "security": {
+            "item": "安全：机器人检测、速率限制、泄露密码检查、两步验证以及已登录设备列表（IP 地址和浏览器描述）",
+            "detail": "正当利益：保障账号和服务的安全。"
+          },
+          "invitations": {
+            "item": "成员发出的邀请：受邀人的电子邮件地址和所提供的角色",
+            "detail": "正当利益：让成员可以邀请自己选择的人。"
+          },
+          "audit": {
+            "item": "审计记录：谁在何时做了什么，账号删除后仍保留",
+            "detail": "正当利益：问责、调查滥用行为以及为法律索赔进行抗辩。"
+          },
+          "errors": {
+            "item": "错误报告：错误类型、页面和请求 ID，不含任何账号身份信息",
+            "detail": "正当利益：发现并修复故障。"
+          },
+          "requests": {
+            "item": "发送至 support@lumafoil.com 的支持请求和隐私请求",
+            "detail": "隐私请求基于法定义务；其他支持基于正当利益。"
+          }
+        }
+      },
+      "retention": {
+        "heading": "数据保留期限",
+        "p1": "已保存的内容和审计记录不会被自动删除。其他所有数据均按下表所示到期或删除。",
+        "columns": {
+          "item": "数据",
+          "detail": "保留期限"
+        },
+        "rows": {
+          "profile": {
+            "item": "账号资料：姓名、电子邮件地址、语言和角色",
+            "detail": "直到你删除账号。"
+          },
+          "credentials": {
+            "item": "密码哈希值、两步验证密钥和备用码、通行密钥，以及关联的 Google 或 Microsoft 登录",
+            "detail": "直到你将其移除或删除账号。"
+          },
+          "sessions": {
+            "item": "已登录的设备，包括 IP 地址和浏览器描述",
+            "detail": "会话在最后一次续期七天后结束；在你使用 Lumafoil 期间，每天最多续期一次。当你退出登录或移除该设备时，或者过期会话下次被提交时，该记录即被移除。任何剩余记录会随你的账号一并移除。"
+          },
+          "links": {
+            "item": "邮箱验证和密码重置链接",
+            "detail": "一小时后失效；失效的记录会在下次检查时移除。"
+          },
+          "invitations": {
+            "item": "邀请，包括受邀人的电子邮件地址",
+            "detail": "七天后失效。记录会保留到发出邀请的账号或工作区被删除为止。"
+          },
+          "content": {
+            "item": "已保存的照片、缩略图、标志、预设和文件夹",
+            "detail": "直到有权删除的成员将其删除，或工作区或账号被删除。之后，已存储的文件会在几天内由后台任务清除。"
+          },
+          "shares": {
+            "item": "分享链接",
+            "detail": "在被撤销或到达创建时选择的有效期（1、7 或 30 天，或永不过期）之前有效。记录随工作区保留。"
+          },
+          "cloud": {
+            "item": "云存储连接（加密的访问令牌）",
+            "detail": "直到你断开连接或删除账号。未完成的连接尝试在十分钟后失效，并在下一次尝试开始时移除。"
+          },
+          "recent": {
+            "item": "最近工作历史",
+            "detail": "每个工作区保留最新的 48 项；更早的项目会被移除。"
+          },
+          "audit": {
+            "item": "审计记录：操作人姓名、操作、时间，以及（针对邀请）受邀的电子邮件地址",
+            "detail": "不会自动删除。账号删除后仍保留。"
+          },
+          "errors": {
+            "item": "错误报告",
+            "detail": "七天。"
+          },
+          "rateLimits": {
+            "item": "速率限制计数器（IP 地址和请求路径）",
+            "detail": "由 Cloudflare 在其计数的一分钟时间窗口内保存。"
+          },
+          "emails": {
+            "item": "Lumafoil 发送的邮件",
+            "detail": "Lumafoil 不保留副本；邮件由 Cloudflare 投递。"
+          },
+          "backups": {
+            "item": "数据库历史记录和备份",
+            "detail": "Cloudflare 会保留数据库 30 天的时间点历史记录，因此已删除的记录在此期间内可以恢复。维护前导出的数据保存在私有且受访问控制的存储中。"
+          },
+          "device": {
+            "item": "你设备上的数据",
+            "detail": "直到你退出登录或清除浏览器数据；请参阅“你设备上的存储”。"
+          }
+        }
+      },
+      "rights": {
+        "heading": "你的权利及行使方式",
+        "p1": "根据你所在的地区，你可能有权访问、更正、删除或导出你的个人数据，以及限制其使用或反对其使用。Lumafoil 向所有人提供这些权利：",
+        "p2": "发送至 <support>support@lumafoil.com</support> 的请求会在一个月内得到答复。你可能会被要求从账号所用的电子邮件地址发送请求。",
+        "columns": {
+          "item": "权利",
+          "detail": "行使方式"
+        },
+        "rows": {
+          "access": {
+            "item": "查看和导出你的数据",
+            "detail": "账号设置中的“下载你的数据”：一个 JSON 文件，包含 Lumafoil 保存的关于你账号的所有信息。照片、水印和标志可从“带水印的图像”和“已保存的水印”下载。"
+          },
+          "erase": {
+            "item": "删除你的数据",
+            "detail": "重新登录后，在账号设置中使用“删除账号”。删除后仍会保留的内容列在“删除账号”一节中。"
+          },
+          "correct": {
+            "item": "更正你的数据",
+            "detail": "使用语言菜单更改语言，使用登录页面上的“忘记密码？”更改密码。如需更正姓名或电子邮件地址，请发送邮件联系支持团队。"
+          },
+          "control": {
+            "item": "限制所保留的内容",
+            "detail": "账号设置列出了已登录的设备、登录方式、通行密钥和云连接；你可以逐一移除。"
+          },
+          "object": {
+            "item": "限制使用或提出反对",
+            "detail": "请将你的请求通过电子邮件发送给支持团队。"
+          }
+        }
+      },
       "deletion": {
         "heading": "删除账号",
         "p1": "重新登录后，你可以在账号设置中删除账号。删除会移除你的个人工作区及其中保存的照片、缩略图、标志、预设、文件夹和分享链接，以及你的登录方式、两步验证、已登录的设备和云存储连接；Lumafoil 会请求 Google 和 Dropbox 撤销其访问权限。已存储的文件会在几天内由后台任务清除。",
         "p2": "删除后仍会保留：审计记录（其中也会记录删除操作本身）；共享工作区以及其他成员在其中保存的工作；以及已经下载或通过分享链接发送的副本。Lumafoil 目前没有付费方案，因此不保留任何账单记录。如果你是某个有其他成员的共享工作区的唯一所有者，或者其他人可以访问你的个人工作区，删除请求将被拒绝。"
+      },
+      "processors": {
+        "heading": "服务提供商",
+        "p1": "Lumafoil 使用以下次级处理者来运营本服务。它们仅为向 Lumafoil 提供其服务而处理个人数据：",
+        "p2": "Have I Been Pwned 仅接收新密码单向哈希值的前五个字符，无法据此识别你的身份。Google、Microsoft 和 Dropbox 不是 Lumafoil 的次级处理者：当你使用它们登录或连接云存储时，你是根据它们各自的隐私政策直接与它们共享数据。Lumafoil 不使用任何广告、分析或 AI 训练服务。",
+        "columns": {
+          "item": "提供商",
+          "detail": "职能及接收的数据"
+        },
+        "rows": {
+          "cloudflare": {
+            "item": "Cloudflare, Inc.（美国）",
+            "detail": "托管、数据库、文件存储、邮件投递、机器人检测（Turnstile）和速率限制。接收每一个请求（包括你的 IP 地址）以及本服务存储的所有内容。"
+          },
+          "microsoft": {
+            "item": "Microsoft Corporation（美国）",
+            "detail": "托管 support@lumafoil.com 邮箱（Microsoft 365）。接收你发送给支持团队的邮件。"
+          }
+        }
+      },
+      "transfers": {
+        "heading": "国际传输",
+        "p1": "Lumafoil 运行在 Cloudflare 的全球网络上。Cloudflare 总部位于美国，并在世界各地的数据中心处理请求，因此你的数据可能会在你所在国家以外（包括美国）被处理。",
+        "p2": "向 Cloudflare 和 Microsoft 的传输依据其数据处理条款（其中包括欧盟委员会的标准合同条款），以及它们根据欧盟—美国数据隐私框架获得的认证。Google、Microsoft 和 Dropbox 根据其自身的条款和保障措施接收你发送给它们的数据。"
+      },
+      "noSale": {
+        "heading": "不出售或共享",
+        "p1": "Lumafoil 不出售你的个人数据，不为广告目的共享这些数据，也不使用你的照片或其他内容训练 AI 模型。个人数据仅提供给上述服务提供商以完成你要求的操作，以及你选择与之分享的人和服务。"
       },
       "analytics": {
         "heading": "Cookie 与外部服务",
         "p1": "Lumafoil 不包含分析信标或广告 Cookie。必要 Cookie 用于维持会话；设备存储保存设置、离线副本和待处理修改。",
         "p2": "Cloudflare Turnstile 会在注册、登录和账户恢复时检测机器人。其组件会连接 Cloudflare，后者会接收浏览器和网络信息。我们的服务器仅发送验证令牌和验证密钥。请参阅其<turnstile>隐私声明</turnstile>。Google/Microsoft 处理你选择的登录方式。你选择的云功能会向 Google Drive、Dropbox 和 OneDrive 发送请求，并适用各自的隐私政策。"
       },
+      "cookies": {
+        "heading": "Cookie",
+        "p1": "Lumafoil 只设置运行所必需的第一方 Cookie；没有任何 Cookie 会跨网站跟踪你。在 HTTPS 下，登录 Cookie 的名称以 __Secure- 开头。",
+        "p2": "Lumafoil 不设置其他 Cookie。Turnstile 检测在 Cloudflare 的嵌入框架中运行，适用 Cloudflare 的隐私声明。",
+        "columns": {
+          "item": "Cookie",
+          "detail": "用途和有效期"
+        },
+        "rows": {
+          "session": {
+            "item": "lumafoil.session_token",
+            "detail": "保持你的登录状态；脚本无法读取。最长七天，在你使用 Lumafoil 期间续期；退出登录时移除。"
+          },
+          "state": {
+            "item": "lumafoil.state",
+            "detail": "保护 Google 或 Microsoft 登录免受伪造请求攻击。十分钟。"
+          },
+          "twoFactor": {
+            "item": "lumafoil.two_factor",
+            "detail": "保存正在等待两步验证码的登录。十分钟。"
+          },
+          "trustDevice": {
+            "item": "lumafoil.trust_device",
+            "detail": "仅当你选择在此设备上不再被要求输入验证码时设置。30 天。"
+          },
+          "passkey": {
+            "item": "lumafoil.better-auth-passkey",
+            "detail": "在你添加或使用通行密钥时保存质询。五分钟。"
+          },
+          "locale": {
+            "item": "watermark-pro-locale",
+            "detail": "你选择的语言，以便主页以该语言打开。一年。"
+          }
+        }
+      },
+      "deviceStorage": {
+        "heading": "你设备上的存储",
+        "p1": "应用会在你浏览器的存储中保存以下内容。除非应用将你自己的工作区数据与 Lumafoil 同步，否则这些内容不会发送到任何地方。",
+        "columns": {
+          "item": "存储",
+          "detail": "保存内容"
+        },
+        "rows": {
+          "preferences": {
+            "item": "watermark-pro.theme、watermark-pro:locale 和 watermark-pro:account-locale-session（本地存储）",
+            "detail": "你的主题和语言选择。"
+          },
+          "shell": {
+            "item": "watermark-pro:query-cache（本地存储）",
+            "detail": "你的姓名、电子邮件地址、工作区列表和角色，以便应用快速打开并可离线打开。绝不包含密码或会话令牌。退出登录时清除。"
+          },
+          "account": {
+            "item": "lumafoil:active-account（本地存储）",
+            "detail": "此设备上的离线数据属于哪个账号。退出登录时清除。"
+          },
+          "fonts": {
+            "item": "lumafoil.recent-fonts.…（本地存储）",
+            "detail": "你最近使用的字体，按账号保存，直到你清除浏览器数据。"
+          },
+          "invitation": {
+            "item": "lumafoil:pending-invitation（会话存储）",
+            "detail": "你在登录前打开的邀请。使用后或关闭标签页时移除。"
+          },
+          "offline": {
+            "item": "watermark-pro-offline（IndexedDB）",
+            "detail": "按账号保存的工作区数据离线副本和待同步的编辑。退出登录时清除。"
+          },
+          "shared": {
+            "item": "watermark-pro-shared（IndexedDB）",
+            "detail": "你从其他应用分享到 Lumafoil 的照片，保存到批量处理工具打开它们为止；十分钟后忽略，退出登录时清除。"
+          },
+          "appFiles": {
+            "item": "watermark-pro-offline-…（缓存存储）",
+            "detail": "供离线使用的应用自身文件。不含个人数据。"
+          }
+        }
+      },
       "audit": {
         "heading": "审计追踪",
         "p1": "工作区审计日志仅对该工作区的所有者和管理员开放。网站所有者和管理员可以管理账号并查看汇总、管理操作、审计以及健康/错误记录。最近工作历史按用户隔离。应用故障日志不包含令牌和请求正文。"
+      },
+      "complaints": {
+        "heading": "投诉",
+        "p1": "如果你对 Lumafoil 处理你个人数据的方式不满意，请先发送电子邮件至 <support>support@lumafoil.com</support>，以便纠正问题。",
+        "p2": "你也可以向数据保护监管机构投诉，尤其是你居住地、工作地或你认为问题发生地的监管机构。在欧盟和欧洲经济区，<authorities>欧洲数据保护委员会列出了所有国家监管机构</authorities>；在英国，则是<ico>信息专员办公室</ico>。"
       },
       "reporting": {
         "heading": "报告问题",
