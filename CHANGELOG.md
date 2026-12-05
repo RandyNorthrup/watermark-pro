@@ -7,6 +7,13 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### STATUS refreshed after the December deploys — 2026-12-05
+
+- STATUS.md now records that production was deployed again on 2026-12-05
+  (D1 at 0027), what went live, the dated UI-audit exception, the #101 and #102
+  merges, the remaining mobile TBT work, the open owner questions and the next
+  §7 items.
+
 ### Desktop video layout shift — 2026-12-05
 
 - **The video studio no longer moves on a desktop-width load** (desktop CLS
