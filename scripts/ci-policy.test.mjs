@@ -58,6 +58,23 @@ test('the required aggregate rejects each failed, skipped, cancelled or absent p
   }
 })
 
+test('deploy needs passing UI audits or a current, dated owner exception', async () => {
+  const [script] = await stepScripts(
+    'workflows/deploy.yml',
+    'Require passing UI audits or a current owner exception',
+  )
+  const today = new Date().toISOString().slice(0, 10)
+  const run = (UI_RESULT, EXCEPTION_UNTIL) => shell(script, { UI_RESULT, EXCEPTION_UNTIL })
+  assert.equal(run('success', '').status, 0)
+  assert.equal(run('failure', '').status, 1)
+  assert.equal(run('failure', 'soon').status, 1)
+  assert.equal(run('failure', '2000-01-01').status, 1)
+  assert.equal(run('failure', today).status, 0)
+  assert.equal(run('failure', '9999-12-31').status, 0)
+  for (const result of ['skipped', 'cancelled', ''])
+    assert.equal(run(result, '9999-12-31').status, 1, `${result || 'absent'} audits must block`)
+})
+
 test('both production guards reject non-main refs, stale commits and failed API reads', async () => {
   const workflow = await readFile(
     new URL('../.github/workflows/deploy.yml', import.meta.url),

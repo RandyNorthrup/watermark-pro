@@ -186,9 +186,16 @@ expose the new application before the required data split is complete.
 
 ### Deploy
 
-Current state (2026-12-01): every Deploy run since 2026-09 has stopped at the
-mobile Lighthouse audit, so no migration or publication has run; see
-[STATUS.md](../STATUS.md).
+Current state (2026-12-04): every Deploy run from 2026-09 to 2026-12-04 stopped
+at the mobile Lighthouse audit, so no migration or publication ran. The owner
+then granted a dated exception (PLAN Q25); see [STATUS.md](../STATUS.md).
+
+UI audit exception: while the repository variable `UI_AUDIT_EXCEPTION_UNTIL`
+holds a `YYYY-MM-DD` date that has not passed (UTC), the deploy job accepts a
+_failed_ UI audit and records a warning on the run. CI gates must still pass,
+and skipped or cancelled audits still block. Set or end it with
+`gh variable set UI_AUDIT_EXCEPTION_UNTIL --body <date>` or
+`gh variable delete UI_AUDIT_EXCEPTION_UNTIL`; only the owner grants it.
 
 PRs targeting `main` run automatic CI. A protected main merge starts the same
 canonical quality, Semgrep and four-device checks, then the complete Lighthouse
