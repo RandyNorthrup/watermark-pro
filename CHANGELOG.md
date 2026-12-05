@@ -7,6 +7,17 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile calibration review — 2026-12-05
+
+- **Proposal for the owner, no change made**
+  (`docs/lighthouse/calibration-review-2026-12-05/`): across all 282
+  calibrated mobile audit jobs (1410 traces), TBT scales as benchmark
+  index^0.19 ± 0.12 at equal page and code, so the `4 × index / 2970`
+  slowdown is close to flat; caps on the multiplier over-correct. Job medians
+  scatter by a factor of 0.71–1.37 regardless of runner speed, which explains
+  the large single-run swings. The proposal keeps the formula and asks the
+  owner whether to sample more traces or jobs per page.
+
 ### Mobile blocking time: tool loading, panels and shell — 2026-12-04
 
 - **Page tools load as short tasks.** CPU traces of the nine pages over the

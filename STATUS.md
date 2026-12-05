@@ -83,7 +83,10 @@ Branch `perf/mobile-tbt` (not merged) works through the calibrated failures:
 after its first round (audit run 47455800891) library, bulk, documents,
 members and private-editor-empty pass; the gallery pages, invitations, video
 (TBT and CLS), designer-new and editor-watermark were still over, several of
-them on the fastest runners (production-readiness §1a).
+them on the fastest runners. A review of all calibrated jobs found the
+calibration close to flat across runner speed and job-to-job noise of about
+±30% (docs/lighthouse/calibration-review-2026-12-05, a proposal for the
+owner).
 
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.

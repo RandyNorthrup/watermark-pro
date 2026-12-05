@@ -128,14 +128,11 @@ Audit run 47455800891 (commit 99b772f): library 149, bulk 116, documents
 gallery 152, gallery-recent-list 172, gallery-recent-details 174,
 gallery-recent-thumbnails 340, invitations 196, video 289 (and CLS 0.091),
 designer-new 232 and editor-watermark 185. Several of those jobs ran on the
-fastest runners (benchmark index 4300–4500, slowdown 5.5–6x), which in this
-run reported markedly higher TBT than mid-speed runners for the same code
-(invitations 70 ms on a 3106 runner before, 196 ms on a 4343 runner after;
-gallery-recent-thumbnails traces fell from 669 to 364 ms of profiled blocking
-while its audit median rose to 340 ms on a 4334 runner). The calibration
-assumes blocking scales with Lighthouse's benchmark index; on these runners
-it appears not to, which is worth a separate look (the budgets and the
-calibration are unchanged here).
+fastest runners, which looked like a calibration bias; a review of all 282
+calibrated mobile jobs (docs/lighthouse/calibration-review-2026-12-05) found
+TBT ∝ index^0.19 ± 0.12 at equal page and code, close to flat, while job
+medians scatter by a factor of 0.71–1.37 regardless of runner speed. A page
+therefore passes nine times in ten only at a typical TBT of about 110 ms.
 
 The second round drops the Better Auth client from the idle sync check,
 shows the invitations list and gallery usage in a background pass the
