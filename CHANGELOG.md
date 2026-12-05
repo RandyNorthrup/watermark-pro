@@ -44,6 +44,31 @@ reproductions against the built gate:
   the artifact uploads that JSON, and a failed job prints the gate's classified
   request failures. `audit-ui.yml` takes a manual `kinds` input to measure one
   audit kind; Deploy (`workflow_call`) always runs the full matrix.
+- Measured on CI (screenshot-only dispatches of the branch): 47423359153,
+  47425668169, 47450194407, 47452541695 and 47454434250 passed all four
+  profiles; in 47450194407 and 47452541695 the Android log shows the worker-load
+  accounting deciding the settle before `/app/gallery`, where the old guard
+  failed. Still open: 47428027862, 47430780286 and 47456494288 failed on Android
+  and 47460422662 on desktop: a module the page imported lazily
+  (`documents-tool`, `offline-panel`, a dependency of `app-bootstrap`) was
+  aborted and the page fell back to the root error ("Failed to fetch dynamically
+  imported module"); the earlier desktop "editor tabs never appeared" and phone
+  "saved watermark never listed" failures fit the same pattern. The cause is not
+  yet proven. The first failure with the new evidence (47456494288, Android,
+  hard navigation editor → gallery) shows `app-bootstrap`'s static dependency
+  `offline-account` cancelled by the browser itself (`net::ERR_ABORTED`,
+  `canceled`) 27 ms after it started and 48 ms after the navigation began, with
+  the offline service worker controlling the page, no gate error and no failed
+  request for `app-bootstrap` itself. The second (47460422662, desktop, library
+  → gallery) shows the same shape without the error page: `icons` cancelled 63
+  ms after it started and the app layout's `route` chunk never answered (still
+  open after 36 s), again with the offline service worker in control; the settle
+  guard reported it correctly. Excluded by reproduction: a service worker
+  claiming the page mid-request, and the precache sharing the page's HTTP-cache
+  entry (with the gate's `max-age=0, must-revalidate` responses the page makes
+  its own request). Every case so far follows a hard navigation within about 50
+  ms, on a page the offline service worker controls; the next step is to record
+  the main frame's navigations and the worker's fetch outcomes around it.
 
 ### Workspace sign-in policy; absolute session lifetime — 2026-12-04
 

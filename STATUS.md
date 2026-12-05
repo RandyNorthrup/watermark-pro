@@ -61,6 +61,19 @@ to swing with CI runner speed (the same page measured 147–424 ms); since
 (PLAN Q21), so results no longer depend on which runner a job gets. The iPhone/iPad e2e flakes were a WebKit (Linux)
 page crash, fixed by #73; CI setup is cached since #72.
 
+The screenshot profiles of the same audit also failed intermittently (16 of 36
+profile jobs in nine runs up to 2026-12-04). Branch
+`fix/screenshot-audit-reliability` (not merged) fixes the two causes found:
+the empty editor was captured while the editor was still loading (its loading
+view was itself an axe failure), and Chromium never reports the end of a
+worker script request whose worker was terminated first, so the settle guard
+waited forever. A third failure remains open (4 of 36 profile jobs in nine
+branch dispatches): within about 50 ms of a hard navigation, on a page the
+offline service worker controls, the browser cancels a module load (or leaves
+one unanswered), so a lazy import fails and the page shows the root error
+("Failed to fetch dynamically imported module"). Failure evidence now records
+Chromium's own reason. Details in CHANGELOG.md.
+
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.
 `test:ci` now checks every pin against `.github/repository-policy.json`.
