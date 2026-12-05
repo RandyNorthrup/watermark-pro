@@ -851,7 +851,22 @@
     "detailsHeading": "Details",
     "when": "When",
     "who": "Who",
-    "action": "Action"
+    "action": "Action",
+    "toolsHeading": "Filter and export",
+    "filterAction": "Action starts with",
+    "filterActionHint": "For example photo. or member.",
+    "filterActionInvalid": "Use only the letters a–z, digits, dots, hyphens and underscores.",
+    "filterFrom": "From",
+    "filterTo": "To",
+    "filterRangeInvalid": "The end date must be on or after the start date.",
+    "applyFilters": "Apply filters",
+    "clearFilters": "Clear filters",
+    "noMatches": "No entries match these filters.",
+    "loadMore": "Load older entries",
+    "exportCsv": "Export CSV",
+    "exportJson": "Export JSON",
+    "exportHint": "An export contains every entry that matches the filters, not only the rows shown. It needs a recent sign-in, and the export itself is recorded in this log.",
+    "exportErrorTitle": "Could not export the audit log"
   },
   "organizations": {
     "firstTitle": "Create your first workspace",
@@ -1580,7 +1595,8 @@
       },
       "audit": {
         "heading": "Audit trail",
-        "p1": "Workspace audit logs require a workspace owner/admin role. The site owner and admins can manage accounts and review totals, moderation, audit entries and health/error records. Recent-work history is user-specific. Application failure logs omit tokens and request bodies."
+        "p1": "Workspace audit logs require a workspace owner/admin role. The site owner and admins can manage accounts and review totals, moderation, audit entries and health/error records. Recent-work history is user-specific. Application failure logs omit tokens and request bodies.",
+        "p2": "Audit entries are kept for as long as Lumafoil operates: nothing deletes them automatically, the database refuses changes and deletions, and they remain after a workspace or account is deleted. If the site owner sets a shorter retention period, it will be stated here before it applies. Workspace owners and admins can export their workspace’s entries as CSV or JSON; each export is itself recorded."
       },
       "complaints": {
         "heading": "Complaints",

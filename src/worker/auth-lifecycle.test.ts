@@ -33,8 +33,8 @@ beforeEach(async () => {
   organizationId = await ownerClient.createOrganization('Acme Studio', 'acme-studio')
 })
 
-async function actions() {
-  const records = await harness.audit.listForOrganization(organizationId)
+function actions() {
+  const records = harness.audit.records.filter((record) => record.organizationId === organizationId)
   return records.map((record) => record.action)
 }
 
@@ -45,11 +45,11 @@ describe('organization lifecycle audit trail', () => {
       data: { name: 'Acme Studio Renamed' },
     })
     expect(update.status).toBe(HTTP_STATUS.ok)
-    expect(await actions()).toContain('organization.updated')
+    expect(actions()).toContain('organization.updated')
 
     const remove = await ownerClient.post('/api/auth/organization/delete', { organizationId })
     expect(remove.status).toBe(HTTP_STATUS.ok)
-    expect(await actions()).toContain('organization.deleted')
+    expect(actions()).toContain('organization.deleted')
   })
 
   it('refuses to delete a workspace that still has content, with a code the page can word', async () => {
@@ -65,7 +65,7 @@ describe('organization lifecycle audit trail', () => {
     const remove = await ownerClient.post('/api/auth/organization/delete', { organizationId })
     expect(remove.status).toBe(HTTP_STATUS.conflict)
     expect(errorSchema.parse(await remove.json()).code).toBe('WORKSPACE_HAS_CONTENT')
-    expect(await actions()).not.toContain('organization.deleted')
+    expect(actions()).not.toContain('organization.deleted')
   })
 
   it('records cancelled invitations and removed members', async () => {
@@ -79,7 +79,7 @@ describe('organization lifecycle audit trail', () => {
       invitationId,
     })
     expect(cancel.status).toBe(HTTP_STATUS.ok)
-    expect(await actions()).toContain('invitation.cancelled')
+    expect(actions()).toContain('invitation.cancelled')
 
     const reinvite = await ownerClient.post('/api/auth/organization/invite-member', {
       email: invitee.email,
@@ -100,7 +100,7 @@ describe('organization lifecycle audit trail', () => {
       organizationId,
     })
     expect(removal.status).toBe(HTTP_STATUS.ok)
-    expect(await actions()).toContain('member.removed')
+    expect(actions()).toContain('member.removed')
   })
 })
 

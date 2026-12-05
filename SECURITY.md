@@ -112,6 +112,15 @@ controls were already in the deployed build.
   gallery and sharing changes. Workspace audit routes require an owner/admin
   role; the site Owner and Admins can review global moderation and audit records.
   Account/invitation totals are site-manager-only; recent-work history is per user.
+- The audit trail is append-only in the database: D1 triggers (migration 0026)
+  refuse every `UPDATE` and `DELETE` on `audit_log`, so neither a bug nor a
+  compromised Worker can rewrite history; a legally required purge is a manual,
+  recorded maintenance step (`docs/runbook.md`, "Audit log retention"). Rows
+  are kept for the life of the service and survive workspace and account
+  deletion, as the privacy notice states. Owners and admins can page through
+  and export their workspace's trail as CSV or JSON; the export needs a recent
+  sign-in, is itself audited, and neutralises spreadsheet formulas (cells
+  starting with `=`, `+`, `-`, `@`, tab or CR get a leading apostrophe).
 - Validated offline display snapshots have no arbitrary age cutoff. Online boot
   validates the live session before showing private workspace data. A real
   transport outage may admit only the prepared account and unchanged account

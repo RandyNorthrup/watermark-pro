@@ -863,7 +863,22 @@
     "detailsHeading": "Détails",
     "when": "Quand",
     "who": "Qui",
-    "action": "Action"
+    "action": "Action",
+    "toolsHeading": "Filtrer et exporter",
+    "filterAction": "L'action commence par",
+    "filterActionHint": "Par exemple photo. ou member.",
+    "filterActionInvalid": "Utilisez uniquement les lettres a à z, des chiffres, des points, des tirets et des tirets bas.",
+    "filterFrom": "Du",
+    "filterTo": "Au",
+    "filterRangeInvalid": "La date de fin doit être identique ou postérieure à la date de début.",
+    "applyFilters": "Appliquer les filtres",
+    "clearFilters": "Effacer les filtres",
+    "noMatches": "Aucune entrée ne correspond à ces filtres.",
+    "loadMore": "Afficher les entrées plus anciennes",
+    "exportCsv": "Exporter en CSV",
+    "exportJson": "Exporter en JSON",
+    "exportHint": "Un export contient toutes les entrées correspondant aux filtres, pas seulement les lignes affichées. Il exige une connexion récente et est lui-même consigné dans ce journal.",
+    "exportErrorTitle": "Impossible d'exporter le journal d'audit"
   },
   "organizations": {
     "firstTitle": "Créez votre premier espace de travail",
@@ -1596,7 +1611,8 @@
       },
       "audit": {
         "heading": "Journal d'audit",
-        "p1": "Les journaux d’un espace exigent un rôle de propriétaire ou d’administrateur de cet espace. Le propriétaire et les administrateurs du site gèrent les comptes et consultent totaux, modération, audits et données de santé/erreur. L’historique récent est individuel. Les journaux d’échec de l’app omettent les jetons et corps de requêtes."
+        "p1": "Les journaux d’un espace exigent un rôle de propriétaire ou d’administrateur de cet espace. Le propriétaire et les administrateurs du site gèrent les comptes et consultent totaux, modération, audits et données de santé/erreur. L’historique récent est individuel. Les journaux d’échec de l’app omettent les jetons et corps de requêtes.",
+        "p2": "Les entrées d’audit sont conservées tant que Lumafoil fonctionne : rien ne les supprime automatiquement, la base de données refuse toute modification ou suppression, et elles subsistent après la suppression d’un espace ou d’un compte. Si le propriétaire du site fixe une durée de conservation plus courte, elle sera indiquée ici avant de s’appliquer. Les propriétaires et administrateurs d’un espace peuvent exporter ses entrées en CSV ou JSON ; chaque export est lui-même consigné."
       },
       "complaints": {
         "heading": "Réclamations",

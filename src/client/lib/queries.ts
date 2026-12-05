@@ -1,6 +1,6 @@
 import { type QueryClient, queryOptions } from '@tanstack/react-query'
 
-import { auditListResponseSchema, publicConfigSchema } from '../../shared/api-core'
+import { publicConfigSchema } from '../../shared/api-core'
 import type { BootstrapSnapshot } from '../../shared/bootstrap'
 import { HTTP_STATUS } from '../../shared/constants'
 import {
@@ -132,13 +132,6 @@ export async function readActiveMemberRole(queryClient: QueryClient) {
     }
     return offlineRole()
   }
-}
-
-export function auditQueryOptions(organizationId: string) {
-  return queryOptions({
-    queryKey: ['organization', organizationId, 'audit'],
-    queryFn: () => fetchJson(`/api/orgs/${organizationId}/audit`, auditListResponseSchema),
-  })
 }
 
 /** Query keys to drop after anything that changes membership or the active organization. */

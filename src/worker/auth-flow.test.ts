@@ -177,7 +177,9 @@ describe('organizations and RBAC', () => {
 
     const active = await ownerClient.get('/api/auth/organization/get-active-member-role')
     expect(activeRoleSchema.parse(await active.json()).role).toBe('owner')
-    expect(await harness.audit.listForOrganization(organizationId)).toContainEqual(
+    expect(
+      harness.audit.records.filter((record) => record.organizationId === organizationId),
+    ).toContainEqual(
       expect.objectContaining({ action: 'organization.created', actorName: owner.name }),
     )
   })

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { z } from 'zod'
 
 import { ACCOUNT_ID_HEADER } from '../shared/account-identity'
 import {
@@ -17,12 +16,17 @@ import {
   MAX_PHOTOS_PER_ORGANIZATION,
   MAX_STORAGE_BYTES_PER_ORGANIZATION,
   PHOTO_PAGE_SIZE,
-  RECENT_AUTHENTICATION_WINDOW_MS,
 } from '../shared/constants'
 import { shellSessionSchema } from '../shared/shell-cache'
 import { SYNC_OPERATION_HEADER } from '../shared/sync'
 import { DEFAULT_TEXT_SPEC } from '../shared/watermark'
-import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
+import {
+  errorCodeOf,
+  expireCredentialProof,
+  joinAsMember,
+  signUpOwner,
+  TestClient,
+} from './test-support/client'
 import { createTestHarness, type TestHarness } from './test-support/test-app'
 
 const owner = {
@@ -35,8 +39,6 @@ const viewer = {
   email: 'vera@example.test',
   password: 'viewers long password',
 }
-
-const sessionIdSchema = z.object({ session: z.object({ id: z.string() }) })
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])
@@ -111,7 +113,9 @@ describe('photo storage', () => {
     expect(photoListResponseSchema.parse(await listed.json()).photos).toHaveLength(1)
     const downloaded = await ownerClient.get(base(`/photos/${id}/file`))
     expect(new Uint8Array(await downloaded.arrayBuffer())).toEqual(PNG_BYTES)
-    const entries = await harness.audit.listForOrganization(organizationId)
+    const entries = harness.audit.records.filter(
+      (record) => record.organizationId === organizationId,
+    )
     expect(entries.filter((entry) => entry.action === 'photo.uploaded')).toHaveLength(1)
   })
   it('uploads a photo with its thumbnail, records the preset, serves both, and audits', async () => {
@@ -162,7 +166,9 @@ describe('photo storage', () => {
       maxCount: MAX_PHOTOS_PER_ORGANIZATION,
       maxBytes: MAX_STORAGE_BYTES_PER_ORGANIZATION,
     })
-    const records = await harness.audit.listForOrganization(organizationId)
+    const records = harness.audit.records.filter(
+      (record) => record.organizationId === organizationId,
+    )
     expect(records.map((record) => record.action)).toContain('photo.uploaded')
   })
 
@@ -323,14 +329,7 @@ describe('photo storage', () => {
 
   it('refuses bulk deletion from a session without recent credential proof', async () => {
     const photo = await uploadPhoto('Kept')
-    const sessionResponse = await ownerClient.get('/api/auth/get-session')
-    const session = sessionIdSchema.parse(await sessionResponse.json())
-    const context = await harness.services.auth.$context
-    await context.adapter.update({
-      model: 'session',
-      where: [{ field: 'id', value: session.session.id }],
-      update: { credentialVerifiedAt: new Date(Date.now() - RECENT_AUTHENTICATION_WINDOW_MS) },
-    })
+    await expireCredentialProof(harness.services, ownerClient)
 
     const stale = await ownerClient.post(base('/photos/delete'), { ids: [photo.id] })
     expect(stale.status).toBe(HTTP_STATUS.forbidden)

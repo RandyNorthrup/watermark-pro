@@ -113,7 +113,9 @@ describe('share links', () => {
     expect(shareListResponseSchema.parse(await listed.json()).shares.map((s) => s.id)).toEqual([
       share.id,
     ])
-    const records = await harness.audit.listForOrganization(organizationId)
+    const records = harness.audit.records.filter(
+      (record) => record.organizationId === organizationId,
+    )
     expect(records.map((record) => record.action)).toContain('share.created')
   })
 
@@ -171,7 +173,9 @@ describe('share links', () => {
     expect(await statusOf(anonymous, `${token}/photos/${photo}/file`)).toBe(HTTP_STATUS.notFound)
     const again = await ownerClient.post(base(`/shares/${share.id}/revoke`), {})
     expect(again.status).toBe(HTTP_STATUS.notFound)
-    const records = await harness.audit.listForOrganization(organizationId)
+    const records = harness.audit.records.filter(
+      (record) => record.organizationId === organizationId,
+    )
     expect(records.map((record) => record.action)).toContain('share.revoked')
   })
 

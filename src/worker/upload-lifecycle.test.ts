@@ -109,7 +109,10 @@ describe('upload lifecycle failures and recovery', () => {
       expect(f.objects.keys()).toEqual([])
       expect(await f.services.photos.find(f.organizationId, f.reservation.uploadId)).toBeNull()
       expect(await f.services.uploads.usage(f.organizationId)).toEqual({ count: 0, bytes: 0 })
-      expect(await f.services.audit.listForOrganization(f.organizationId)).toEqual([])
+      expect(await f.services.audit.listForOrganization(f.organizationId, { limit: 1 })).toEqual({
+        records: [],
+        next: null,
+      })
     },
   )
   it.each(['photo', 'logo'] as const)(

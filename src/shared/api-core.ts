@@ -51,8 +51,6 @@ export const auditListResponseSchema = z.lazy(() =>
   }),
 )
 
-export type AuditListResponse = z.infer<typeof auditListResponseSchema>
-
 /** Configuration the browser may know before signing in. */
 export const publicConfigSchema = z.lazy(() =>
   z.object({

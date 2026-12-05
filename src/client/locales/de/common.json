@@ -851,7 +851,22 @@
     "detailsHeading": "Details",
     "when": "Wann",
     "who": "Wer",
-    "action": "Aktion"
+    "action": "Aktion",
+    "toolsHeading": "Filtern und exportieren",
+    "filterAction": "Aktion beginnt mit",
+    "filterActionHint": "Zum Beispiel photo. oder member.",
+    "filterActionInvalid": "Verwenden Sie nur die Buchstaben a–z, Ziffern, Punkte, Bindestriche und Unterstriche.",
+    "filterFrom": "Von",
+    "filterTo": "Bis",
+    "filterRangeInvalid": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+    "applyFilters": "Filter anwenden",
+    "clearFilters": "Filter zurücksetzen",
+    "noMatches": "Keine Einträge entsprechen diesen Filtern.",
+    "loadMore": "Ältere Einträge laden",
+    "exportCsv": "CSV exportieren",
+    "exportJson": "JSON exportieren",
+    "exportHint": "Ein Export enthält alle Einträge, die den Filtern entsprechen, nicht nur die angezeigten Zeilen. Er erfordert eine aktuelle Anmeldung und wird selbst in diesem Audit-Log festgehalten.",
+    "exportErrorTitle": "Audit-Log konnte nicht exportiert werden"
   },
   "organizations": {
     "firstTitle": "Erstellen Sie Ihren ersten Arbeitsbereich",
@@ -1580,7 +1595,8 @@
       },
       "audit": {
         "heading": "Audit-Trail",
-        "p1": "Arbeitsbereichsprotokolle erfordern eine Eigentümer- oder Administratorrolle dieses Bereichs. Der Websiteinhaber und die Administratoren verwalten Konten und prüfen Gesamtzahlen, Moderation, Audit- und Zustands-/Fehlerdaten. Der Verlauf zuletzt verwendeter Inhalte ist nutzerbezogen. App-Fehlerprotokolle lassen Tokens und Anfrageinhalte weg."
+        "p1": "Arbeitsbereichsprotokolle erfordern eine Eigentümer- oder Administratorrolle dieses Bereichs. Der Websiteinhaber und die Administratoren verwalten Konten und prüfen Gesamtzahlen, Moderation, Audit- und Zustands-/Fehlerdaten. Der Verlauf zuletzt verwendeter Inhalte ist nutzerbezogen. App-Fehlerprotokolle lassen Tokens und Anfrageinhalte weg.",
+        "p2": "Audit-Einträge werden aufbewahrt, solange Lumafoil betrieben wird: Nichts löscht sie automatisch, die Datenbank verweigert Änderungen und Löschungen, und sie bleiben erhalten, wenn ein Arbeitsbereich oder Konto gelöscht wird. Legt der Websiteinhaber eine kürzere Aufbewahrungsfrist fest, wird sie hier genannt, bevor sie gilt. Inhaber und Administratoren eines Arbeitsbereichs können dessen Einträge als CSV oder JSON exportieren; jeder Export wird selbst protokolliert."
       },
       "complaints": {
         "heading": "Beschwerden",

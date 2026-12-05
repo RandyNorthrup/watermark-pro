@@ -863,7 +863,22 @@
     "detailsHeading": "Dettagli",
     "when": "Quando",
     "who": "Chi",
-    "action": "Azione"
+    "action": "Azione",
+    "toolsHeading": "Filtra ed esporta",
+    "filterAction": "L'azione inizia con",
+    "filterActionHint": "Ad esempio photo. o member.",
+    "filterActionInvalid": "Usa solo le lettere a–z, cifre, punti, trattini e trattini bassi.",
+    "filterFrom": "Dal",
+    "filterTo": "Al",
+    "filterRangeInvalid": "La data di fine deve essere uguale o successiva a quella di inizio.",
+    "applyFilters": "Applica filtri",
+    "clearFilters": "Rimuovi filtri",
+    "noMatches": "Nessuna voce corrisponde a questi filtri.",
+    "loadMore": "Carica voci meno recenti",
+    "exportCsv": "Esporta CSV",
+    "exportJson": "Esporta JSON",
+    "exportHint": "Un'esportazione contiene tutte le voci che corrispondono ai filtri, non solo le righe visualizzate. Richiede un accesso recente e viene a sua volta annotata in questo registro.",
+    "exportErrorTitle": "Impossibile esportare il registro di controllo"
   },
   "organizations": {
     "firstTitle": "Crea il tuo primo spazio di lavoro",
@@ -1596,7 +1611,8 @@
       },
       "audit": {
         "heading": "Traccia di controllo",
-        "p1": "I registri di uno spazio richiedono il ruolo di proprietario o amministratore di quello spazio. Il proprietario e gli amministratori del sito gestiscono account e consultano totali, moderazione, audit e dati di stato/errori. La cronologia recente è personale. I registri degli errori dell’app omettono token e corpi delle richieste."
+        "p1": "I registri di uno spazio richiedono il ruolo di proprietario o amministratore di quello spazio. Il proprietario e gli amministratori del sito gestiscono account e consultano totali, moderazione, audit e dati di stato/errori. La cronologia recente è personale. I registri degli errori dell’app omettono token e corpi delle richieste.",
+        "p2": "Le voci di audit sono conservate finché Lumafoil resta attivo: nulla le elimina automaticamente, il database rifiuta modifiche ed eliminazioni e restano anche dopo l’eliminazione di uno spazio o di un account. Se il proprietario del sito stabilisce un periodo di conservazione più breve, sarà indicato qui prima che si applichi. Proprietari e amministratori di uno spazio possono esportarne le voci in CSV o JSON; ogni esportazione viene a sua volta registrata."
       },
       "complaints": {
         "heading": "Reclami",

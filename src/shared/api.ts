@@ -28,7 +28,6 @@ export {
   auditListResponseSchema,
   publicConfigSchema,
   type ApiError,
-  type AuditListResponse,
   type PublicConfig,
 } from './api-core'
 

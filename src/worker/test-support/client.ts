@@ -1,8 +1,10 @@
 import type { Hono } from 'hono'
+import { z } from 'zod'
 
-import { HTTP_STATUS } from '../../shared/constants'
+import { HTTP_STATUS, RECENT_AUTHENTICATION_WINDOW_MS } from '../../shared/constants'
 import type { AppContext } from '../app-context'
 import type { DevMailbox } from '../email/console'
+import type { Services } from '../services'
 import { TEST_APP_URL } from './test-app'
 
 /**
@@ -182,4 +184,21 @@ export function findLink(mailbox: DevMailbox, to: string, pathFragment: string):
   }
   const url = new URL(match)
   return `${url.pathname}${url.search}`
+}
+
+const sessionIdSchema = z.object({ session: z.object({ id: z.string() }) })
+
+/** Ages the client's credential proof to exactly one window old, so it no longer counts as recent. */
+export async function expireCredentialProof(
+  services: Pick<Services, 'auth'>,
+  client: TestClient,
+): Promise<void> {
+  const response = await client.get('/api/auth/get-session')
+  const { session } = sessionIdSchema.parse(await response.json())
+  const context = await services.auth.$context
+  await context.adapter.update({
+    model: 'session',
+    where: [{ field: 'id', value: session.id }],
+    update: { credentialVerifiedAt: new Date(Date.now() - RECENT_AUTHENTICATION_WINDOW_MS) },
+  })
 }
