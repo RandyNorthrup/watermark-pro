@@ -1,6 +1,10 @@
 import { escapeToBuffer, type StringBuffer } from 'hono/utils/html'
 
-import { APP_NAME, HEALTH_ALERT_MIN_INTERVAL_HOURS } from '../../shared/constants'
+import {
+  APP_NAME,
+  EMAIL_DISPLAY_NAME_MAX_LENGTH,
+  HEALTH_ALERT_MIN_INTERVAL_HOURS,
+} from '../../shared/constants'
 import type { WorkspaceGrantRole } from '../../shared/workspace-access'
 import type { EmailMessage } from '../email/sender'
 
@@ -14,6 +18,28 @@ function escapeHtml(value: string): string {
   escapeToBuffer(value, buffer)
   const [escaped] = buffer
   return typeof escaped === 'string' ? escaped : ''
+}
+
+/**
+ * Names chosen by people (display names, workspace names) as they may appear
+ * in an email: control and line-break characters removed (no header or
+ * line injection), bidirectional overrides removed (no spoofed text order),
+ * whitespace collapsed, and long names cut with an ellipsis.
+ */
+/** Control characters and line or paragraph separators: replaced by a space. */
+const LINE_BREAKING = /[\p{Cc}\u{2028}\u{2029}]/gu
+/** Bidirectional marks, embeddings, overrides and isolates: removed. */
+const BIDI_CONTROLS = /[\u{200E}\u{200F}\u{202A}-\u{202E}\u{2066}-\u{2069}]/gu
+
+export function emailDisplayName(value: string): string {
+  const cleaned = value
+    .replaceAll(LINE_BREAKING, ' ')
+    .replaceAll(BIDI_CONTROLS, '')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+  return cleaned.length <= EMAIL_DISPLAY_NAME_MAX_LENGTH
+    ? cleaned
+    : `${cleaned.slice(0, EMAIL_DISPLAY_NAME_MAX_LENGTH - 1).trimEnd()}…`
 }
 
 function layout(title: string, body: string, actionUrl: string, actionLabel: string): string {
@@ -61,13 +87,15 @@ export function invitationEmail(
   inviterName: string,
   url: string,
 ): EmailMessage {
+  const organization = emailDisplayName(organizationName)
+  const inviter = emailDisplayName(inviterName)
   return {
     to,
-    subject: `${inviterName} invited you to ${organizationName} on ${APP_NAME}`,
-    text: `${inviterName} invited you to join ${organizationName} on ${APP_NAME}. Accept the invitation here:\n\n${url}`,
+    subject: `${inviter} invited you to ${organization} on ${APP_NAME}`,
+    text: `${inviter} invited you to join ${organization} on ${APP_NAME}. Accept the invitation here:\n\n${url}`,
     html: layout(
-      `Join ${organizationName}`,
-      `${inviterName} invited you to join ${organizationName} on ${APP_NAME}.`,
+      `Join ${organization}`,
+      `${inviter} invited you to join ${organization} on ${APP_NAME}.`,
       url,
       'Accept invitation',
     ),
@@ -76,10 +104,11 @@ export function invitationEmail(
 
 /** Account admission email: it explicitly promises no membership or content access. */
 export function siteInvitationEmail(to: string, inviterName: string, url: string): EmailMessage {
-  const body = `${inviterName} invited you to ${APP_NAME}. Create your own private account and workspace. This invitation does not give either of you access to the other's photos or presets. The invitation expires in seven days.`
+  const inviter = emailDisplayName(inviterName)
+  const body = `${inviter} invited you to ${APP_NAME}. Create your own private account and workspace. This invitation does not give either of you access to the other's photos or presets. The invitation expires in seven days.`
   return {
     to,
-    subject: `${inviterName} invited you to ${APP_NAME}`,
+    subject: `${inviter} invited you to ${APP_NAME}`,
     text: `${body}\n\n${url}`,
     html: layout(`You're invited to ${APP_NAME}`, body, url, 'Create your account'),
   }
@@ -94,8 +123,10 @@ export function workspaceInvitationEmail(
   role: WorkspaceGrantRole,
   signupUrl: string | null,
 ): EmailMessage {
+  const workspace = emailDisplayName(workspaceName)
+  const inviter = emailDisplayName(inviterName)
   const permission = role === 'editor' ? 'edit' : 'view'
-  const body = `${inviterName} invited you to ${permission} the ${workspaceName} workspace on ${APP_NAME}. This shares this workspace only; your other workspaces stay private. The invitation expires in seven days.`
+  const body = `${inviter} invited you to ${permission} the ${workspace} workspace on ${APP_NAME}. This shares this workspace only; your other workspaces stay private. The invitation expires in seven days.`
   const admission =
     signupUrl === null
       ? ''
@@ -106,9 +137,9 @@ export function workspaceInvitationEmail(
       : `<p>New to ${escapeHtml(APP_NAME)}? <a href="${escapeHtml(signupUrl)}">Create Your Account</a>, then return to this email to accept workspace access.</p>`
   return {
     to,
-    subject: `${inviterName} shared ${workspaceName} with you on ${APP_NAME}`,
+    subject: `${inviter} shared ${workspace} with you on ${APP_NAME}`,
     text: `${body}\n\n${url}${admission}`,
-    html: layout(`Join ${workspaceName}`, body, url, 'Open Invitation').replace(
+    html: layout(`Join ${workspace}`, body, url, 'Open Invitation').replace(
       '</body>',
       () => `${signupHtml}</body>`,
     ),

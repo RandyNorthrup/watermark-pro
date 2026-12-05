@@ -23,6 +23,7 @@ import {
   APP_NAME,
   AUTH_COOKIE_PREFIX,
   AUTH_RATE_LIMIT,
+  DISABLED_AUTH_PATHS,
   INVITATION_TTL_SECONDS,
   OAUTH_STATE_TTL_SECONDS,
   PASSWORD_MAX_LENGTH,
@@ -134,6 +135,10 @@ export function buildAuthOptions(deps: AuthDependencies) {
     // Let the outer Worker error handler emit the sanitized diagnostic instead.
     onAPIError: { throw: true },
     baseURL: deps.appUrl,
+    // Better Auth endpoints that hand a sign-in provider's access or refresh
+    // token to the browser. The app never needs them (cloud storage has its
+    // own clients and keeps its tokens on the server).
+    disabledPaths: DISABLED_AUTH_PATHS,
     basePath: '/api/auth',
     secret: deps.secret,
     trustedOrigins: [appOrigin.origin],

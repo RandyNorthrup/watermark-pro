@@ -16,6 +16,7 @@ import { Spinner } from '../components/ui/spinner'
 import { ApiRequestError } from '../lib/api'
 import { describeError } from '../lib/errors'
 import { formatLongDate } from '../lib/format-date'
+import { usePageTitles } from '../lib/page-title'
 import { publicShareQueryOptions, sharedPhotoUrl, shareLink } from '../lib/shares'
 
 /**
@@ -28,6 +29,7 @@ export const Route = createFileRoute('/share/$token')({
 })
 
 function SharePage() {
+  usePageTitles()
   type SharedPhoto = PublicShare['photos'][number]
   const { t } = useTranslation()
   const { token } = Route.useParams()

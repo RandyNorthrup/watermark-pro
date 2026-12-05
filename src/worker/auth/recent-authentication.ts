@@ -75,8 +75,6 @@ const SENSITIVE_ACCOUNT_PATHS = new Set([
   '/change-password',
   '/set-password',
   '/delete-user',
-  '/get-access-token',
-  '/refresh-token',
   '/two-factor/enable',
   '/two-factor/disable',
   '/two-factor/get-totp-uri',

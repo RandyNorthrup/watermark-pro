@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { usePageTitles } from '../lib/page-title'
 import { buttonVariants } from './ui/button-variants'
 
 /**
@@ -9,6 +10,7 @@ import { buttonVariants } from './ui/button-variants'
  * (PLAN.md §5.5 shell budget).
  */
 export function NotFoundPage() {
+  usePageTitles()
   const { t } = useTranslation()
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-6 text-center">

@@ -33,6 +33,7 @@ import { cn } from '../lib/cn'
 import { deferredComponent } from '../lib/deferred-component'
 import { hasOfflineDatabase } from '../lib/offline-context'
 import { offlineStatus, subscribeOfflineStatus } from '../lib/offline-status'
+import { usePageTitles } from '../lib/page-title'
 import { isPlatformAdmin } from '../lib/platform-admin'
 import { useIsIdle } from '../lib/use-after-paint'
 import { BrandMark } from './brand-mark'
@@ -161,6 +162,7 @@ interface AppShellProps {
  * respect the device's safe areas.
  */
 export function AppShell({ session, organization, organizations, children }: AppShellProps) {
+  usePageTitles()
   const { t } = useTranslation()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const search = useRouterState({ select: (state) => state.location.search })

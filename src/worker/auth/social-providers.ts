@@ -15,6 +15,8 @@ export function accountSocialProviders(
       google: {
         ...config.google,
         requireEmailVerification: true,
+        // Sign-in only through the redirect flow; no ID token posted directly.
+        disableIdTokenSignIn: true,
         mapProfileToUser: () => ({ image: '' }),
       },
     }),
@@ -26,6 +28,7 @@ export function accountSocialProviders(
         scope: ['openid', 'profile', 'email'],
         disableProfilePhoto: true,
         requireEmailVerification: true,
+        disableIdTokenSignIn: true,
         mapProfileToUser: () => ({ image: '' }),
       },
     }),

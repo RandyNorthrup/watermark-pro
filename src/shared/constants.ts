@@ -370,3 +370,9 @@ export const ACCOUNT_EXPORT_FILE_PREFIX = 'lumafoil-account-data'
 
 /** Characters in an ISO 8601 calendar date (YYYY-MM-DD), the start of `toISOString()`. */
 export const ISO_DATE_LENGTH = 10
+
+/** Longest person-chosen name (display or workspace name) placed in an email. */
+export const EMAIL_DISPLAY_NAME_MAX_LENGTH = 80
+
+/** Better Auth endpoints switched off: none of them is used, and they return provider tokens. */
+export const DISABLED_AUTH_PATHS = ['/get-access-token', '/refresh-token']

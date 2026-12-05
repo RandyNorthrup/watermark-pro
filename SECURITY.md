@@ -494,6 +494,14 @@ remove accounts with `/admin/remove-user`. Both go through one Better Auth
   email address; shared workspaces and content owned by others; copies
   already downloaded or shared. A copy of the account's data can be downloaded first (Personal data export, above).
 
+### Better Auth surface
+
+Endpoints that would return a sign-in provider's tokens to the browser
+(`/get-access-token`, `/refresh-token`) are disabled, and Google and Microsoft
+sign-in accept only the redirect flow (`disableIdTokenSignIn`). Names people
+choose are stripped of control, line-break and bidirectional-override
+characters and length-limited before they are placed in an email.
+
 ### Cryptography inventory
 
 Lumafoil's own code creates no public-key signatures or key exchanges (no RSA,
