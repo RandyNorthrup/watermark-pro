@@ -1130,19 +1130,40 @@
     order: 1;
     height: clamp(22rem, 44svh, 40rem);
     grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) minmax(17rem, 19rem);
+    grid-template-areas: 'media viewer inspector';
     gap: 1px;
   }
 
   .studio-workspace[data-media='false'] {
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 19rem);
+    grid-template-areas: 'viewer inspector';
   }
 
   .studio-workspace[data-inspector='false'] {
     grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+    grid-template-areas: 'media viewer';
   }
 
   .studio-workspace[data-media='false'][data-inspector='false'] {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'viewer';
+  }
+
+  /*
+   * Named areas, not source order: the media pool and the inspector render
+   * after the viewer's first commit, and auto-placement would put the viewer
+   * in the media column until they arrive, then move it (layout shift).
+   */
+  .studio-media {
+    grid-area: media;
+  }
+
+  .studio-viewer {
+    grid-area: viewer;
+  }
+
+  .studio-inspector {
+    grid-area: inspector;
   }
 
   .studio-viewer,
