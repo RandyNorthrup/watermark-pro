@@ -77,9 +77,13 @@ export async function encryptCloudValue(
   return `${ENVELOPE_VERSION}.${base64Url(iv)}.${base64Url(new Uint8Array(cipher))}`
 }
 
-/** Authentication failure stays an error; no plaintext or empty-token fallback is permitted. */
+/**
+ * Authentication failure stays an error; no plaintext or empty-token fallback is
+ * permitted. Accepts either a single secret or an ordered key ring (primary key
+ * first, optional previous key second) for zero-downtime key rotation.
+ */
 export async function decryptCloudValue(
-  secret: string,
+  secretOrRing: string | readonly string[],
   userId: string,
   provider: CloudProvider,
   purpose: string,
@@ -95,10 +99,21 @@ export async function decryptCloudValue(
     throw new Error('Invalid encrypted cloud credential')
   const iv = fromBase64Url(nonce)
   if (iv.byteLength !== CLOUD_OAUTH.ivBytes) throw new Error('Invalid encrypted cloud credential')
-  const plaintext = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv, additionalData: associatedData(userId, provider, purpose) },
-    await encryptionKey(secret),
-    fromBase64Url(cipher),
-  )
-  return decoder.decode(plaintext)
+  const ciphertext = fromBase64Url(cipher)
+  const aad = associatedData(userId, provider, purpose)
+  const secrets = typeof secretOrRing === 'string' ? [secretOrRing] : secretOrRing
+  let lastError = new Error('Invalid encrypted cloud credential')
+  for (const secret of secrets) {
+    try {
+      const plaintext = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv, additionalData: aad },
+        await encryptionKey(secret),
+        ciphertext,
+      )
+      return decoder.decode(plaintext)
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('Invalid encrypted cloud credential')
+    }
+  }
+  throw lastError
 }

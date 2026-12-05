@@ -124,4 +124,35 @@ describe('validateEnv', () => {
       ),
     ).toThrow(/HTTPS/)
   })
+
+  it('validates domain-separated and versioned rotation secrets', () => {
+    const validKey = 'a-valid-secret-key-with-at-least-thirty-two-chars'
+    const previousKey = 'b-previous-secret-key-with-at-least-thirty-two-chars'
+    const parsed = validateEnv(
+      createTestEnv({
+        BETTER_AUTH_SECRETS: `2:${validKey},1:${previousKey}`,
+        SHARE_TOKEN_SECRET: validKey,
+        SHARE_TOKEN_PREVIOUS_SECRET: previousKey,
+        REFERRAL_TOKEN_SECRET: validKey,
+        REFERRAL_TOKEN_PREVIOUS_SECRET: previousKey,
+        CLOUD_TOKEN_SECRET: validKey,
+        CLOUD_TOKEN_PREVIOUS_SECRET: previousKey,
+      }),
+    )
+    expect(parsed.SHARE_TOKEN_SECRET).toBe(validKey)
+    expect(parsed.CLOUD_TOKEN_PREVIOUS_SECRET).toBe(previousKey)
+
+    expect(() => validateEnv(createTestEnv({ BETTER_AUTH_SECRETS: '1:short' }))).toThrow(
+      /BETTER_AUTH_SECRETS/,
+    )
+    expect(() => validateEnv(createTestEnv({ SHARE_TOKEN_PREVIOUS_SECRET: previousKey }))).toThrow(
+      /SHARE_TOKEN_PREVIOUS_SECRET/,
+    )
+    expect(() =>
+      validateEnv(createTestEnv({ REFERRAL_TOKEN_PREVIOUS_SECRET: previousKey })),
+    ).toThrow(/REFERRAL_TOKEN_PREVIOUS_SECRET/)
+    expect(() => validateEnv(createTestEnv({ CLOUD_TOKEN_PREVIOUS_SECRET: previousKey }))).toThrow(
+      /CLOUD_TOKEN_PREVIOUS_SECRET/,
+    )
+  })
 })

@@ -24,6 +24,7 @@ import { shareToDto } from '../dto'
 import { apiErrors } from '../errors'
 import { requirePermission } from '../middleware/permission'
 import { requireSession } from '../middleware/session'
+import { shareTokenSecrets } from '../secrets'
 import { NEVER_EXPIRES, signShareToken, verifyShareToken } from '../share-token'
 import type { PhotoRecord, ShareRecord, StoredObject } from '../stores'
 import { imageContentDisposition } from '../uploads'
@@ -42,7 +43,7 @@ async function tokenFor(secret: string, record: ShareRecord): Promise<string> {
 
 async function toDto(c: Context<AppContext>, record: ShareRecord) {
   const { config } = c.get('services')
-  const token = await tokenFor(config.BETTER_AUTH_SECRET, record)
+  const token = await tokenFor(shareTokenSecrets(config).signing, record)
   return shareDtoSchema.parse(shareToDto(record, shareUrl(config.APP_URL, token)))
 }
 
@@ -62,7 +63,7 @@ async function resolveShare(c: Context<AppContext>): Promise<ShareRecord> {
   const token = c.req.param('token')
   const { config, shares } = c.get('services')
   const claims =
-    token === undefined ? null : await verifyShareToken(config.BETTER_AUTH_SECRET, token)
+    token === undefined ? null : await verifyShareToken(shareTokenSecrets(config), token)
   if (claims === null) {
     throw apiErrors.notFound()
   }

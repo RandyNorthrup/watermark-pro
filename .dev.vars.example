@@ -4,9 +4,23 @@
 #
 # Every variable listed here is validated by src/worker/env.ts.
 
-# Signs session cookies and tokens. At least 32 random characters, e.g.
+# Signs session cookies and encrypts Better Auth 2FA / sign-in OAuth state.
+# At least 32 random characters, e.g.
 #   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 BETTER_AUTH_SECRET=
+# Optional versioned auth secrets for non-destructive rotation of Better Auth
+# encrypted 2FA secrets and sign-in OAuth tokens (`2:<new>,1:<old>`). First
+# entry is active; remaining entries and BETTER_AUTH_SECRET decrypt legacy rows.
+# BETTER_AUTH_SECRETS=
+
+# Dedicated share-link and referral-link signing keys (at least 32 chars each).
+# When unset, the Worker falls back to BETTER_AUTH_SECRET. During migration or
+# rotation, set *_PREVIOUS_SECRET to the outgoing key so live links stay valid,
+# then remove *_PREVIOUS_SECRET after the transition window.
+# SHARE_TOKEN_SECRET=
+# SHARE_TOKEN_PREVIOUS_SECRET=
+# REFERRAL_TOKEN_SECRET=
+# REFERRAL_TOKEN_PREVIOUS_SECRET=
 
 # Optional overrides of the wrangler.jsonc defaults:
 # APP_ENV=development            # development | test | staging | production
@@ -55,7 +69,9 @@ BETTER_AUTH_SECRET=
 
 # Durable cloud-file connections, separate from account sign-in clients.
 # Generate CLOUD_TOKEN_SECRET with cryptographic randomness; keep it stable to decrypt saved grants.
+# Set CLOUD_TOKEN_PREVIOUS_SECRET to the outgoing key during zero-downtime key rotation.
 # CLOUD_TOKEN_SECRET=
+# CLOUD_TOKEN_PREVIOUS_SECRET=
 # GOOGLE_CLOUD_CLIENT_SECRET=
 # MICROSOFT_CLOUD_CLIENT_SECRET=
 # DROPBOX_APP_SECRET=

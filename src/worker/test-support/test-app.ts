@@ -7,6 +7,7 @@ import { revokeAccountCloudConnections } from '../cloud/connections'
 import { createConsoleEmailSender, type DevMailbox } from '../email/console'
 import { validateEnv } from '../env'
 import { createApp } from '../index'
+import { parseVersionedSecrets } from '../secrets'
 import type { ImportLimiter, Services } from '../services'
 import { createMemoryAccountDeletionStore } from './memory-account-deletion-store'
 import { createMemoryAccountStore } from './memory-account-store'
@@ -50,10 +51,16 @@ function notABinding(): never {
  */
 export type TestEnv = Env & {
   BETTER_AUTH_SECRET: string
+  BETTER_AUTH_SECRETS?: string
+  SHARE_TOKEN_SECRET?: string
+  SHARE_TOKEN_PREVIOUS_SECRET?: string
+  REFERRAL_TOKEN_SECRET?: string
+  REFERRAL_TOKEN_PREVIOUS_SECRET?: string
   GOOGLE_PICKER_API_KEY?: string
   TURNSTILE_SITE_KEY?: string
   TURNSTILE_SECRET_KEY?: string
   CLOUD_TOKEN_SECRET?: string
+  CLOUD_TOKEN_PREVIOUS_SECRET?: string
   GOOGLE_CLOUD_CLIENT_SECRET?: string
   MICROSOFT_CLOUD_CLIENT_SECRET?: string
   DROPBOX_APP_SECRET?: string
@@ -93,12 +100,27 @@ export interface TestHarnessOptions {
         Pick<
           TestEnv,
           | 'CLOUD_TOKEN_SECRET'
+          | 'CLOUD_TOKEN_PREVIOUS_SECRET'
           | 'GOOGLE_CLOUD_CLIENT_SECRET'
           | 'MICROSOFT_CLOUD_CLIENT_SECRET'
           | 'DROPBOX_APP_SECRET'
           | 'GOOGLE_OAUTH_CLIENT_ID'
           | 'MICROSOFT_CLIENT_ID'
           | 'DROPBOX_APP_KEY'
+        >
+      >
+    | undefined
+  /** Overrides domain-separated token and auth-rotation secrets for tests. */
+  secrets?:
+    | Partial<
+        Pick<
+          TestEnv,
+          | 'BETTER_AUTH_SECRET'
+          | 'BETTER_AUTH_SECRETS'
+          | 'SHARE_TOKEN_SECRET'
+          | 'SHARE_TOKEN_PREVIOUS_SECRET'
+          | 'REFERRAL_TOKEN_SECRET'
+          | 'REFERRAL_TOKEN_PREVIOUS_SECRET'
         >
       >
     | undefined
@@ -136,6 +158,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     }),
     ...options.cloudImport,
     ...options.cloudConnections,
+    ...options.secrets,
   })
   const config = validateEnv(env)
   const mailbox = createConsoleEmailSender()
@@ -176,9 +199,14 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     watermarks,
     shares,
   })
+  const authSecrets =
+    config.BETTER_AUTH_SECRETS === undefined
+      ? undefined
+      : (parseVersionedSecrets(config.BETTER_AUTH_SECRETS) ?? undefined)
   const auth = createAuth({
     database: memoryAdapter(tables),
     secret: config.BETTER_AUTH_SECRET,
+    ...(authSecrets !== undefined && { secrets: authSecrets }),
     appUrl: config.APP_URL,
     email: mailbox,
     accounts,

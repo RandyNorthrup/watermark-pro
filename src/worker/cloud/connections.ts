@@ -2,6 +2,7 @@ import { CLOUD_OAUTH, type CloudProvider } from '../../shared/cloud-connections'
 import type { CloudConnectionRecord, CloudCredentialUpdate, CloudStore } from '../cloud-store'
 import type { ValidatedEnv } from '../env'
 import { apiErrors } from '../errors'
+import { cloudDecryptionSecrets } from '../secrets'
 import { cloudDigest, cloudNonce, decryptCloudValue, encryptCloudValue } from './crypto'
 import {
   cloudAuthorizationUrl,
@@ -122,7 +123,7 @@ export async function finishCloudConnection(
   let stage: CompletionStage = 'verifier'
   try {
     const verifier = await decryptCloudValue(
-      config.encryptionSecret,
+      cloudDecryptionSecrets(config),
       userId,
       provider,
       attempt.id,
@@ -191,7 +192,7 @@ export async function cloudAccessToken(
   const now = new Date()
   if (connection.accessExpiresAt.getTime() > now.getTime() + CLOUD_OAUTH.refreshMarginMs) {
     const accessToken = await decryptCloudValue(
-      config.encryptionSecret,
+      cloudDecryptionSecrets(config),
       userId,
       provider,
       'access',
@@ -219,7 +220,7 @@ export async function cloudAccessToken(
   if (!hasLease) return { isRefreshing: true as const, retryAfterMs: CLOUD_OAUTH.refreshPollMs }
   try {
     const refreshToken = await decryptCloudValue(
-      config.encryptionSecret,
+      cloudDecryptionSecrets(config),
       userId,
       provider,
       'refresh',
@@ -292,7 +293,7 @@ export async function disconnectCloudConnection(
       init.headers = { 'content-type': 'application/x-www-form-urlencoded' }
       init.body = new URLSearchParams({
         token: await decryptCloudValue(
-          config.encryptionSecret,
+          cloudDecryptionSecrets(config),
           userId,
           provider,
           'refresh',
@@ -302,7 +303,7 @@ export async function disconnectCloudConnection(
     } else {
       url = 'https://api.dropboxapi.com/2/auth/token/revoke'
       init.headers = {
-        Authorization: `Bearer ${await decryptCloudValue(config.encryptionSecret, userId, provider, 'access', previous.accessCipher)}`,
+        Authorization: `Bearer ${await decryptCloudValue(cloudDecryptionSecrets(config), userId, provider, 'access', previous.accessCipher)}`,
       }
     }
     const response = await fetch(url, init)
