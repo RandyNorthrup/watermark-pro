@@ -593,9 +593,9 @@ function VideoWorkbench({
       </div>
       <div className="studio-workspace" data-media={showMedia} data-inspector={showInspector}>
         {showMedia ? (
-          // On a phone the media pool sits below the timeline, which renders
-          // after the first commit; appearing in the same pass keeps the pool
-          // from being pushed down once it has painted (layout shift).
+          // On a phone the media pool and the inspector sit below the timeline,
+          // which renders after the first commit; appearing in the same pass
+          // keeps them from being pushed down once painted (layout shift).
           <AfterFirstCommit>
             <ProjectMediaPool assets={assets} onAdd={addAsset} />
           </AfterFirstCommit>
@@ -673,110 +673,117 @@ function VideoWorkbench({
           </div>
         </section>
         {showInspector ? (
-          <section className="studio-inspector" aria-label={t('video.studio.inspector')}>
-            <h2 className="studio-panel-title">{t('video.studio.inspector')}</h2>
-            <Tabs.Root
-              value={inspectorTab}
-              onValueChange={setInspectorTab}
-              className="studio-inspector-root"
-            >
-              <Tabs.List className="studio-inspector-tabs" aria-label={t('video.studio.inspector')}>
-                <Tabs.Trigger value="clip">{t('video.studio.clip')}</Tabs.Trigger>
-                <Tabs.Trigger value="watermark">{t('editor.tabs.watermark')}</Tabs.Trigger>
-                <Tabs.Trigger value="output">{t('video.studio.output')}</Tabs.Trigger>
-              </Tabs.List>
-              <div className="studio-inspector-scroll app-scroll-region p-3">
-                <AfterFirstCommit>
-                  <Tabs.Content value="clip">
-                    <ProjectInspector
-                      clip={selectedClip}
-                      asset={selectedAsset}
-                      time={time}
-                      onEdit={(edit) => {
-                        if (selectedClip !== undefined) editClip(selectedClip.id, edit)
-                      }}
-                      onSplit={() =>
-                        clipOperation(() => splitProjectClip(project, selectedClipId ?? '', time))
-                      }
-                      onRemove={() =>
-                        clipOperation(() => removeProjectClip(project, selectedClipId ?? ''))
-                      }
-                      onUnlink={() =>
-                        clipOperation(() => unlinkProjectAudio(project, selectedClipId ?? ''))
-                      }
-                    />
-                  </Tabs.Content>
-                  <Tabs.Content value="watermark">
-                    <MediaTools
-                      embedded
-                      organizationId={organizationId}
-                      canCreate={canCreatePresets}
-                      scene={scene}
-                      activeSpec={activeSpec}
-                      onSpecChange={editSpec}
-                    >
-                      {video === null || active === undefined || !canKeyframe ? null : (
-                        <VideoTimeline
-                          motion={motionFor(active.id)}
-                          duration={video.probe.durationSeconds}
-                          time={time}
-                          onChange={(motion) => changeMotion(active.id, motion)}
-                          onKeyframe={() => addKeyframe(active.id)}
-                          onSeek={seek}
+          <AfterFirstCommit>
+            <section className="studio-inspector" aria-label={t('video.studio.inspector')}>
+              <h2 className="studio-panel-title">{t('video.studio.inspector')}</h2>
+              <Tabs.Root
+                value={inspectorTab}
+                onValueChange={setInspectorTab}
+                className="studio-inspector-root"
+              >
+                <Tabs.List
+                  className="studio-inspector-tabs"
+                  aria-label={t('video.studio.inspector')}
+                >
+                  <Tabs.Trigger value="clip">{t('video.studio.clip')}</Tabs.Trigger>
+                  <Tabs.Trigger value="watermark">{t('editor.tabs.watermark')}</Tabs.Trigger>
+                  <Tabs.Trigger value="output">{t('video.studio.output')}</Tabs.Trigger>
+                </Tabs.List>
+                <div className="studio-inspector-scroll app-scroll-region p-3">
+                  <AfterFirstCommit>
+                    <Tabs.Content value="clip">
+                      <ProjectInspector
+                        clip={selectedClip}
+                        asset={selectedAsset}
+                        time={time}
+                        onEdit={(edit) => {
+                          if (selectedClip !== undefined) editClip(selectedClip.id, edit)
+                        }}
+                        onSplit={() =>
+                          clipOperation(() => splitProjectClip(project, selectedClipId ?? '', time))
+                        }
+                        onRemove={() =>
+                          clipOperation(() => removeProjectClip(project, selectedClipId ?? ''))
+                        }
+                        onUnlink={() =>
+                          clipOperation(() => unlinkProjectAudio(project, selectedClipId ?? ''))
+                        }
+                      />
+                    </Tabs.Content>
+                    <Tabs.Content value="watermark">
+                      <MediaTools
+                        embedded
+                        organizationId={organizationId}
+                        canCreate={canCreatePresets}
+                        scene={scene}
+                        activeSpec={activeSpec}
+                        onSpecChange={editSpec}
+                      >
+                        {video === null || active === undefined || !canKeyframe ? null : (
+                          <VideoTimeline
+                            motion={motionFor(active.id)}
+                            duration={video.probe.durationSeconds}
+                            time={time}
+                            onChange={(motion) => changeMotion(active.id, motion)}
+                            onKeyframe={() => addKeyframe(active.id)}
+                            onSeek={seek}
+                          />
+                        )}
+                      </MediaTools>
+                    </Tabs.Content>
+                    <Tabs.Content value="output" className="flex flex-col gap-4">
+                      <VideoOutputSettings
+                        value={{ quality, resolution }}
+                        onChange={(choice) => {
+                          setQuality(choice.quality)
+                          setResolution(choice.resolution)
+                        }}
+                      />
+                      {originalAudio === null ? (
+                        <p className="text-xs text-ink-muted">
+                          {t('video.studio.frameRate', {
+                            fps: VIDEO_PROJECT_LIMITS.framesPerSecond,
+                          })}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-ink-muted">
+                          {requiresAudioEncoder
+                            ? t('video.studio.audioRequired')
+                            : t(AUDIO_SUMMARY_KEYS[audioSummary(originalAudio).key], {
+                                codec: audioSummary(originalAudio).codec,
+                              })}
+                        </p>
+                      )}
+                      {canShareFiles(`video/${capability.container}`) ? (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          disabled={video === null || isRunning}
+                          onClick={() => {
+                            void share()
+                          }}
+                        >
+                          <Share2 aria-hidden="true" className="size-4" />
+                          {t('video.share')}
+                        </Button>
+                      ) : null}
+                      {config.data === undefined ? null : (
+                        <CloudSaveButtons
+                          config={config.data}
+                          disabled={video === null || isRunning}
+                          buttonClassName="w-full"
+                          buttonSize="md"
+                          getUploads={async () => [{ name: fileName, blob: await exportVideo() }]}
+                          onSaved={() => setNotice(t('video.timeline.cloudSaved'))}
+                          onError={setError}
                         />
                       )}
-                    </MediaTools>
-                  </Tabs.Content>
-                  <Tabs.Content value="output" className="flex flex-col gap-4">
-                    <VideoOutputSettings
-                      value={{ quality, resolution }}
-                      onChange={(choice) => {
-                        setQuality(choice.quality)
-                        setResolution(choice.resolution)
-                      }}
-                    />
-                    {originalAudio === null ? (
-                      <p className="text-xs text-ink-muted">
-                        {t('video.studio.frameRate', { fps: VIDEO_PROJECT_LIMITS.framesPerSecond })}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-ink-muted">
-                        {requiresAudioEncoder
-                          ? t('video.studio.audioRequired')
-                          : t(AUDIO_SUMMARY_KEYS[audioSummary(originalAudio).key], {
-                              codec: audioSummary(originalAudio).codec,
-                            })}
-                      </p>
-                    )}
-                    {canShareFiles(`video/${capability.container}`) ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={video === null || isRunning}
-                        onClick={() => {
-                          void share()
-                        }}
-                      >
-                        <Share2 aria-hidden="true" className="size-4" />
-                        {t('video.share')}
-                      </Button>
-                    ) : null}
-                    {config.data === undefined ? null : (
-                      <CloudSaveButtons
-                        config={config.data}
-                        disabled={video === null || isRunning}
-                        buttonClassName="w-full"
-                        buttonSize="md"
-                        getUploads={async () => [{ name: fileName, blob: await exportVideo() }]}
-                        onSaved={() => setNotice(t('video.timeline.cloudSaved'))}
-                        onError={setError}
-                      />
-                    )}
-                  </Tabs.Content>
-                </AfterFirstCommit>
-              </div>
-            </Tabs.Root>
-          </section>
+                    </Tabs.Content>
+                  </AfterFirstCommit>
+                </div>
+              </Tabs.Root>
+            </section>
+          </AfterFirstCommit>
         ) : null}
       </div>
       {/* The inspector and timeline render after the preview has committed. */}
