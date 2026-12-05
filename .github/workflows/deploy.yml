@@ -69,14 +69,17 @@ jobs:
       - name: Require passing UI audits or a current owner exception
         env:
           UI_RESULT: ${{ needs.ui.result }}
+          AUDITS_RAN: ${{ needs.ui.outputs.audits_ran }}
           EXCEPTION_UNTIL: ${{ vars.UI_AUDIT_EXCEPTION_UNTIL }}
         run: |
           set -euo pipefail
           if [[ "$UI_RESULT" == success ]]; then exit 0; fi
           # Only audits that ran and found budget misses can be excepted; a
           # skipped or cancelled audit means nothing was measured.
-          if [[ "$UI_RESULT" != failure ]]; then
-            printf '::error::UI audits did not complete (%s).\n' "$UI_RESULT"
+          # A failure before any audit ran (the matrix job, say) also reports
+          # failure, so the audit workflow states separately that they ran.
+          if [[ "$UI_RESULT" != failure || "$AUDITS_RAN" != true ]]; then
+            printf '::error::UI audits did not complete (%s, ran: %s).\n' "$UI_RESULT" "${AUDITS_RAN:-unknown}"
             exit 1
           fi
           if [[ ! "$EXCEPTION_UNTIL" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then

@@ -15,7 +15,9 @@ what was planned; superseded entries stay.
   four devices) still must pass on the exact commit; the UI audits still run
   and report. A new first step in the deploy job accepts a failed audit only
   while the repository variable `UI_AUDIT_EXCEPTION_UNTIL` (YYYY-MM-DD, UTC)
-  has not passed; skipped or cancelled audits still block. Budgets are
+  has not passed and the audit workflow reports that its audits ran
+  (`audits_ran` output); skipped or cancelled audits, or a failure before any
+  audit ran, still block. Budgets are
   unchanged. `scripts/ci-policy.test.mjs` exercises the step's shell.
 
 ### Hardening from the ASVS self-assessment — 2026-12-04

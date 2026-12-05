@@ -64,8 +64,12 @@ test('deploy needs passing UI audits or a current, dated owner exception', async
     'Require passing UI audits or a current owner exception',
   )
   const today = new Date().toISOString().slice(0, 10)
-  const run = (UI_RESULT, EXCEPTION_UNTIL) => shell(script, { UI_RESULT, EXCEPTION_UNTIL })
+  const run = (UI_RESULT, EXCEPTION_UNTIL, AUDITS_RAN = 'true') =>
+    shell(script, { UI_RESULT, EXCEPTION_UNTIL, AUDITS_RAN })
   assert.equal(run('success', '').status, 0)
+  // A failure before any audit ran is not a measured failure.
+  for (const ran of ['false', ''])
+    assert.equal(run('failure', '9999-12-31', ran).status, 1, `audits ran=${ran || 'absent'}`)
   assert.equal(run('failure', '').status, 1)
   assert.equal(run('failure', 'soon').status, 1)
   assert.equal(run('failure', '2000-01-01').status, 1)
@@ -73,6 +77,30 @@ test('deploy needs passing UI audits or a current, dated owner exception', async
   assert.equal(run('failure', '9999-12-31').status, 0)
   for (const result of ['skipped', 'cancelled', ''])
     assert.equal(run(result, '9999-12-31').status, 1, `${result || 'absent'} audits must block`)
+})
+
+test('the audit workflow reports that audits ran only when the matrix ran them', async () => {
+  const [script] = await stepScripts('workflows/audit-ui.yml', 'Record whether the audits ran')
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'lumafoil-audits-ran-'))
+  try {
+    const output = path.join(directory, 'output')
+    const ran = (MATRIX_RESULT, AUDIT_RESULT) => {
+      assert.equal(shell(script, { MATRIX_RESULT, AUDIT_RESULT, GITHUB_OUTPUT: output }).status, 0)
+      return spawnSync('tail', ['-n', '1', output], { encoding: 'utf8' }).stdout.trim()
+    }
+    assert.equal(ran('success', 'success'), 'audits_ran=true')
+    assert.equal(ran('success', 'failure'), 'audits_ran=true')
+    for (const [matrix, audit] of [
+      ['failure', 'skipped'],
+      ['success', 'skipped'],
+      ['success', 'cancelled'],
+      ['cancelled', 'skipped'],
+      ['success', ''],
+    ])
+      assert.equal(ran(matrix, audit), 'audits_ran=false', `${matrix}/${audit || 'absent'}`)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 })
 
 test('both production guards reject non-main refs, stale commits and failed API reads', async () => {
