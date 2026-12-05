@@ -23,8 +23,8 @@ if (rootElement === null) {
 
 applyTheme(readTheme())
 watchSystemTheme()
-// Before any lazy import can fail: reload once rather than strand the page on
-// "Failed to fetch dynamically imported module" (`lib/chunk-recovery.ts`).
+// The /app error screen reloads once for a module that failed to download;
+// this tracks whether the document is being left (`lib/chunk-recovery.ts`).
 installChunkLoadRecovery()
 
 // Report uncaught errors to the admin console in production only (development

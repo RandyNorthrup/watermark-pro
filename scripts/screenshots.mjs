@@ -504,9 +504,12 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
   })
   page.on('console', (message) => {
     if (message.type() !== 'error') return
+    // "Failed to load resource" names its URL only in the message location.
+    const { url } = message.location()
     state.consoleErrors.push({
       at: new Date().toISOString(),
       text: diagnosticMessage(message.text()).slice(0, MAX_DIAGNOSTIC_TEXT_LENGTH),
+      source: url === '' ? null : diagnosticUrl(url),
     })
     if (state.consoleErrors.length > MAX_CONSOLE_ERROR_DIAGNOSTICS) state.consoleErrors.shift()
   })

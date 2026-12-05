@@ -1,9 +1,17 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { CHUNK_RELOAD_GUARD_MS } from '../../shared/constants'
-import { installChunkLoadRecovery } from './chunk-recovery'
+import {
+  installChunkLoadRecovery,
+  isChunkLoadError,
+  recoverFromChunkLoadError,
+} from './chunk-recovery'
 
 type SessionStore = Pick<Storage, 'getItem' | 'setItem'>
+
+const CHROMIUM_FAILURE = new TypeError(
+  'Failed to fetch dynamically imported module: https://lumafoil.example/assets/tool.js',
+)
 
 function memoryStore(): SessionStore {
   const values = new Map<string, string>()
@@ -24,53 +32,57 @@ function setup(store: SessionStore = memoryStore()) {
   const clock = { now: 1_000_000 }
   const reload = vi.fn()
   installChunkLoadRecovery({ target, storage: () => store, reload, now: () => clock.now })
-  const failModule = () => {
-    target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
-  }
-  return { target, clock, reload, failModule }
+  return { target, clock, reload }
 }
 
 describe('chunk-load recovery', () => {
-  it('reloads once when a lazily loaded module fails, without hiding the error', () => {
-    const { target, reload } = setup()
-    const event = new Event('vite:preloadError', { cancelable: true })
-    target.dispatchEvent(event)
-    // Not cancelled: Vite still throws, so no half-loaded component renders.
-    expect(event.defaultPrevented).toBe(false)
+  it('recognises a failed module download in each browser, and nothing else', () => {
+    expect(isChunkLoadError(CHROMIUM_FAILURE)).toBe(true)
+    expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true)
+    expect(
+      isChunkLoadError(new TypeError('error loading dynamically imported module: /assets/x.js')),
+    ).toBe(true)
+    expect(isChunkLoadError(new Error('Network request failed'))).toBe(false)
+    expect(isChunkLoadError('Failed to fetch dynamically imported module')).toBe(false)
+  })
+
+  it('reloads once for a failed module download that reached the error screen', () => {
+    const { reload } = setup()
+    recoverFromChunkLoadError(CHROMIUM_FAILURE)
     expect(reload).toHaveBeenCalledOnce()
   })
 
+  it('never reloads for other errors', () => {
+    const { reload } = setup()
+    recoverFromChunkLoadError(new Error('Forbidden'))
+    expect(reload).not.toHaveBeenCalled()
+  })
+
   it('shows the error instead of reloading again within the guard window', () => {
-    const { clock, reload, failModule } = setup()
-    failModule()
+    const { clock, reload } = setup()
+    recoverFromChunkLoadError(CHROMIUM_FAILURE)
     clock.now += CHUNK_RELOAD_GUARD_MS - 1
-    failModule()
+    recoverFromChunkLoadError(CHROMIUM_FAILURE)
     expect(reload).toHaveBeenCalledOnce()
     clock.now += 1
-    failModule()
+    recoverFromChunkLoadError(CHROMIUM_FAILURE)
     expect(reload).toHaveBeenCalledTimes(2)
   })
 
   it('never reloads when the reload cannot be bounded', () => {
-    const { reload, failModule } = setup({ getItem: refuseStorage, setItem: refuseStorage })
-    failModule()
+    const { reload } = setup({ getItem: refuseStorage, setItem: refuseStorage })
+    recoverFromChunkLoadError(CHROMIUM_FAILURE)
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('leaves the loads a departing document cancels alone, so the navigation proceeds', () => {
-    const { target, reload, failModule } = setup()
+  it('leaves a departing document alone, so the navigation proceeds', () => {
+    const { target, reload } = setup()
     target.dispatchEvent(new Event('beforeunload'))
-    failModule()
+    recoverFromChunkLoadError(CHROMIUM_FAILURE)
     expect(reload).not.toHaveBeenCalled()
     // Restored from the back/forward cache: the document is current again.
     target.dispatchEvent(new Event('pageshow'))
-    failModule()
+    recoverFromChunkLoadError(CHROMIUM_FAILURE)
     expect(reload).toHaveBeenCalledOnce()
-  })
-
-  it('ignores other failures', () => {
-    const { target, reload } = setup()
-    target.dispatchEvent(new Event('error'))
-    expect(reload).not.toHaveBeenCalled()
   })
 })
