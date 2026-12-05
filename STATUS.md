@@ -56,6 +56,12 @@ to swing with CI runner speed (the same page measured 147–424 ms); since
 (PLAN Q21), so results no longer depend on which runner a job gets. The iPhone/iPad e2e flakes were a WebKit (Linux)
 page crash, fixed by #73; CI setup is cached since #72.
 
+Branch `perf/mobile-tbt` (not merged) works through the calibrated failures:
+after its first round (audit run 47455800891) library, bulk, documents,
+members and private-editor-empty pass; the gallery pages, invitations, video
+(TBT and CLS), designer-new and editor-watermark were still over, several of
+them on the fastest runners (production-readiness §1a).
+
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.
 `test:ci` now checks every pin against `.github/repository-policy.json`.

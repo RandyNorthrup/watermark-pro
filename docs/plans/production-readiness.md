@@ -104,6 +104,50 @@ To re-measure: rebase branch `diag/ci-traces` (it adds
 `watermark-pro` (the main chunk is named after the folder), and attribute CPU
 samples inside tasks over 12.5 ms after `firstContentfulPaint`.
 
+**Calibrated traces and branch `perf/mobile-tbt` (2026-12-04).** The first
+calibrated audit (run 47379635078) failed nine pages on TBT: library 354,
+bulk 326, video 319, documents 303, editor-watermark 276,
+private-editor-empty 256, designer-new 175, members 172,
+gallery-recent-thumbnails 159 ms. CPU traces of those pages (run
+47412516419, branch `diag/tbt-traces`; the profiler roughly doubles TBT, so
+use proportions) attributed the blocking to:
+
+| Work                       | Pages                               | Notes                                                                                                                                                                   |
+| -------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tool graph evaluation      | every tool page                     | one `evaluateModule` task of 35–80 ms for the 45–70 files a tool needs, about half of it native (module bodies compile when rolldown's strict-order wrappers first run) |
+| Tool `modulepreload` links | every tool page                     | Vite's preload helper appended 60–70 links in the task that starts the lazy import, about 0.6 ms each                                                                   |
+| Tool commit                | documents, designer, editor         | Radix presence checks (a forced style recalculation per tab panel), per-radio size observers (a forced layout and a synchronous re-render) and roving-focus collections |
+| Synchronous query renders  | members, gallery, documents, editor | TanStack Query updates render synchronously; gallery's first number formatter costs 20–40 ms of locale data                                                             |
+| Shell                      | all                                 | main- and route-chunk evaluation, the auth client loaded for the idle sync check (12–25 ms), first style and layout passes (15–25 ms), the first-use guidance popover   |
+
+The branch links each tool's files eight per task and evaluates the tool in
+stages, replaces Radix tabs and radio groups in the tool panels, and shows
+the first results of those queries in React's background pass (CHANGELOG).
+Audit run 47455800891 (commit 99b772f): library 149, bulk 116, documents
+149, members 85, private-editor-empty 130 now pass; still over were
+gallery 152, gallery-recent-list 172, gallery-recent-details 174,
+gallery-recent-thumbnails 340, invitations 196, video 289 (and CLS 0.091),
+designer-new 232 and editor-watermark 185. Several of those jobs ran on the
+fastest runners (benchmark index 4300–4500, slowdown 5.5–6x), which in this
+run reported markedly higher TBT than mid-speed runners for the same code
+(invitations 70 ms on a 3106 runner before, 196 ms on a 4343 runner after;
+gallery-recent-thumbnails traces fell from 669 to 364 ms of profiled blocking
+while its audit median rose to 340 ms on a 4334 runner). The calibration
+assumes blocking scales with Lighthouse's benchmark index; on these runners
+it appears not to, which is worth a separate look (the budgets and the
+calibration are unchanged here).
+
+The second round drops the Better Auth client from the idle sync check,
+defers the invitations list and the tools' configuration and preset
+updates, and removes the video page's two layout shifts (the phone gutter
+keyed to the studio, 0.015, and the media pool pushed down by the timeline,
+0.077). Left after it: gallery's first number formatter (20–40 ms, one task;
+avoiding it would change how sizes are worded), the video page's 18–22 ms
+layout passes and its encoder probing (mediabunny evaluation and
+`isConfigSupported`, 30–60 ms), and the first-use guidance popover (Radix
+Popover with floating-ui, up to 80 ms profiled when it opens inside the
+window).
+
 ## 2. Defects and missing promised behaviour
 
 - Error and limit messages are now worded in the interface language (2026-12-03): all 14 API envelope codes, 43 Better Auth codes the screens can reach (including the breached-password refusal), 15 app auth codes, 68 user-visible client throw sites and the offline status problems have `errors.*` keys in all 12 catalogues (`lib/error-keys.ts`, `lib/user-facing-error.ts`, `describeError`/`describeAuthError`). Still English: video export failures (they cross the video worker as strings), cloud-provider HTTP detail messages (`Could not save … (HTTP 403)`), the per-file bulk failure detail in the CSV report, the stored error text of a blocked offline operation, internal invariant throws, Worker-rendered **email** text, and any new server code until it gains a key (the server's English message is shown). The literal-string lint still skips `.ts`.

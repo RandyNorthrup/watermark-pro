@@ -1075,17 +1075,22 @@
   }
 }
 
-/* Video phones keep navigation in flow and reuse the desktop gutter so media stays uncovered. */
+/*
+ * Video phones keep navigation in flow and reuse the desktop gutter so media
+ * stays uncovered. Keyed to the Video page rather than the studio, which
+ * renders after the page has painted: switching the gutter then moved the
+ * whole page sideways (a layout shift).
+ */
 @media (width < 48rem) {
-  .workspace-scene:has(.video-studio) [data-mobile-tools] {
+  .workspace-scene:has(.video-studio-page) [data-mobile-tools] {
     position: static;
   }
 
-  .workspace-scene:has(.video-studio) [data-workspace-navigation] {
+  .workspace-scene:has(.video-studio-page) [data-workspace-navigation] {
     display: block;
   }
 
-  .workspace-scene:has(.video-studio) #main {
+  .workspace-scene:has(.video-studio-page) #main {
     padding-inline-start: 2rem;
   }
 
