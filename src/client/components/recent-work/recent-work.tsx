@@ -7,7 +7,6 @@ import {
   Suspense,
   useDeferredValue,
   useEffect,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
@@ -103,12 +102,8 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
       }),
     [client, organizationId, userId],
   )
-  const lastSyncRef = useRef<{ pending: number; syncing: boolean } | null>(null)
   useEffect(() => {
-    const previous = lastSyncRef.current
-    lastSyncRef.current = { pending: sync.pending, syncing: sync.syncing }
-    if (previous === null) return
-    if (!sync.syncing && (previous.syncing || previous.pending !== sync.pending))
+    if (!sync.syncing)
       void client.invalidateQueries({ queryKey: recentWorkQueryOptions(organizationId).queryKey })
   }, [client, organizationId, userId, sync.pending, sync.syncing])
   useEffect(() => {

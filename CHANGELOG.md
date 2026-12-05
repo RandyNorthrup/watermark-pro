@@ -41,11 +41,10 @@ what was planned; superseded entries stay.
 - **Split initial mount bursts on Account, Gallery and the shell.** Account
   defers below-the-fold cards behind `AfterFirstCommit` and lazy-loads
   `TwoFactorSetup` (`qr.ts`) only when setup begins; Gallery defers the main
-  photo grid behind `AfterFirstCommit`; `RecentWork` skips the redundant mount
-  invalidation when offline sync has not changed; `useWorkspaceMedia` updates
-  blob URLs in `startTransition` with `decoding="async"` on recent thumbnails;
-  and `AppShell` staggers `FirstUseGuidance` one macrotask after `OfflinePanel`
-  so the two idle subsystems do not share one blocking task.
+  photo grid behind `AfterFirstCommit`; `useWorkspaceMedia` updates blob URLs
+  in `startTransition` with `decoding="async"` on recent thumbnails; and
+  `AppShell` staggers `FirstUseGuidance` one macrotask after `OfflinePanel` so
+  the two idle subsystems do not share one blocking task.
 - **Local verification:** Calibrated mobile Lighthouse diagnostic samples
   (`LIGHTHOUSE_SAMPLE=1`, `gate-server.mjs --built`, 1 trace per page) dropped
   `documents` to 10 ms TBT, `library` to 20 ms, `editor-watermark` to 28 ms,
