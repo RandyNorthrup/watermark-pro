@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Desktop video layout shift — 2026-12-05
+
+- **The video studio no longer moves on a desktop-width load** (desktop CLS
+  0.092 in the UI audit of Deploy 47526331962, budget 0.02). #91 renders the
+  media pool and the inspector after the viewer's first commit so they arrive
+  with the timeline on a phone; in the desktop grid, auto-placement then put
+  the viewer in the media column until they arrived and moved it one column
+  over. The grid now names its areas (media, viewer, inspector), so each
+  panel lands in a column reserved from the first paint. Local Lighthouse:
+  desktop and mobile video CLS 0.
+- **Regression check:** `e2e/video.spec.ts` reloads the studio with a
+  layout-shift observer from the first byte and requires the total to stay
+  under the audit's 0.02 on desktop Chrome and Android (0.062 on desktop
+  before the fix). WebKit reports no layout-shift entries, so the phone and
+  tablet WebKit projects skip it.
+
 ### Privacy notice names the operator — 2026-12-05
 
 - The privacy notice now says Lumafoil is operated by TechIT, a business in

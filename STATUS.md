@@ -79,9 +79,12 @@ The same PR makes a failed module recover with one bounded reload from the
 for each failed load and each page error's class and module. Details in
 CHANGELOG.md.
 
-PR #91 (`perf/mobile-tbt`, ready for review) works through the calibrated
-failures. Its last measurement (run 47511991134, 15 mobile pages) has video
-CLS at 0 and invitations, members, audit, gallery-recent-details,
+#91 (merged, live with Deploy 47526331962) works through the calibrated
+failures. It moved desktop video's media and inspector panels to after the
+viewer's first commit, which shifted the viewer in the desktop grid (CLS
+0.092 in that Deploy's audit); `fix/video-desktop-cls` places the panels in
+named grid areas and adds an e2e layout-shift check. Its last measurement
+(run 47511991134, 15 mobile pages) had video CLS at 0 and invitations, members, audit, gallery-recent-details,
 designer-new and bulk within 150 ms; private-editor-empty, the other gallery
 and library pages, account, documents, editor-watermark and video are still
 over (155–260 ms). A review of all calibrated jobs found the calibration
