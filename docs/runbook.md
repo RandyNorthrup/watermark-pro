@@ -193,7 +193,8 @@ then granted a dated exception (PLAN Q25); see [STATUS.md](../STATUS.md).
 UI audit exception: while the repository variable `UI_AUDIT_EXCEPTION_UNTIL`
 holds a `YYYY-MM-DD` date that has not passed (UTC), the deploy job accepts a
 _failed_ UI audit and records a warning on the run. CI gates must still pass,
-and skipped or cancelled audits still block. Set or end it with
+and skipped or cancelled audits, or a failure before any audit ran
+(`audits_ran` from `audit-ui.yml`), still block. Set or end it with
 `gh variable set UI_AUDIT_EXCEPTION_UNTIL --body <date>` or
 `gh variable delete UI_AUDIT_EXCEPTION_UNTIL`; only the owner grants it.
 
