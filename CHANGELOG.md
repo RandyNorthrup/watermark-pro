@@ -7,6 +7,12 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### STATUS refreshed after the December deploys — 2026-12-05
+
+- STATUS.md now records that production was deployed again on 2026-12-05
+  (D1 at 0027), what went live, the dated UI-audit exception, the remaining
+  mobile TBT work, the open owner questions and the next §7 items.
+
 ### Privacy notice names the operator — 2026-12-05
 
 - The privacy notice now says Lumafoil is operated by TechIT, a business in
