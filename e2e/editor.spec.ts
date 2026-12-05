@@ -105,6 +105,8 @@ test('the editor page is accessible while the editor itself is still loading', a
   await expect(page.getByRole('status', { name: 'Loading tools', exact: true })).toBeVisible()
   await expect(page.getByRole('tablist', { name: 'Editor tools', exact: true })).toHaveCount(0)
   await expectAccessible(page)
+  // The held module and any fetch still in flight must not fail the run after the test.
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
 })
 
 test('a lazily loaded module that fails once is recovered by one reload, not an error page', async ({
@@ -143,6 +145,8 @@ test('a lazily loaded module that fails once is recovered by one reload, not an 
   await expect(page.getByText('Open PDF', { exact: true })).toBeVisible()
   await expect(page.getByText('Failed to fetch dynamically imported module')).toHaveCount(0)
   expect(loads.count).toBe(2)
+  // A fetch still in flight in the route handler must not fail the run after the test.
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
 })
 
 async function expectRendered(page: Page, name: RegExp) {
