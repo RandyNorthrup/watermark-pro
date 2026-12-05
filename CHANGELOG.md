@@ -111,6 +111,13 @@ reproductions against the built gate:
   runs on Chromium only and the guard bounds WebKit to one wasted reload. This
   also covers users on flaky networks and users holding a page across a
   release, whatever the screenshot audit's cancellation turns out to be.
+- **Pages taller than Playwright's screenshot limit are captured in slices.**
+  After #96 completed the privacy notice, `/privacy` on the 3x phone is taller
+  than the 32 767 device pixels Playwright accepts, so dispatch 47489986537
+  failed the phone profile there ("Cannot take screenshot larger than 32767
+  pixels"). A full-page capture of such a page is now written as consecutive
+  slices (`privacy-en-light.png`, `privacy-en-light-part2.png`, …); the
+  inventory records how many, and failure screenshots use the same path.
 - Failure evidence also records the cross-document navigations the page itself
   requested (Chromium's `Page.frameRequestedNavigation`, with its reason), the
   offline service worker's own failed requests, and the resource URL of each

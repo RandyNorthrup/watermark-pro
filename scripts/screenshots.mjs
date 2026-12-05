@@ -61,6 +61,8 @@ const VISUAL_READY_TIMEOUT_MS = 30_000
 const NAVIGATION_QUIET_MS = 500
 const MAX_FAILED_REQUEST_DIAGNOSTICS = 50
 const MAX_CONSOLE_ERROR_DIAGNOSTICS = 20
+/** Playwright refuses a screenshot larger than this many device pixels on either side. */
+const MAX_SCREENSHOT_PIXELS = 32_767
 const ERROR_CLASS_NAME = /^[A-Z][A-Za-z]{0,40}(?:Error|Exception)$/u
 /** A stack frame's script URL with its line and column. */
 const STACK_FRAME_URL = /https?:\/\/[^\s)]+/u
@@ -274,6 +276,34 @@ async function editorReady(page, locale) {
   const panel = await selected.getAttribute('aria-controls')
   if (panel === null) throw new Error('The selected editor tool names no panel')
   await page.locator(`[id="${panel}"]`).waitFor()
+}
+
+/**
+ * Captures the whole page. A page taller than Playwright's screenshot limit (the
+ * privacy notice on a 3x phone) is captured in consecutive slices, `<name>.png`,
+ * `<name>-part2.png` and so on, so no part of it goes unrecorded. Returns the
+ * number of files written.
+ */
+async function captureFullPage(page, file) {
+  const { height, width, scale } = await page.evaluate(
+    '({ height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth, scale: devicePixelRatio })',
+  )
+  const sliceHeight = Math.floor(MAX_SCREENSHOT_PIXELS / scale)
+  if (height <= sliceHeight) {
+    await page.screenshot({ path: file, fullPage: true })
+    return 1
+  }
+  const base = file.replace(/\.png$/u, '')
+  let parts = 0
+  for (let top = 0; top < height; top += sliceHeight) {
+    parts += 1
+    await page.screenshot({
+      path: parts === 1 ? file : `${base}-part${String(parts)}.png`,
+      fullPage: true,
+      clip: { x: 0, y: top, width, height: Math.min(sliceHeight, height - top) },
+    })
+  }
+  return parts
 }
 
 async function imagesReady(page) {
@@ -544,30 +574,27 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
       'document.documentElement.scrollWidth - document.documentElement.clientWidth',
     )
     if (overflow > 0) {
-      await page.screenshot({
-        path: path.join(outputDir, `failed-${name}-${colorScheme}.png`),
-        fullPage: true,
-      })
+      await captureFullPage(page, path.join(outputDir, `failed-${name}-${colorScheme}.png`))
       throw new Error(`Document overflows horizontally on ${name}`)
     }
     if (expectedLocale !== undefined)
       await expect(page.locator('html')).toHaveAttribute('lang', expectedLocale)
     const filename = `${name}-${locale}-${colorScheme}.png`
     const captureKey = `${profileName}/${filename}`
-    reserveCapture(CAPTURES, captureKey, {
+    const record = {
       profile: profileName,
       locale,
       theme: colorScheme,
       surface: name,
       file: captureKey,
+      parts: 1,
       reducedTransparency: await page.evaluate(
         "matchMedia('(prefers-reduced-transparency: reduce)').matches",
       ),
-    })
-    await page.screenshot({
-      path: path.join(outputDir, filename),
-      fullPage: isFullPage,
-    })
+    }
+    reserveCapture(CAPTURES, captureKey, record)
+    if (isFullPage) record.parts = await captureFullPage(page, path.join(outputDir, filename))
+    else await page.screenshot({ path: path.join(outputDir, filename) })
     state.phase = 'surface-actions'
   }
 }
@@ -772,10 +799,10 @@ async function captureProfile(profileName) {
               throw new Error('An authenticated surface request failed.')
             await expectSeededSurface(page, locale, name)
           } catch (error) {
-            await page.screenshot({
-              path: path.join(outputDir, `failed-${name}-${locale}-${colorScheme}.png`),
-              fullPage: true,
-            })
+            await captureFullPage(
+              page,
+              path.join(outputDir, `failed-${name}-${locale}-${colorScheme}.png`),
+            )
             throw new Error(
               `Screenshot surface ${name}/${locale}/${colorScheme} did not load; HTTP statuses: ${responseFailures.join(',')}`,
               { cause: error },
@@ -1032,10 +1059,7 @@ async function recordProfileFailure(profileName, outputDir) {
       ...navigationEvidence(state),
     })
     if (!page.isClosed())
-      await page.screenshot({
-        path: path.join(outputDir, `failed-final-${state.colorScheme}.png`),
-        fullPage: true,
-      })
+      await captureFullPage(page, path.join(outputDir, `failed-final-${state.colorScheme}.png`))
   } catch (error) {
     console.error(
       `${profileName} failure evidence could not be recorded: ${diagnosticMessage(String(error))}`,
