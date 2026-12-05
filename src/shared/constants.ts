@@ -19,12 +19,6 @@ export const OAUTH_STATE_TTL_SECONDS = 600
 export const UPLOAD_RETRY_AFTER_SECONDS = 30
 /** Canonical source repository; update only after a repository move has completed. */
 export const APP_SOURCE_URL = 'https://github.com/RandyNorthrup/watermark-pro'
-/** Public contact and provider notices used by the localized legal pages. */
-export const LEGAL_LINKS = {
-  support: 'mailto:support@lumafoil.com',
-  security: `${APP_SOURCE_URL}/security/advisories/new`,
-  turnstile: 'https://www.cloudflare.com/turnstile-privacy-policy/',
-} as const
 /** Bound invitation identifiers before database lookups and return-path construction. */
 export const MAX_INVITATION_TOKEN_LENGTH = 200
 

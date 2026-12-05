@@ -73,6 +73,10 @@ From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
   questions: signed commits (PLAN §4 Q23) and whether dependency review becomes
   a required check (Q24).
 - #86 account deletion (honouring sole-owner workspaces, R2 cleanup).
+- `docs/privacy-complete`: the completed privacy notice (production-readiness
+  §7 security 4) in 12 languages, `docs/legal/privacy-inventory.md` and an
+  unreviewed DPA template. Owner question: the controller's legal identity and
+  related inputs (PLAN §4 Q27).
 
 Self-service account deletion (with the same cleanup for `/admin/remove-user`,
 which closes a gap where administrator removal left the personal workspace and

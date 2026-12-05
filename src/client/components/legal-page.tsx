@@ -1,15 +1,83 @@
 import { Link } from '@tanstack/react-router'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { APP_SOURCE_URL, LEGAL_LINKS } from '../../shared/constants'
+import { APP_SOURCE_URL } from '../../shared/constants'
+import { LEGAL_LINKS } from '../../shared/legal/constants'
 import { BrandMark } from './brand-mark'
 import { ThemeToggle } from './theme-toggle'
 import { Card } from './ui/card'
 
-/** One titled block of a legal page: a heading and one or more paragraphs. */
+/** A two-column table in a legal section; the first cell of each row heads that row. */
+export interface LegalTable {
+  readonly columns: readonly [string, string]
+  readonly rows: readonly (readonly [string, string])[]
+}
+
+/**
+ * One titled block of a legal page: a heading, one or more paragraphs and,
+ * optionally, a table followed by more paragraphs.
+ */
 export interface LegalSection {
   readonly heading: string
   readonly paragraphs: readonly string[]
+  readonly table?: LegalTable
+  readonly closing?: readonly string[]
+}
+
+const LINK_CLASS = 'underline underline-offset-4 hover:text-ink'
+
+/** Named links a legal paragraph may wrap text in, e.g. `<support>…</support>`. */
+const PARAGRAPH_LINKS = {
+  support: <a href={LEGAL_LINKS.support} className={LINK_CLASS} />,
+  security: <a href={LEGAL_LINKS.security} className={LINK_CLASS} />,
+  turnstile: <a href={LEGAL_LINKS.turnstile} className={LINK_CLASS} />,
+  authorities: <a href={LEGAL_LINKS.supervisoryAuthorities} className={LINK_CLASS} />,
+  ico: <a href={LEGAL_LINKS.ukSupervisoryAuthority} className={LINK_CLASS} />,
+}
+
+function LegalParagraph({ text }: { readonly text: string }) {
+  return (
+    <p className="max-w-prose text-ink-muted">
+      <Trans defaults={text} components={PARAGRAPH_LINKS} />
+    </p>
+  )
+}
+
+function LegalSectionTable({
+  table,
+  labelledBy,
+}: {
+  readonly table: LegalTable
+  readonly labelledBy: string
+}) {
+  const [itemColumn, detailColumn] = table.columns
+  return (
+    <table
+      aria-labelledby={labelledBy}
+      className="w-full table-fixed border-collapse text-start text-sm [overflow-wrap:anywhere]"
+    >
+      <thead>
+        <tr className="border-b border-line">
+          <th scope="col" className="w-2/5 py-2 pe-3 text-start font-semibold">
+            {itemColumn}
+          </th>
+          <th scope="col" className="py-2 text-start font-semibold">
+            {detailColumn}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map(([item, detail]) => (
+          <tr key={item} className="border-b border-line align-top">
+            <th scope="row" className="py-2 pe-3 text-start font-medium">
+              {item}
+            </th>
+            <td className="py-2 text-ink-muted">{detail}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
 }
 
 export interface LegalPageProps {
@@ -67,31 +135,13 @@ export function LegalPage({ title, lastUpdated, intro, sections, sibling }: Lega
                 {section.heading}
               </h2>
               {section.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="max-w-prose text-ink-muted">
-                  <Trans
-                    defaults={paragraph}
-                    components={{
-                      support: (
-                        <a
-                          href={LEGAL_LINKS.support}
-                          className="underline underline-offset-4 hover:text-ink"
-                        />
-                      ),
-                      security: (
-                        <a
-                          href={LEGAL_LINKS.security}
-                          className="underline underline-offset-4 hover:text-ink"
-                        />
-                      ),
-                      turnstile: (
-                        <a
-                          href={LEGAL_LINKS.turnstile}
-                          className="underline underline-offset-4 hover:text-ink"
-                        />
-                      ),
-                    }}
-                  />
-                </p>
+                <LegalParagraph key={paragraph} text={paragraph} />
+              ))}
+              {section.table === undefined ? null : (
+                <LegalSectionTable table={section.table} labelledBy={headingId} />
+              )}
+              {section.closing?.map((paragraph) => (
+                <LegalParagraph key={paragraph} text={paragraph} />
               ))}
             </section>
           )

@@ -1292,9 +1292,14 @@
       "title": "Privacy",
       "intro": "Lumafoil is zo gebouwd dat je foto's van jou blijven. Deze pagina legt in gewone taal uit wat er met je afbeeldingen en je accountgegevens gebeurt, gebaseerd op de maatregelen die het project daadwerkelijk afdwingt.",
       "siblingLabel": "gebruiksvoorwaarden",
+      "controller": {
+        "heading": "Wie verantwoordelijk is",
+        "p1": "Lumafoil, de dienst op lumafoil.com, is de verwerkingsverantwoordelijke voor de persoonsgegevens die op deze pagina worden beschreven: Lumafoil bepaalt waarom en hoe die gegevens worden gebruikt. Mail voor elke privacyvraag of elk privacyverzoek naar <support>support@lumafoil.com</support>.",
+        "p2": "Wanneer een organisatie een gedeelde werkruimte voor haar eigen werk gebruikt, bepaalt zij wat haar leden daar opslaan, en verwerkt Lumafoil die inhoud namens de organisatie. Organisaties kunnen via hetzelfde adres een verwerkersovereenkomst aanvragen."
+      },
       "photos": {
         "heading": "Foto’s worden op je apparaat verwerkt",
-        "p1": "Bewerken en watermerken gebeurt op je apparaat. Een voorbeeld uploadt je originelen niet naar Lumafoil.",
+        "p1": "Je foto’s krijgen hun watermerk op je apparaat. Er wordt niets geüpload, tenzij je ervoor kiest het op te slaan of te delen, en originelen worden nooit geüpload.",
         "p2": "Je kiest of je het resultaat downloadt, in je galerie opslaat, naar gekoppelde cloudopslag verstuurt of een deellink maakt."
       },
       "storage": {
@@ -1318,19 +1323,269 @@
         "p2": "Sessies gebruiken HttpOnly- en SameSite=Lax-cookies, met Secure op HTTPS. Wachtwoordresetlinks verlopen na een uur en trekken bij gebruik andere serversessies in.",
         "p3": "Wanneer je een wachtwoord kiest, controleert Lumafoil het tegen een openbare lijst met wachtwoorden uit datalekken (Have I Been Pwned). Alleen de eerste vijf tekens van een eenrichtingshash van het wachtwoord worden verstuurd; het wachtwoord en je accountgegevens verlaten Lumafoil nooit."
       },
+      "lawfulBasis": {
+        "heading": "Waarom Lumafoil persoonsgegevens gebruikt",
+        "p1": "Waar gegevensbeschermingswetgeving zoals de AVG (GDPR) van de EU of het VK van toepassing is, heeft elk gebruik van persoonsgegevens een rechtsgrond nodig. Lumafoil baseert zich op de volgende:",
+        "p2": "Lumafoil baseert zich niet op toestemming: het plaatst geen optionele cookies en verstuurt geen marketing. Het neemt geen geautomatiseerde besluiten die rechtsgevolgen hebben of je in vergelijkbare mate aanmerkelijk treffen.",
+        "columns": {
+          "item": "Doel en gegevens",
+          "detail": "Rechtsgrond"
+        },
+        "rows": {
+          "service": {
+            "item": "Je account en de functies die je gebruikt: naam, e-mailadres, aanmeldmethoden, taal, werkruimten, rollen, opgeslagen inhoud, deellinks en cloudkoppelingen",
+            "detail": "Overeenkomst: nodig om de dienst te leveren waarom je hebt gevraagd."
+          },
+          "email": {
+            "item": "Service-e-mails: e-mailverificatie, wachtwoordherstel en uitnodigingen",
+            "detail": "Overeenkomst. Lumafoil verstuurt geen marketing-e-mail."
+          },
+          "security": {
+            "item": "Beveiliging: botcontroles, snelheidslimieten, de controle op gelekte wachtwoorden, tweestapsverificatie en de lijst met ingelogde apparaten (IP-adres en browserbeschrijving)",
+            "detail": "Gerechtvaardigd belang: accounts en de dienst veilig houden."
+          },
+          "invitations": {
+            "item": "Uitnodigingen die een lid verstuurt: het e-mailadres van de uitgenodigde persoon en de aangeboden rol",
+            "detail": "Gerechtvaardigd belang: leden de mensen laten uitnodigen die zij kiezen."
+          },
+          "audit": {
+            "item": "Auditspoor: wie wat wanneer heeft gedaan, bewaard nadat een account is verwijderd",
+            "detail": "Gerechtvaardigd belang: verantwoording, onderzoek naar misbruik en verweer tegen rechtsvorderingen."
+          },
+          "errors": {
+            "item": "Foutrapporten: een fouttype, de pagina en een verzoek-ID, zonder accountidentiteit",
+            "detail": "Gerechtvaardigd belang: storingen opsporen en verhelpen."
+          },
+          "requests": {
+            "item": "Ondersteunings- en privacyverzoeken aan support@lumafoil.com",
+            "detail": "Wettelijke verplichting voor privacyverzoeken; gerechtvaardigd belang voor overige ondersteuning."
+          }
+        }
+      },
+      "retention": {
+        "heading": "Hoe lang gegevens worden bewaard",
+        "p1": "Opgeslagen inhoud en het auditspoor worden niet automatisch verwijderd. Al het andere eindigt zoals hier aangegeven.",
+        "columns": {
+          "item": "Gegevens",
+          "detail": "Hoe lang"
+        },
+        "rows": {
+          "profile": {
+            "item": "Accountprofiel: naam, e-mailadres, taal en rollen",
+            "detail": "Totdat je je account verwijdert."
+          },
+          "credentials": {
+            "item": "Wachtwoordhash, geheim en back-upcodes voor tweestapsverificatie, toegangssleutels, en gekoppelde aanmelding met Google of Microsoft",
+            "detail": "Totdat je ze verwijdert of je account verwijdert."
+          },
+          "sessions": {
+            "item": "Ingelogde apparaten, met IP-adres en browserbeschrijving",
+            "detail": "Een sessie eindigt zeven dagen nadat ze voor het laatst is verlengd; ze wordt hoogstens één keer per dag verlengd terwijl je Lumafoil gebruikt. De registratie wordt verwijderd wanneer je je afmeldt of het apparaat verwijdert, of wanneer de verlopen sessie opnieuw wordt aangeboden. Wat dan nog overblijft, wordt samen met je account verwijderd."
+          },
+          "links": {
+            "item": "Links voor e-mailverificatie en wachtwoordherstel",
+            "detail": "Verlopen na een uur; verlopen registraties worden bij de volgende controle verwijderd."
+          },
+          "invitations": {
+            "item": "Uitnodigingen, inclusief het e-mailadres van de uitgenodigde persoon",
+            "detail": "Verlopen na zeven dagen. De registratie blijft bestaan totdat het uitnodigende account of de werkruimte wordt verwijderd."
+          },
+          "content": {
+            "item": "Opgeslagen foto’s, miniaturen, logo’s, voorinstellingen en mappen",
+            "detail": "Totdat een lid dat ze mag verwijderen dat doet, of de werkruimte of het account wordt verwijderd. Opgeslagen bestanden worden daarna binnen enkele dagen door een achtergrondtaak gewist."
+          },
+          "shares": {
+            "item": "Deellinks",
+            "detail": "Werken totdat ze worden ingetrokken of de bij het aanmaken gekozen vervaltermijn bereiken: 1, 7 of 30 dagen, of nooit. De registratie blijft bij de werkruimte."
+          },
+          "cloud": {
+            "item": "Koppelingen met cloudopslag (versleutelde toegangstokens)",
+            "detail": "Totdat je de koppeling verbreekt of je account verwijdert. Een onvoltooide koppelpoging verloopt na tien minuten en wordt verwijderd wanneer de volgende begint."
+          },
+          "recent": {
+            "item": "Recente werkgeschiedenis",
+            "detail": "De laatste 48 items per werkruimte; oudere items worden verwijderd."
+          },
+          "audit": {
+            "item": "Auditspoor: naam van de handelende persoon, actie, tijdstip en, bij uitnodigingen, het uitgenodigde e-mailadres",
+            "detail": "Geen automatische verwijdering. Blijft bewaard na verwijdering van het account."
+          },
+          "errors": {
+            "item": "Foutrapporten",
+            "detail": "Zeven dagen."
+          },
+          "rateLimits": {
+            "item": "Tellers voor snelheidslimieten (IP-adres en verzoekpad)",
+            "detail": "Door Cloudflare bewaard gedurende het tijdvenster van één minuut waarover ze tellen."
+          },
+          "emails": {
+            "item": "E-mails die Lumafoil verstuurt",
+            "detail": "Lumafoil bewaart geen kopie; Cloudflare bezorgt ze."
+          },
+          "backups": {
+            "item": "Databasegeschiedenis en back-ups",
+            "detail": "Cloudflare bewaart een point-in-time-geschiedenis van de database van 30 dagen, zodat verwijderde registraties gedurende die periode kunnen worden hersteld. Exports die vóór onderhoud worden gemaakt, worden bewaard in privéopslag met toegangscontrole."
+          },
+          "device": {
+            "item": "Gegevens op je apparaat",
+            "detail": "Totdat je je afmeldt of je browsergegevens wist; zie “Opslag op je apparaat”."
+          }
+        }
+      },
+      "rights": {
+        "heading": "Je rechten en hoe je ze uitoefent",
+        "p1": "Afhankelijk van waar je woont, heb je mogelijk het recht om je persoonsgegevens in te zien, te corrigeren, te wissen of te exporteren, en om het gebruik ervan te beperken of er bezwaar tegen te maken. Lumafoil biedt deze rechten aan iedereen:",
+        "p2": "Verzoeken aan <support>support@lumafoil.com</support> worden binnen een maand beantwoord. Mogelijk wordt je gevraagd het verzoek te versturen vanaf het e-mailadres van je account.",
+        "columns": {
+          "item": "Recht",
+          "detail": "Hoe je het uitoefent"
+        },
+        "rows": {
+          "access": {
+            "item": "Je gegevens bekijken en exporteren",
+            "detail": "Accountinstellingen, “Je gegevens downloaden”: één JSON-bestand met alles wat Lumafoil over je account bewaart. Foto’s, watermerken en logo’s download je via “Afbeeldingen met watermerk” en “Opgeslagen watermerken”."
+          },
+          "erase": {
+            "item": "Je gegevens verwijderen",
+            "detail": "Accountinstellingen, “Account verwijderen”, nadat je je opnieuw hebt aangemeld. Wat bij verwijdering bewaard blijft, staat onder “Je account verwijderen”."
+          },
+          "correct": {
+            "item": "Je gegevens corrigeren",
+            "detail": "Wijzig je taal via het taalmenu en je wachtwoord via “Wachtwoord vergeten?” op de aanmeldpagina. Mail de ondersteuning om je naam of e-mailadres te corrigeren."
+          },
+          "control": {
+            "item": "Beperken wat wordt bewaard",
+            "detail": "Accountinstellingen toont ingelogde apparaten, aanmeldmethoden, toegangssleutels en cloudkoppelingen; je kunt elk ervan verwijderen."
+          },
+          "object": {
+            "item": "Een gebruik beperken of er bezwaar tegen maken",
+            "detail": "Mail de ondersteuning met je verzoek."
+          }
+        }
+      },
       "deletion": {
         "heading": "Je account verwijderen",
         "p1": "Je kunt je account verwijderen bij Accountinstellingen nadat je je opnieuw hebt aangemeld. Verwijderen wist je persoonlijke werkruimte met opgeslagen foto’s, miniaturen, logo’s, voorinstellingen, mappen en deellinks, je aanmeldmethoden, tweestapsverificatie, ingelogde apparaten en koppelingen met cloudopslag; Lumafoil vraagt Google en Dropbox om de toegang van Lumafoil in te trekken. Opgeslagen bestanden worden binnen enkele dagen door een achtergrondtaak gewist.",
         "p2": "Bewaard blijven de auditgeschiedenis, die ook de verwijdering zelf vastlegt; gedeelde werkruimten en het werk dat andere leden daar hebben opgeslagen; en kopieën die al zijn gedownload of via deellinks zijn verstuurd. Lumafoil heeft op dit moment geen betaalde abonnementen en bewaart dus geen factuurgegevens. Verwijderen wordt geweigerd zolang je de enige eigenaar bent van een gedeelde werkruimte met andere leden, of zolang anderen toegang hebben tot je persoonlijke werkruimte."
+      },
+      "processors": {
+        "heading": "Dienstverleners",
+        "p1": "Lumafoil gebruikt deze subverwerkers om de dienst te laten draaien. Zij verwerken persoonsgegevens alleen om hun dienst aan Lumafoil te leveren:",
+        "p2": "Have I Been Pwned ontvangt alleen de eerste vijf tekens van een eenrichtingshash van een nieuw wachtwoord, waarmee je niet kunt worden geïdentificeerd. Google, Microsoft en Dropbox zijn geen subverwerkers van Lumafoil: wanneer je je via hen aanmeldt of cloudopslag koppelt, deel je gegevens rechtstreeks met hen, onder hun eigen privacybeleid. Lumafoil gebruikt geen advertentie-, analyse- of AI-trainingsdiensten.",
+        "columns": {
+          "item": "Dienstverlener",
+          "detail": "Wat hij doet en ontvangt"
+        },
+        "rows": {
+          "cloudflare": {
+            "item": "Cloudflare, Inc. (Verenigde Staten)",
+            "detail": "Hosting, de database, bestandsopslag, e-mailbezorging, botcontroles (Turnstile) en snelheidsbeperking. Ontvangt elk verzoek, inclusief je IP-adres, en alles wat de dienst opslaat."
+          },
+          "microsoft": {
+            "item": "Microsoft Corporation (Verenigde Staten)",
+            "detail": "Host de mailbox support@lumafoil.com (Microsoft 365). Ontvangt de berichten die je naar de ondersteuning stuurt."
+          }
+        }
+      },
+      "transfers": {
+        "heading": "Internationale doorgiften",
+        "p1": "Lumafoil draait op het wereldwijde netwerk van Cloudflare. Cloudflare is gevestigd in de Verenigde Staten en verwerkt verzoeken in datacenters over de hele wereld, dus je gegevens kunnen buiten je land worden verwerkt, ook in de Verenigde Staten.",
+        "p2": "Doorgiften aan Cloudflare en Microsoft zijn gebaseerd op hun voorwaarden voor gegevensverwerking, die de standaardcontractbepalingen van de Europese Commissie omvatten, en op hun certificering onder het EU-VS-kader voor gegevensbescherming. Google, Microsoft en Dropbox ontvangen gegevens die je hun stuurt onder hun eigen voorwaarden en waarborgen."
+      },
+      "noSale": {
+        "heading": "Geen verkoop of delen",
+        "p1": "Lumafoil verkoopt je persoonsgegevens niet, deelt ze niet voor advertenties en gebruikt je foto’s of andere inhoud niet om AI-modellen te trainen. Persoonsgegevens gaan alleen naar de hierboven genoemde dienstverleners, om te doen wat je vraagt, en naar de mensen en diensten waarmee je kiest te delen."
       },
       "analytics": {
         "heading": "Cookies en externe diensten",
         "p1": "Lumafoil bevat geen analysebeacon of advertentiecookies. Essentiële cookies houden sessies bij; apparaatopslag bewaart instellingen, offlinekopieën en wachtende wijzigingen.",
         "p2": "Cloudflare Turnstile controleert registratie, aanmelden en accountherstel op bots. De widget maakt verbinding met Cloudflare, dat browser- en netwerkinformatie ontvangt. Onze server verstuurt alleen het challengetoken en de verificatiesleutel. Zie de <turnstile>privacyverklaring</turnstile>. Google/Microsoft verzorgen de gekozen aanmelding. Google Drive, Dropbox en OneDrive ontvangen verzoeken via cloudfuncties die je kiest; hun eigen privacybeleid geldt."
       },
+      "cookies": {
+        "heading": "Cookies",
+        "p1": "Lumafoil plaatst alleen eigen (first-party) cookies die nodig zijn om te werken; geen ervan volgt je over andere sites. Op HTTPS beginnen de namen van aanmeldcookies met __Secure-.",
+        "p2": "Lumafoil plaatst geen andere cookies. De Turnstile-controle draait in een Cloudflare-frame dat onder de privacyverklaring van Cloudflare valt.",
+        "columns": {
+          "item": "Cookie",
+          "detail": "Doel en looptijd"
+        },
+        "rows": {
+          "session": {
+            "item": "lumafoil.session_token",
+            "detail": "Houdt je aangemeld; scripts kunnen het niet lezen. Maximaal zeven dagen, verlengd terwijl je Lumafoil gebruikt; verwijderd wanneer je je afmeldt."
+          },
+          "state": {
+            "item": "lumafoil.state",
+            "detail": "Beschermt aanmelden met Google of Microsoft tegen vervalste verzoeken. Tien minuten."
+          },
+          "twoFactor": {
+            "item": "lumafoil.two_factor",
+            "detail": "Houdt een aanmelding vast die wacht op de code voor tweestapsverificatie. Tien minuten."
+          },
+          "trustDevice": {
+            "item": "lumafoil.trust_device",
+            "detail": "Alleen geplaatst als je ervoor kiest op dit apparaat niet opnieuw om een code te worden gevraagd. 30 dagen."
+          },
+          "passkey": {
+            "item": "lumafoil.better-auth-passkey",
+            "detail": "Bewaart de challenge terwijl je een toegangssleutel toevoegt of gebruikt. Vijf minuten."
+          },
+          "locale": {
+            "item": "watermark-pro-locale",
+            "detail": "De taal die je hebt gekozen, zodat de startpagina daarin opent. Eén jaar."
+          }
+        }
+      },
+      "deviceStorage": {
+        "heading": "Opslag op je apparaat",
+        "p1": "De app bewaart het volgende in de opslag van je browser. Het wordt nergens naartoe gestuurd, behalve wanneer de app de gegevens van je eigen werkruimte met Lumafoil synchroniseert.",
+        "columns": {
+          "item": "Opslag",
+          "detail": "Wat het bevat"
+        },
+        "rows": {
+          "preferences": {
+            "item": "watermark-pro.theme, watermark-pro:locale en watermark-pro:account-locale-session (lokale opslag)",
+            "detail": "Je keuzes voor thema en taal."
+          },
+          "shell": {
+            "item": "watermark-pro:query-cache (lokale opslag)",
+            "detail": "Je naam, e-mailadres, lijst met werkruimten en rol, zodat de app snel en offline opent. Nooit een wachtwoord of sessietoken. Gewist bij afmelden."
+          },
+          "account": {
+            "item": "lumafoil:active-account (lokale opslag)",
+            "detail": "Bij welk account de offlinegegevens op dit apparaat horen. Gewist bij afmelden."
+          },
+          "fonts": {
+            "item": "lumafoil.recent-fonts.… (lokale opslag)",
+            "detail": "Lettertypen die je onlangs hebt gebruikt, per account, totdat je je browsergegevens wist."
+          },
+          "invitation": {
+            "item": "lumafoil:pending-invitation (sessieopslag)",
+            "detail": "Een uitnodiging die je opende voordat je je aanmeldde. Verwijderd na gebruik of wanneer het tabblad sluit."
+          },
+          "offline": {
+            "item": "watermark-pro-offline (IndexedDB)",
+            "detail": "Offlinekopieën van je werkruimtegegevens en bewerkingen die wachten op synchronisatie, per account. Gewist bij afmelden."
+          },
+          "shared": {
+            "item": "watermark-pro-shared (IndexedDB)",
+            "detail": "Foto’s die je vanuit een andere app met Lumafoil deelt, totdat de Batch-tool ze opent; na tien minuten genegeerd en gewist bij afmelden."
+          },
+          "appFiles": {
+            "item": "watermark-pro-offline-… (cacheopslag)",
+            "detail": "De eigen bestanden van de app voor offlinegebruik. Geen persoonsgegevens."
+          }
+        }
+      },
       "audit": {
         "heading": "Auditspoor",
         "p1": "Werkruimtelogboeken vereisen de rol eigenaar of beheerder van die werkruimte. De site-eigenaar en beheerders beheren accounts en bekijken totalen, moderatie, auditregels en status-/foutgegevens. Recente werkgeschiedenis is persoonlijk. Foutlogs van de app laten tokens en verzoekinhoud weg."
+      },
+      "complaints": {
+        "heading": "Klachten",
+        "p1": "Als je niet tevreden bent over hoe Lumafoil met je persoonsgegevens omgaat, mail dan eerst naar <support>support@lumafoil.com</support>, zodat het probleem kan worden opgelost.",
+        "p2": "Je kunt ook een klacht indienen bij een toezichthoudende autoriteit voor gegevensbescherming, met name waar je woont, waar je werkt of waar het probleem volgens jou is ontstaan. Voor de EU en de EER <authorities>vermeldt het Europees Comité voor gegevensbescherming alle nationale autoriteiten</authorities>; in het VK is dat het <ico>Information Commissioner’s Office</ico>."
       },
       "reporting": {
         "heading": "Een probleem melden",

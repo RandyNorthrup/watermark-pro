@@ -1292,9 +1292,14 @@
       "title": "Privacy",
       "intro": "Lumafoil is built so your photographs stay yours. This page explains what happens to your images and your account information in plain language, drawn from the controls the project actually enforces.",
       "siblingLabel": "terms of service",
+      "controller": {
+        "heading": "Who is responsible",
+        "p1": "Lumafoil, the service at lumafoil.com, is the controller of the personal data described on this page: it decides why and how that data is used. For any privacy question or request, email <support>support@lumafoil.com</support>.",
+        "p2": "When an organisation uses a shared workspace for its own work, it decides what its members store there, and Lumafoil processes that content on the organisation’s behalf. Organisations can ask the same address for a data processing agreement."
+      },
       "photos": {
         "heading": "Photos are processed on your device",
-        "p1": "Editing and watermarking run on your device. A preview does not upload your originals to Lumafoil.",
+        "p1": "Your photos are watermarked on your device. Nothing is uploaded unless you choose to save or share it, and originals never are.",
         "p2": "You choose whether to download the output, save it to Watermarked Images, transfer it to connected cloud storage, or create a sharing link."
       },
       "storage": {
@@ -1318,19 +1323,269 @@
         "p2": "Sessions use HttpOnly, SameSite=Lax cookies, marked Secure on HTTPS. Password-reset links expire after an hour and revoke other server sessions when used.",
         "p3": "When you choose a password, Lumafoil checks it against a public list of passwords exposed in data breaches (Have I Been Pwned). Only the first five characters of a one-way hash of the password are sent; the password and your account details never leave Lumafoil."
       },
+      "lawfulBasis": {
+        "heading": "Why Lumafoil uses personal data",
+        "p1": "Where data protection law such as the EU or UK GDPR applies, each use of personal data needs a lawful basis. Lumafoil relies on these:",
+        "p2": "Lumafoil does not rely on consent: it sets no optional cookies and sends no marketing. It makes no automated decisions with legal or similarly significant effects.",
+        "columns": {
+          "item": "Purpose and data",
+          "detail": "Lawful basis"
+        },
+        "rows": {
+          "service": {
+            "item": "Your account and the features you use: name, email address, sign-in methods, language, workspaces, roles, saved content, sharing links and cloud connections",
+            "detail": "Contract: needed to provide the service you asked for."
+          },
+          "email": {
+            "item": "Service emails: email verification, password reset and invitations",
+            "detail": "Contract. Lumafoil sends no marketing email."
+          },
+          "security": {
+            "item": "Security: bot checks, rate limits, the breached-password check, two-step sign-in and the signed-in device list (IP address and browser description)",
+            "detail": "Legitimate interests: keeping accounts and the service safe."
+          },
+          "invitations": {
+            "item": "Invitations a member sends: the invited person’s email address and the role offered",
+            "detail": "Legitimate interests: letting members invite the people they choose."
+          },
+          "audit": {
+            "item": "Audit trail: who did what and when, kept after an account is deleted",
+            "detail": "Legitimate interests: accountability, investigating misuse and defending legal claims."
+          },
+          "errors": {
+            "item": "Error reports: an error type, the page and a request ID, without any account identity",
+            "detail": "Legitimate interests: finding and fixing faults."
+          },
+          "requests": {
+            "item": "Support and privacy requests sent to support@lumafoil.com",
+            "detail": "Legal obligation for privacy requests; legitimate interests for other support."
+          }
+        }
+      },
+      "retention": {
+        "heading": "How long data is kept",
+        "p1": "Saved content and the audit trail are not deleted automatically. Everything else ends as shown here.",
+        "columns": {
+          "item": "Data",
+          "detail": "How long"
+        },
+        "rows": {
+          "profile": {
+            "item": "Account profile: name, email address, language and roles",
+            "detail": "Until you delete your account."
+          },
+          "credentials": {
+            "item": "Password hash, two-step sign-in secret and backup codes, passkeys, and linked Google or Microsoft sign-in",
+            "detail": "Until you remove them or delete your account."
+          },
+          "sessions": {
+            "item": "Signed-in devices, with IP address and browser description",
+            "detail": "A session ends seven days after it was last renewed; it renews at most once a day while you use Lumafoil. The record is removed when you sign out or remove the device, or when the expired session is next presented. Any left over are removed with your account."
+          },
+          "links": {
+            "item": "Email verification and password-reset links",
+            "detail": "Expire after one hour; expired records are removed at the next check."
+          },
+          "invitations": {
+            "item": "Invitations, including the invited person’s email address",
+            "detail": "Expire after seven days. The record stays until the inviting account or the workspace is deleted."
+          },
+          "content": {
+            "item": "Saved photos, thumbnails, logos, presets and folders",
+            "detail": "Until a member allowed to delete them does so, or the workspace or account is deleted. Stored files are then erased by a background job within a few days."
+          },
+          "shares": {
+            "item": "Sharing links",
+            "detail": "Work until they are revoked or reach the expiry chosen when they were made: 1, 7 or 30 days, or never. The record stays with the workspace."
+          },
+          "cloud": {
+            "item": "Cloud storage connections (encrypted access tokens)",
+            "detail": "Until you disconnect or delete your account. An unfinished connection attempt expires after ten minutes and is removed when the next one starts."
+          },
+          "recent": {
+            "item": "Recent-work history",
+            "detail": "The latest 48 items per workspace; older items are removed."
+          },
+          "audit": {
+            "item": "Audit trail: name of the person acting, action, time and, for invitations, the invited email address",
+            "detail": "No automatic deletion. Kept after account deletion."
+          },
+          "errors": {
+            "item": "Error reports",
+            "detail": "Seven days."
+          },
+          "rateLimits": {
+            "item": "Rate-limit counters (IP address and request path)",
+            "detail": "Held by Cloudflare for the one-minute window they count."
+          },
+          "emails": {
+            "item": "Emails Lumafoil sends",
+            "detail": "Lumafoil keeps no copy; Cloudflare delivers them."
+          },
+          "backups": {
+            "item": "Database history and backups",
+            "detail": "Cloudflare keeps a 30-day point-in-time history of the database, so deleted records can be restored for that long. Exports taken before maintenance are kept in private, access-controlled storage."
+          },
+          "device": {
+            "item": "Data on your device",
+            "detail": "Until you sign out or clear your browser data; see “Storage on your device”."
+          }
+        }
+      },
+      "rights": {
+        "heading": "Your rights and how to use them",
+        "p1": "Depending on where you live, you may have the right to access, correct, delete or export your personal data, and to restrict or object to its use. Lumafoil offers these to everyone:",
+        "p2": "Requests sent to <support>support@lumafoil.com</support> are answered within one month. You may be asked to send the request from the email address on your account.",
+        "columns": {
+          "item": "Right",
+          "detail": "How to use it"
+        },
+        "rows": {
+          "access": {
+            "item": "See and export your data",
+            "detail": "Account settings, “Download your data”: one JSON file with everything Lumafoil keeps about your account. Photos, watermarks and logos download from Watermarked Images and Saved Watermarks."
+          },
+          "erase": {
+            "item": "Delete your data",
+            "detail": "Account settings, “Delete account”, after signing in again. What deletion keeps is listed under “Deleting your account”."
+          },
+          "correct": {
+            "item": "Correct your data",
+            "detail": "Change your language with the language menu and your password with “Forgot password?” on the sign-in page. To correct your name or email address, email support."
+          },
+          "control": {
+            "item": "Limit what is kept",
+            "detail": "Account settings lists signed-in devices, sign-in methods, passkeys and cloud connections; you can remove each one."
+          },
+          "object": {
+            "item": "Restrict or object to a use",
+            "detail": "Email support with your request."
+          }
+        }
+      },
       "deletion": {
         "heading": "Deleting your account",
         "p1": "You can delete your account in Account settings after signing in again. Deletion removes your personal workspace with its saved photos, thumbnails, logos, presets, folders and sharing links, your sign-in methods, two-step sign-in, signed-in devices and cloud storage connections; Lumafoil asks Google and Dropbox to revoke its access. Stored files are erased by a background job within a few days.",
         "p2": "Deletion keeps the audit history, which also records the deletion itself; shared workspaces and the work their other members saved there; and copies already downloaded or sent through sharing links. Lumafoil has no paid plans today, so it keeps no billing records. Deletion is refused while you are the only owner of a shared workspace with other members, or while other people have access to your personal workspace."
+      },
+      "processors": {
+        "heading": "Service providers",
+        "p1": "Lumafoil uses these subprocessors to run the service. They handle personal data only to provide their service to Lumafoil:",
+        "p2": "Have I Been Pwned receives only the first five characters of a one-way hash of a new password, which cannot identify you. Google, Microsoft and Dropbox are not Lumafoil’s subprocessors: when you sign in with them or connect cloud storage, you share data with them directly, under their own privacy policies. Lumafoil uses no advertising, analytics or AI-training service.",
+        "columns": {
+          "item": "Provider",
+          "detail": "What it does and receives"
+        },
+        "rows": {
+          "cloudflare": {
+            "item": "Cloudflare, Inc. (United States)",
+            "detail": "Hosting, the database, file storage, email delivery, bot checks (Turnstile) and rate limiting. Receives every request, including your IP address, and everything the service stores."
+          },
+          "microsoft": {
+            "item": "Microsoft Corporation (United States)",
+            "detail": "Hosts the support@lumafoil.com mailbox (Microsoft 365). Receives the messages you send to support."
+          }
+        }
+      },
+      "transfers": {
+        "heading": "International transfers",
+        "p1": "Lumafoil runs on Cloudflare’s global network. Cloudflare is based in the United States and handles requests in data centres around the world, so your data can be processed outside your country, including in the United States.",
+        "p2": "Transfers to Cloudflare and Microsoft rely on their data processing terms, which include the European Commission’s standard contractual clauses, and on their certification under the EU–U.S. Data Privacy Framework. Google, Microsoft and Dropbox receive data you send them under their own terms and safeguards."
+      },
+      "noSale": {
+        "heading": "No selling or sharing",
+        "p1": "Lumafoil does not sell your personal data, does not share it for advertising, and does not use your photos or other content to train AI models. Personal data goes only to the service providers listed above, to do what you ask, and to the people and services you choose to share with."
       },
       "analytics": {
         "heading": "Cookies and outside services",
         "p1": "Lumafoil includes no analytics beacon or advertising cookies. Essential cookies maintain sessions; device storage holds settings, offline copies and queued changes.",
         "p2": "Cloudflare Turnstile checks signup, sign-in and account recovery for bots. Its widget contacts Cloudflare, which receives browser and network information. Our server sends only the challenge token and verification key. See its <turnstile>privacy notice</turnstile>. Google/Microsoft handle chosen sign-in. Google Drive, Dropbox and OneDrive receive requests through cloud features you choose; their own privacy policies apply."
       },
+      "cookies": {
+        "heading": "Cookies",
+        "p1": "Lumafoil sets only first-party cookies that it needs to work; none tracks you across sites. On HTTPS, sign-in cookie names begin with __Secure-.",
+        "p2": "Lumafoil sets no other cookies. The Turnstile check runs in a Cloudflare frame covered by Cloudflare’s notice.",
+        "columns": {
+          "item": "Cookie",
+          "detail": "Purpose and lifetime"
+        },
+        "rows": {
+          "session": {
+            "item": "lumafoil.session_token",
+            "detail": "Keeps you signed in; scripts cannot read it. Up to seven days, renewed while you use Lumafoil; removed when you sign out."
+          },
+          "state": {
+            "item": "lumafoil.state",
+            "detail": "Protects Google or Microsoft sign-in against forged requests. Ten minutes."
+          },
+          "twoFactor": {
+            "item": "lumafoil.two_factor",
+            "detail": "Holds a sign-in that is waiting for its two-step code. Ten minutes."
+          },
+          "trustDevice": {
+            "item": "lumafoil.trust_device",
+            "detail": "Set only if you choose not to be asked for a code again on this device. 30 days."
+          },
+          "passkey": {
+            "item": "lumafoil.better-auth-passkey",
+            "detail": "Holds the challenge while you add or use a passkey. Five minutes."
+          },
+          "locale": {
+            "item": "watermark-pro-locale",
+            "detail": "The language you chose, so the home page opens in it. One year."
+          }
+        }
+      },
+      "deviceStorage": {
+        "heading": "Storage on your device",
+        "p1": "The app keeps the following in your browser’s storage. It is not sent anywhere unless the app syncs your own workspace data with Lumafoil.",
+        "columns": {
+          "item": "Storage",
+          "detail": "What it holds"
+        },
+        "rows": {
+          "preferences": {
+            "item": "watermark-pro.theme, watermark-pro:locale and watermark-pro:account-locale-session (local storage)",
+            "detail": "Your theme and language choices."
+          },
+          "shell": {
+            "item": "watermark-pro:query-cache (local storage)",
+            "detail": "Your name, email address, workspace list and role, so the app opens quickly and offline. Never a password or session token. Cleared at sign-out."
+          },
+          "account": {
+            "item": "lumafoil:active-account (local storage)",
+            "detail": "Which account the offline data on this device belongs to. Cleared at sign-out."
+          },
+          "fonts": {
+            "item": "lumafoil.recent-fonts.… (local storage)",
+            "detail": "Fonts you used recently, per account, until you clear browser data."
+          },
+          "invitation": {
+            "item": "lumafoil:pending-invitation (session storage)",
+            "detail": "An invitation you opened before signing in. Removed when used or when the tab closes."
+          },
+          "offline": {
+            "item": "watermark-pro-offline (IndexedDB)",
+            "detail": "Offline copies of your workspace data and edits waiting to sync, per account. Cleared at sign-out."
+          },
+          "shared": {
+            "item": "watermark-pro-shared (IndexedDB)",
+            "detail": "Photos you share to Lumafoil from another app, until the Bulk tool opens them; ignored after ten minutes and cleared at sign-out."
+          },
+          "appFiles": {
+            "item": "watermark-pro-offline-… (cache storage)",
+            "detail": "The app’s own files for offline use. No personal data."
+          }
+        }
+      },
       "audit": {
         "heading": "Audit trail",
         "p1": "Workspace audit logs require a workspace owner/admin role. The site owner and admins can manage accounts and review totals, moderation, audit entries and health/error records. Recent-work history is user-specific. Application failure logs omit tokens and request bodies."
+      },
+      "complaints": {
+        "heading": "Complaints",
+        "p1": "If you are unhappy with how Lumafoil handles your personal data, please email <support>support@lumafoil.com</support> first so the problem can be put right.",
+        "p2": "You can also complain to a data protection supervisory authority, in particular where you live, where you work or where you think the problem happened. In the EU and EEA, the <authorities>European Data Protection Board lists every national authority</authorities>; in the UK, it is the <ico>Information Commissioner’s Office</ico>."
       },
       "reporting": {
         "heading": "Reporting a problem",

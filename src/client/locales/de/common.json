@@ -1292,9 +1292,14 @@
       "title": "Datenschutz",
       "intro": "Lumafoil ist so gebaut, dass Ihre Fotografien Ihre bleiben. Diese Seite erklärt in klarer Sprache, was mit Ihren Bildern und Ihren Kontodaten geschieht, basierend auf den Kontrollen, die das Projekt tatsächlich durchsetzt.",
       "siblingLabel": "Nutzungsbedingungen",
+      "controller": {
+        "heading": "Wer verantwortlich ist",
+        "p1": "Lumafoil, der Dienst unter lumafoil.com, ist Verantwortlicher für die auf dieser Seite beschriebenen personenbezogenen Daten: Lumafoil entscheidet, warum und wie diese Daten verwendet werden. Für Fragen oder Anliegen zum Datenschutz schreiben Sie an <support>support@lumafoil.com</support>.",
+        "p2": "Wenn eine Organisation einen geteilten Arbeitsbereich für ihre eigene Arbeit nutzt, entscheidet sie, was ihre Mitglieder dort speichern, und Lumafoil verarbeitet diese Inhalte im Auftrag der Organisation. Organisationen können über dieselbe Adresse einen Auftragsverarbeitungsvertrag anfordern."
+      },
       "photos": {
         "heading": "Fotos werden auf deinem Gerät verarbeitet",
-        "p1": "Bearbeitung und Wasserzeichen laufen auf deinem Gerät. Eine Vorschau lädt deine Originale nicht zu Lumafoil hoch.",
+        "p1": "Ihre Fotos werden auf Ihrem Gerät mit Wasserzeichen versehen. Es wird nichts hochgeladen, außer Sie entscheiden sich, es zu speichern oder zu teilen, und Originale werden nie hochgeladen.",
         "p2": "Du entscheidest, ob du das Ergebnis herunterlädst, in deiner Galerie speicherst, an einen verbundenen Cloudspeicher überträgst oder einen Freigabelink erstellst."
       },
       "storage": {
@@ -1318,19 +1323,269 @@
         "p2": "Sitzungen verwenden HttpOnly- und SameSite=Lax-Cookies, bei HTTPS mit Secure. Passwort-Reset-Links laufen nach einer Stunde ab und widerrufen bei Verwendung andere Serversitzungen.",
         "p3": "Wenn Sie ein Passwort wählen, prüft Lumafoil es gegen eine öffentliche Liste von Passwörtern aus Datenlecks (Have I Been Pwned). Gesendet werden nur die ersten fünf Zeichen eines Einweg-Hashes des Passworts; das Passwort und Ihre Kontodaten verlassen Lumafoil nie."
       },
+      "lawfulBasis": {
+        "heading": "Warum Lumafoil personenbezogene Daten verwendet",
+        "p1": "Wo Datenschutzrecht wie die DSGVO der EU oder die UK GDPR gilt, braucht jede Verwendung personenbezogener Daten eine Rechtsgrundlage. Lumafoil stützt sich auf diese:",
+        "p2": "Lumafoil stützt sich nicht auf eine Einwilligung: Es setzt keine optionalen Cookies und verschickt keine Werbung. Es trifft keine automatisierten Entscheidungen, die Ihnen gegenüber rechtliche Wirkung entfalten oder Sie in ähnlicher Weise erheblich beeinträchtigen.",
+        "columns": {
+          "item": "Zweck und Daten",
+          "detail": "Rechtsgrundlage"
+        },
+        "rows": {
+          "service": {
+            "item": "Ihr Konto und die Funktionen, die Sie nutzen: Name, E-Mail-Adresse, Anmeldemethoden, Sprache, Arbeitsbereiche, Rollen, gespeicherte Inhalte, Freigabelinks und Cloud-Verbindungen",
+            "detail": "Vertrag: erforderlich, um den von Ihnen gewünschten Dienst bereitzustellen."
+          },
+          "email": {
+            "item": "Dienst-E-Mails: E-Mail-Bestätigung, Zurücksetzen des Passworts und Einladungen",
+            "detail": "Vertrag. Lumafoil verschickt keine Werbe-E-Mails."
+          },
+          "security": {
+            "item": "Sicherheit: Bot-Prüfungen, Ratenbegrenzungen, die Prüfung auf Passwörter aus Datenlecks, die Bestätigung in zwei Schritten und die Liste angemeldeter Geräte (IP-Adresse und Browserbeschreibung)",
+            "detail": "Berechtigte Interessen: Konten und Dienst sicher halten."
+          },
+          "invitations": {
+            "item": "Einladungen, die ein Mitglied verschickt: die E-Mail-Adresse der eingeladenen Person und die angebotene Rolle",
+            "detail": "Berechtigte Interessen: Mitgliedern ermöglichen, die Personen ihrer Wahl einzuladen."
+          },
+          "audit": {
+            "item": "Audit-Verlauf: wer was wann getan hat; bleibt nach der Löschung eines Kontos erhalten",
+            "detail": "Berechtigte Interessen: Rechenschaftspflicht, Aufklärung von Missbrauch und Verteidigung von Rechtsansprüchen."
+          },
+          "errors": {
+            "item": "Fehlerberichte: ein Fehlertyp, die Seite und eine Anfrage-ID, ohne Angaben zur Identität des Kontos",
+            "detail": "Berechtigte Interessen: Fehler finden und beheben."
+          },
+          "requests": {
+            "item": "Support- und Datenschutzanfragen an support@lumafoil.com",
+            "detail": "Rechtliche Verpflichtung bei Datenschutzanfragen; berechtigte Interessen bei sonstigem Support."
+          }
+        }
+      },
+      "retention": {
+        "heading": "Wie lange Daten gespeichert werden",
+        "p1": "Gespeicherte Inhalte und der Audit-Verlauf werden nicht automatisch gelöscht. Für alles andere gelten die hier genannten Fristen.",
+        "columns": {
+          "item": "Daten",
+          "detail": "Wie lange"
+        },
+        "rows": {
+          "profile": {
+            "item": "Kontoprofil: Name, E-Mail-Adresse, Sprache und Rollen",
+            "detail": "Bis Sie Ihr Konto löschen."
+          },
+          "credentials": {
+            "item": "Passwort-Hash, Geheimschlüssel und Backup-Codes der Bestätigung in zwei Schritten, Passkeys sowie verknüpfte Google- oder Microsoft-Anmeldung",
+            "detail": "Bis Sie sie entfernen oder Ihr Konto löschen."
+          },
+          "sessions": {
+            "item": "Angemeldete Geräte, mit IP-Adresse und Browserbeschreibung",
+            "detail": "Eine Sitzung endet sieben Tage nach ihrer letzten Verlängerung; sie wird höchstens einmal täglich verlängert, während Sie Lumafoil nutzen. Der Eintrag wird entfernt, wenn Sie sich abmelden oder das Gerät entfernen oder wenn die abgelaufene Sitzung das nächste Mal vorgelegt wird. Verbleibende Einträge werden mit Ihrem Konto entfernt."
+          },
+          "links": {
+            "item": "Links zur E-Mail-Bestätigung und zum Zurücksetzen des Passworts",
+            "detail": "Laufen nach einer Stunde ab; abgelaufene Einträge werden bei der nächsten Prüfung entfernt."
+          },
+          "invitations": {
+            "item": "Einladungen, einschließlich der E-Mail-Adresse der eingeladenen Person",
+            "detail": "Laufen nach sieben Tagen ab. Der Eintrag bleibt bestehen, bis das einladende Konto oder der Arbeitsbereich gelöscht wird."
+          },
+          "content": {
+            "item": "Gespeicherte Fotos, Vorschaubilder, Logos, Vorlagen und Ordner",
+            "detail": "Bis ein Mitglied, das sie löschen darf, dies tut oder der Arbeitsbereich bzw. das Konto gelöscht wird. Gespeicherte Dateien werden dann innerhalb weniger Tage von einem Hintergrundprozess gelöscht."
+          },
+          "shares": {
+            "item": "Freigabelinks",
+            "detail": "Funktionieren, bis sie widerrufen werden oder die beim Erstellen gewählte Ablaufzeit erreichen: 1, 7 oder 30 Tage oder nie. Der Eintrag bleibt beim Arbeitsbereich."
+          },
+          "cloud": {
+            "item": "Cloudspeicher-Verbindungen (verschlüsselte Zugriffstokens)",
+            "detail": "Bis Sie die Verbindung trennen oder Ihr Konto löschen. Ein nicht abgeschlossener Verbindungsversuch läuft nach zehn Minuten ab und wird entfernt, wenn der nächste beginnt."
+          },
+          "recent": {
+            "item": "Verlauf zuletzt verwendeter Inhalte",
+            "detail": "Die neuesten 48 Einträge pro Arbeitsbereich; ältere Einträge werden entfernt."
+          },
+          "audit": {
+            "item": "Audit-Verlauf: Name der handelnden Person, Aktion, Zeitpunkt und bei Einladungen die eingeladene E-Mail-Adresse",
+            "detail": "Keine automatische Löschung. Bleibt nach der Kontolöschung erhalten."
+          },
+          "errors": {
+            "item": "Fehlerberichte",
+            "detail": "Sieben Tage."
+          },
+          "rateLimits": {
+            "item": "Zähler für Ratenbegrenzungen (IP-Adresse und Anfragepfad)",
+            "detail": "Werden von Cloudflare für das einminütige Zeitfenster vorgehalten, das sie zählen."
+          },
+          "emails": {
+            "item": "E-Mails, die Lumafoil verschickt",
+            "detail": "Lumafoil behält keine Kopie; Cloudflare stellt sie zu."
+          },
+          "backups": {
+            "item": "Datenbankverlauf und Sicherungen",
+            "detail": "Cloudflare hält einen 30-tägigen Verlauf der Datenbank vor, aus dem sich jeder Zeitpunkt wiederherstellen lässt; gelöschte Einträge können also so lange wiederhergestellt werden. Vor Wartungsarbeiten erstellte Exporte werden in privatem, zugriffsbeschränktem Speicher aufbewahrt."
+          },
+          "device": {
+            "item": "Daten auf Ihrem Gerät",
+            "detail": "Bis Sie sich abmelden oder Ihre Browserdaten löschen; siehe „Speicher auf Ihrem Gerät“."
+          }
+        }
+      },
+      "rights": {
+        "heading": "Ihre Rechte und wie Sie sie ausüben",
+        "p1": "Je nach Wohnort haben Sie möglicherweise das Recht auf Auskunft über Ihre personenbezogenen Daten sowie auf deren Berichtigung, Löschung oder Export und das Recht, deren Verwendung einschränken zu lassen oder ihr zu widersprechen. Lumafoil bietet diese Rechte allen an:",
+        "p2": "Anfragen an <support>support@lumafoil.com</support> werden innerhalb eines Monats beantwortet. Möglicherweise werden Sie gebeten, die Anfrage von der E-Mail-Adresse Ihres Kontos aus zu senden.",
+        "columns": {
+          "item": "Recht",
+          "detail": "So üben Sie es aus"
+        },
+        "rows": {
+          "access": {
+            "item": "Ihre Daten einsehen und exportieren",
+            "detail": "Kontoeinstellungen, „Deine Daten herunterladen“: eine JSON-Datei mit allem, was Lumafoil über Ihr Konto speichert. Fotos, Wasserzeichen und Logos laden Sie unter „Bilder Mit Wasserzeichen“ und „Gespeicherte Wasserzeichen“ herunter."
+          },
+          "erase": {
+            "item": "Ihre Daten löschen",
+            "detail": "Kontoeinstellungen, „Konto löschen“, nach erneuter Anmeldung. Was bei der Löschung erhalten bleibt, steht unter „Ihr Konto löschen“."
+          },
+          "correct": {
+            "item": "Ihre Daten berichtigen",
+            "detail": "Ändern Sie Ihre Sprache über das Sprachmenü und Ihr Passwort über „Passwort vergessen?“ auf der Anmeldeseite. Um Ihren Namen oder Ihre E-Mail-Adresse zu berichtigen, schreiben Sie an den Support."
+          },
+          "control": {
+            "item": "Begrenzen, was gespeichert wird",
+            "detail": "Die Kontoeinstellungen listen angemeldete Geräte, Anmeldemethoden, Passkeys und Cloud-Verbindungen auf; Sie können jeden Eintrag entfernen."
+          },
+          "object": {
+            "item": "Eine Verwendung einschränken oder ihr widersprechen",
+            "detail": "Senden Sie Ihr Anliegen per E-Mail an den Support."
+          }
+        }
+      },
       "deletion": {
         "heading": "Ihr Konto löschen",
         "p1": "Sie können Ihr Konto in den Kontoeinstellungen löschen, nachdem Sie sich erneut angemeldet haben. Die Löschung entfernt Ihren persönlichen Arbeitsbereich mit gespeicherten Fotos, Vorschaubildern, Logos, Vorlagen, Ordnern und Freigabelinks sowie Ihre Anmeldemethoden, die Bestätigung in zwei Schritten, angemeldete Geräte und Cloudspeicher-Verbindungen; Lumafoil bittet Google und Dropbox, seinen Zugriff zu widerrufen. Gespeicherte Dateien werden innerhalb weniger Tage von einem Hintergrundprozess gelöscht.",
         "p2": "Erhalten bleiben der Audit-Verlauf, der auch die Löschung selbst festhält, geteilte Arbeitsbereiche samt der Arbeit, die deren andere Mitglieder dort gespeichert haben, sowie Kopien, die bereits heruntergeladen oder über Freigabelinks weitergegeben wurden. Lumafoil hat derzeit keine kostenpflichtigen Tarife und speichert daher keine Abrechnungsdaten. Die Löschung wird abgelehnt, solange Sie der einzige Inhaber eines geteilten Arbeitsbereichs mit weiteren Mitgliedern sind oder andere Personen Zugriff auf Ihren persönlichen Arbeitsbereich haben."
+      },
+      "processors": {
+        "heading": "Dienstleister",
+        "p1": "Lumafoil setzt diese Unterauftragsverarbeiter für den Betrieb des Dienstes ein. Sie verarbeiten personenbezogene Daten nur, um ihre Leistung für Lumafoil zu erbringen:",
+        "p2": "Have I Been Pwned erhält nur die ersten fünf Zeichen eines Einweg-Hashes eines neuen Passworts, anhand derer Sie nicht identifiziert werden können. Google, Microsoft und Dropbox sind keine Unterauftragsverarbeiter von Lumafoil: Wenn Sie sich mit ihnen anmelden oder Cloudspeicher verbinden, teilen Sie Daten direkt mit ihnen, nach deren eigenen Datenschutzrichtlinien. Lumafoil nutzt keine Werbe-, Analyse- oder KI-Trainingsdienste.",
+        "columns": {
+          "item": "Anbieter",
+          "detail": "Aufgabe und erhaltene Daten"
+        },
+        "rows": {
+          "cloudflare": {
+            "item": "Cloudflare, Inc. (Vereinigte Staaten)",
+            "detail": "Hosting, die Datenbank, Dateispeicher, E-Mail-Zustellung, Bot-Prüfungen (Turnstile) und Ratenbegrenzung. Erhält jede Anfrage, einschließlich Ihrer IP-Adresse, und alles, was der Dienst speichert."
+          },
+          "microsoft": {
+            "item": "Microsoft Corporation (Vereinigte Staaten)",
+            "detail": "Hostet das Postfach support@lumafoil.com (Microsoft 365). Erhält die Nachrichten, die Sie an den Support senden."
+          }
+        }
+      },
+      "transfers": {
+        "heading": "Internationale Übermittlungen",
+        "p1": "Lumafoil läuft auf dem globalen Netzwerk von Cloudflare. Cloudflare hat seinen Sitz in den Vereinigten Staaten und bearbeitet Anfragen in Rechenzentren weltweit, sodass Ihre Daten außerhalb Ihres Landes verarbeitet werden können, auch in den Vereinigten Staaten.",
+        "p2": "Übermittlungen an Cloudflare und Microsoft stützen sich auf deren Bedingungen zur Auftragsverarbeitung, die die Standardvertragsklauseln der Europäischen Kommission enthalten, sowie auf deren Zertifizierung nach dem Datenschutzrahmen EU-USA. Google, Microsoft und Dropbox erhalten Daten, die Sie ihnen senden, nach ihren eigenen Bedingungen und Garantien."
+      },
+      "noSale": {
+        "heading": "Kein Verkauf und keine Weitergabe",
+        "p1": "Lumafoil verkauft Ihre personenbezogenen Daten nicht, gibt sie nicht für Werbezwecke weiter und verwendet Ihre Fotos oder anderen Inhalte nicht zum Training von KI-Modellen. Personenbezogene Daten gehen nur an die oben aufgeführten Dienstleister, um auszuführen, worum Sie bitten, sowie an die Personen und Dienste, mit denen Sie etwas teilen möchten."
       },
       "analytics": {
         "heading": "Cookies und externe Dienste",
         "p1": "Lumafoil enthält weder Analysebeacons noch Werbecookies. Notwendige Cookies erhalten Sitzungen; der Gerätespeicher hält Einstellungen, Offlinekopien und ausstehende Änderungen.",
         "p2": "Cloudflare Turnstile prüft Registrierung, Anmeldung und Kontowiederherstellung auf Bots. Das Widget verbindet sich mit Cloudflare, das Browser- und Netzwerkinformationen erhält. Unser Server sendet nur das Challenge-Token und den Verifizierungsschlüssel. Siehe den <turnstile>Datenschutzhinweis</turnstile>. Google/Microsoft übernehmen die gewählte Anmeldung. Google Drive, Dropbox und OneDrive erhalten Anfragen über ausgewählte Cloudfunktionen; ihre eigenen Datenschutzregeln gelten."
       },
+      "cookies": {
+        "heading": "Cookies",
+        "p1": "Lumafoil setzt nur eigene Cookies (First-Party-Cookies), die für den Betrieb erforderlich sind; keines verfolgt Sie über Websites hinweg. Bei HTTPS beginnen die Namen der Anmelde-Cookies mit __Secure-.",
+        "p2": "Lumafoil setzt keine weiteren Cookies. Die Turnstile-Prüfung läuft in einem Cloudflare-Frame, für den der Datenschutzhinweis von Cloudflare gilt.",
+        "columns": {
+          "item": "Cookie",
+          "detail": "Zweck und Lebensdauer"
+        },
+        "rows": {
+          "session": {
+            "item": "lumafoil.session_token",
+            "detail": "Hält Sie angemeldet; Skripte können es nicht lesen. Bis zu sieben Tage, wird verlängert, während Sie Lumafoil nutzen; wird beim Abmelden entfernt."
+          },
+          "state": {
+            "item": "lumafoil.state",
+            "detail": "Schützt die Anmeldung mit Google oder Microsoft vor gefälschten Anfragen. Zehn Minuten."
+          },
+          "twoFactor": {
+            "item": "lumafoil.two_factor",
+            "detail": "Hält eine Anmeldung fest, die auf ihren Code für die Bestätigung in zwei Schritten wartet. Zehn Minuten."
+          },
+          "trustDevice": {
+            "item": "lumafoil.trust_device",
+            "detail": "Wird nur gesetzt, wenn Sie auf diesem Gerät nicht erneut nach einem Code gefragt werden möchten. 30 Tage."
+          },
+          "passkey": {
+            "item": "lumafoil.better-auth-passkey",
+            "detail": "Speichert die Challenge, während Sie einen Passkey hinzufügen oder verwenden. Fünf Minuten."
+          },
+          "locale": {
+            "item": "watermark-pro-locale",
+            "detail": "Die von Ihnen gewählte Sprache, damit sich die Startseite in dieser Sprache öffnet. Ein Jahr."
+          }
+        }
+      },
+      "deviceStorage": {
+        "heading": "Speicher auf Ihrem Gerät",
+        "p1": "Die App legt Folgendes im Speicher Ihres Browsers ab. Es wird nirgendwohin gesendet, außer wenn die App Ihre eigenen Arbeitsbereichsdaten mit Lumafoil synchronisiert.",
+        "columns": {
+          "item": "Speicher",
+          "detail": "Inhalt"
+        },
+        "rows": {
+          "preferences": {
+            "item": "watermark-pro.theme, watermark-pro:locale und watermark-pro:account-locale-session (lokaler Speicher)",
+            "detail": "Ihre Design- und Sprachauswahl."
+          },
+          "shell": {
+            "item": "watermark-pro:query-cache (lokaler Speicher)",
+            "detail": "Ihr Name, Ihre E-Mail-Adresse, Ihre Liste der Arbeitsbereiche und Ihre Rolle, damit die App schnell und auch offline startet. Niemals ein Passwort oder Sitzungstoken. Wird beim Abmelden gelöscht."
+          },
+          "account": {
+            "item": "lumafoil:active-account (lokaler Speicher)",
+            "detail": "Zu welchem Konto die Offlinedaten auf diesem Gerät gehören. Wird beim Abmelden gelöscht."
+          },
+          "fonts": {
+            "item": "lumafoil.recent-fonts.… (lokaler Speicher)",
+            "detail": "Zuletzt verwendete Schriften, pro Konto, bis Sie die Browserdaten löschen."
+          },
+          "invitation": {
+            "item": "lumafoil:pending-invitation (Sitzungsspeicher)",
+            "detail": "Eine Einladung, die Sie vor der Anmeldung geöffnet haben. Wird entfernt, wenn sie verwendet oder der Tab geschlossen wird."
+          },
+          "offline": {
+            "item": "watermark-pro-offline (IndexedDB)",
+            "detail": "Offlinekopien Ihrer Arbeitsbereichsdaten und Änderungen, die auf die Synchronisierung warten, pro Konto. Wird beim Abmelden gelöscht."
+          },
+          "shared": {
+            "item": "watermark-pro-shared (IndexedDB)",
+            "detail": "Fotos, die Sie aus einer anderen App an Lumafoil teilen, bis die Stapelverarbeitung sie öffnet; nach zehn Minuten ignoriert und beim Abmelden gelöscht."
+          },
+          "appFiles": {
+            "item": "watermark-pro-offline-… (Cache-Speicher)",
+            "detail": "Die eigenen Dateien der App für die Offlinenutzung. Keine personenbezogenen Daten."
+          }
+        }
+      },
       "audit": {
         "heading": "Audit-Trail",
         "p1": "Arbeitsbereichsprotokolle erfordern eine Eigentümer- oder Administratorrolle dieses Bereichs. Der Websiteinhaber und die Administratoren verwalten Konten und prüfen Gesamtzahlen, Moderation, Audit- und Zustands-/Fehlerdaten. Der Verlauf zuletzt verwendeter Inhalte ist nutzerbezogen. App-Fehlerprotokolle lassen Tokens und Anfrageinhalte weg."
+      },
+      "complaints": {
+        "heading": "Beschwerden",
+        "p1": "Wenn Sie mit dem Umgang von Lumafoil mit Ihren personenbezogenen Daten unzufrieden sind, schreiben Sie bitte zuerst an <support>support@lumafoil.com</support>, damit das Problem behoben werden kann.",
+        "p2": "Sie können sich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere an Ihrem Wohnort, an Ihrem Arbeitsort oder an dem Ort, an dem das Problem Ihrer Ansicht nach aufgetreten ist. Für die EU und den EWR <authorities>listet der Europäische Datenschutzausschuss alle nationalen Behörden auf</authorities>; im Vereinigten Königreich ist es das <ico>Information Commissioner’s Office</ico>."
       },
       "reporting": {
         "heading": "Ein Problem melden",

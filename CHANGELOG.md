@@ -7,6 +7,57 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Privacy notice completed; DPA template — 2026-12-04
+
+- **Privacy notice** (production-readiness §7 security 4), checked against the
+  code. New sections:
+  - who is responsible, with the contact address;
+  - a table of lawful bases for each purpose, with no reliance on consent;
+  - a retention table covering sessions, links, invitations, content, sharing
+    links, cloud connections, recent work, the audit trail, error reports,
+    rate-limit counters, emails, the 30-day database history and data on the
+    device;
+  - data subject rights and how to use each one in the product: data export,
+    account deletion, correction, removing devices and connections, objection;
+  - service providers (Cloudflare and Microsoft 365, the only subprocessors in
+    the code and operations records);
+  - international transfers;
+  - "no selling or sharing";
+  - cookies, each with its name and lifetime;
+  - browser storage (local storage, session storage, IndexedDB, Cache
+    Storage);
+  - a complaints route to the supervisory authority, linking the EDPB list
+    and the UK ICO.
+
+  The photos paragraph now uses the owner's wording: "Your photos are
+  watermarked on your device. Nothing is uploaded unless you choose to save or
+  share it, and originals never are." The controller is "Lumafoil, the service
+  at lumafoil.com". The repository records no legal entity, so the details the
+  owner must supply are open as PLAN.md §4 Q27. All new strings are in all 12
+  languages.
+- `LegalPage` gains optional two-column tables (row headers, labelled by the
+  section heading, wrapping at phone width) and a shared map of paragraph
+  links, which adds the EDPB and ICO links. `LEGAL_LINKS` moved from
+  `src/shared/constants.ts` to `src/shared/legal/constants.ts`, so the links
+  load with the legal pages and not with the application shell (the same
+  split as #92).
+- New `docs/legal/privacy-inventory.md` maps every table, cookie, storage key
+  and outside service to its code and retention. New
+  `docs/legal/dpa-template.md` is a data processing agreement template for
+  workspace customers, based on that inventory and clearly marked as
+  unreviewed, with `[OWNER: …]` blanks.
+- The audit found three gaps, now recorded: expired sessions that are never
+  presented again are not purged until the account is deleted; the audit log's
+  `ip_hash` and `user_agent` columns are never written; support-mail and
+  backup-export retention are undefined (Q27). The share dialog's "Never"
+  expiry is stated rather than hidden.
+- Tests: `src/client/routes/legal-pages.test.tsx` (controller, the binding
+  photo wording and the absence of "never leaves your device", every table's
+  rows, the EDPB and ICO links, the heading outline); new
+  `e2e/privacy.spec.ts` (every section and table on `/privacy` with axe, no
+  horizontal overflow at 320 px, axe on `/terms`; the legal pages had no
+  end-to-end spec before).
+
 ### Release: dated owner exception for UI audits — 2026-12-04
 
 - **Deploy can proceed past failed UI audits while the owner's dated
