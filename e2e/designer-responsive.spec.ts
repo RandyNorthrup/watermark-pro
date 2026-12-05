@@ -74,20 +74,12 @@ test('filled designer fits LTR and RTL viewports and retains keyboard radio sele
     })
     await solid.click()
     await solid.focus()
-    // Radix moves focus in a task after keydown; keep the physical key down
-    // until that move so an instantaneous synthetic keyup cannot race it.
-    await page.keyboard.down('ArrowDown')
-    try {
-      await expect(outline).toBeFocused()
-    } finally {
-      await page.keyboard.up('ArrowDown')
-    }
+    await page.keyboard.press('ArrowDown')
+    await expect(outline).toBeFocused()
     await expect(outline).toHaveAttribute('aria-checked', 'true')
     await expect(solid).toHaveAttribute('aria-checked', 'false')
-    await expect(effects.locator('input[type="radio"]:checked')).toHaveValue('outline')
-    const backingInputs = await effects.locator('input[type="radio"]').all()
-    for (const backingInput of backingInputs) {
-      await expect(backingInput).toBeHidden()
-    }
+    // The choices are never submitted with a form, so the group renders no
+    // hidden form inputs that could widen the RTL scroll area.
+    await expect(effects.locator('input')).toHaveCount(0)
   }
 })
