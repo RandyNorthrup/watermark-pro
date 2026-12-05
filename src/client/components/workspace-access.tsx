@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, Link2, LockKeyhole, Mail, UserPlus, X } from 'lucide-react'
-import { type SubmitEvent, useId, useMemo, useState } from 'react'
+import { type SubmitEvent, useDeferredValue, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { ShellOrganization } from '../../shared/shell-cache'
@@ -79,6 +79,13 @@ export function WorkspaceAccess({
     retry: false,
     networkMode: 'always',
   })
+  // The query's first result reaches React through TanStack Query's external
+  // store, whose updates render synchronously; drawing the invite form, people
+  // and links on that update was one 30–40 ms task on a phone. The list first
+  // appears in React's interruptible background pass instead, with the loading
+  // status kept until then; later updates render as before
+  // (production-readiness §1a).
+  const isListShown = useDeferredValue(access.data !== undefined)
   return (
     <div className="flex min-w-0 flex-col gap-5">
       {isCompact ? null : (
@@ -88,12 +95,12 @@ export function WorkspaceAccess({
         </header>
       )}
       {access.error === null ? null : <Alert tone="error">{describeError(access.error)}</Alert>}
-      {access.isPending ? (
+      {access.isPending || (!isListShown && access.data !== undefined) ? (
         <p role="status" className="text-sm text-ink-muted">
           {t('workspaceAccess.loading')}
         </p>
       ) : null}
-      {access.data === undefined ? null : (
+      {!isListShown || access.data === undefined ? null : (
         <>
           {access.data.isOwner ? (
             <InviteForm organizationId={organization.id} userId={userId} />

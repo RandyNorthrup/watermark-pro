@@ -16,7 +16,6 @@ import {
   Stamp,
   Undo2,
 } from 'lucide-react'
-import { Tabs } from 'radix-ui'
 import {
   type CSSProperties,
   type DragEvent,
@@ -108,6 +107,7 @@ import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Spinner } from '../ui/spinner'
+import { Tabs } from '../ui/tabs'
 import { AdjustPanel } from './adjust-panel'
 import { CanvasViewControls } from './canvas-view-controls'
 import { CropOverlay, type CropGesture } from './crop-overlay'
