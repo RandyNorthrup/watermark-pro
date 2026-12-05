@@ -497,11 +497,15 @@ describe('library access control', () => {
     })
     expect(editorMove.status).toBe(HTTP_STATUS.forbidden)
 
-    // Admin can still update and unlock the locked brand preset.
+    // Admin can still update (even with pre-lock expectedUpdatedAt from a queued offline edit) and unlock.
     const adminEdit = await adminClient.request(base(`/watermarks/${preset.id}`), {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ name: 'Brand Signature v2', spec: DEFAULT_TEXT_SPEC }),
+      body: JSON.stringify({
+        name: 'Brand Signature v2',
+        spec: DEFAULT_TEXT_SPEC,
+        expectedUpdatedAt: preset.updatedAt,
+      }),
     })
     expect(adminEdit.status).toBe(HTTP_STATUS.ok)
     expect(watermarkDtoSchema.parse(await adminEdit.json()).isLocked).toBe(true)

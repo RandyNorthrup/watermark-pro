@@ -115,7 +115,6 @@ export function createMemoryWatermarkStore(audit?: AuditStore): WatermarkStore {
       const updated: WatermarkRecord = {
         ...existing,
         isLocked,
-        updatedAt: new Date(Math.max(Date.now(), existing.updatedAt.getTime() + 1)),
       }
       records.set(id, updated)
       return updated

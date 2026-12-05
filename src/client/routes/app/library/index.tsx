@@ -404,7 +404,7 @@ function PresetCard({ preset, organizationId, canManage, canLock, onExport }: Pr
     },
   })
   const toggleLock = useMutation({
-    mutationFn: () => setWatermarkLocked(organizationId, preset.id, !preset.isLocked),
+    mutationFn: () => setWatermarkLocked(organizationId, preset.id, !preset.isLocked, queryClient),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: libraryQueryKey(organizationId) })
     },

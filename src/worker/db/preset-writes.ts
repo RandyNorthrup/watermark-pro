@@ -119,9 +119,12 @@ export function createPresetWriter(db: Database) {
       isLocked: boolean,
       audit?: AuditEntry,
     ): Promise<WatermarkRecord | null> {
+      // Lock state does not alter preset content (`name`/`spec`), so keep
+      // `updated_at` stable to avoid spurious 409 conflicts with queued
+      // offline content saves carrying `expectedUpdatedAt`.
       return await commit(
         sql`
-          UPDATE watermark SET is_locked = ${isLocked ? 1 : 0}, updated_at = max(${Date.now()}, updated_at + 1)
+          UPDATE watermark SET is_locked = ${isLocked ? 1 : 0}
                   WHERE organization_id = ${organizationId} AND id = ${id}
                     AND ${lockPermission(organizationId, audit)} RETURNING *
         `,
