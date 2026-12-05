@@ -34,8 +34,10 @@ what was planned; superseded entries stay.
 - **Deterministic tour dismissal in the e2e fixtures.** Since #91 the
   invitation opens one background render after the page's claim, so the
   fixtures' single "is it visible?" check could run before it appeared. They
-  now wait for the page's own claim answer: when the page won the offer, they
-  decline the invitation once it opens; otherwise none will open.
+  now record the page's own claims from the verification link on: when a
+  claim sent before the fixtures' own claims won the offer, they decline the
+  invitation once it opens; a later claim finds the offer taken, and a page
+  that never claims (its editor held back by a test) shows nothing.
 
 ### Account deletion lands on the landing page in Safari — 2026-12-05
 

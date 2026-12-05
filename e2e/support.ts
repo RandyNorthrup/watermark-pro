@@ -11,6 +11,7 @@ import {
   type Download,
   expect,
   type Page,
+  type Request,
   type Response,
   test as base,
   type TestInfo,
@@ -269,7 +270,7 @@ export async function signUpAndVerify(page: Page, request: APIRequestContext, pe
   await expectAccessible(page)
 
   const verifyPath = await latestLinkFor(request, person.email, '/api/auth/verify-email')
-  const tourClaim = nextGuidanceClaim(page)
+  const pageClaims = watchGuidanceClaims(page)
   await page.goto(verifyPath)
   // Every verified account starts in a separate personal workspace.
   await expect(page).toHaveURL(/\/app\/editor\/?$/)
@@ -281,36 +282,52 @@ export async function signUpAndVerify(page: Page, request: APIRequestContext, pe
     data: { email: person.email, password: person.password },
   })
   expect(signedIn.status()).toBe(200)
-  await prepareReturningUser(page, tourClaim)
+  await prepareReturningUser(page, pageClaims)
 }
 
 /** The endpoint through which a page, or a fixture, claims a guidance topic. */
 const GUIDANCE_CLAIM_PATH = '/api/me/guidance/claim'
 
+function isGuidanceClaim(request: Request): boolean {
+  return request.method() === 'POST' && new URL(request.url()).pathname === GUIDANCE_CLAIM_PATH
+}
+
 /**
- * The page's next own guidance claim. A new account's first app page claims
- * its one tour offer itself, and that answer decides whether an invitation
- * opens; start waiting before the navigation that leads to that page.
+ * The page's next own guidance claim, for a page certain to make one (a new
+ * account's first app page offering its tour).
  */
 export function nextGuidanceClaim(page: Page): Promise<Response> {
-  return page.waitForResponse(
-    (response) =>
-      response.request().method() === 'POST' &&
-      new URL(response.url()).pathname === GUIDANCE_CLAIM_PATH,
-  )
+  return page.waitForResponse((response) => isGuidanceClaim(response.request()))
+}
+
+/** The page's own guidance claims, recorded as they are sent; start before navigating. */
+export interface GuidanceClaimWatch {
+  readonly sent: Request[]
+  stop: () => void
+}
+
+export function watchGuidanceClaims(page: Page): GuidanceClaimWatch {
+  const sent: Request[] = []
+  const record = (request: Request) => {
+    if (isGuidanceClaim(request)) sent.push(request)
+  }
+  page.on('request', record)
+  return { sent, stop: () => page.off('request', record) }
 }
 
 /**
  * Existing feature journeys use experienced users; capture-guidance proves the opt-in tour.
  *
- * `pageClaim` is the open page's own claim of the tour offer. When the page
- * won it, its invitation opens (one background render later) and is declined
- * through the real UI; when these fixture claims came first, none opens.
- * Without it, only an invitation already on screen is declined.
+ * `pageClaims` records the open page's own claims of the tour offer. A claim
+ * the page sent before these fixture claims finished may have won the offer;
+ * then its invitation opens (one background render later) and is declined
+ * through the real UI. A claim sent afterwards finds the offer taken, and a
+ * page that never claims (its shell still loading) shows nothing. Without a
+ * record, only an invitation already on screen is declined.
  */
 export async function prepareReturningUser(
   page: Page,
-  pageClaim?: Promise<Response>,
+  pageClaims?: GuidanceClaimWatch,
 ): Promise<void> {
   for (const topic of GUIDANCE_TOPICS) {
     const response = await page.request.post(GUIDANCE_CLAIM_PATH, {
@@ -320,15 +337,21 @@ export async function prepareReturningUser(
     expect(response.status()).toBe(200)
   }
   const dismiss = page.getByRole('button', { name: 'No Thanks', exact: true })
-  if (pageClaim === undefined) {
+  if (pageClaims === undefined) {
     if (await dismiss.isVisible()) await dismiss.click()
     return
   }
-  const claimResponse = await pageClaim
-  const offer = guidanceClaimResponseSchema.parse(await claimResponse.json())
-  if (!offer.claimed) return
-  await dismiss.click()
-  await expect(dismiss).toHaveCount(0)
+  pageClaims.stop()
+  for (const request of pageClaims.sent) {
+    const response = await request.response()
+    if (response === null) continue
+    const offer = guidanceClaimResponseSchema.parse(await response.json())
+    if (offer.claimed) {
+      await dismiss.click()
+      await expect(dismiss).toHaveCount(0)
+      return
+    }
+  }
 }
 
 async function organizationSwitcher(page: Page) {
