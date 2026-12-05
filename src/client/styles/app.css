@@ -1077,12 +1077,14 @@
 
 /*
  * Video phones keep navigation in flow and reuse the desktop gutter so media
- * stays uncovered. Keyed to the Video page rather than the studio, which
- * renders after the page has painted: switching the gutter then moved the
- * whole page sideways (a layout shift).
+ * stays uncovered. The gutter and the navigation are keyed to the Video page,
+ * which paints first: keyed to the studio, which renders after it, the gutter
+ * moved the whole page sideways (a layout shift). The tab bar leaves the
+ * bottom of the screen only once the studio has rendered; in flow below the
+ * short loading state it would be pushed down as the studio grows.
  */
 @media (width < 48rem) {
-  .workspace-scene:has(.video-studio-page) [data-mobile-tools] {
+  .workspace-scene:has(.video-studio) [data-mobile-tools] {
     position: static;
   }
 

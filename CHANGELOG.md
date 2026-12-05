@@ -55,8 +55,11 @@ what was planned; superseded entries stay.
 - **Video no longer shifts on a phone** (mobile CLS 0.091 in audit run
   47455800891): the phone layout's wider gutter is keyed to the Video page
   instead of the studio that renders after it, which moved the whole page
-  sideways (0.015), and the media pool renders in the same pass as the
-  timeline above it instead of being pushed down by it (0.077).
+  sideways (0.015), and the media pool and inspector render in the same pass
+  as the timeline above them instead of being pushed down by it (0.077). A
+  first attempt also keyed the in-flow tab bar to the page; measurement run
+  47489378229 showed the tab bar then pushed down as the studio grew (CLS
+  0.29), so the tab bar stays keyed to the studio.
 
 ### Smaller application shell — 2026-12-04
 
