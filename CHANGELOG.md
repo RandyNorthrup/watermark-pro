@@ -22,6 +22,20 @@ what was planned; superseded entries stay.
   under the audit's 0.02 on desktop Chrome and Android (0.062 on desktop
   before the fix). WebKit reports no layout-shift entries, so the phone and
   tablet WebKit projects skip it.
+- **The tour invitation no longer covers the phone tab bar.** The card sat
+  12 px above the bottom of the visible viewport, over the bottom navigation,
+  so a new user had to answer it before switching pages (and #101's Android
+  e2e timed out clicking "Saved Watermarks" through it). It now rests above
+  the tab bar whenever that bar is on screen (fixed, or in the page flow on
+  the video studio), including its safe-area padding. New e2e check on every
+  project: the invitation ends above the tab bar and the bar's links work
+  while it is open (failed on Android before: card bottom 827 px, bar top
+  783 px).
+- **Deterministic tour dismissal in the e2e fixtures.** Since #91 the
+  invitation opens one background render after the page's claim, so the
+  fixtures' single "is it visible?" check could run before it appeared. They
+  now wait for the page's own claim answer: when the page won the offer, they
+  decline the invitation once it opens; otherwise none will open.
 
 ### Privacy notice names the operator — 2026-12-05
 

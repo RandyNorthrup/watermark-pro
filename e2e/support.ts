@@ -11,11 +11,12 @@ import {
   type Download,
   expect,
   type Page,
+  type Response,
   test as base,
   type TestInfo,
 } from '@playwright/test'
 
-import { GUIDANCE_TOPICS } from '../src/shared/guidance'
+import { GUIDANCE_TOPICS, guidanceClaimResponseSchema } from '../src/shared/guidance'
 import { shellOrganizationSchema, shellSessionSchema } from '../src/shared/shell-cache'
 import { PREVIEW_ORIGIN } from './preview'
 
@@ -268,6 +269,7 @@ export async function signUpAndVerify(page: Page, request: APIRequestContext, pe
   await expectAccessible(page)
 
   const verifyPath = await latestLinkFor(request, person.email, '/api/auth/verify-email')
+  const tourClaim = nextGuidanceClaim(page)
   await page.goto(verifyPath)
   // Every verified account starts in a separate personal workspace.
   await expect(page).toHaveURL(/\/app\/editor\/?$/)
@@ -279,22 +281,54 @@ export async function signUpAndVerify(page: Page, request: APIRequestContext, pe
     data: { email: person.email, password: person.password },
   })
   expect(signedIn.status()).toBe(200)
-  await prepareReturningUser(page)
+  await prepareReturningUser(page, tourClaim)
 }
 
-/** Existing feature journeys use experienced users; capture-guidance proves the opt-in tour. */
-export async function prepareReturningUser(page: Page): Promise<void> {
+/** The endpoint through which a page, or a fixture, claims a guidance topic. */
+const GUIDANCE_CLAIM_PATH = '/api/me/guidance/claim'
+
+/**
+ * The page's next own guidance claim. A new account's first app page claims
+ * its one tour offer itself, and that answer decides whether an invitation
+ * opens; start waiting before the navigation that leads to that page.
+ */
+export function nextGuidanceClaim(page: Page): Promise<Response> {
+  return page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === GUIDANCE_CLAIM_PATH,
+  )
+}
+
+/**
+ * Existing feature journeys use experienced users; capture-guidance proves the opt-in tour.
+ *
+ * `pageClaim` is the open page's own claim of the tour offer. When the page
+ * won it, its invitation opens (one background render later) and is declined
+ * through the real UI; when these fixture claims came first, none opens.
+ * Without it, only an invitation already on screen is declined.
+ */
+export async function prepareReturningUser(
+  page: Page,
+  pageClaim?: Promise<Response>,
+): Promise<void> {
   for (const topic of GUIDANCE_TOPICS) {
-    const response = await page.request.post('/api/me/guidance/claim', {
+    const response = await page.request.post(GUIDANCE_CLAIM_PATH, {
       headers: { origin: PREVIEW_ORIGIN },
       data: { topic },
     })
     expect(response.status()).toBe(200)
   }
-  // The initial page can claim and show its offer before these returning-user
-  // claims complete. Decline that specific invitation through the real UI.
   const dismiss = page.getByRole('button', { name: 'No Thanks', exact: true })
-  if (await dismiss.isVisible()) await dismiss.click()
+  if (pageClaim === undefined) {
+    if (await dismiss.isVisible()) await dismiss.click()
+    return
+  }
+  const claimResponse = await pageClaim
+  const offer = guidanceClaimResponseSchema.parse(await claimResponse.json())
+  if (!offer.claimed) return
+  await dismiss.click()
+  await expect(dismiss).toHaveCount(0)
 }
 
 async function organizationSwitcher(page: Page) {
