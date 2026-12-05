@@ -138,8 +138,8 @@ it appears not to, which is worth a separate look (the budgets and the
 calibration are unchanged here).
 
 The second round drops the Better Auth client from the idle sync check,
-defers the invitations list and the tools' configuration and preset
-updates, and removes the video page's two layout shifts (the phone gutter
+shows the invitations list and gallery usage in a background pass the
+first time they arrive, and removes the video page's two layout shifts (the phone gutter
 keyed to the studio, 0.015, and the media pool pushed down by the timeline,
 0.077). Left after it: gallery's first number formatter (20–40 ms, one task;
 avoiding it would change how sizes are worded), the video page's 18–22 ms
