@@ -3,6 +3,7 @@ import { ArrowRight, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { APP_SOURCE_URL } from '../../shared/constants'
+import { usePageTitles } from '../lib/page-title'
 import { BrandMark } from './brand-mark'
 import { LandingFeatures } from './landing-features'
 import { LanguageMenu } from './language-menu'
@@ -34,6 +35,7 @@ function heroThemeMedia() {
 
 /** `isAccountDeleted` confirms a deletion that just finished on this device. */
 export function LandingPage({ isAccountDeleted = false }: { isAccountDeleted?: boolean }) {
+  usePageTitles()
   const { t } = useTranslation()
   return (
     <div className="workspace-scene flex min-h-svh flex-col">

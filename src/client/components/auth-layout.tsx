@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { usePageTitles } from '../lib/page-title'
 import { BrandMark } from './brand-mark'
 import { LanguageMenu } from './language-menu'
 import { ThemeToggle } from './theme-toggle'
@@ -14,6 +15,7 @@ interface AuthLayoutProps {
 
 /** Centered card used by every public authentication screen. */
 export function AuthLayout({ title, description, children, footer }: AuthLayoutProps) {
+  usePageTitles()
   return (
     <div className="workspace-scene flex min-h-svh flex-col">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6">

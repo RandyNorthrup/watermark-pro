@@ -1,8 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { APP_NAME } from '../../shared/constants'
 import { followPageHeadings, syncPageTitle } from './page-title'
 
 const stops: (() => void)[] = []
+
+beforeEach(() => {
+  document.title = APP_NAME
+})
 
 afterEach(() => {
   for (const stop of stops.splice(0)) stop()
@@ -12,13 +17,13 @@ afterEach(() => {
 describe('page titles', () => {
   it('names the page after its heading, then the app', () => {
     document.body.innerHTML = '<main><h1>  Saved\n Watermarks </h1></main>'
-    syncPageTitle()
+    syncPageTitle(APP_NAME)
     expect(document.title).toBe('Saved Watermarks · Lumafoil')
   })
 
   it('keeps the app name for a page without a heading', () => {
     document.body.innerHTML = '<main><p>Loading</p></main>'
-    syncPageTitle()
+    syncPageTitle(APP_NAME)
     expect(document.title).toBe('Lumafoil')
   })
 

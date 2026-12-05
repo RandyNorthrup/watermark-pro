@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
 
+import { usePageTitles } from '../lib/page-title'
 import { LegalPage, type LegalSection } from './legal-page'
 
 const LAST_UPDATED = '2026-12-04'
 
 export function PrivacyPage() {
+  usePageTitles()
   const { t } = useTranslation()
   const sections: readonly LegalSection[] = [
     {

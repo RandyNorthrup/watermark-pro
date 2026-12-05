@@ -23,7 +23,8 @@ what was planned; superseded entries stay.
 - **Every page has its own browser title** (WCAG 2.4.2): the page's visible
   heading, in the interface language, then "Lumafoil". It follows the heading
   as it appears after a request or changes with the language, checking at
-  most once per frame.
+  most once per frame. Started by each page layout, so it stays out of the
+  application shell (which remains within its 140 kB budget).
 
 ### Smaller application shell — 2026-12-04
 

@@ -7,7 +7,6 @@ import { createRoot } from 'react-dom/client'
 import { adoptCookieLocale, hasInterfaceLanguage, initI18n } from './i18n'
 import { showBootFailure } from './lib/boot-failure'
 import { receiveLaunchFiles } from './lib/launch-files'
-import { followPageHeadings } from './lib/page-title'
 import { createQueryClient } from './lib/query-client'
 import { installErrorReporting } from './lib/report-error'
 import { applyTheme, readTheme, watchSystemTheme } from './lib/theme'
@@ -79,7 +78,6 @@ async function boot(rootElement: Element): Promise<void> {
   // The private route installs offline services before admission, including an
   // in-app navigation from sign-in. Public startup does not restore private data.
   const router = createAppRouter(queryClient)
-  followPageHeadings()
   await yieldToMain()
 
   // The routes for this URL need their code as soon as the session check
