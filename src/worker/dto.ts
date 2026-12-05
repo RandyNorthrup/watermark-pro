@@ -7,6 +7,7 @@ import type { AssetRecord, PhotoRecord, ShareRecord, WatermarkRecord } from './s
 export function watermarkToDto(record: WatermarkRecord) {
   return {
     ...record,
+    isLocked: record.isLocked ?? false,
     folderId: record.folderId ?? null,
     folderRevision: record.folderRevision ?? 0,
     folderVersionId: record.folderVersionId ?? null,

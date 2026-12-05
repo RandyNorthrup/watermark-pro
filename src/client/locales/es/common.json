@@ -172,7 +172,11 @@
     },
     "newQr": "Nuevo código QR",
     "qrOnly": "Solo códigos QR",
-    "noQr": "Aún no hay códigos QR guardados. Crea uno para cada enlace que uses."
+    "noQr": "Aún no hay códigos QR guardados. Crea uno para cada enlace que uses.",
+    "lockPreset": "Bloquear {{name}}",
+    "unlockPreset": "Desbloquear {{name}}",
+    "lockedBadge": "Bloqueada",
+    "editSubtitleLocked": "Marca de agua de marca bloqueada. Cualquiera puede aplicarla; solo los propietarios y administradores del espacio pueden editarla o desbloquearla."
   },
   "designer": {
     "presetName": "Nombre del preajuste",

@@ -171,7 +171,11 @@
     },
     "newQr": "New QR code",
     "qrOnly": "QR codes only",
-    "noQr": "No saved QR codes yet. Create one for each link you use."
+    "noQr": "No saved QR codes yet. Create one for each link you use.",
+    "lockPreset": "Lock {{name}}",
+    "unlockPreset": "Unlock {{name}}",
+    "lockedBadge": "Locked",
+    "editSubtitleLocked": "Locked brand watermark. Anyone can apply it; only workspace owners and admins can edit or unlock it."
   },
   "designer": {
     "presetName": "Watermark name",

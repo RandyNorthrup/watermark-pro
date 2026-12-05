@@ -39,6 +39,7 @@ export async function savePresetLocally(
     organizationId,
     name: body.name,
     spec: body.spec,
+    isLocked: existing?.isLocked ?? false,
     createdBy: existing?.createdBy ?? offlineUserId(),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,

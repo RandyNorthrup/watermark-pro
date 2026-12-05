@@ -157,6 +157,23 @@ export function deleteWatermark(organizationId: string, watermarkId: string): Pr
   })
 }
 
+/** Locks or unlocks a saved watermark preset (workspace owners and admins only). */
+export async function setWatermarkLocked(
+  organizationId: string,
+  watermarkId: string,
+  isLocked: boolean,
+): Promise<WatermarkDto> {
+  return await fetchJson(
+    libraryPath(organizationId, `/watermarks/${watermarkId}/lock`),
+    watermarkDtoSchema,
+    {
+      method: 'PATCH',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ isLocked }),
+    },
+  )
+}
+
 export interface LogoUpload {
   file: File
   name: string

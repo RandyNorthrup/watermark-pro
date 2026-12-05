@@ -12,7 +12,7 @@ import {
 } from '../../shared/folders'
 import type { FolderStore, FolderWriteContext, FolderWriteOutcome } from '../folder-store'
 import type { Database } from './client'
-import { folderDestination, workspaceWriter } from './folder-guards'
+import { folderDestination, workspaceBrandAdmin, workspaceWriter } from './folder-guards'
 import { auditLog, photo, watermark, workspaceFolder } from './schema'
 
 const receiptSchema = z.object({ fingerprint: z.string(), result: folderWriteResultSchema })
@@ -239,12 +239,16 @@ export function createDrizzleFolderStore(db: Database): FolderStore {
     async moveContent(context, input) {
       const table = input.kind === 'photo' ? photo : watermark
       const expectedItems = JSON.stringify(input.items)
+      const lockGuard =
+        input.kind === 'preset'
+          ? sql` AND (${watermark.isLocked} = 0 OR ${workspaceBrandAdmin(context.organizationId, context.actorId)})`
+          : sql``
       const scope = sql`
         ${table.organizationId} = ${context.organizationId} AND EXISTS (
                 SELECT 1 FROM json_each(${expectedItems}) AS requested WHERE json_extract(requested.value, '$.id') = ${table.id}
                   AND json_extract(requested.value, '$.expectedFolderRevision') = ${table.folderRevision}
           AND json_extract(requested.value, '$.expectedFolderVersionId') IS ${table.folderVersionId}
-              )
+              )${lockGuard}
       `
       const valid = sql`${folderDestination(context.organizationId, input.kind, input.folderId)} AND (SELECT count(*) FROM ${table} WHERE ${scope}) = ${input.items.length}`
       const result = sql`(SELECT json_object('folder', NULL, 'moved', json_group_array(json_object('id', ${table.id}, 'organizationId', ${table.organizationId}, 'kind', ${input.kind}, 'folderId', ${input.folderId}, 'folderRevision', ${table.folderRevision} + 1, 'folderVersionId', ${context.operationId}))) FROM ${table} WHERE ${scope})`

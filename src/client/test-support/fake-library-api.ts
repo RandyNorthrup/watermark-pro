@@ -1,7 +1,11 @@
 import { vi } from 'vitest'
 
 import type { AssetDto, PublicConfig } from '../../shared/api'
-import { saveWatermarkRequestSchema, type WatermarkDto } from '../../shared/api-watermark'
+import {
+  saveWatermarkRequestSchema,
+  type WatermarkDto,
+  watermarkLockRequestSchema,
+} from '../../shared/api-watermark'
 import { API_ERROR_CODE, HTTP_STATUS } from '../../shared/constants'
 import type { FolderDto, FolderWriteResult } from '../../shared/folders'
 import { guidanceClaimSchema } from '../../shared/guidance'
@@ -95,6 +99,7 @@ export function makeWatermark(overrides: Partial<WatermarkDto> = {}): WatermarkD
     folderId: null,
     folderRevision: 0,
     folderVersionId: null,
+    isLocked: false,
     createdBy: 'user-1',
     createdAt: '2026-09-01T10:00:00.000Z',
     updatedAt: '2026-09-02T10:00:00.000Z',
@@ -119,7 +124,7 @@ export function makeAsset(overrides: Partial<AssetDto> = {}): AssetDto {
 }
 
 const ROUTE =
-  /^\/api\/orgs\/(?<org>[^/]+)\/(?<resource>watermarks|assets)(?:\/(?<id>[^/]+))?(?<file>\/file)?$/
+  /^\/api\/orgs\/(?<org>[^/]+)\/(?<resource>watermarks|assets)(?:\/(?<id>[^/]+))?(?<file>\/file|\/lock)?$/
 
 let nextId = 1
 
@@ -191,6 +196,20 @@ function handle(state: FakeLibraryState, url: string, init: RequestInit): Respon
         spec: parsed.data.spec,
         folderId: parsed.data.folderId === undefined ? existing.folderId : parsed.data.folderId,
       }
+      state.watermarks[index] = updated
+      return Response.json(updated)
+    }
+    if (method === 'PATCH' && file === '/lock') {
+      const parsed = watermarkLockRequestSchema.safeParse(JSON.parse(readBody(init)))
+      if (!parsed.success) {
+        return errorResponse('validation')
+      }
+      const index = state.watermarks.findIndex((candidate) => candidate.id === id)
+      const existing = state.watermarks[index]
+      if (existing === undefined) {
+        return errorResponse('notFound')
+      }
+      const updated = { ...existing, isLocked: parsed.data.isLocked }
       state.watermarks[index] = updated
       return Response.json(updated)
     }

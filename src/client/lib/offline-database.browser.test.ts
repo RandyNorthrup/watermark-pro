@@ -40,6 +40,7 @@ function operation(): NewOperation {
         organizationId: ORG,
         name: 'Local preset',
         spec: DEFAULT_TEXT_SPEC,
+        isLocked: false,
         folderId: null,
         folderRevision: 0,
         folderVersionId: null,

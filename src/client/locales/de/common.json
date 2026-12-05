@@ -171,7 +171,11 @@
     },
     "newQr": "Neuer QR-Code",
     "qrOnly": "Nur QR-Codes",
-    "noQr": "Noch keine QR-Codes gespeichert. Erstelle einen für jeden verwendeten Link."
+    "noQr": "Noch keine QR-Codes gespeichert. Erstelle einen für jeden verwendeten Link.",
+    "lockPreset": "{{name}} sperren",
+    "unlockPreset": "{{name}} entsperren",
+    "lockedBadge": "Gesperrt",
+    "editSubtitleLocked": "Gesperrtes Marken-Wasserzeichen. Alle können es anwenden; nur Eigentümer und Admins des Arbeitsbereichs können es bearbeiten oder entsperren."
   },
   "designer": {
     "presetName": "Preset-Name",

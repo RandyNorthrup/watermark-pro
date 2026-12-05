@@ -12,7 +12,7 @@ import { defaultStatements, ownerAc } from 'better-auth/plugins/organization/acc
 
 export const statement = {
   ...defaultStatements,
-  watermark: ['create', 'read', 'update', 'delete'],
+  watermark: ['create', 'read', 'update', 'delete', 'lock'],
   photo: ['upload', 'read', 'delete', 'export'],
   job: ['run'],
   share: ['create', 'revoke'],
@@ -28,6 +28,11 @@ const productionStatements = {
   share: ['create', 'revoke'],
 } as const
 
+const brandAdminStatements = {
+  ...productionStatements,
+  watermark: ['create', 'read', 'update', 'delete', 'lock'],
+} as const
+
 const readOnlyStatements = {
   watermark: ['read'],
   photo: ['read'],
@@ -36,14 +41,14 @@ const readOnlyStatements = {
 export const roles = {
   owner: accessControl.newRole({
     ...ownerAc.statements,
-    ...productionStatements,
+    ...brandAdminStatements,
     audit: ['read'],
   }),
   admin: accessControl.newRole({
     // Legacy workspace admins retain production tools and settings, but only
     // the workspace owner can grant access, manage groups, or change policy.
     organization: ['update'],
-    ...productionStatements,
+    ...brandAdminStatements,
     audit: ['read'],
   }),
   editor: accessControl.newRole(productionStatements),

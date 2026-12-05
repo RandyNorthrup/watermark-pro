@@ -4,6 +4,8 @@ import type { TFunction } from 'i18next'
 import {
   Download,
   Image,
+  Lock,
+  LockOpen,
   PencilRuler,
   Plus,
   QrCode,
@@ -41,6 +43,7 @@ import {
   assetsQueryOptions,
   deleteWatermark,
   libraryQueryKey,
+  setWatermarkLocked,
   watermarksQueryOptions,
 } from '../../../lib/library'
 import { loadWorkspaceMedia } from '../../../lib/offline-media'
@@ -194,6 +197,7 @@ function LibraryPage() {
     return <Alert tone="info">{t('library.orgRequired')}</Alert>
   }
   const canManage = canRole(membership?.role, { watermark: ['create'] })
+  const canLock = canRole(membership?.role, { watermark: ['lock'] })
   const items = (presets.data ?? []).filter((preset) => preset.folderId === folderId)
 
   return (
@@ -284,6 +288,7 @@ function LibraryPage() {
           folderId={folderId}
           organizationId={organization.id}
           canManage={canManage}
+          canLock={canLock}
           onExport={(preset) => {
             exportPresets.mutate([preset])
           }}
@@ -298,6 +303,7 @@ interface PresetListProps {
   query: ReturnType<typeof useQuery<WatermarkDto[]>>
   organizationId: string
   canManage: boolean
+  canLock: boolean
   onExport: (preset: WatermarkDto) => void
 }
 
@@ -313,6 +319,7 @@ function PresetList({
   folderId,
   organizationId,
   canManage,
+  canLock,
   onExport,
 }: PresetListProps) {
   const { t } = useTranslation()
@@ -370,6 +377,7 @@ function PresetList({
               preset={preset}
               organizationId={organizationId}
               canManage={canManage}
+              canLock={canLock}
               onExport={onExport}
             />
           ))}
@@ -382,10 +390,11 @@ interface PresetCardProps {
   preset: WatermarkDto
   organizationId: string
   canManage: boolean
+  canLock: boolean
   onExport: (preset: WatermarkDto) => void
 }
 
-function PresetCard({ preset, organizationId, canManage, onExport }: PresetCardProps) {
+function PresetCard({ preset, organizationId, canManage, canLock, onExport }: PresetCardProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const remove = useMutation({
@@ -393,6 +402,16 @@ function PresetCard({ preset, organizationId, canManage, onExport }: PresetCardP
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: libraryQueryKey(organizationId) })
     },
+  })
+  const toggleLock = useMutation({
+    mutationFn: () => setWatermarkLocked(organizationId, preset.id, !preset.isLocked),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: libraryQueryKey(organizationId) })
+    },
+  })
+  const canModify = canManage && (!preset.isLocked || canLock)
+  const lockLabel = t(preset.isLocked ? 'library.unlockPreset' : 'library.lockPreset', {
+    name: preset.name,
   })
   const Icon = KIND_ICONS[preset.spec.kind]
   return (
@@ -440,7 +459,30 @@ function PresetCard({ preset, organizationId, canManage, onExport }: PresetCardP
             >
               <PencilRuler aria-hidden="true" className="size-4" />
             </Link>
-            {canManage ? (
+            {canLock ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={lockLabel}
+                title={lockLabel}
+                aria-pressed={preset.isLocked}
+                disabled={toggleLock.isPending}
+                onClick={() => {
+                  toggleLock.mutate()
+                }}
+                className={
+                  preset.isLocked ? 'text-brand-700 dark:text-brand-200' : 'text-ink-muted'
+                }
+              >
+                {preset.isLocked ? (
+                  <Lock aria-hidden="true" className="size-4" />
+                ) : (
+                  <LockOpen aria-hidden="true" className="size-4" />
+                )}
+              </Button>
+            ) : null}
+            {canModify ? (
               <MoveItemsDialog
                 organizationId={organizationId}
                 kind="preset"
@@ -456,7 +498,7 @@ function PresetCard({ preset, organizationId, canManage, onExport }: PresetCardP
                 }}
               />
             ) : null}
-            {canManage ? (
+            {canModify ? (
               <Button
                 type="button"
                 variant="ghost"
@@ -476,6 +518,12 @@ function PresetCard({ preset, organizationId, canManage, onExport }: PresetCardP
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-2 text-xs text-ink-muted">
           <Badge>{preset.spec.kind === 'image' ? t('library.logoBadge') : preset.spec.kind}</Badge>
+          {preset.isLocked ? (
+            <Badge className="gap-1">
+              <Lock aria-hidden="true" className="size-3" />
+              {t('library.lockedBadge')}
+            </Badge>
+          ) : null}
           <span className="capitalize">{describePlacement(t, preset.spec)}</span>
           <span aria-hidden="true">·</span>
           <span>
@@ -491,6 +539,7 @@ function PresetCard({ preset, organizationId, canManage, onExport }: PresetCardP
           </time>
         </div>
         {remove.isError ? <Alert tone="error">{describeError(remove.error)}</Alert> : null}
+        {toggleLock.isError ? <Alert tone="error">{describeError(toggleLock.error)}</Alert> : null}
       </Card>
     </li>
   )

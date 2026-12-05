@@ -1,8 +1,28 @@
+import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
 
 import type { PermissionRequest } from '../../shared/permissions'
 import type { AppContext } from '../app-context'
 import { apiErrors } from '../errors'
+
+/** Resolves an organization permission against Better Auth without leaking membership state. */
+export async function hasOrganizationPermission(
+  c: Context<AppContext>,
+  organizationId: string,
+  permissions: PermissionRequest,
+): Promise<boolean> {
+  const { auth } = c.get('services')
+  try {
+    const result = await auth.api.hasPermission({
+      headers: c.req.raw.headers,
+      body: { organizationId, permissions: toRecord(permissions) },
+    })
+    return result.success
+  } catch {
+    // Better Auth throws for non-members and expired sessions; both are denied here.
+    return false
+  }
+}
 
 /**
  * Enforces an organization permission for the organization named by the
@@ -17,19 +37,7 @@ export function requirePermission(permissions: PermissionRequest) {
     if (organizationId === undefined || organizationId === '') {
       throw apiErrors.notFound()
     }
-    const { auth } = c.get('services')
-    let isAllowed: boolean
-    try {
-      const result = await auth.api.hasPermission({
-        headers: c.req.raw.headers,
-        body: { organizationId, permissions: toRecord(permissions) },
-      })
-      isAllowed = result.success
-    } catch {
-      // Better Auth throws for non-members and expired sessions; both are a 403 here.
-      isAllowed = false
-    }
-    if (!isAllowed) {
+    if (!(await hasOrganizationPermission(c, organizationId, permissions))) {
       throw apiErrors.forbidden()
     }
     await next()

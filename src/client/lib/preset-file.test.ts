@@ -63,6 +63,7 @@ function watermark(name: string, spec: WatermarkSpec): WatermarkDto {
     organizationId: 'org-1',
     name,
     spec,
+    isLocked: false,
     folderId: null,
     folderRevision: 0,
     folderVersionId: null,

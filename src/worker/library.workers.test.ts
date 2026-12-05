@@ -81,6 +81,24 @@ describe('library over D1 and R2', () => {
     const finalRows = await getServices(env).db.query.watermark.findMany()
     expect(finalRows).toHaveLength(1)
     expect(['Concurrent A', 'Concurrent B']).toContain(finalRows[0]?.name)
+
+    const locked = await client.request(`/api/orgs/${organizationId}/watermarks/${dto.id}/lock`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ isLocked: true }),
+    })
+    expect(locked.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkDtoSchema.parse(await locked.json()).isLocked).toBe(true)
+    const lockedRows = await getServices(env).db.query.watermark.findMany()
+    expect(lockedRows[0]?.isLocked).toBe(true)
+
+    const unlocked = await client.request(`/api/orgs/${organizationId}/watermarks/${dto.id}/lock`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ isLocked: false }),
+    })
+    expect(unlocked.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkDtoSchema.parse(await unlocked.json()).isLocked).toBe(false)
   })
 
   it('stores logo bytes in R2 and blocks deletion while a preset references them', async () => {

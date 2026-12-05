@@ -14,6 +14,7 @@ export function offlinePreset(name = 'Saved preset'): WatermarkDto {
     organizationId: OFFLINE_ORG,
     name,
     spec: DEFAULT_TEXT_SPEC,
+    isLocked: false,
     folderId: null,
     folderRevision: 0,
     folderVersionId: null,

@@ -15,6 +15,19 @@ export const workspaceWriter = (
   )
 `
 
+/** Only workspace owners and admins may lock, unlock, or modify locked brand presets. */
+export const workspaceBrandAdmin = (
+  organizationId: string | SQLWrapper,
+  userId: string | SQLWrapper,
+) => sql`
+  EXISTS (
+    SELECT 1 FROM member AS brand_actor JOIN user AS brand_user ON brand_user.id = brand_actor.user_id
+    WHERE brand_actor.organization_id = ${organizationId} AND brand_actor.user_id = ${userId}
+      AND brand_actor.role IN ('owner', 'admin')
+      AND brand_user.email_verified = 1 AND coalesce(brand_user.banned, 0) = 0
+  )
+`
+
 /** NULL denotes the collection root; every other destination must match the workspace and kind. */
 export const folderDestination = (
   organizationId: string | SQLWrapper,

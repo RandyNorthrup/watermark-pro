@@ -17,6 +17,7 @@ import {
 import type { AppContext } from '../app-context'
 import { apiErrors } from '../errors'
 import type { FolderWriteContext, FolderWriteOutcome } from '../folder-store'
+import { hasOrganizationPermission } from '../middleware/permission'
 import { requireSession } from '../middleware/session'
 import { readJsonBody } from '../request-body'
 import { payloadFingerprint, syncOperationId } from '../sync'
@@ -107,6 +108,19 @@ export const folderRoutes = new Hono<AppContext>()
   })
   .post('/orgs/:orgId/folders/move-content', requireSession, async (c) => {
     const input = await readBody(c, contentMoveSchema)
+    const organizationId = workspaceId(c)
+    if (input.kind === 'preset') {
+      const presets = await c.get('services').watermarks.findMany(
+        organizationId,
+        input.items.map((item) => item.id),
+      )
+      if (
+        presets.some((preset) => preset.isLocked === true) &&
+        !(await hasOrganizationPermission(c, organizationId, { watermark: ['lock'] }))
+      ) {
+        throw apiErrors.forbidden()
+      }
+    }
     return response(
       c,
       await c

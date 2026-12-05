@@ -50,14 +50,14 @@ function EditPresetPage() {
   if (organization === null) {
     return <Alert tone="info">{t('library.orgRequiredShort')}</Alert>
   }
-  const canManage = canRole(membership?.role, { watermark: ['update'] })
+  const canUpdate = canRole(membership?.role, { watermark: ['update'] })
   if (presets.isPending) {
     return (
       <div className="flex flex-col gap-6">
         <header>
           <h1 className="text-3xl font-semibold tracking-tight">{t('library.loadingPreset')}</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            {t(canManage ? 'library.editSubtitleManage' : 'library.editSubtitleReadOnly')}
+            {t(canUpdate ? 'library.editSubtitleManage' : 'library.editSubtitleReadOnly')}
           </p>
         </header>
         <Spinner className="size-6" label={t('library.loadingPreset')} />
@@ -74,13 +74,19 @@ function EditPresetPage() {
   if (preset === undefined) {
     return <Alert tone="error">{t('library.presetGone')}</Alert>
   }
+  const canLock = canRole(membership?.role, { watermark: ['lock'] })
+  const canManage = canUpdate && (!preset.isLocked || canLock)
+  let subtitleKey:
+    | 'library.editSubtitleManage'
+    | 'library.editSubtitleLocked'
+    | 'library.editSubtitleReadOnly' = 'library.editSubtitleReadOnly'
+  if (canManage) subtitleKey = 'library.editSubtitleManage'
+  else if (preset.isLocked) subtitleKey = 'library.editSubtitleLocked'
   return (
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">{preset.name}</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          {t(canManage ? 'library.editSubtitleManage' : 'library.editSubtitleReadOnly')}
-        </p>
+        <p className="mt-1 text-sm text-ink-muted">{t(subtitleKey)}</p>
       </header>
       <ToolSuspense>
         <watermarkDesigner.Component
