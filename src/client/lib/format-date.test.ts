@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import type * as FormatDateModule from './format-date'
+
 afterEach(() => {
   vi.resetModules()
   document.documentElement.lang = 'en'
@@ -12,69 +14,73 @@ const SAMPLES = [
   new Date(2026, 11, 31, 23, 59),
 ] as const
 
+async function countDateTimeFormatCalls(
+  run: (module: typeof FormatDateModule) => void,
+): Promise<number> {
+  const original = Intl.DateTimeFormat
+  let constructed = 0
+  Intl.DateTimeFormat = new Proxy(original, {
+    construct(target, args: Parameters<typeof original>) {
+      constructed += 1
+      return new target(...args)
+    },
+  })
+  try {
+    const module = await import('./format-date')
+    run(module)
+    return constructed
+  } finally {
+    Intl.DateTimeFormat = original
+  }
+}
+
 describe('date formatting', () => {
   it('formats English dates without constructing Intl.DateTimeFormat and matches it exactly', async () => {
-    const original = Intl.DateTimeFormat
-    const count = { constructed: 0 }
-    Intl.DateTimeFormat = new Proxy(original, {
-      construct(target, args: Parameters<typeof original>) {
-        count.constructed += 1
-        return new target(...args)
+    const actual: { dateTime: string; mediumDate: string; longDate: string }[] = []
+    const constructed = await countDateTimeFormatCalls(
+      ({ formatDateTime, formatLongDate, formatMediumDate }) => {
+        document.documentElement.lang = 'en'
+        for (const sample of SAMPLES) {
+          actual.push({
+            dateTime: formatDateTime(sample.getTime()),
+            mediumDate: formatMediumDate(sample),
+            longDate: formatLongDate(sample),
+          })
+        }
       },
-    })
-    try {
-      const { formatDateTime, formatLongDate, formatMediumDate } = await import('./format-date')
-      document.documentElement.lang = 'en'
-      const actual = SAMPLES.map((sample) => ({
-        dateTime: formatDateTime(sample.getTime()),
-        mediumDate: formatMediumDate(sample),
-        longDate: formatLongDate(sample),
-      }))
-      expect(count.constructed).toBe(0)
-      Intl.DateTimeFormat = original
-      for (const [index, sample] of SAMPLES.entries()) {
-        expect(actual[index]).toEqual({
-          dateTime: new Intl.DateTimeFormat('en', {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          }).format(sample),
-          mediumDate: new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(sample),
-          longDate: new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(sample),
-        })
-      }
-    } finally {
-      Intl.DateTimeFormat = original
+    )
+    expect(constructed).toBe(0)
+    for (const [index, sample] of SAMPLES.entries()) {
+      expect(actual[index]).toEqual({
+        dateTime: new Intl.DateTimeFormat('en', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(sample),
+        mediumDate: new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(sample),
+        longDate: new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(sample),
+      })
     }
   })
 
   it('lazily builds and reuses one formatter per style for other languages', async () => {
-    const original = Intl.DateTimeFormat
-    const count = { constructed: 0 }
-    Intl.DateTimeFormat = new Proxy(original, {
-      construct(target, args: Parameters<typeof original>) {
-        count.constructed += 1
-        return new target(...args)
+    const sample = SAMPLES[2]
+    let fallbackDate = ''
+    const constructed = await countDateTimeFormatCalls(
+      ({ formatDateTime, formatLongDate, formatMediumDate }) => {
+        document.documentElement.lang = 'fr'
+        formatDateTime(sample)
+        formatDateTime(sample)
+        formatMediumDate(sample)
+        formatLongDate(sample)
+        formatLongDate(sample)
+        document.documentElement.lang = ''
+        fallbackDate = formatMediumDate(sample)
       },
-    })
-    try {
-      const { formatDateTime, formatLongDate, formatMediumDate } = await import('./format-date')
-      expect(count.constructed).toBe(0)
-
-      document.documentElement.lang = 'fr'
-      const sample = SAMPLES[2]
-      formatDateTime(sample)
-      formatDateTime(sample)
-      formatMediumDate(sample)
-      formatLongDate(sample)
-      formatLongDate(sample)
-      expect(count.constructed).toBe(3)
-      document.documentElement.lang = ''
-      expect(formatMediumDate(sample)).toBe(
-        new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(sample),
-      )
-    } finally {
-      Intl.DateTimeFormat = original
-    }
+    )
+    expect(constructed).toBe(4)
+    expect(fallbackDate).toBe(
+      new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(sample),
+    )
   })
 
   it('rejects invalid dates through the platform formatter', async () => {

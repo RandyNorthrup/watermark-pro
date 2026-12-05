@@ -47,57 +47,54 @@ function platformFormat(bytes: number, locale: string): string {
   }).format(value)
 }
 
+async function countNumberFormatCalls(
+  run: (formatBytes: (bytes: number) => string) => void,
+): Promise<number> {
+  const original = Intl.NumberFormat
+  let constructed = 0
+  Intl.NumberFormat = new Proxy(original, {
+    construct(target, args: Parameters<typeof original>) {
+      constructed += 1
+      return new target(...args)
+    },
+  })
+  try {
+    const { formatBytes } = await import('./format-bytes')
+    run(formatBytes)
+    return constructed
+  } finally {
+    Intl.NumberFormat = original
+  }
+}
+
 describe('formatBytes', () => {
   it('matches Intl.NumberFormat for every shipped language without constructing Intl.NumberFormat', async () => {
-    const original = Intl.NumberFormat
-    const count = { constructed: 0 }
-    Intl.NumberFormat = new Proxy(original, {
-      construct(target, args: Parameters<typeof original>) {
-        count.constructed += 1
-        return new target(...args)
-      },
-    })
-    try {
-      const { formatBytes } = await import('./format-bytes')
-      const actual: Record<string, string[]> = {}
+    const actual: Record<string, string[]> = {}
+    const constructed = await countNumberFormatCalls((formatBytes) => {
       for (const locale of LOCALE_CODES) {
         document.documentElement.lang = locale
         actual[locale] = SAMPLES.map((bytes) => formatBytes(bytes))
       }
-      expect(count.constructed).toBe(0)
-      Intl.NumberFormat = original
-      for (const locale of LOCALE_CODES) {
-        expect(actual[locale]).toEqual(SAMPLES.map((bytes) => platformFormat(bytes, locale)))
-      }
-    } finally {
-      Intl.NumberFormat = original
+    })
+    expect(constructed).toBe(0)
+    for (const locale of LOCALE_CODES) {
+      expect(actual[locale]).toEqual(SAMPLES.map((bytes) => platformFormat(bytes, locale)))
     }
   })
 
   it('falls back to one cached Intl.NumberFormat per unit for unshipped locales', async () => {
-    const original = Intl.NumberFormat
-    const count = { constructed: 0 }
-    Intl.NumberFormat = new Proxy(original, {
-      construct(target, args: Parameters<typeof original>) {
-        count.constructed += 1
-        return new target(...args)
-      },
-    })
-    try {
-      const { formatBytes } = await import('./format-bytes')
+    let svKb = ''
+    let svMb = ''
+    const constructed = await countNumberFormatCalls((formatBytes) => {
       document.documentElement.lang = 'sv'
-      const svKb = formatBytes(2048)
+      svKb = formatBytes(2048)
       formatBytes(4096)
-      const svMb = formatBytes(1.5 * 1024 * 1024)
-      expect(count.constructed).toBe(2)
+      svMb = formatBytes(1.5 * 1024 * 1024)
       document.documentElement.lang = ''
       formatBytes(2048)
-      expect(count.constructed).toBe(3)
-      Intl.NumberFormat = original
-      expect(svKb).toBe(platformFormat(2048, 'sv'))
-      expect(svMb).toBe(platformFormat(1.5 * 1024 * 1024, 'sv'))
-    } finally {
-      Intl.NumberFormat = original
-    }
+    })
+    expect(constructed).toBe(3)
+    expect(svKb).toBe(platformFormat(2048, 'sv'))
+    expect(svMb).toBe(platformFormat(1.5 * 1024 * 1024, 'sv'))
   })
 })
