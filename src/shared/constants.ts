@@ -105,6 +105,35 @@ export const SAMPLE_PHOTO_HEIGHT = 640
  */
 export const SAMPLE_SCENE_ROUTES: readonly string[] = ['editor', 'library/new']
 
+/** `id` of the `<template>` in the built `index.html` that holds the route and tool module map. */
+export const ROUTE_PRELOAD_MAP_ID = 'app-route-preloads'
+
+/**
+ * The page tools that load after their page has painted
+ * (`src/client/components/tool-modules.ts`), keyed by name, with the source
+ * module each one starts from. The build lists every module file a tool needs
+ * in the route map, so the client can request them a few per task instead of
+ * the 60-odd `modulepreload` hints a lazy import otherwise appends in one task
+ * (production-readiness §1a).
+ */
+export const TOOL_MODULE_SOURCES = {
+  editor: 'src/client/components/editor/editor.tsx',
+  documents: 'src/client/components/documents/documents-tool.tsx',
+  video: 'src/client/components/video/video-tool.tsx',
+  bulk: 'src/client/components/bulk/bulk-tool.tsx',
+  designer: 'src/client/components/designer/watermark-designer.tsx',
+} as const
+
+/** A page tool named in {@link TOOL_MODULE_SOURCES}. */
+export type ToolModule = keyof typeof TOOL_MODULE_SOURCES
+
+/**
+ * `modulepreload` hints appended per main-thread task. Each costs about half a
+ * millisecond of main-thread time on a CI runner (request setup and DOM
+ * insertion); eight keep a task well under the 50 ms a phone may block for.
+ */
+export const MODULE_HINTS_PER_TASK = 8
+
 export const MIN_CANVAS_ZOOM_PERCENT = 1
 export const MAX_CANVAS_ZOOM_PERCENT = 400
 export const CANVAS_ZOOM_STEP_PERCENT = 5

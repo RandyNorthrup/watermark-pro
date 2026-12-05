@@ -3,6 +3,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useDeferredValue,
   useEffect,
   useRef,
   useState,
@@ -158,12 +159,13 @@ function AccountProductTour({ pathname, userId, workspaceId }: FirstUseGuidanceP
       target.click()
   }, [step, pathname, isBlocked])
 
-  if (
-    isBlocked ||
-    (active === null && step === null && !isMoving) ||
-    currentOfflineUser() !== userId
-  )
-    return null
+  // The queue's store renders synchronously; the card (a positioned popover)
+  // first appears in React's background pass instead, so its render no longer
+  // lengthens the task that claimed it (production-readiness §1a). It still
+  // hides at once.
+  const hasCard = active !== null || step !== null || isMoving
+  const isCardReady = useDeferredValue(hasCard)
+  if (isBlocked || !hasCard || !isCardReady || currentOfflineUser() !== userId) return null
   return (
     <Suspense fallback={null}>
       <GuidanceCard
