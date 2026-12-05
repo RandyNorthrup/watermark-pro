@@ -22,6 +22,7 @@ import { offlineStatus } from './offline-status'
 import { installOfflineSync, synchronizeOfflineWork } from './offline-sync'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
+vi.mock('./live-session', () => import('../test-support/fake-live-session'))
 
 const SERVER_DATE = '2026-09-08T02:00:00.000Z'
 

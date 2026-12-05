@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { UserPlus } from 'lucide-react'
-import { useState, type SubmitEvent } from 'react'
+import { useDeferredValue, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteInvitationRequestSchema } from '../../../shared/api-accounts'
@@ -36,6 +36,14 @@ function InvitationsPage() {
   const queryClient = useQueryClient()
   const options = siteInvitationsQueryOptions(session.user.id)
   const invitations = useQuery(options)
+  // The query's first result reaches React through TanStack Query's external
+  // store, whose updates render synchronously, and its first dates build the
+  // page's first date formatter (locale data, 10–20 ms on a CI runner). The
+  // list first appears in React's background pass instead, with the loading
+  // status kept until then; later updates render as before
+  // (production-readiness §1a).
+  const isListShown = useDeferredValue(invitations.data !== undefined)
+  const shownInvitations = isListShown ? invitations.data?.invitations : undefined
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<AssignableSiteRole>(SITE_ROLE.user)
   const canChooseRole = canManageSite(session.user.role)
@@ -119,16 +127,18 @@ function InvitationsPage() {
         <h2 id="sent-invitations-heading" className="text-xl font-semibold">
           {t('siteInvites.sentHeading')}
         </h2>
-        {invitations.isPending ? <p role="status">{t('siteInvites.loading')}</p> : null}
+        {invitations.isPending || (!isListShown && invitations.data !== undefined) ? (
+          <p role="status">{t('siteInvites.loading')}</p>
+        ) : null}
         {invitations.isError ? (
           <Alert tone="error">{describeError(invitations.error)}</Alert>
         ) : null}
         {revoke.isError ? <Alert tone="error">{describeError(revoke.error)}</Alert> : null}
-        {invitations.data?.invitations.length === 0 ? (
+        {shownInvitations?.length === 0 ? (
           <p className="text-ink-muted">{t('siteInvites.empty')}</p>
         ) : null}
         <ul className="flex flex-col gap-3">
-          {invitations.data?.invitations.map((invitation) => (
+          {shownInvitations?.map((invitation) => (
             <li
               key={invitation.id}
               className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface-raised p-4"

@@ -1,5 +1,4 @@
 import { Eraser, FilePlus2, FolderOpen, LibraryBig, Redo2, Stamp, Undo2 } from 'lucide-react'
-import { Tabs } from 'radix-ui'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -7,6 +6,7 @@ import type { WatermarkSpec } from '../../../shared/watermark'
 import { PresetTemplates } from '../presets/preset-templates'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
+import { Tabs } from '../ui/tabs'
 import { PresetPanel } from './preset-panel'
 import type { MediaScene } from './use-media-scene'
 import { WatermarkPanel } from './watermark-panel'

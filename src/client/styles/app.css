@@ -1075,17 +1075,25 @@
   }
 }
 
-/* Video phones keep navigation in flow and reuse the desktop gutter so media stays uncovered. */
+/*
+ * Video phones keep navigation in flow and reuse the desktop gutter so media
+ * stays uncovered. The gutter and the navigation are keyed to the Video page,
+ * which paints first: keyed to the studio, which renders after it, the gutter
+ * moved the whole page sideways (a layout shift). The tab bar leaves the
+ * bottom of the screen only once the studio's timeline (its last section to
+ * render) is in place: in flow below a shorter page it lands on screen and is
+ * then pushed down as the studio grows (measurement run 47491740224).
+ */
 @media (width < 48rem) {
-  .workspace-scene:has(.video-studio) [data-mobile-tools] {
+  .workspace-scene:has(.video-studio .studio-timeline) [data-mobile-tools] {
     position: static;
   }
 
-  .workspace-scene:has(.video-studio) [data-workspace-navigation] {
+  .workspace-scene:has(.video-studio-page) [data-workspace-navigation] {
     display: block;
   }
 
-  .workspace-scene:has(.video-studio) #main {
+  .workspace-scene:has(.video-studio-page) #main {
     padding-inline-start: 2rem;
   }
 

@@ -65,7 +65,12 @@ function optionRecord(input: unknown): Record<string, unknown> {
   return { ...input }
 }
 
-function assertSessionIdentity(data: unknown, expectedUserId: string | null): void {
+/**
+ * A `get-session` answer must be empty or one well-formed session, and, while
+ * an account is shown, that account's (shared by the client's hooks and
+ * `live-session.ts`).
+ */
+export function assertSessionIdentity(data: unknown, expectedUserId: string | null): void {
   if (data === null) return
   if (typeof data !== 'object' || !('user' in data) || !('session' in data))
     throw new Error('The session response is invalid.')

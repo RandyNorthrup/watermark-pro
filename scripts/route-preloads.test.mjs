@@ -4,12 +4,19 @@ import { test } from 'node:test'
 
 import { JSDOM } from 'jsdom'
 
-import { createPreloadPlan, insertAppPreloads, PRELOAD_CONTROLLER } from './lib/route-preloads.ts'
+import {
+  createPreloadPlan,
+  insertAppPreloads,
+  PRELOAD_CONTROLLER,
+  toolChunkKeys,
+} from './lib/route-preloads.ts'
 
 const PREFIX = 'src/client/routes/app/'
 const BOOTSTRAP = 'src/client/lib/app-bootstrap.ts'
 const SCENE = { src: '/sample-scene.jpg', width: 960, height: 640 }
 const SCENE_ROUTES = ['library/new']
+/** The video tool's lazily imported chunk, keyed as the manifest keys it. */
+const TOOLS = { video: 'video' }
 
 function fixture() {
   const manifest = {
@@ -18,7 +25,9 @@ function fixture() {
     auth: { file: 'assets/auth.js', imports: ['runtime'] },
     common: { file: 'assets/common.js' },
     form: { file: 'assets/form.js' },
-    video: { file: 'assets/video.js' },
+    video: { file: 'assets/video.js', imports: ['runtime', 'common', 'player', 'auth'] },
+    player: { file: 'assets/player.js', imports: ['codec'] },
+    codec: { file: 'assets/codec.js' },
     [BOOTSTRAP]: { file: 'assets/bootstrap.js', imports: ['auth'] },
   }
   function route(source, component, loader, imports = []) {
@@ -75,7 +84,7 @@ test('app hints follow charset metadata and execute before the first blocking st
     '<!doctype html><html><head><meta charset="UTF-8"><title>App</title>' +
     '<link rel="stylesheet" href="/assets/first.css">' +
     '<link rel="stylesheet" href="/assets/second.css"></head><body></body></html>'
-  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES)
+  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES, TOOLS)
   const output = insertAppPreloads(source, plan)
   const dom = new JSDOM(output)
   const { document } = dom.window
@@ -110,7 +119,7 @@ test('app hints follow charset metadata and execute before the first blocking st
 })
 
 test('preloads static bootstrap/layout and exact component/loader without executing lazy branches', () => {
-  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES)
+  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES, TOOLS)
   const common = [
     '/assets/auth.js',
     '/assets/bootstrap.js',
@@ -144,7 +153,7 @@ test('preloads static bootstrap/layout and exact component/loader without execut
 })
 
 test('public, auth, unknown and nonmatching paths get no app resource requests', () => {
-  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES)
+  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES, TOOLS)
   for (const pathname of [
     '/',
     '/login',
@@ -164,7 +173,7 @@ test('missing dependencies, ambiguous entries and unsafe resource paths fail the
   const missing = fixture()
   delete missing.auth
   assert.throws(
-    () => createPreloadPlan(missing, SCENE, SCENE_ROUTES),
+    () => createPreloadPlan(missing, SCENE, SCENE_ROUTES, TOOLS),
     /Missing preload manifest entry: auth/,
   )
   for (const file of [
@@ -176,25 +185,28 @@ test('missing dependencies, ambiguous entries and unsafe resource paths fail the
   ]) {
     const unsafe = fixture()
     unsafe.auth.file = file
-    assert.throws(() => createPreloadPlan(unsafe, SCENE, SCENE_ROUTES), /Unsafe preload asset path/)
+    assert.throws(
+      () => createPreloadPlan(unsafe, SCENE, SCENE_ROUTES, TOOLS),
+      /Unsafe preload asset path/,
+    )
   }
   const multiple = fixture()
   multiple.other = { file: 'assets/other.js', isEntry: true }
   assert.throws(
-    () => createPreloadPlan(multiple, SCENE, SCENE_ROUTES),
+    () => createPreloadPlan(multiple, SCENE, SCENE_ROUTES, TOOLS),
     /exactly one application entry/,
   )
   const noDashboard = fixture()
   assert.equal(Reflect.deleteProperty(noDashboard, PREFIX + 'index.tsx?tsr-split=component'), true)
   assert.equal(Reflect.deleteProperty(noDashboard, PREFIX + 'index.tsx?tsr-split=loader'), true)
   assert.throws(
-    () => createPreloadPlan(noDashboard, SCENE, SCENE_ROUTES),
+    () => createPreloadPlan(noDashboard, SCENE, SCENE_ROUTES, TOOLS),
     /dashboard preload route is missing/,
   )
 })
 
 test('a scene route requests its scene before its code and paints it in the skeleton', async () => {
-  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES)
+  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES, TOOLS)
   const dom = documentFor(plan, '/app/library/new')
   const { document } = dom.window
   const links = [...document.head.querySelectorAll('link')]
@@ -239,7 +251,7 @@ test('a scene route requests its scene before its code and paints it in the skel
 
 test('the first-paint scene must name real routes and a safe same-origin image', () => {
   assert.throws(
-    () => createPreloadPlan(fixture(), SCENE, ['library/old']),
+    () => createPreloadPlan(fixture(), SCENE, ['library/old'], TOOLS),
     /First-paint scene routes name no app route: \^\/app\/library\/old/,
   )
   for (const src of [
@@ -252,7 +264,7 @@ test('the first-paint scene must name real routes and a safe same-origin image',
     'a.jpg',
   ])
     assert.throws(
-      () => createPreloadPlan(fixture(), { ...SCENE, src }, SCENE_ROUTES),
+      () => createPreloadPlan(fixture(), { ...SCENE, src }, SCENE_ROUTES, TOOLS),
       /Unsafe first-paint scene/,
       src,
     )
@@ -261,7 +273,57 @@ test('the first-paint scene must name real routes and a safe same-origin image',
     { width: 960, height: 1.5 },
   ])
     assert.throws(
-      () => createPreloadPlan(fixture(), { ...SCENE, ...size }, SCENE_ROUTES),
+      () => createPreloadPlan(fixture(), { ...SCENE, ...size }, SCENE_ROUTES, TOOLS),
       /positive pixel size/,
     )
+})
+
+test('a tool lists the files its lazy import needs beyond the boot and shell files', () => {
+  const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES, TOOLS)
+  assert.deepEqual(plan.tools, {
+    video: ['/assets/codec.js', '/assets/player.js', '/assets/video.js'],
+  })
+  for (const pathname of ['/app', '/app/library/new'])
+    for (const file of plan.tools.video)
+      assert.equal(linksFor(plan, pathname).includes(file), false)
+  assert.throws(
+    () => createPreloadPlan(fixture(), SCENE, SCENE_ROUTES, { video: 'no-such-chunk' }),
+    /Missing preload manifest entry: no-such-chunk/,
+  )
+})
+
+test('each tool module must sit in exactly one manifest chunk', () => {
+  const manifest = { 'src/a.tsx': { file: 'assets/a.js' }, _shared: { file: 'assets/shared.js' } }
+  const chunks = [
+    { fileName: 'assets/a.js', moduleIds: ['/root/src/a.tsx'] },
+    { fileName: 'assets/shared.js', moduleIds: ['/root/src/b.tsx', '/root/src/c.tsx'] },
+  ]
+  assert.deepEqual(
+    toolChunkKeys({ first: 'src/a.tsx', second: 'src/c.tsx' }, chunks, manifest, '/root'),
+    { first: 'src/a.tsx', second: '_shared' },
+  )
+  assert.throws(
+    () => toolChunkKeys({ missing: 'src/d.tsx' }, chunks, manifest, '/root'),
+    /Tool module src\/d.tsx must be in exactly one manifest chunk/,
+  )
+  assert.throws(
+    () =>
+      toolChunkKeys(
+        { twice: 'src/b.tsx' },
+        [...chunks, { fileName: 'assets/a.js', moduleIds: ['/root/src/b.tsx'] }],
+        manifest,
+        '/root',
+      ),
+    /Tool module src\/b.tsx must be in exactly one manifest chunk/,
+  )
+  assert.throws(
+    () =>
+      toolChunkKeys(
+        { unlisted: 'src/e.tsx' },
+        [{ fileName: 'assets/e.js', moduleIds: ['/root/src/e.tsx'] }],
+        manifest,
+        '/root',
+      ),
+    /Tool module src\/e.tsx must be in exactly one manifest chunk/,
+  )
 })

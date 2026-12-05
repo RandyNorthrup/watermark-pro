@@ -12,6 +12,13 @@ const ORGANIZATIONS_KEY = ['organizations'] as const
 const ORGANIZATION_KEY = ['organization', 'active'] as const
 const ROLE_KEY = ['organization', 'active', 'role'] as const
 const PERSISTED_KEYS = [SESSION_KEY, ORGANIZATIONS_KEY, ORGANIZATION_KEY, ROLE_KEY]
+/**
+ * Cache events that can change a query's data. Observer events (a component
+ * subscribing, unsubscribing or reading a result) cannot, and every page fires
+ * several for the shell queries while it mounts; rescheduling the write timer
+ * on each was measurable main-thread work there (production-readiness §1a).
+ */
+const DATA_EVENTS: ReadonlySet<string> = new Set(['added', 'removed', 'updated'])
 
 /** Only four defined display queries may be persisted; arbitrary suffixes are rejected. */
 export function isPersistedQuery(queryKey: readonly unknown[]): boolean {
@@ -85,7 +92,7 @@ export function installQueryPersister(
   let timer: ReturnType<typeof setTimeout> | null = null
   const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
     const key: unknown = event.query.queryKey
-    if (!Array.isArray(key) || !isPersistedQuery(key)) {
+    if (!DATA_EVENTS.has(event.type) || !Array.isArray(key) || !isPersistedQuery(key)) {
       return
     }
     if (timer !== null) {

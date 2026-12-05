@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -20,6 +20,8 @@ const ORG = {
   createdAt: new Date('2026-09-08T00:00:00Z'),
 }
 const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000
+/** The persister's write debounce. */
+const PERSIST_DELAY_MS = 1000
 
 afterEach(() => {
   localStorage.clear()
@@ -223,5 +225,23 @@ describe('installQueryPersister', () => {
     const reloaded = new QueryClient()
     loadPersistedQueries(reloaded, localStorage)
     expect(reloaded.getQueryData(['organizations'])).toEqual([{ ...ORG, id: 'org-2' }])
+  })
+
+  it('ignores observer events, which cannot change persisted data', () => {
+    vi.useFakeTimers()
+    const client = new QueryClient()
+    client.setQueryData(['session'], SESSION)
+    installQueryPersister(client, localStorage)
+    const scheduled = vi.spyOn(globalThis, 'setTimeout')
+    const persistWrites = () =>
+      scheduled.mock.calls.filter(([, delay]) => delay === PERSIST_DELAY_MS)
+    const observer = new QueryObserver(client, { queryKey: ['session'], enabled: false })
+    const unsubscribe = observer.subscribe(() => null)
+    unsubscribe()
+    expect(persistWrites()).toEqual([])
+    client.setQueryData(['organizations'], [ORG])
+    expect(persistWrites().length).toBeGreaterThan(0)
+    scheduled.mockRestore()
+    client.clear()
   })
 })
