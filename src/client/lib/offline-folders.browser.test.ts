@@ -29,6 +29,7 @@ import { synchronizeOfflineWork } from './offline-sync'
 import { mergeLocalPresets, savePhotoLocally, savePresetLocally } from './offline-workspace'
 
 vi.mock('./auth-client', () => import('../test-support/fake-auth-module'))
+vi.mock('./live-session', () => import('../test-support/fake-live-session'))
 
 beforeEach(async () => {
   await clearOfflineDatabase()

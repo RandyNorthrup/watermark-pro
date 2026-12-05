@@ -23,6 +23,7 @@ import { OFFLINE_USER, offlineOperation, offlinePreset } from '../test-support/o
 import { OfflinePanel } from './offline-panel'
 
 vi.mock('../lib/auth-client', () => import('../test-support/fake-auth-module'))
+vi.mock('../lib/live-session', () => import('../test-support/fake-live-session'))
 
 const i18n = createInstance()
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })

@@ -39,6 +39,24 @@ what was planned; superseded entries stay.
   20–40 ms on a runner, and no longer lengthen the update that draws the other
   results. The **first-use guidance** card likewise first appears in a
   background pass rather than in its queue's synchronous update.
+- **No Better Auth client for the background sync check.** The offline sync's
+  "same account" check read the session through the Better Auth client, so
+  every signed-in page evaluated that client (12–25 ms on a runner) in its
+  idle window. `lib/live-session.ts` sends the same `get-session` request
+  with the same account boundary: the shown account's id header, the
+  account-change fence around the request and the shared
+  `assertSessionIdentity` check (a session for another account still
+  rejects with "account changed"; a refusal still reports its status).
+- **Invitations** shows its list in a background pass the first time it
+  arrives (its first dates build the page's date formatter). The editor,
+  document and video tools draw the public configuration, and the watermark
+  panel its presets, from deferred copies instead of re-rendering the whole
+  tool in the synchronous query update.
+- **Video no longer shifts on a phone** (mobile CLS 0.091 in audit run
+  47455800891): the phone layout's wider gutter is keyed to the Video page
+  instead of the studio that renders after it, which moved the whole page
+  sideways (0.015), and the media pool renders in the same pass as the
+  timeline above it instead of being pushed down by it (0.077).
 
 ### Screenshot audit reliability — 2026-12-04
 

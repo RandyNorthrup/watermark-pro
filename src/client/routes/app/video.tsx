@@ -21,7 +21,7 @@ function VideoPage() {
     return <Alert tone="info">{t('video.orgRequired')}</Alert>
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className="video-studio-page flex flex-col gap-3">
       <header className="studio-page-heading">
         <h1 className="text-xl font-semibold tracking-tight">{t('video.heading')}</h1>
         <p className="text-xs text-ink-muted">{t('video.description')}</p>

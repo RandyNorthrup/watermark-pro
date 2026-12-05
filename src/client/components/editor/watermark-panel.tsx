@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { WatermarkDto } from '../../../shared/api-watermark'
@@ -42,7 +43,9 @@ export function WatermarkPanel({
   onSpecChange,
 }: WatermarkPanelProps) {
   const { t } = useTranslation()
-  const presets = useQuery(watermarksQueryOptions(organizationId))
+  // Deferred: the presets' arrival would otherwise re-render the whole designer
+  // in TanStack Query's synchronous store update (production-readiness §1a).
+  const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
   const active = layers.find((layer) => layer.id === activeLayerId)
   const initial = presets.data?.find((preset) => preset.id === active?.presetId)
   const isModified =

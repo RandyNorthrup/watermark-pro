@@ -1,6 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Download, FileText, Share2, X } from 'lucide-react'
-import { type DragEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type DragEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useDeferredValue,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MAX_PDF_BYTES } from '../../../shared/constants'
@@ -32,7 +39,11 @@ export function DocumentsTool({ organizationId, canCreatePresets = false }: Docu
   const { t } = useTranslation()
   const scene = useMediaScene(canCreatePresets)
   const [identity] = useState(captureOfflineGeneration)
-  const config = useQuery(publicConfigQueryOptions)
+  // The public configuration (cloud providers) arrives through TanStack Query's
+  // external store, whose updates render synchronously; drawing the whole tool
+  // again on it was one long task on a phone. The deferred copy re-renders it in
+  // React's interruptible background pass (production-readiness §1a).
+  const config = useDeferredValue(useQuery(publicConfigQueryOptions))
   const input = useRef<HTMLInputElement>(null)
   const running = useRef<AbortController | null>(null)
   const [source, setSource] = useState<{ id: string; file: File } | null>(null)

@@ -374,7 +374,11 @@ function EditorSession({
   // Rendered from a deferred copy: query results reach React through an external
   // store that always renders synchronously (PLAN.md §5.5).
   const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
-  const publicConfig = useQuery(publicConfigQueryOptions)
+  // The public configuration (cloud providers) arrives through TanStack Query's
+  // external store, whose updates render synchronously; drawing the whole tool
+  // again on it was one long task on a phone. The deferred copy re-renders it in
+  // React's interruptible background pass (production-readiness §1a).
+  const publicConfig = useDeferredValue(useQuery(publicConfigQueryOptions))
 
   const sourceSize = photo?.size ?? SAMPLE_SIZE
   const isCropping = tool === 'crop'

@@ -6,7 +6,7 @@ import { type WatermarkDto, watermarkDtoSchema } from '../../shared/api-watermar
 import { HTTP_STATUS } from '../../shared/constants'
 import { SYNC_OPERATION_HEADER } from '../../shared/sync'
 import { ApiRequestError, fetchJson, sendNoContent } from './api'
-import { loadAuthClient } from './load-auth-client'
+import { readLiveSession } from './live-session'
 import {
   captureOfflineOwner,
   currentOfflineUser,
@@ -165,9 +165,9 @@ async function drain(queryClient: QueryClient): Promise<void> {
   if (!isConnected()) {
     return
   }
-  // The auth client loads with the first check, not with the offline panel at boot.
-  const authClient = await loadAuthClient()
-  const session = await authClient.getSession()
+  // A plain request: loading the Better Auth client for this check alone cost
+  // every page's idle window 12–25 ms (production-readiness §1a).
+  const session = await readLiveSession()
   owner.assertCurrent()
   if (session.error !== null || session.data?.user.id !== userId) {
     updateOfflineStatus({ problem: new UserFacingError('errors.offline.sameAccountToSync') })

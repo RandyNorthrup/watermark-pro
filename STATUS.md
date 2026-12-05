@@ -79,6 +79,12 @@ The same PR makes a failed module recover with one bounded reload from the
 for each failed load and each page error's class and module. Details in
 CHANGELOG.md.
 
+Branch `perf/mobile-tbt` (not merged) works through the calibrated failures:
+after its first round (audit run 47455800891) library, bulk, documents,
+members and private-editor-empty pass; the gallery pages, invitations, video
+(TBT and CLS), designer-new and editor-watermark were still over, several of
+them on the fastest runners (production-readiness §1a).
+
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.
 `test:ci` now checks every pin against `.github/repository-policy.json`.
