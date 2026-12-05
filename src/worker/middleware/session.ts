@@ -6,6 +6,7 @@ import { SYNC_OPERATION_HEADER } from '../../shared/sync'
 import type { AppContext } from '../app-context'
 import {
   hasRecentCredentialProof,
+  hasStrongSignIn,
   requiresRecentAuthentication,
 } from '../auth/recent-authentication'
 import { apiErrors } from '../errors'
@@ -37,6 +38,21 @@ export const requireSession = createMiddleware<AppContext>(async (c, next) => {
     !hasRecentCredentialProof(session.session)
   )
     throw apiErrors.recentAuthenticationRequired()
+  // Every workspace API route (`/api/orgs/:orgId/...`) passes through here, so
+  // the workspace's sign-in policy is enforced in one place. It asks how this
+  // session signed in, not what the account could do. Only members are told
+  // about the policy; anyone else gets the route's ordinary refusal. Account
+  // routes (`/api/me`, `/api/auth`) carry no workspace, so a refused member can
+  // still reach Account settings and sign in again.
+  const organizationId = c.req.param('orgId')
+  if (
+    organizationId !== undefined &&
+    !hasStrongSignIn(session.session) &&
+    (await c
+      .get('services')
+      .workspacePolicies.requiresStrongSignIn(organizationId, session.user.id))
+  )
+    throw apiErrors.strongSignInRequired()
   c.set('session', session)
   await next()
 })

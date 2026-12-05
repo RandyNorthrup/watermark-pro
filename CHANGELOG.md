@@ -7,6 +7,57 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Workspace sign-in policy; absolute session lifetime — 2026-12-04
+
+- **Require two-step sign-in or a passkey** (production-readiness §7 security
+  8, PLAN §4 Q28). A workspace owner or admin can turn this on from the
+  workspace's access page (the new "Sign-In Requirement" section). The policy
+  is bound to the session: only a session signed in with a passkey, or with the
+  password and an authenticator or backup code, satisfies it. The session-create
+  hook records that in a new `session.strong_sign_in_at` column (migration
+  0027); password-only, Google and Microsoft sign-ins and sessions from before
+  the release do not count, even when the account has a passkey. While the
+  policy is on, a member using any other session gets 403
+  `strong_sign_in_required` from every `/api/orgs/:orgId/...` route, with a
+  message in all 12 languages telling them to sign out and sign in again with
+  their passkey or authenticator code; a non-member gets the ordinary 403
+  `forbidden`, as for a workspace that does not exist. Account routes,
+  `/api/auth` and the app shell's bootstrap stay reachable, and the member's
+  other workspaces are unaffected. Enforced once, in `requireSession`. Changing
+  it needs the owner or admin role and a recent sign-in, and turning it on
+  refuses with 409 `strong_sign_in_setup_required` unless the session doing it
+  satisfies it. The setting lives in a new server-owned table,
+  `workspace_policy` (migration 0027); the role check, the session check, the
+  write and the `workspace.sign_in_policy_updated` audit entry are one D1
+  batch. The access page rechecks eligibility every time it opens. Personal
+  workspaces have the same setting, since their owners can grant others
+  access. New route `GET`/`PUT /api/orgs/:orgId/sign-in-policy`; new auth
+  endpoints: none.
+- **Absolute session lifetime** (PLAN §4 Q26). A session now ends 30 days
+  after sign-in however often it is used (`SESSION_ABSOLUTE_LIFETIME_SECONDS`);
+  the 7-day idle limit and daily renewal are unchanged. Better Auth has no such
+  setting, so `src/worker/auth/session-lifetime.ts` caps every renewal from a
+  `session.update.before` hook, and migration 0027 caps sessions created
+  before the release (one already older than 30 days ends at deploy). A
+  session whose stored expiry has reached the cap is not rewritten on later
+  requests: the auth database adapter is wrapped so that Better Auth's session
+  lookup sets its per-request "skip session refresh" flag for it, so reaching
+  the cap costs one D1 write, not one per request for the last 6 days.
+- Migration **0027** (after the audit log's 0026):
+  `workspace_policy`, and the session cap. Tests:
+  `src/worker/routes/workspace-sign-in-policy.test.ts` (real Better Auth on the
+  memory adapter: roles, eligibility, two-step and passkey, refusal and
+  recovery, audit, recent sign-in, validation),
+  `src/worker/auth/session-lifetime.test.ts`,
+  `src/worker/workspace-sign-in-policy.workers.test.ts` (D1),
+  `scripts/workspace-policy-migration.test.mjs`, the members page tests in
+  `src/client/routes/app/workspace-sign-in-policy-page.test.tsx`, and
+  `e2e/workspace-sign-in-policy.spec.ts` (Chromium virtual authenticator). The
+  virtual-authenticator helper moved from `e2e/passkeys.spec.ts` into
+  `e2e/support.ts`.
+- `docs/assurance/asvs-5.0-l2.md`: V7.3.2 (absolute session lifetime) is now
+  Met and V7.1.1 Partly; gaps 2 and 3 updated.
+
 ### Audit log: paging, export, append-only, retention — 2026-12-04
 
 Production-readiness §7 security item 5.

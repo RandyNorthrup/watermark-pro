@@ -1065,7 +1065,9 @@
       "unsupportedUrl": "Impossibile importare questo link. Controlla l'indirizzo e riprova.",
       "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
       "httpStatus": "Il server non è riuscito a completare la richiesta (errore {{status}}). Riprova.",
-      "unexpectedResponse": "Risposta imprevista dal server. Riprova."
+      "unexpectedResponse": "Risposta imprevista dal server. Riprova.",
+      "strongSignInRequired": "Questo spazio di lavoro richiede l’accesso con una passkey o un codice di autenticazione. Esci, poi accedi di nuovo con la tua passkey o il tuo codice di autenticazione. Se non hai nessuno dei due, configurane prima uno in Impostazioni account.",
+      "strongSignInSetupRequired": "Per richiederlo, accedi prima con una passkey o con il tuo codice di autenticazione. Se non hai nessuno dei due, configurane uno in Impostazioni account, poi esci e accedi di nuovo usandolo."
     },
     "auth": {
       "invalidEmailOrPassword": "L'indirizzo email o la password non sono corretti.",
@@ -1955,7 +1957,15 @@
     "unavailable": "Invito non disponibile",
     "unavailableHint": "Questo invito è scaduto, è stato revocato o è destinato a un altro account. Accedi con l’email invitata o chiedi un nuovo link al proprietario.",
     "cancel": "Annulla",
-    "days_many": "{{count}} Giorni"
+    "days_many": "{{count}} Giorni",
+    "signInPolicy": "Requisito di accesso",
+    "signInPolicyLabel": "Richiedi la verifica in due passaggi o una passkey",
+    "signInPolicyHint": "Quando è attivo, i membri possono aprire questo spazio di lavoro solo dopo aver effettuato l’accesso con una passkey, oppure con la password e un codice di autenticazione o di backup.",
+    "signInPolicyManagersOnly": "Solo il proprietario dello spazio di lavoro o un amministratore può modificare questa impostazione.",
+    "signInPolicySetUpFirst": "Per attivarlo, accedi con una passkey o con il tuo codice di autenticazione. Se non hai nessuno dei due, configurane uno in Impostazioni account, poi esci e accedi di nuovo usandolo.",
+    "openAccountSettings": "Apri Impostazioni account",
+    "signInPolicyOnNotice": "Ora i membri devono accedere con una passkey o un codice di autenticazione per aprire questo spazio di lavoro.",
+    "signInPolicyOffNotice": "I membri possono di nuovo aprire questo spazio di lavoro con qualsiasi metodo di accesso."
   },
   "cloudStorage": {
     "heading": "Archiviazione cloud",

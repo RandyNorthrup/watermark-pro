@@ -48,6 +48,8 @@ const STATUS_BY_CODE: Record<keyof typeof API_ERROR_CODE, number> = {
   invitationQuotaExceeded: HTTP_STATUS.conflict,
   recentAuthenticationRequired: HTTP_STATUS.forbidden,
   unsupportedUrl: HTTP_STATUS.badRequest,
+  strongSignInRequired: HTTP_STATUS.forbidden,
+  strongSignInSetupRequired: HTTP_STATUS.conflict,
 }
 
 function readBody(init: RequestInit): string {
@@ -249,7 +251,7 @@ export function installLibraryApi(initial: Partial<FakeLibraryState> = {}): Fake
     shares: { shares: [] },
     publicConfig: NO_CLOUD_CONFIG,
     recents: emptyRecentState(),
-    access: { links: new Map() },
+    access: { links: new Map(), requiresStrongSignIn: new Set(), strongSignInUsers: new Set() },
     folders: [],
     folderReceipts: new Map(),
     ...initial,

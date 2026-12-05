@@ -1051,7 +1051,9 @@
       "unsupportedUrl": "That link cannot be imported. Check the address and try again.",
       "network": "Could not reach the server. Check your connection and try again.",
       "httpStatus": "The server could not complete the request (error {{status}}). Please try again.",
-      "unexpectedResponse": "Unexpected response from the server. Please try again."
+      "unexpectedResponse": "Unexpected response from the server. Please try again.",
+      "strongSignInRequired": "This workspace requires signing in with a passkey or an authenticator code. Sign out, then sign in again with your passkey or authenticator code. If you have neither, set one up in Account settings first.",
+      "strongSignInSetupRequired": "To require this, sign in with a passkey or your authenticator code first. If you have neither, set one up in Account settings, then sign out and sign in again with it."
     },
     "auth": {
       "invalidEmailOrPassword": "The email address or password is incorrect.",
@@ -1937,7 +1939,15 @@
     "open": "Open Workspace",
     "unavailable": "Invitation Unavailable",
     "unavailableHint": "This invitation is expired, revoked, or intended for another account. Sign in with the invited email or ask the owner for a new link.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "signInPolicy": "Sign-In Requirement",
+    "signInPolicyLabel": "Require Two-Step Sign-In Or A Passkey",
+    "signInPolicyHint": "When this is on, members can open this workspace only after signing in with a passkey, or with their password and an authenticator or backup code.",
+    "signInPolicyManagersOnly": "Only the workspace owner or an admin can change this.",
+    "signInPolicySetUpFirst": "To turn this on, sign in with a passkey or your authenticator code. If you have neither, set one up in Account settings, then sign out and sign in again with it.",
+    "openAccountSettings": "Open Account Settings",
+    "signInPolicyOnNotice": "Members now need to sign in with a passkey or an authenticator code to open this workspace.",
+    "signInPolicyOffNotice": "Members can open this workspace with any sign-in method again."
   },
   "folders": {
     "heading": "Folders",

@@ -87,7 +87,12 @@ controls were already in the deployed build.
   do not need another invitation. Additional sign-in methods require explicit
   authenticated linking. Passwords use a 12-to-128-character policy; reset tokens
   expire after one hour and revoke other server sessions. Sessions use HttpOnly,
-  SameSite=Lax cookies, Secure on HTTPS. Signed OAuth state cookies last ten
+  SameSite=Lax cookies, Secure on HTTPS. A session unused for 7 days ends; use
+  renews it at most once a day, but never past 30 days after sign-in, when it
+  ends however active it is (absolute lifetime, PLAN §4 Q26: Better Auth has no
+  setting for it, so the Worker caps every renewal, skips the renewal once the
+  cap is reached, and migration 0027 capped the sessions that already
+  existed). Signed OAuth state cookies last ten
   minutes and are always checked. Provider access/refresh tokens are encrypted;
   identity tokens and provider avatars are not persisted.
 - Site invitations and reusable referral links grant separate private accounts,
@@ -443,7 +448,7 @@ Better Auth's lockout (10 wrong codes lock the account's second step for 15
 minutes; one sign-in challenge allows 5 tries). The authenticator secret and backup
 codes are stored encrypted. "Don't ask again on this device" lasts 30 days and
 is revocable server-side. Google and Microsoft sign-in rely on that provider's
-own second step; a workspace policy requiring two-step sign-in is planned.
+own second step; a workspace can require two-step sign-in or a passkey (below).
 
 ### Passkeys (on main, not yet deployed)
 
@@ -457,6 +462,37 @@ credential proof. Adding or removing a passkey needs the account binding and a
 recent sign-in; the passkey sign-in endpoints use the strict rate limiter.
 Credential IDs are unique across accounts. The relying-party ID is the app's
 own host name, so a passkey works only on that site.
+
+### Workspace sign-in policy (not yet deployed)
+
+A workspace owner or admin can turn on "Require two-step sign-in or a passkey"
+on the workspace's access page (PLAN §4 Q28). The policy is bound to the
+session, not the account: a session satisfies it only if it was signed in with
+a passkey, or with the password and an authenticator or backup code. The
+session-create hook records that in `session.strong_sign_in_at`, which the
+browser cannot set. Password-only sessions, Google and Microsoft sign-ins
+(their second step is the provider's and unseen), trusted-device sign-ins that
+skip the code, and every session from before the release do not count, even
+when the account has a passkey. While the policy is on, every request to that
+workspace's API (`/api/orgs/:orgId/...`) from a member whose session does not
+count is refused with 403 `strong_sign_in_required`, a translated message that
+tells them to sign out and sign in again with their passkey or authenticator
+code. A non-member gets the ordinary 403 `forbidden`, the same as for a
+workspace that does not exist, so the policy reveals nothing. The check runs
+in `requireSession`, the middleware every workspace route passes through.
+Account and authentication routes (`/api/me`, `/api/auth`) and the app
+shell's bootstrap carry no workspace and stay reachable; the member's other
+workspaces are unaffected. Better Auth's own organization endpoints
+(workspace name, member list, switching workspaces) also stay reachable for
+the shell; the workspace's content, files, access management and audit log do
+not. Changing the policy needs the owner or admin role, a sign-in within the
+recent-authentication window, and, to turn it on, a session that itself
+satisfies it (409 `strong_sign_in_setup_required` otherwise). The role check,
+the session check, the change and its `workspace.sign_in_policy_updated` audit
+entry are one atomic D1 batch. The setting is stored in its own server-owned
+table, not in Better Auth's organization metadata, which workspace admins can
+rewrite. It applies to personal workspaces as well, since their owners can
+grant others access.
 
 ### Personal data export (on main, not yet deployed)
 

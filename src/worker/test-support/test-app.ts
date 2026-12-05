@@ -29,6 +29,7 @@ import {
 } from './memory-stores'
 import { createMemoryUploadStore } from './memory-upload-store'
 import { createMemoryWorkspaceAccessStore } from './memory-workspace-access-store'
+import { createMemoryWorkspacePolicyStore } from './memory-workspace-policy-store'
 
 export const TEST_APP_URL = 'http://localhost:5273'
 export const TEST_SECRET = 'test-secret-with-at-least-thirty-two-characters'
@@ -212,6 +213,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     deletions,
     audit,
     workspaceAccess,
+    workspacePolicies: createMemoryWorkspacePolicyStore(tables, audit),
     cloud,
     folders: createMemoryFolderStore(tables, photos, watermarks, audit),
     personalData: createMemoryPersonalDataStore(tables),

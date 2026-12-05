@@ -1037,7 +1037,9 @@
       "unsupportedUrl": "이 링크는 가져올 수 없습니다. 주소를 확인하고 다시 시도하세요.",
       "network": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
       "httpStatus": "서버가 요청을 완료하지 못했습니다(오류 {{status}}). 다시 시도하세요.",
-      "unexpectedResponse": "서버에서 예기치 않은 응답을 받았습니다. 다시 시도하세요."
+      "unexpectedResponse": "서버에서 예기치 않은 응답을 받았습니다. 다시 시도하세요.",
+      "strongSignInRequired": "이 워크스페이스는 패스키나 인증 코드로 로그인해야 합니다. 로그아웃한 다음 패스키나 인증 코드로 다시 로그인하세요. 둘 다 없다면 먼저 계정 설정에서 하나를 설정하세요.",
+      "strongSignInSetupRequired": "이 설정을 필수로 지정하려면 먼저 패스키나 인증 코드로 로그인하세요. 둘 다 없다면 계정 설정에서 하나를 설정한 다음 로그아웃하고 그것으로 다시 로그인하세요."
     },
     "auth": {
       "invalidEmailOrPassword": "이메일 주소 또는 비밀번호가 올바르지 않습니다.",
@@ -1920,7 +1922,15 @@
     "open": "워크스페이스 열기",
     "unavailable": "초대를 사용할 수 없음",
     "unavailableHint": "초대가 만료되었거나 취소되었거나 다른 계정용입니다. 초대받은 이메일로 로그인하거나 소유자에게 새 링크를 요청하세요.",
-    "cancel": "취소"
+    "cancel": "취소",
+    "signInPolicy": "로그인 요구 사항",
+    "signInPolicyLabel": "2단계 인증 또는 패스키 필수",
+    "signInPolicyHint": "이 설정을 켜면 멤버는 패스키로, 또는 비밀번호와 인증 코드나 백업 코드로 로그인한 후에만 이 워크스페이스를 열 수 있습니다.",
+    "signInPolicyManagersOnly": "워크스페이스 소유자 또는 관리자만 이 설정을 변경할 수 있습니다.",
+    "signInPolicySetUpFirst": "이 설정을 켜려면 패스키나 인증 코드로 로그인하세요. 둘 다 없다면 계정 설정에서 하나를 설정한 다음 로그아웃하고 그것으로 다시 로그인하세요.",
+    "openAccountSettings": "계정 설정 열기",
+    "signInPolicyOnNotice": "이제 멤버가 이 워크스페이스를 열려면 패스키나 인증 코드로 로그인해야 합니다.",
+    "signInPolicyOffNotice": "멤버가 다시 모든 로그인 방법으로 이 워크스페이스를 열 수 있습니다."
   },
   "cloudStorage": {
     "heading": "클라우드 저장소",

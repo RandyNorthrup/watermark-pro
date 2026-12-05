@@ -14,6 +14,14 @@ export const apiErrors = {
     new HTTPException(HTTP_STATUS.forbidden, {
       res: jsonError(HTTP_STATUS.forbidden, API_ERROR_CODE.recentAuthenticationRequired),
     }),
+  strongSignInRequired: () =>
+    new HTTPException(HTTP_STATUS.forbidden, {
+      res: jsonError(HTTP_STATUS.forbidden, API_ERROR_CODE.strongSignInRequired),
+    }),
+  strongSignInSetupRequired: () =>
+    new HTTPException(HTTP_STATUS.conflict, {
+      res: jsonError(HTTP_STATUS.conflict, API_ERROR_CODE.strongSignInSetupRequired),
+    }),
   invitationQuotaExceeded: () =>
     new HTTPException(HTTP_STATUS.conflict, {
       res: jsonError(HTTP_STATUS.conflict, API_ERROR_CODE.invitationQuotaExceeded),

@@ -41,6 +41,7 @@ import { referralRoutes } from './routes/referrals'
 import { shareRoutes } from './routes/shares'
 import { workspaceAccessRoutes } from './routes/workspace-access'
 import { workspaceCapacityRoutes } from './routes/workspace-capacity'
+import { workspaceSignInPolicyRoutes } from './routes/workspace-sign-in-policy'
 import { getServices, type Services } from './services'
 import { cleanupUploads } from './upload-lifecycle'
 
@@ -140,6 +141,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppContext> {
   app.route('/api', referralRoutes)
   app.route('/api', workspaceAccessRoutes)
   app.route('/api', workspaceCapacityRoutes)
+  app.route('/api', workspaceSignInPolicyRoutes)
   app.route('/api', cloudConnectionRoutes)
   app.route('/api', folderRoutes)
   app.route('/api', guidanceRoutes)

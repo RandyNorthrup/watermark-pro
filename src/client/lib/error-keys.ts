@@ -28,6 +28,8 @@ const API_ERROR_KEYS = {
   [API_ERROR_CODE.invitationQuotaExceeded]: 'errors.api.invitationQuotaExceeded',
   [API_ERROR_CODE.recentAuthenticationRequired]: 'errors.api.recentAuthenticationRequired',
   [API_ERROR_CODE.unsupportedUrl]: 'errors.api.unsupportedUrl',
+  [API_ERROR_CODE.strongSignInRequired]: 'errors.api.strongSignInRequired',
+  [API_ERROR_CODE.strongSignInSetupRequired]: 'errors.api.strongSignInSetupRequired',
 } as const satisfies Record<ApiError['error'], MessageKey>
 
 /** Better Auth's codes the app's screens can reach, then the app's own auth codes. */

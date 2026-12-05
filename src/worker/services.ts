@@ -35,6 +35,7 @@ import * as schema from './db/schema'
 import { createDrizzleUploadStore } from './db/upload-store'
 import { createDrizzleUserStore } from './db/user-store'
 import { createDrizzleWorkspaceAccessStore } from './db/workspace-access-store'
+import { createDrizzleWorkspacePolicyStore } from './db/workspace-policy-store'
 import { createCloudflareEmailSender } from './email/cloudflare'
 import { createConsoleEmailSender, type DevMailbox } from './email/console'
 import type { EmailSender } from './email/sender'
@@ -56,6 +57,7 @@ import type {
 } from './stores'
 import type { UploadStore } from './upload-store'
 import type { WorkspaceAccessStore } from './workspace-access-store'
+import type { WorkspacePolicyStore } from './workspace-policy-store'
 
 export interface Services {
   plans: PlanStore
@@ -66,6 +68,8 @@ export interface Services {
   accounts: AccountStore
   deletions: AccountDeletionStore
   workspaceAccess: WorkspaceAccessStore
+  /** Workspace security policy (strong sign-in), enforced by `requireSession`. */
+  workspacePolicies: WorkspacePolicyStore
   cloud: CloudStore
   folders: FolderStore
   guidance: GuidanceStore
@@ -176,6 +180,7 @@ export function buildServices(config: ValidatedEnv): Services {
     accounts,
     deletions,
     workspaceAccess,
+    workspacePolicies: createDrizzleWorkspacePolicyStore(db),
     cloud,
     folders: createDrizzleFolderStore(db),
     guidance: createDrizzleGuidanceStore(db),

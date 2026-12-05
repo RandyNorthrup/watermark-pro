@@ -24,7 +24,10 @@ vi.mock('../lib/auth-client', () => import('../test-support/fake-auth-module'))
 
 beforeEach(() => {
   installFakeAuth()
-  installLibraryApi()
+  // The owner already has a passkey, so the sign-in policy section shows its
+  // switch rather than the Account settings link, which needs a router; the
+  // not-yet-eligible case is covered by the members page test.
+  installLibraryApi().access.strongSignInUsers.add(OWNER.id)
   setOfflineUser(OWNER.id)
 })
 
@@ -103,6 +106,7 @@ describe('workspace access popout', () => {
   it('validates email locally and keeps server rejection visible', async () => {
     const user = userEvent.setup()
     const state = installLibraryApi()
+    state.access.strongSignInUsers.add(OWNER.id)
     renderAccess()
     await screen.findByRole('heading', { name: 'People With Access' })
     await user.type(screen.getByLabelText('Add People'), 'bad-email')

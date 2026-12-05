@@ -1051,7 +1051,9 @@
       "unsupportedUrl": "Dieser Link kann nicht importiert werden. Prüfen Sie die Adresse und versuchen Sie es erneut.",
       "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "httpStatus": "Der Server konnte die Anfrage nicht abschließen (Fehler {{status}}). Bitte versuchen Sie es erneut.",
-      "unexpectedResponse": "Unerwartete Antwort vom Server. Bitte versuchen Sie es erneut."
+      "unexpectedResponse": "Unerwartete Antwort vom Server. Bitte versuchen Sie es erneut.",
+      "strongSignInRequired": "Dieser Arbeitsbereich verlangt eine Anmeldung mit einem Passkey oder einem Authentifizierungscode. Melden Sie sich ab und erneut mit Ihrem Passkey oder Authentifizierungscode an. Wenn Sie keines davon haben, richten Sie zuerst eines in den Kontoeinstellungen ein.",
+      "strongSignInSetupRequired": "Um dies zu verlangen, melden Sie sich zuerst mit einem Passkey oder Ihrem Authentifizierungscode an. Wenn Sie keines davon haben, richten Sie eines in den Kontoeinstellungen ein, melden Sie sich ab und melden Sie sich damit erneut an."
     },
     "auth": {
       "invalidEmailOrPassword": "Die E-Mail-Adresse oder das Passwort ist falsch.",
@@ -1937,7 +1939,15 @@
     "open": "Arbeitsbereich Öffnen",
     "unavailable": "Einladung Nicht Verfügbar",
     "unavailableHint": "Diese Einladung ist abgelaufen, wurde widerrufen oder ist für ein anderes Konto bestimmt. Melde dich mit der eingeladenen E-Mail-Adresse an oder bitte den Eigentümer um einen neuen Link.",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "signInPolicy": "Anmeldeanforderung",
+    "signInPolicyLabel": "Bestätigung In Zwei Schritten Oder Passkey Verlangen",
+    "signInPolicyHint": "Wenn dies aktiviert ist, können Mitglieder diesen Arbeitsbereich nur öffnen, nachdem sie sich mit einem Passkey oder mit ihrem Passwort und einem Authentifizierungs- oder Backup-Code angemeldet haben.",
+    "signInPolicyManagersOnly": "Nur der Eigentümer des Arbeitsbereichs oder ein Administrator kann dies ändern.",
+    "signInPolicySetUpFirst": "Melden Sie sich zum Aktivieren mit einem Passkey oder Ihrem Authentifizierungscode an. Wenn Sie keines davon haben, richten Sie eines in den Kontoeinstellungen ein, melden Sie sich ab und melden Sie sich damit erneut an.",
+    "openAccountSettings": "Kontoeinstellungen Öffnen",
+    "signInPolicyOnNotice": "Mitglieder müssen sich jetzt mit einem Passkey oder einem Authentifizierungscode anmelden, um diesen Arbeitsbereich zu öffnen.",
+    "signInPolicyOffNotice": "Mitglieder können diesen Arbeitsbereich wieder mit jeder Anmeldemethode öffnen."
   },
   "cloudStorage": {
     "heading": "Cloud-Speicher",

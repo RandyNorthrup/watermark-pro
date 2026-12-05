@@ -77,13 +77,18 @@ From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
   §7 security 4) in 12 languages, `docs/legal/privacy-inventory.md` and an
   unreviewed DPA template. Owner question: the controller's legal identity and
   related inputs (PLAN §4 Q27).
+- #99 `feat/workspace-auth-policy`: workspace policy requiring two-step
+  sign-in or a passkey, and a 30-day absolute session lifetime (migration
+  0027, PLAN §4 Q26 and Q28).
 
 Self-service account deletion (with the same cleanup for `/admin/remove-user`,
 which closes a gap where administrator removal left the personal workspace and
 its R2 files behind) is in PR #86.
 
-Next on the security list (production-readiness §7): a workspace policy
-requiring two-step sign-in or a passkey.
+The workspace sign-in policy (require two-step sign-in or a passkey) and a
+30-day absolute session lifetime are in PR #99
+(migration 0027, PLAN §4 Q26 and Q28). Next on the security list
+(production-readiness §7): locked brand presets, separate keys (item 9).
 
 Merging: branch rules require a pull request to be up to date with `main`
 before it merges, and auto-merge is off by policy, so land one PR at a time

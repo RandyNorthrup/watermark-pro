@@ -5,25 +5,7 @@
  * credential then signs in with it and no password. Chromium only: the
  * virtual authenticator is a Chrome DevTools Protocol feature.
  */
-import type { CDPSession, Page } from '@playwright/test'
-
-import { expect, expectAccessible, signUpAndVerify, test } from './support'
-
-async function virtualAuthenticator(page: Page): Promise<{ session: CDPSession; id: string }> {
-  const session = await page.context().newCDPSession(page)
-  await session.send('WebAuthn.enable')
-  const { authenticatorId } = await session.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  })
-  return { session, id: authenticatorId }
-}
+import { expect, expectAccessible, signUpAndVerify, test, virtualAuthenticator } from './support'
 
 test('adds a passkey and signs in with it, without a password', async ({
   page,

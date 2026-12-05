@@ -1037,7 +1037,9 @@
       "unsupportedUrl": "无法导入该链接。请检查地址后重试。",
       "network": "无法连接服务器。请检查网络连接后重试。",
       "httpStatus": "服务器无法完成请求（错误 {{status}}），请重试。",
-      "unexpectedResponse": "服务器返回了意外的响应，请重试。"
+      "unexpectedResponse": "服务器返回了意外的响应，请重试。",
+      "strongSignInRequired": "此工作区要求使用通行密钥或验证码登录。请退出，然后使用通行密钥或验证码重新登录。如果两者都没有，请先在账号设置中设置其中一种。",
+      "strongSignInSetupRequired": "要设为必需，请先使用通行密钥或验证码登录。如果两者都没有，请先在账号设置中设置其中一种，然后退出并用它重新登录。"
     },
     "auth": {
       "invalidEmailOrPassword": "电子邮件地址或密码不正确。",
@@ -1920,7 +1922,15 @@
     "open": "打开工作区",
     "unavailable": "邀请不可用",
     "unavailableHint": "此邀请已到期、被撤销或属于其他账户。请使用收到邀请的邮箱登录，或向所有者索取新链接。",
-    "cancel": "取消"
+    "cancel": "取消",
+    "signInPolicy": "登录要求",
+    "signInPolicyLabel": "要求两步验证或通行密钥",
+    "signInPolicyHint": "开启后，成员只有在使用通行密钥，或使用密码加验证码或备用码登录后，才能打开此工作区。",
+    "signInPolicyManagersOnly": "只有工作区所有者或管理员可以更改此设置。",
+    "signInPolicySetUpFirst": "要开启此项，请使用通行密钥或验证码登录。如果两者都没有，请先在账号设置中设置其中一种，然后退出并用它重新登录。",
+    "openAccountSettings": "打开账号设置",
+    "signInPolicyOnNotice": "成员现在需要使用通行密钥或验证码登录才能打开此工作区。",
+    "signInPolicyOffNotice": "成员现在可以再次使用任何登录方式打开此工作区。"
   },
   "cloudStorage": {
     "heading": "云存储",

@@ -28,6 +28,7 @@ import { Field } from './ui/field'
 import { Input } from './ui/input'
 import { Select } from './ui/select'
 import { Switch } from './ui/switch'
+import { WorkspaceSignInPolicy } from './workspace-sign-in-policy'
 
 const ROLE_LABEL_KEYS = {
   owner: 'workspaceAccess.owner',
@@ -135,6 +136,7 @@ export function WorkspaceAccess({
               />
             ) : null}
           </section>
+          <WorkspaceSignInPolicy organizationId={organization.id} userId={userId} />
         </>
       )}
     </div>

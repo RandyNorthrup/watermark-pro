@@ -91,6 +91,7 @@ export const session = sqliteTable(
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn({ hasInsertDefault: false }),
     credentialVerifiedAt: integer('credential_verified_at', { mode: 'timestamp_ms' }),
+    strongSignInAt: integer('strong_sign_in_at', { mode: 'timestamp_ms' }),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
     userId: text('user_id')
@@ -259,6 +260,28 @@ export const workspacePlan = sqliteTable(
       'workspace_plan_paid_kind',
       sql`${table.paidPlan} IS NULL OR (${table.paidPlan} = 'pro' AND ${table.kind} = 'personal') OR (${table.paidPlan} = 'team' AND ${table.kind} = 'shared')`,
     ),
+  ],
+)
+
+/**
+ * Server-owned workspace security policy, written only by
+ * `db/workspace-policy-store.ts` (owner or admin, audited in the same batch).
+ * A workspace without a row has every policy off. Kept apart from
+ * `organization.metadata`, which Better Auth lets workspace admins rewrite.
+ */
+export const workspacePolicy = sqliteTable(
+  'workspace_policy',
+  {
+    organizationId: text('organization_id')
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    requiresStrongSignIn: integer('requires_strong_sign_in', { mode: 'boolean' })
+      .default(false)
+      .notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    check('workspace_policy_strong_sign_in', sql`${table.requiresStrongSignIn} IN (0, 1)`),
   ],
 )
 

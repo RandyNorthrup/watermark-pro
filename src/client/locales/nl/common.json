@@ -1051,7 +1051,9 @@
       "unsupportedUrl": "Deze link kan niet worden geïmporteerd. Controleer het adres en probeer het opnieuw.",
       "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
       "httpStatus": "De server kon het verzoek niet voltooien (fout {{status}}). Probeer het opnieuw.",
-      "unexpectedResponse": "Onverwacht antwoord van de server. Probeer het opnieuw."
+      "unexpectedResponse": "Onverwacht antwoord van de server. Probeer het opnieuw.",
+      "strongSignInRequired": "Deze werkruimte vereist inloggen met een toegangssleutel of een verificatiecode. Log uit en log opnieuw in met je toegangssleutel of verificatiecode. Heb je geen van beide, stel er dan eerst een in via Accountinstellingen.",
+      "strongSignInSetupRequired": "Log eerst in met een toegangssleutel of je verificatiecode om dit te vereisen. Heb je geen van beide, stel er dan een in via Accountinstellingen, log uit en log er opnieuw mee in."
     },
     "auth": {
       "invalidEmailOrPassword": "Het e-mailadres of wachtwoord is onjuist.",
@@ -1937,7 +1939,15 @@
     "open": "Werkruimte openen",
     "unavailable": "Uitnodiging niet beschikbaar",
     "unavailableHint": "Deze uitnodiging is verlopen, ingetrokken of bedoeld voor een ander account. Meld je aan met het uitgenodigde e-mailadres of vraag de eigenaar om een nieuwe link.",
-    "cancel": "Annuleren"
+    "cancel": "Annuleren",
+    "signInPolicy": "Inlogvereiste",
+    "signInPolicyLabel": "Tweestapsverificatie of een toegangssleutel vereisen",
+    "signInPolicyHint": "Als dit aan staat, kunnen leden deze werkruimte alleen openen nadat ze zijn ingelogd met een toegangssleutel, of met hun wachtwoord en een verificatie- of back-upcode.",
+    "signInPolicyManagersOnly": "Alleen de eigenaar van de werkruimte of een beheerder kan dit wijzigen.",
+    "signInPolicySetUpFirst": "Log om dit aan te zetten in met een toegangssleutel of je verificatiecode. Heb je geen van beide, stel er dan een in via Accountinstellingen, log uit en log er opnieuw mee in.",
+    "openAccountSettings": "Accountinstellingen openen",
+    "signInPolicyOnNotice": "Leden moeten nu inloggen met een toegangssleutel of een verificatiecode om deze werkruimte te openen.",
+    "signInPolicyOffNotice": "Leden kunnen deze werkruimte weer met elke inlogmethode openen."
   },
   "cloudStorage": {
     "heading": "Cloudopslag",
