@@ -1065,7 +1065,9 @@
       "unsupportedUrl": "Impossibile importare questo link. Controlla l'indirizzo e riprova.",
       "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
       "httpStatus": "Il server non è riuscito a completare la richiesta (errore {{status}}). Riprova.",
-      "unexpectedResponse": "Risposta imprevista dal server. Riprova."
+      "unexpectedResponse": "Risposta imprevista dal server. Riprova.",
+      "strongSignInRequired": "Questo spazio di lavoro richiede la verifica in due passaggi o una passkey. Configurane una in Impostazioni account, poi riprova.",
+      "strongSignInSetupRequired": "Configura la verifica in due passaggi o una passkey in Impostazioni account prima di richiederla per questo spazio di lavoro."
     },
     "auth": {
       "invalidEmailOrPassword": "L'indirizzo email o la password non sono corretti.",
@@ -1955,7 +1957,15 @@
     "unavailable": "Invito non disponibile",
     "unavailableHint": "Questo invito è scaduto, è stato revocato o è destinato a un altro account. Accedi con l’email invitata o chiedi un nuovo link al proprietario.",
     "cancel": "Annulla",
-    "days_many": "{{count}} Giorni"
+    "days_many": "{{count}} Giorni",
+    "signInPolicy": "Requisito di accesso",
+    "signInPolicyLabel": "Richiedi la verifica in due passaggi o una passkey",
+    "signInPolicyHint": "Quando è attivo, i membri che non hanno né la verifica in due passaggi né una passkey non possono aprire questo spazio di lavoro finché non ne configurano una in Impostazioni account.",
+    "signInPolicyManagersOnly": "Solo il proprietario dello spazio di lavoro o un amministratore può modificare questa impostazione.",
+    "signInPolicySetUpFirst": "Configura la verifica in due passaggi o una passkey per il tuo account prima di richiederla qui.",
+    "openAccountSettings": "Apri Impostazioni account",
+    "signInPolicyOnNotice": "Ora i membri devono usare la verifica in due passaggi o una passkey per aprire questo spazio di lavoro.",
+    "signInPolicyOffNotice": "I membri possono di nuovo aprire questo spazio di lavoro con qualsiasi metodo di accesso."
   },
   "cloudStorage": {
     "heading": "Archiviazione cloud",

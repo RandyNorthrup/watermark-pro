@@ -1065,7 +1065,9 @@
       "unsupportedUrl": "Ce lien ne peut pas être importé. Vérifiez l'adresse et réessayez.",
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
       "httpStatus": "Le serveur n'a pas pu traiter la requête (erreur {{status}}). Réessayez.",
-      "unexpectedResponse": "Réponse inattendue du serveur. Réessayez."
+      "unexpectedResponse": "Réponse inattendue du serveur. Réessayez.",
+      "strongSignInRequired": "Cet espace de travail exige la validation en deux étapes ou une clé d’accès. Configurez-en une dans Paramètres du compte, puis réessayez.",
+      "strongSignInSetupRequired": "Configurez la validation en deux étapes ou une clé d’accès dans Paramètres du compte avant de l’exiger pour cet espace de travail."
     },
     "auth": {
       "invalidEmailOrPassword": "L'adresse e-mail ou le mot de passe est incorrect.",
@@ -1955,7 +1957,15 @@
     "unavailable": "Invitation indisponible",
     "unavailableHint": "Cette invitation a expiré, a été révoquée ou concerne un autre compte. Connectez-vous avec l’adresse invitée ou demandez un nouveau lien au propriétaire.",
     "cancel": "Annuler",
-    "days_many": "{{count}} Jours"
+    "days_many": "{{count}} Jours",
+    "signInPolicy": "Exigence de connexion",
+    "signInPolicyLabel": "Exiger la validation en deux étapes ou une clé d’accès",
+    "signInPolicyHint": "Lorsque cette option est activée, les membres qui n’ont ni validation en deux étapes ni clé d’accès ne peuvent pas ouvrir cet espace de travail tant qu’ils n’en ont pas configuré une dans Paramètres du compte.",
+    "signInPolicyManagersOnly": "Seul le propriétaire de l’espace de travail ou un administrateur peut modifier ce réglage.",
+    "signInPolicySetUpFirst": "Configurez la validation en deux étapes ou une clé d’accès pour votre propre compte avant de l’exiger ici.",
+    "openAccountSettings": "Ouvrir Paramètres du compte",
+    "signInPolicyOnNotice": "Les membres ont désormais besoin de la validation en deux étapes ou d’une clé d’accès pour ouvrir cet espace de travail.",
+    "signInPolicyOffNotice": "Les membres peuvent de nouveau ouvrir cet espace de travail avec n’importe quelle méthode de connexion."
   },
   "cloudStorage": {
     "heading": "Stockage cloud",

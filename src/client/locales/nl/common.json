@@ -1051,7 +1051,9 @@
       "unsupportedUrl": "Deze link kan niet worden geïmporteerd. Controleer het adres en probeer het opnieuw.",
       "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
       "httpStatus": "De server kon het verzoek niet voltooien (fout {{status}}). Probeer het opnieuw.",
-      "unexpectedResponse": "Onverwacht antwoord van de server. Probeer het opnieuw."
+      "unexpectedResponse": "Onverwacht antwoord van de server. Probeer het opnieuw.",
+      "strongSignInRequired": "Deze werkruimte vereist tweestapsverificatie of een toegangssleutel. Stel er een in via Accountinstellingen en probeer het daarna opnieuw.",
+      "strongSignInSetupRequired": "Stel tweestapsverificatie of een toegangssleutel in via Accountinstellingen voordat je dit voor deze werkruimte vereist."
     },
     "auth": {
       "invalidEmailOrPassword": "Het e-mailadres of wachtwoord is onjuist.",
@@ -1937,7 +1939,15 @@
     "open": "Werkruimte openen",
     "unavailable": "Uitnodiging niet beschikbaar",
     "unavailableHint": "Deze uitnodiging is verlopen, ingetrokken of bedoeld voor een ander account. Meld je aan met het uitgenodigde e-mailadres of vraag de eigenaar om een nieuwe link.",
-    "cancel": "Annuleren"
+    "cancel": "Annuleren",
+    "signInPolicy": "Inlogvereiste",
+    "signInPolicyLabel": "Tweestapsverificatie of een toegangssleutel vereisen",
+    "signInPolicyHint": "Als dit aan staat, kunnen leden zonder tweestapsverificatie en zonder toegangssleutel deze werkruimte pas openen nadat ze er een hebben ingesteld in Accountinstellingen.",
+    "signInPolicyManagersOnly": "Alleen de eigenaar van de werkruimte of een beheerder kan dit wijzigen.",
+    "signInPolicySetUpFirst": "Stel voor je eigen account tweestapsverificatie of een toegangssleutel in voordat je dit hier vereist.",
+    "openAccountSettings": "Accountinstellingen openen",
+    "signInPolicyOnNotice": "Leden hebben nu tweestapsverificatie of een toegangssleutel nodig om deze werkruimte te openen.",
+    "signInPolicyOffNotice": "Leden kunnen deze werkruimte weer met elke inlogmethode openen."
   },
   "cloudStorage": {
     "heading": "Cloudopslag",

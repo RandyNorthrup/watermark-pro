@@ -1051,7 +1051,9 @@
       "unsupportedUrl": "That link cannot be imported. Check the address and try again.",
       "network": "Could not reach the server. Check your connection and try again.",
       "httpStatus": "The server could not complete the request (error {{status}}). Please try again.",
-      "unexpectedResponse": "Unexpected response from the server. Please try again."
+      "unexpectedResponse": "Unexpected response from the server. Please try again.",
+      "strongSignInRequired": "This workspace requires two-step sign-in or a passkey. Set one up in Account settings, then try again.",
+      "strongSignInSetupRequired": "Set up two-step sign-in or a passkey in Account settings before requiring it for this workspace."
     },
     "auth": {
       "invalidEmailOrPassword": "The email address or password is incorrect.",
@@ -1937,7 +1939,15 @@
     "open": "Open Workspace",
     "unavailable": "Invitation Unavailable",
     "unavailableHint": "This invitation is expired, revoked, or intended for another account. Sign in with the invited email or ask the owner for a new link.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "signInPolicy": "Sign-In Requirement",
+    "signInPolicyLabel": "Require Two-Step Sign-In Or A Passkey",
+    "signInPolicyHint": "When this is on, members who have neither two-step sign-in nor a passkey cannot open this workspace until they set one up in Account settings.",
+    "signInPolicyManagersOnly": "Only the workspace owner or an admin can change this.",
+    "signInPolicySetUpFirst": "Set up two-step sign-in or a passkey for your own account before requiring it here.",
+    "openAccountSettings": "Open Account Settings",
+    "signInPolicyOnNotice": "Members now need two-step sign-in or a passkey to open this workspace.",
+    "signInPolicyOffNotice": "Members can open this workspace with any sign-in method again."
   },
   "folders": {
     "heading": "Folders",

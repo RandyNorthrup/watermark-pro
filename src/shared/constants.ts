@@ -40,9 +40,24 @@ export const AUTH_SECRET_MIN_LENGTH = 32
 export const PASSWORD_MIN_LENGTH = 12
 export const PASSWORD_MAX_LENGTH = 128
 
-/** Session lifetime and refresh cadence, in seconds. */
+/**
+ * Session lifetime and refresh cadence, in seconds. A session left unused for
+ * `SESSION_EXPIRES_IN_SECONDS` ends; use pushes the end forward at most once
+ * per `SESSION_UPDATE_AGE_SECONDS`.
+ */
 export const SESSION_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 7
 export const SESSION_UPDATE_AGE_SECONDS = 60 * 60 * 24
+/**
+ * Absolute session lifetime, in seconds, counted from sign-in: however often a
+ * session is used, it ends 30 days after it was created and the person signs
+ * in again. 30 days is the longest reauthentication interval NIST SP 800-63B
+ * allows at AAL1 (§4.1.3), which is the level a password-only account reaches;
+ * it bounds how long a stolen session cookie stays useful without turning the
+ * weekly idle limit into a weekly sign-in for people who use the app daily.
+ * Better Auth 1.7 has no setting for this (`expiresIn` slides with use), so
+ * `src/worker/auth/session-lifetime.ts` caps every renewal (PLAN.md §4 Q26).
+ */
+export const SESSION_ABSOLUTE_LIFETIME_SECONDS = 60 * 60 * 24 * 30
 
 /** Sensitive changes require credentials checked in this session within ten minutes. */
 export const RECENT_AUTHENTICATION_WINDOW_MS = 10 * 60 * 1000
@@ -261,6 +276,10 @@ export const API_ERROR_CODE = {
   invitationQuotaExceeded: 'invitation_quota_exceeded',
   recentAuthenticationRequired: 'recent_authentication_required',
   unsupportedUrl: 'unsupported_url',
+  /** The workspace requires two-step sign-in or a passkey and the member has neither. */
+  strongSignInRequired: 'strong_sign_in_required',
+  /** Turning the workspace sign-in policy on needs the person doing it to meet it first. */
+  strongSignInSetupRequired: 'strong_sign_in_setup_required',
 } as const
 
 /** One year in seconds; the HSTS max-age recommended by hstspreload.org. */

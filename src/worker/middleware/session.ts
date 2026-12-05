@@ -37,6 +37,16 @@ export const requireSession = createMiddleware<AppContext>(async (c, next) => {
     !hasRecentCredentialProof(session.session)
   )
     throw apiErrors.recentAuthenticationRequired()
+  // Every workspace API route (`/api/orgs/:orgId/...`) passes through here, so
+  // the workspace's sign-in policy is enforced in one place. Account routes
+  // (`/api/me`, `/api/auth`) carry no workspace, so a refused member can still
+  // reach Account settings to set up two-step sign-in or a passkey.
+  const organizationId = c.req.param('orgId')
+  if (
+    organizationId !== undefined &&
+    (await c.get('services').workspacePolicies.refusesSignIn(organizationId, session.user.id))
+  )
+    throw apiErrors.strongSignInRequired()
   c.set('session', session)
   await next()
 })

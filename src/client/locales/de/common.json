@@ -1051,7 +1051,9 @@
       "unsupportedUrl": "Dieser Link kann nicht importiert werden. Prüfen Sie die Adresse und versuchen Sie es erneut.",
       "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "httpStatus": "Der Server konnte die Anfrage nicht abschließen (Fehler {{status}}). Bitte versuchen Sie es erneut.",
-      "unexpectedResponse": "Unerwartete Antwort vom Server. Bitte versuchen Sie es erneut."
+      "unexpectedResponse": "Unerwartete Antwort vom Server. Bitte versuchen Sie es erneut.",
+      "strongSignInRequired": "Dieser Arbeitsbereich verlangt die Bestätigung in zwei Schritten oder einen Passkey. Richten Sie eines davon in den Kontoeinstellungen ein und versuchen Sie es dann erneut.",
+      "strongSignInSetupRequired": "Richten Sie die Bestätigung in zwei Schritten oder einen Passkey in den Kontoeinstellungen ein, bevor Sie dies für diesen Arbeitsbereich verlangen."
     },
     "auth": {
       "invalidEmailOrPassword": "Die E-Mail-Adresse oder das Passwort ist falsch.",
@@ -1937,7 +1939,15 @@
     "open": "Arbeitsbereich Öffnen",
     "unavailable": "Einladung Nicht Verfügbar",
     "unavailableHint": "Diese Einladung ist abgelaufen, wurde widerrufen oder ist für ein anderes Konto bestimmt. Melde dich mit der eingeladenen E-Mail-Adresse an oder bitte den Eigentümer um einen neuen Link.",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "signInPolicy": "Anmeldeanforderung",
+    "signInPolicyLabel": "Bestätigung In Zwei Schritten Oder Passkey Verlangen",
+    "signInPolicyHint": "Wenn dies aktiviert ist, können Mitglieder ohne Bestätigung in zwei Schritten und ohne Passkey diesen Arbeitsbereich erst öffnen, nachdem sie eines davon in den Kontoeinstellungen eingerichtet haben.",
+    "signInPolicyManagersOnly": "Nur der Eigentümer des Arbeitsbereichs oder ein Administrator kann dies ändern.",
+    "signInPolicySetUpFirst": "Richten Sie für Ihr eigenes Konto die Bestätigung in zwei Schritten oder einen Passkey ein, bevor Sie dies hier verlangen.",
+    "openAccountSettings": "Kontoeinstellungen Öffnen",
+    "signInPolicyOnNotice": "Mitglieder benötigen jetzt die Bestätigung in zwei Schritten oder einen Passkey, um diesen Arbeitsbereich zu öffnen.",
+    "signInPolicyOffNotice": "Mitglieder können diesen Arbeitsbereich wieder mit jeder Anmeldemethode öffnen."
   },
   "cloudStorage": {
     "heading": "Cloud-Speicher",

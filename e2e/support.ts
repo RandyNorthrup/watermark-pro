@@ -7,6 +7,7 @@ import { deflateSync } from 'node:zlib'
 import { AxeBuilder } from '@axe-core/playwright'
 import {
   type APIRequestContext,
+  type CDPSession,
   type Download,
   expect,
   type Page,
@@ -466,4 +467,27 @@ export async function downloadBytes(download: Download): Promise<Buffer> {
 export function pngSize(bytes: Uint8Array): { width: number; height: number } {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   return { width: view.getUint32(16), height: view.getUint32(20) }
+}
+
+/**
+ * Chromium's virtual WebAuthn authenticator: a platform authenticator that
+ * verifies the user, so passkey ceremonies complete without a person. A
+ * Chrome DevTools Protocol feature, so Chromium only.
+ */
+export async function virtualAuthenticator(
+  page: Page,
+): Promise<{ session: CDPSession; id: string }> {
+  const session = await page.context().newCDPSession(page)
+  await session.send('WebAuthn.enable')
+  const { authenticatorId } = await session.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  })
+  return { session, id: authenticatorId }
 }

@@ -1065,7 +1065,9 @@
       "unsupportedUrl": "Não é possível importar esse link. Verifique o endereço e tente novamente.",
       "network": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente.",
       "httpStatus": "O servidor não conseguiu concluir a solicitação (erro {{status}}). Tente novamente.",
-      "unexpectedResponse": "Resposta inesperada do servidor. Tente novamente."
+      "unexpectedResponse": "Resposta inesperada do servidor. Tente novamente.",
+      "strongSignInRequired": "Este espaço de trabalho exige verificação em duas etapas ou uma chave de acesso. Configure uma em Configurações da conta e tente novamente.",
+      "strongSignInSetupRequired": "Configure a verificação em duas etapas ou uma chave de acesso em Configurações da conta antes de exigi-la para este espaço de trabalho."
     },
     "auth": {
       "invalidEmailOrPassword": "O e-mail ou a senha está incorreto.",
@@ -1955,7 +1957,15 @@
     "unavailable": "Convite indisponível",
     "unavailableHint": "Este convite expirou, foi revogado ou pertence a outra conta. Entre com o email convidado ou peça um novo link ao proprietário.",
     "cancel": "Cancelar",
-    "days_many": "{{count}} Dias"
+    "days_many": "{{count}} Dias",
+    "signInPolicy": "Requisito de login",
+    "signInPolicyLabel": "Exigir verificação em duas etapas ou uma chave de acesso",
+    "signInPolicyHint": "Quando ativado, membros que não têm verificação em duas etapas nem uma chave de acesso não conseguem abrir este espaço de trabalho até configurarem uma delas em Configurações da conta.",
+    "signInPolicyManagersOnly": "Somente o proprietário do espaço de trabalho ou um administrador pode alterar isso.",
+    "signInPolicySetUpFirst": "Configure a verificação em duas etapas ou uma chave de acesso na sua própria conta antes de exigi-la aqui.",
+    "openAccountSettings": "Abrir Configurações da conta",
+    "signInPolicyOnNotice": "Agora os membros precisam de verificação em duas etapas ou de uma chave de acesso para abrir este espaço de trabalho.",
+    "signInPolicyOffNotice": "Os membros podem abrir este espaço de trabalho novamente com qualquer método de login."
   },
   "cloudStorage": {
     "heading": "Armazenamento na nuvem",

@@ -27,7 +27,8 @@ const SENSITIVE_API_PREFIXES = [
   '/api/me/export',
   '/api/admin',
 ]
-const SENSITIVE_WORKSPACE_PATH = /^\/api\/orgs\/[^/]+\/(?:access|shares)(?:\/|$)/
+/** Access grants, share links and the workspace sign-in policy change who can reach the workspace. */
+const SENSITIVE_WORKSPACE_PATH = /^\/api\/orgs\/[^/]+\/(?:access|shares|sign-in-policy)(?:\/|$)/
 const SENSITIVE_CLOUD_PATH = /^\/api\/me\/cloud\/[^/]+\/(?:connect|token|disconnect)$/
 /** Bulk deletion is a POST because it carries a list of ids, but it destroys data like DELETE. */
 const SENSITIVE_WORKSPACE_BULK_DELETION_PATH = /^\/api\/orgs\/[^/]+\/photos\/delete$/

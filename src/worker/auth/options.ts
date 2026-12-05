@@ -55,6 +55,7 @@ import {
 import { authenticationLogger } from './logger'
 import type { RateLimitStorage } from './rate-limit'
 import { credentialProofForNewSession } from './recent-authentication'
+import { capSessionRenewal } from './session-lifetime'
 import { accountSocialProviders, type AccountOAuthConfiguration } from './social-providers'
 import { invitationEmail, resetPasswordEmail, verificationEmail } from './templates'
 
@@ -255,6 +256,7 @@ export function buildAuthOptions(deps: AuthDependencies) {
             return { data: { ...session, credentialVerifiedAt, activeOrganizationId } }
           },
         },
+        update: { before: capSessionRenewal },
       },
       // Identity tokens are used during callback verification only. Better Auth's
       // encryptOAuthTokens protects access/refresh tokens but does not transform

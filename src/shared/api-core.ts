@@ -24,6 +24,8 @@ export const apiErrorSchema = z.lazy(() =>
       API_ERROR_CODE.invitationQuotaExceeded,
       API_ERROR_CODE.recentAuthenticationRequired,
       API_ERROR_CODE.unsupportedUrl,
+      API_ERROR_CODE.strongSignInRequired,
+      API_ERROR_CODE.strongSignInSetupRequired,
     ]),
     details: z.unknown().optional(),
   }),

@@ -7,6 +7,45 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Workspace sign-in policy; absolute session lifetime — 2026-12-04
+
+- **Require two-step sign-in or a passkey** (production-readiness §7 security
+  8, PLAN §4 Q28). A workspace owner or admin can turn this on from the
+  workspace's access page (the new "Sign-In Requirement" section). While it is
+  on, a member whose account has neither two-step sign-in nor a passkey gets
+  403 `strong_sign_in_required` from every `/api/orgs/:orgId/...` route, with a
+  message in all 12 languages that sends them to Account settings; account
+  routes, `/api/auth` and the app shell's bootstrap stay reachable, and the
+  member's other workspaces are unaffected. Enforced once, in `requireSession`.
+  Changing it needs the owner or admin role and a recent sign-in, and turning
+  it on refuses with 409 `strong_sign_in_setup_required` unless the person
+  turning it on meets it. The setting lives in a new server-owned table,
+  `workspace_policy` (migration 0027); the role check, the write and the
+  `workspace.sign_in_policy_updated` audit entry are one D1 batch. Personal
+  workspaces have the same setting, since their owners can grant others
+  access. New route `GET`/`PUT /api/orgs/:orgId/sign-in-policy`; new auth
+  endpoints: none.
+- **Absolute session lifetime** (PLAN §4 Q26). A session now ends 30 days
+  after sign-in however often it is used (`SESSION_ABSOLUTE_LIFETIME_SECONDS`);
+  the 7-day idle limit and daily renewal are unchanged. Better Auth has no such
+  setting, so `src/worker/auth/session-lifetime.ts` caps every renewal from a
+  `session.update.before` hook, and migration 0027 caps sessions created
+  before the release (one already older than 30 days ends at deploy).
+- Migration **0027** (after the audit log's 0026):
+  `workspace_policy`, and the session cap. Tests:
+  `src/worker/routes/workspace-sign-in-policy.test.ts` (real Better Auth on the
+  memory adapter: roles, eligibility, two-step and passkey, refusal and
+  recovery, audit, recent sign-in, validation),
+  `src/worker/auth/session-lifetime.test.ts`,
+  `src/worker/workspace-sign-in-policy.workers.test.ts` (D1),
+  `scripts/workspace-policy-migration.test.mjs`, the members page tests in
+  `src/client/routes/app/workspace-sign-in-policy-page.test.tsx`, and
+  `e2e/workspace-sign-in-policy.spec.ts` (Chromium virtual authenticator). The
+  virtual-authenticator helper moved from `e2e/passkeys.spec.ts` into
+  `e2e/support.ts`.
+- `docs/assurance/asvs-5.0-l2.md`: V7.3.2 (absolute session lifetime) is now
+  Met and V7.1.1 Partly; gaps 2 and 3 updated.
+
 ### Audit log: paging, export, append-only, retention — 2026-12-04
 
 Production-readiness §7 security item 5.
