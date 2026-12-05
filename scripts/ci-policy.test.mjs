@@ -84,12 +84,14 @@ test('the audit workflow reports that audits ran only when the matrix ran them',
   const directory = await mkdtemp(path.join(os.tmpdir(), 'lumafoil-audits-ran-'))
   try {
     const output = path.join(directory, 'output')
-    const ran = (MATRIX_RESULT, AUDIT_RESULT) => {
+    const ran = async (MATRIX_RESULT, AUDIT_RESULT) => {
+      await writeFile(output, '')
       assert.equal(shell(script, { MATRIX_RESULT, AUDIT_RESULT, GITHUB_OUTPUT: output }).status, 0)
-      return spawnSync('tail', ['-n', '1', output], { encoding: 'utf8' }).stdout.trim()
+      const written = await readFile(output, 'utf8')
+      return written.trim()
     }
-    assert.equal(ran('success', 'success'), 'audits_ran=true')
-    assert.equal(ran('success', 'failure'), 'audits_ran=true')
+    assert.equal(await ran('success', 'success'), 'audits_ran=true')
+    assert.equal(await ran('success', 'failure'), 'audits_ran=true')
     for (const [matrix, audit] of [
       ['failure', 'skipped'],
       ['success', 'skipped'],
@@ -97,7 +99,7 @@ test('the audit workflow reports that audits ran only when the matrix ran them',
       ['cancelled', 'skipped'],
       ['success', ''],
     ])
-      assert.equal(ran(matrix, audit), 'audits_ran=false', `${matrix}/${audit || 'absent'}`)
+      assert.equal(await ran(matrix, audit), 'audits_ran=false', `${matrix}/${audit || 'absent'}`)
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
