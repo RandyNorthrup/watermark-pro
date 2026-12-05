@@ -33,7 +33,9 @@ const STATIC_ASSETS = new Set([
   '/icon-512.png',
   '/icon-maskable-512.png',
 ])
-const DOWNLOAD_CONCURRENCY = 6
+// Leave at least four of Chromium's six per-origin HTTP/1.1 connections free
+// for foreground module loads and API requests while offline assets precache.
+const DOWNLOAD_CONCURRENCY = 2
 
 /** Bound download concurrency so the full font library cannot monopolize page loading. */
 async function cacheInventory(cache, assets) {
@@ -117,8 +119,16 @@ addEventListener('activate', (event) => {
   )
 })
 
+async function persistAsset(cache, request, response) {
+  try {
+    await cache.put(request, response)
+  } catch {
+    // Best-effort cache fill; the network response is already being returned.
+  }
+}
+
 /** Hashed build assets are immutable by URL, so serve them from the cache first. */
-async function cacheFirst(request) {
+async function cacheFirst(request, event) {
   const cache = await caches.open(CACHE_NAME)
   // Vite's preview adds Vary: Origin. A module request has a different Origin
   // header from install-time precaching, but these same-origin, hashed files
@@ -140,18 +150,20 @@ async function cacheFirst(request) {
   }
   const response = await fetch(request)
   if (response.ok) {
-    await cache.put(request, response.clone())
+    // Persist in the background so a cache write race or quota error can never
+    // turn a healthy HTTP 200 module response into a failed module load.
+    const copy = response.clone()
+    event.waitUntil(persistAsset(cache, request, copy))
   }
   return response
 }
 
 /** HTML navigations: try the network, fall back to the cache when offline. */
 async function networkFirst(request) {
-  const cache = await caches.open(CACHE_NAME)
   try {
-    const response = await fetch(request)
-    return response
+    return await fetch(request)
   } catch (error) {
+    const cache = await caches.open(CACHE_NAME)
     const cached = await cache.match(OFFLINE_FALLBACK, { ignoreVary: true })
     if (cached !== undefined) {
       // Static Assets may canonicalize /index.html through redirects. Navigation
@@ -189,7 +201,7 @@ addEventListener('fetch', (event) => {
     url.pathname.startsWith(PHOTOGRAPHY_PREFIX) ||
     STATIC_ASSETS.has(url.pathname)
   ) {
-    event.respondWith(cacheFirst(request))
+    event.respondWith(cacheFirst(request, event))
     return
   }
   if (request.mode === 'navigate') {

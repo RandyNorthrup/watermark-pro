@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Offline service-worker reliability and error-class diagnostics — 2026-12-05
+
+- **Keep foreground HTTP/1.1 connections free during offline precaching.**
+  `public/sw.js` previously downloaded 6 precache assets concurrently, which
+  occupied all 6 per-origin HTTP/1.1 connections in Chromium and could starve
+  foreground module loads and API calls. `DOWNLOAD_CONCURRENCY` is now 2.
+- **Background cache fills cannot fail a healthy module response.** In
+  `public/sw.js`, `cacheFirst` now returns the HTTP 200 network response
+  immediately and persists the clone via `event.waitUntil(...catch(() => {}))`
+  so a cache write race or storage quota error never turns a valid asset fetch
+  into a fatal module-load failure; `networkFirst` now opens Cache Storage only
+  on the offline fallback path.
+- **Screenshot evidence reports plain `Error` accurately.** In
+  `scripts/screenshots.mjs`, `ERROR_CLASS_NAME` now matches `Error` itself
+  instead of bucketing it as `unknown-error`.
+
 ### Mobile blocking time, second round — 2026-12-05
 
 - **First-use guidance card without a positioned popover.** CPU traces of

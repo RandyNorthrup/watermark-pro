@@ -27,13 +27,16 @@ function harness() {
   function key(request: string | { url: string }) {
     return new URL(typeof request === 'string' ? request : request.url, ORIGIN).href
   }
-  function open(name: string) {
+  let shouldFailCachePut = false
+  const open = vi.fn((name: string) => {
     const entries = buckets.get(name) ?? new Map<string, Response>()
     buckets.set(name, entries)
     return Promise.resolve({
       match: (request: string | { url: string }) =>
         Promise.resolve(entries.get(key(request))?.clone()),
       put: (request: string | { url: string }, response: Response) => {
+        if (shouldFailCachePut)
+          return Promise.reject(new DOMException('Quota exceeded', 'QuotaExceededError'))
         entries.set(key(request), response)
         return Promise.resolve()
       },
@@ -41,7 +44,7 @@ function harness() {
         for (const request of requests) entries.set(key(request), await network(request))
       },
     })
-  }
+  })
   const skipWaiting = vi.fn(() => Promise.resolve())
   const claim = vi.fn(() => Promise.resolve())
   runInNewContext(script, {
@@ -71,10 +74,22 @@ function harness() {
         response = value
       },
     })
+    const result = await response
     await Promise.all(pending)
-    return await response
+    return result
   }
-  return { buckets, network, open, windows, skipWaiting, claim, dispatch }
+  return {
+    buckets,
+    network,
+    open,
+    windows,
+    skipWaiting,
+    claim,
+    dispatch,
+    setFailCachePut: (shouldFail: boolean) => {
+      shouldFailCachePut = shouldFail
+    },
+  }
 }
 
 describe('offline service worker', () => {
@@ -212,5 +227,50 @@ describe('offline service worker', () => {
     const worker = harness()
     worker.network.mockResolvedValue(new Response('Missing', { status: 404 }))
     await expect(worker.dispatch('install')).rejects.toThrow('inventory is unavailable')
+  })
+
+  it('bounds install precaching to two concurrent requests so foreground traffic is not starved', async () => {
+    const worker = harness()
+    const inventory = [
+      '/offline-shell',
+      '/assets/a.js',
+      '/assets/b.js',
+      '/assets/c.js',
+      '/assets/d.js',
+    ]
+    let active = 0
+    let peak = 0
+    worker.network.mockImplementation((request) => {
+      if (request === '/offline-manifest.json') return Promise.resolve(Response.json(inventory))
+      active += 1
+      peak = Math.max(peak, active)
+      return new Promise<Response>((resolve) => {
+        setTimeout(() => {
+          active -= 1
+          resolve(new Response('ok'))
+        }, 5)
+      })
+    })
+    await worker.dispatch('install')
+    expect(peak).toBe(2)
+  })
+
+  it('returns an uncached asset response even when background cache persistence fails', async () => {
+    const worker = harness()
+    worker.setFailCachePut(true)
+    const response = await worker.dispatch('fetch', {
+      request: { method: 'GET', mode: 'cors', url: `${ORIGIN}/assets/chunk-abc.js` },
+    })
+    expect(response?.ok).toBe(true)
+    expect(await response?.text()).toBe(`${ORIGIN}/assets/chunk-abc.js`)
+  })
+
+  it('does not open Cache Storage on online navigations', async () => {
+    const worker = harness()
+    const response = await worker.dispatch('fetch', {
+      request: { method: 'GET', mode: 'navigate', url: `${ORIGIN}/app/gallery` },
+    })
+    expect(await response?.text()).toBe(`${ORIGIN}/app/gallery`)
+    expect(worker.open).not.toHaveBeenCalled()
   })
 })
