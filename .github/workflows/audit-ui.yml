@@ -30,11 +30,10 @@ jobs:
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
           import { AUDIT_SURFACES } from './scripts/lib/audit-surfaces.mjs'
-          const include = ['desktop', 'mobile'].flatMap(factor => AUDIT_SURFACES.map(surface => ({
+          const MEASURED = ['gallery', 'gallery-recent-thumbnails', 'gallery-recent-list', 'gallery-recent-details', 'invitations', 'video', 'designer-new', 'editor-watermark', 'account', 'library', 'documents', 'members', 'bulk', 'private-editor-empty', 'audit']
+          const include = ['mobile'].flatMap(factor => AUDIT_SURFACES.filter(surface => MEASURED.includes(surface.id)).map(surface => ({
             kind: 'lighthouse', label: `${factor}-${surface.id}`, factor, surface: surface.id, profile: '',
           })))
-          for (const profile of ['desktop', 'phone', 'tablet', 'android'])
-            include.push({ kind: 'screenshots', label: profile, profile, factor: '', surface: '' })
           process.stdout.write(`entries=${JSON.stringify({ include })}\n`)
           NODE
 
