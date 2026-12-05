@@ -17,7 +17,6 @@ async function linkResponse(c: Context<AppContext>, shouldReplace: boolean) {
     throw apiErrors.forbidden()
   const ring = referralTokenSecrets(config)
   let link = await accounts.findReferralLink(user.id)
-  let activeToken: string | null = null
   if (link === null || shouldReplace) {
     const nonce = crypto.randomUUID()
     const token = await referralToken(ring.signing, user.id, nonce)
@@ -32,7 +31,6 @@ async function linkResponse(c: Context<AppContext>, shouldReplace: boolean) {
       },
       shouldReplace,
     )
-    activeToken = token
     await audit.append({
       actorUserId: user.id,
       actorName: user.name,
@@ -40,15 +38,11 @@ async function linkResponse(c: Context<AppContext>, shouldReplace: boolean) {
       targetType: 'referral_link',
       targetId: link.id,
     })
-  } else if (link.revokedAt === null) {
-    activeToken = await resolveReferralToken(
-      ring,
-      user.id,
-      link.nonce,
-      link.tokenHash,
-      invitationTokenHash,
-    )
   }
+  const activeToken =
+    link.revokedAt === null
+      ? await resolveReferralToken(ring, user.id, link.nonce, link.tokenHash)
+      : null
   const acceptedAccounts = await accounts.referralAcceptedAccounts(user.id)
   return c.json(
     referralLinkSchema.parse({

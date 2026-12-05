@@ -22,8 +22,9 @@ import {
 import { scannerFailureReason } from './scanner-result.mjs'
 
 const SECRET_NAME =
-  /(?:^|_)(?:SECRET|TOKEN|PASSWORD|PRIVATE_KEY|SIGNING_KEY|SESSION_KEY|COOKIE_KEY)(?:_|$)/
+  /(?:^|_)(?:SECRETS?|TOKEN|PASSWORD|PRIVATE_KEY|SIGNING_KEY|SESSION_KEY|COOKIE_KEY)(?:_|$)/
 const SECRET_KEYS = new Set(['CLOUDFLARE_API_KEY', 'GOOGLE_PICKER_API_KEY'])
+const VERSIONED_SECRET_RINGS = new Set(['BETTER_AUTH_SECRETS'])
 const GIT_OUTPUT_LIMIT = PUBLICATION_LIMITS.candidateBytes
 const TOOL_TIMEOUT_MS = 120_000
 const ENV_EXAMPLES = new Set(['.env.example', '.dev.vars.example'])
@@ -114,10 +115,27 @@ function inside(root, filename) {
     !path.isAbsolute(relative)
   )
 }
+/** Collects a private variable plus each individual key in a versioned secret ring. */
+export function expandPrivateVariable(name, value) {
+  if (value === undefined || value === '' || !isPrivateVariable(name)) return []
+  const items = [{ name, value }]
+  if (VERSIONED_SECRET_RINGS.has(name)) {
+    for (const entry of value.split(',')) {
+      const separator = entry.indexOf(':')
+      if (separator <= 0) continue
+      const version = entry.slice(0, separator).trim()
+      const secret = entry.slice(separator + 1)
+      if (version !== '' && secret !== '')
+        items.push({ name: `${name}[${version}]`, value: secret })
+    }
+  }
+  return items
+}
+
 async function configuredSecrets(root) {
   const values = []
   for (const [name, value] of Object.entries(process.env))
-    if (value !== undefined && value !== '' && isPrivateVariable(name)) values.push({ name, value })
+    values.push(...expandPrivateVariable(name, value))
   const rootEntries = await readdir(root, { withFileTypes: true })
   for (const entry of rootEntries) {
     if (
@@ -131,7 +149,7 @@ async function configuredSecrets(root) {
     if (file.oversize) throw new Error('Private configuration exceeds its read limit')
     const contents = parseEnv(file.bytes.toString('utf8'))
     for (const [name, value] of Object.entries(contents))
-      if (value !== '' && isPrivateVariable(name)) values.push({ name, value })
+      values.push(...expandPrivateVariable(name, value))
   }
   return values.filter(
     (item, index) =>

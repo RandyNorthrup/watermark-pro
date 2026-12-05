@@ -7,7 +7,7 @@ import { revokeAccountCloudConnections } from '../cloud/connections'
 import { createConsoleEmailSender, type DevMailbox } from '../email/console'
 import { validateEnv } from '../env'
 import { createApp } from '../index'
-import { parseVersionedSecrets } from '../secrets'
+import { parseVersionedSecrets, referralTokenSecrets } from '../secrets'
 import type { ImportLimiter, Services } from '../services'
 import { createMemoryAccountDeletionStore } from './memory-account-deletion-store'
 import { createMemoryAccountStore } from './memory-account-store'
@@ -174,7 +174,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     twoFactor: [],
     passkey: [],
   }
-  const accounts = createMemoryAccountStore(tables)
+  const accounts = createMemoryAccountStore(tables, referralTokenSecrets(config))
   const plans = createMemoryPlanStore(tables, accounts)
   const workspaceAccess = createMemoryWorkspaceAccessStore(tables, audit, plans)
   const assets = createMemoryAssetStore()

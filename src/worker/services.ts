@@ -45,7 +45,7 @@ import type { GuidanceStore } from './guidance-store'
 import type { PersonalDataStore } from './personal-data-store'
 import type { PlanStore } from './plan-store'
 import type { RecentStore } from './recent-store'
-import { parseVersionedSecrets } from './secrets'
+import { parseVersionedSecrets, referralTokenSecrets } from './secrets'
 import type {
   AssetStore,
   ObjectStore,
@@ -124,7 +124,7 @@ function createEmailSender(config: ValidatedEnv): {
 export function buildServices(config: ValidatedEnv): Services {
   const db = createDatabase(config.DB)
   const audit = createDrizzleAuditStore(db)
-  const accounts = createDrizzleAccountStore(db)
+  const accounts = createDrizzleAccountStore(db, referralTokenSecrets(config))
   const plans = createDrizzlePlanStore(db)
   const workspaceAccess = createDrizzleWorkspaceAccessStore(db)
   const uploads = createDrizzleUploadStore(db)

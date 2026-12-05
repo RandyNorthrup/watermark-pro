@@ -11,6 +11,7 @@ import { zipSync } from 'fflate'
 import {
   auditPublication,
   chargeUniqueCandidateBytes,
+  expandPrivateVariable,
   publicationCandidateFingerprint,
 } from './lib/publication-audit.mjs'
 import {
@@ -215,6 +216,20 @@ test('private-value comparison covers common encodings without treating a source
     () => isZip(Buffer.from([0x1f, 0x8b, 0, 0]), 'disguised.txt'),
     /Unsupported archive/,
   )
+})
+
+test('BETTER_AUTH_SECRETS is classified as private and each individual versioned key is scanned', () => {
+  const current = randomBytes(32).toString('base64url')
+  const previous = randomBytes(32).toString('base64url')
+  const expanded = expandPrivateVariable('BETTER_AUTH_SECRETS', `2:${current},1:${previous}`)
+  const patterns = configuredSecretPatterns(expanded)
+  assert.deepEqual(findConfiguredSecrets(Buffer.from(current), patterns), [
+    'BETTER_AUTH_SECRETS[2]',
+  ])
+  assert.deepEqual(findConfiguredSecrets(Buffer.from(previous), patterns), [
+    'BETTER_AUTH_SECRETS[1]',
+  ])
+  assert.deepEqual(expandPrivateVariable('APP_ENV', 'production'), [])
 })
 
 test('the named 15-character Dropbox app secret retains full exact private-value encodings', () => {

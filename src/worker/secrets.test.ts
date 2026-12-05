@@ -183,31 +183,13 @@ describe('cryptographic key separation and rotation', () => {
       REFERRAL_TOKEN_PREVIOUS_SECRET: AUTH_SECRET,
     })
     expect(
-      await resolveReferralToken(
-        rotationRing,
-        userId,
-        nonce,
-        await invitationTokenHash(current),
-        invitationTokenHash,
-      ),
+      await resolveReferralToken(rotationRing, userId, nonce, await invitationTokenHash(current)),
     ).toBe(current)
     expect(
-      await resolveReferralToken(
-        rotationRing,
-        userId,
-        nonce,
-        await invitationTokenHash(legacy),
-        invitationTokenHash,
-      ),
+      await resolveReferralToken(rotationRing, userId, nonce, await invitationTokenHash(legacy)),
     ).toBe(legacy)
     expect(
-      await resolveReferralToken(
-        rotationRing,
-        userId,
-        nonce,
-        await invitationTokenHash(previous),
-        invitationTokenHash,
-      ),
+      await resolveReferralToken(rotationRing, userId, nonce, await invitationTokenHash(previous)),
     ).toBeNull()
   })
 
@@ -273,13 +255,15 @@ describe('cryptographic key separation and rotation', () => {
     expect(createdToken).toBe(await referralToken(REFERRAL_SECRET, me.user.id, stored?.nonce ?? ''))
     expect(createdToken).not.toBe(await referralToken(AUTH_SECRET, me.user.id, stored?.nonce ?? ''))
 
-    // Existing referral link signed under a retired key returns url: null rather than a broken URL.
+    // Existing referral link signed under a retired key returns url: null AND is refused on signup admission.
+    const retiredToken = await referralToken(REFERRAL_PREVIOUS, me.user.id, 'retired-nonce')
+    const retiredHash = await invitationTokenHash(retiredToken)
     await harness.services.accounts.saveReferralLink(
       {
         id: `referral-${me.user.id}`,
         userId: me.user.id,
         nonce: 'retired-nonce',
-        tokenHash: await invitationTokenHash('token-signed-with-retired-key'),
+        tokenHash: retiredHash,
         createdAt: new Date(),
         revokedAt: null,
       },
@@ -289,6 +273,19 @@ describe('cryptographic key separation and rotation', () => {
       await responseJson(owner.post('/api/me/referral-link', {})),
     )
     expect(retired.url).toBeNull()
+    expect(
+      await harness.services.accounts.pendingInvitation(retiredHash, 'retired-guest@example.test'),
+    ).toBeNull()
+    const blockedSignup = anon.request('/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', [INVITATION_HEADER]: retiredToken },
+      body: JSON.stringify({
+        name: 'Blocked Guest',
+        email: 'retired-guest@example.test',
+        password: 'a long password for blocked signup',
+      }),
+    })
+    expect(await responseStatus(blockedSignup)).toBe(403)
 
     // Cloud config exposes both active and previous encryption secrets for zero-downtime decryption.
     const provider = cloudProviderConfig(validateEnv(harness.env), 'google')

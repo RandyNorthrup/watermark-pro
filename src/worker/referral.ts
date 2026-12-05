@@ -40,28 +40,31 @@ export async function referralToken(
   return hexDigest(await crypto.subtle.sign('HMAC', key, referralMessage(userId, nonce)))
 }
 
+async function tokenDigest(token: string): Promise<string> {
+  return await contentDigest(new Uint8Array(textEncoder.encode(token)).buffer)
+}
+
 /**
  * Re-derives an existing referral link's token against the active rotation ring
  * (and migration-window legacy secrets) by matching the stored `tokenHash`.
  * Returns `null` when the link was signed under a retired key so callers never
- * hand back a URL that cannot redeem.
+ * hand back or admit a token whose key is no longer trusted.
  */
 export async function resolveReferralToken(
   ring: SigningSecretRing,
   userId: string,
   nonce: string,
   expectedTokenHash: string,
-  hashToken: (token: string) => Promise<string>,
 ): Promise<string | null> {
   for (const secret of ring.verification) {
     const candidate = await referralToken(secret, userId, nonce)
-    if ((await hashToken(candidate)) === expectedTokenHash) {
+    if ((await tokenDigest(candidate)) === expectedTokenHash) {
       return candidate
     }
   }
   for (const secret of ring.legacyVerification) {
     const candidate = await legacyReferralToken(secret, userId, nonce)
-    if ((await hashToken(candidate)) === expectedTokenHash) {
+    if ((await tokenDigest(candidate)) === expectedTokenHash) {
       return candidate
     }
   }
