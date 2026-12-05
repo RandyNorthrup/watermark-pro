@@ -1,4 +1,4 @@
-/** Exercise migration 0027: the workspace policy table and the absolute session cap for older sessions. */
+/** Exercise migration 0027: the workspace policy table, the session strong sign-in marker and the absolute session cap. */
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
@@ -51,6 +51,12 @@ describe('workspace policy migration', () => {
       ],
     )
     assert.ok(rows.find((row) => row.id === 'too-old').expires_at < NOW)
+    // Nothing recorded how existing sessions signed in, so none counts as strong.
+    const markers = db.prepare('SELECT DISTINCT strong_sign_in_at AS marker FROM session').all()
+    assert.deepEqual(
+      markers.map((row) => row.marker),
+      [null],
+    )
   })
 
   it('stores one boolean policy per workspace and drops it with the workspace', () => {

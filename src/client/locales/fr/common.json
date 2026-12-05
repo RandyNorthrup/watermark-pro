@@ -1066,8 +1066,8 @@
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
       "httpStatus": "Le serveur n'a pas pu traiter la requête (erreur {{status}}). Réessayez.",
       "unexpectedResponse": "Réponse inattendue du serveur. Réessayez.",
-      "strongSignInRequired": "Cet espace de travail exige la validation en deux étapes ou une clé d’accès. Configurez-en une dans Paramètres du compte, puis réessayez.",
-      "strongSignInSetupRequired": "Configurez la validation en deux étapes ou une clé d’accès dans Paramètres du compte avant de l’exiger pour cet espace de travail."
+      "strongSignInRequired": "Cet espace de travail exige une connexion avec une clé d’accès ou un code d’authentification. Déconnectez-vous, puis reconnectez-vous avec votre clé d’accès ou votre code d’authentification. Si vous n’avez ni l’un ni l’autre, configurez-en un d’abord dans Paramètres du compte.",
+      "strongSignInSetupRequired": "Pour l’exiger, connectez-vous d’abord avec une clé d’accès ou votre code d’authentification. Si vous n’avez ni l’un ni l’autre, configurez-en un dans Paramètres du compte, puis déconnectez-vous et reconnectez-vous avec."
     },
     "auth": {
       "invalidEmailOrPassword": "L'adresse e-mail ou le mot de passe est incorrect.",
@@ -1960,11 +1960,11 @@
     "days_many": "{{count}} Jours",
     "signInPolicy": "Exigence de connexion",
     "signInPolicyLabel": "Exiger la validation en deux étapes ou une clé d’accès",
-    "signInPolicyHint": "Lorsque cette option est activée, les membres qui n’ont ni validation en deux étapes ni clé d’accès ne peuvent pas ouvrir cet espace de travail tant qu’ils n’en ont pas configuré une dans Paramètres du compte.",
+    "signInPolicyHint": "Lorsque cette option est activée, les membres ne peuvent ouvrir cet espace de travail qu’après s’être connectés avec une clé d’accès, ou avec leur mot de passe et un code d’authentification ou de secours.",
     "signInPolicyManagersOnly": "Seul le propriétaire de l’espace de travail ou un administrateur peut modifier ce réglage.",
-    "signInPolicySetUpFirst": "Configurez la validation en deux étapes ou une clé d’accès pour votre propre compte avant de l’exiger ici.",
+    "signInPolicySetUpFirst": "Pour l’activer, connectez-vous avec une clé d’accès ou votre code d’authentification. Si vous n’avez ni l’un ni l’autre, configurez-en un dans Paramètres du compte, puis déconnectez-vous et reconnectez-vous avec.",
     "openAccountSettings": "Ouvrir Paramètres du compte",
-    "signInPolicyOnNotice": "Les membres ont désormais besoin de la validation en deux étapes ou d’une clé d’accès pour ouvrir cet espace de travail.",
+    "signInPolicyOnNotice": "Les membres doivent désormais se connecter avec une clé d’accès ou un code d’authentification pour ouvrir cet espace de travail.",
     "signInPolicyOffNotice": "Les membres peuvent de nouveau ouvrir cet espace de travail avec n’importe quelle méthode de connexion."
   },
   "cloudStorage": {

@@ -1052,8 +1052,8 @@
       "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
       "httpStatus": "De server kon het verzoek niet voltooien (fout {{status}}). Probeer het opnieuw.",
       "unexpectedResponse": "Onverwacht antwoord van de server. Probeer het opnieuw.",
-      "strongSignInRequired": "Deze werkruimte vereist tweestapsverificatie of een toegangssleutel. Stel er een in via Accountinstellingen en probeer het daarna opnieuw.",
-      "strongSignInSetupRequired": "Stel tweestapsverificatie of een toegangssleutel in via Accountinstellingen voordat je dit voor deze werkruimte vereist."
+      "strongSignInRequired": "Deze werkruimte vereist inloggen met een toegangssleutel of een verificatiecode. Log uit en log opnieuw in met je toegangssleutel of verificatiecode. Heb je geen van beide, stel er dan eerst een in via Accountinstellingen.",
+      "strongSignInSetupRequired": "Log eerst in met een toegangssleutel of je verificatiecode om dit te vereisen. Heb je geen van beide, stel er dan een in via Accountinstellingen, log uit en log er opnieuw mee in."
     },
     "auth": {
       "invalidEmailOrPassword": "Het e-mailadres of wachtwoord is onjuist.",
@@ -1942,11 +1942,11 @@
     "cancel": "Annuleren",
     "signInPolicy": "Inlogvereiste",
     "signInPolicyLabel": "Tweestapsverificatie of een toegangssleutel vereisen",
-    "signInPolicyHint": "Als dit aan staat, kunnen leden zonder tweestapsverificatie en zonder toegangssleutel deze werkruimte pas openen nadat ze er een hebben ingesteld in Accountinstellingen.",
+    "signInPolicyHint": "Als dit aan staat, kunnen leden deze werkruimte alleen openen nadat ze zijn ingelogd met een toegangssleutel, of met hun wachtwoord en een verificatie- of back-upcode.",
     "signInPolicyManagersOnly": "Alleen de eigenaar van de werkruimte of een beheerder kan dit wijzigen.",
-    "signInPolicySetUpFirst": "Stel voor je eigen account tweestapsverificatie of een toegangssleutel in voordat je dit hier vereist.",
+    "signInPolicySetUpFirst": "Log om dit aan te zetten in met een toegangssleutel of je verificatiecode. Heb je geen van beide, stel er dan een in via Accountinstellingen, log uit en log er opnieuw mee in.",
     "openAccountSettings": "Accountinstellingen openen",
-    "signInPolicyOnNotice": "Leden hebben nu tweestapsverificatie of een toegangssleutel nodig om deze werkruimte te openen.",
+    "signInPolicyOnNotice": "Leden moeten nu inloggen met een toegangssleutel of een verificatiecode om deze werkruimte te openen.",
     "signInPolicyOffNotice": "Leden kunnen deze werkruimte weer met elke inlogmethode openen."
   },
   "cloudStorage": {

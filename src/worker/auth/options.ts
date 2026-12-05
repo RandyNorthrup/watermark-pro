@@ -54,7 +54,7 @@ import {
 } from './invitation-admission'
 import { authenticationLogger } from './logger'
 import type { RateLimitStorage } from './rate-limit'
-import { credentialProofForNewSession } from './recent-authentication'
+import { credentialProofForNewSession, strongSignInForNewSession } from './recent-authentication'
 import { capSessionRenewal, skipRenewalAtLifetimeEnd } from './session-lifetime'
 import { accountSocialProviders, type AccountOAuthConfiguration } from './social-providers'
 import { invitationEmail, resetPasswordEmail, verificationEmail } from './templates'
@@ -212,6 +212,8 @@ export function buildAuthOptions(deps: AuthDependencies) {
       updateAge: SESSION_UPDATE_AGE_SECONDS,
       additionalFields: {
         credentialVerifiedAt: { type: 'date', required: false, input: false },
+        // Set only by a passkey or second-factor sign-in (./recent-authentication).
+        strongSignInAt: { type: 'date', required: false, input: false },
       },
     },
     rateLimit: {
@@ -238,6 +240,10 @@ export function buildAuthOptions(deps: AuthDependencies) {
         create: {
           before: async (session, context) => {
             const credentialVerifiedAt = await credentialProofForNewSession(context?.path)
+            const strongSignInAt = strongSignInForNewSession(
+              context?.path,
+              session['strongSignInAt'],
+            )
             const previous =
               context == null || credentialVerifiedAt === null
                 ? null
@@ -254,7 +260,9 @@ export function buildAuthOptions(deps: AuthDependencies) {
               })
               if (membership != null) activeOrganizationId = selection
             }
-            return { data: { ...session, credentialVerifiedAt, activeOrganizationId } }
+            return {
+              data: { ...session, credentialVerifiedAt, strongSignInAt, activeOrganizationId },
+            }
           },
         },
         update: { before: capSessionRenewal },

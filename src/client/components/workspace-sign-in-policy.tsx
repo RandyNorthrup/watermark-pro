@@ -17,7 +17,8 @@ const policyPath = (organizationId: string) =>
 
 /**
  * The workspace's strong sign-in requirement. Display only: the server checks
- * the role, a recent sign-in and that the person turning it on meets it.
+ * the role, a recent sign-in and that the session turning it on was itself
+ * signed in with a passkey or an authenticator code.
  */
 export function WorkspaceSignInPolicy({
   organizationId,
@@ -34,6 +35,10 @@ export function WorkspaceSignInPolicy({
   const policy = useQuery({
     queryKey: policyQueryKey(userId, organizationId),
     queryFn: async () => await fetchJson(policyPath(organizationId), workspaceSignInPolicySchema),
+    // Whether this session meets the policy changes after the person signs in
+    // again or sets up a method in Account settings, so a cached answer from
+    // an earlier visit is never shown as current.
+    refetchOnMount: 'always',
     retry: false,
     networkMode: 'always',
   })

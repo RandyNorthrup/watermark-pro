@@ -1066,8 +1066,8 @@
       "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
       "httpStatus": "El servidor no pudo completar la solicitud (error {{status}}). Inténtalo de nuevo.",
       "unexpectedResponse": "Respuesta inesperada del servidor. Inténtalo de nuevo.",
-      "strongSignInRequired": "Este espacio de trabajo exige verificación en dos pasos o una llave de acceso. Configura una en Ajustes de cuenta y vuelve a intentarlo.",
-      "strongSignInSetupRequired": "Configura la verificación en dos pasos o una llave de acceso en Ajustes de cuenta antes de exigirla para este espacio de trabajo."
+      "strongSignInRequired": "Este espacio de trabajo exige iniciar sesión con una llave de acceso o un código de autenticación. Cierra sesión y vuelve a iniciarla con tu llave de acceso o tu código de autenticación. Si no tienes ninguno, configura uno primero en Ajustes de cuenta.",
+      "strongSignInSetupRequired": "Para exigirlo, inicia sesión primero con una llave de acceso o con tu código de autenticación. Si no tienes ninguno, configura uno en Ajustes de cuenta, cierra sesión y vuelve a iniciarla con él."
     },
     "auth": {
       "invalidEmailOrPassword": "El correo electrónico o la contraseña no son correctos.",
@@ -1960,11 +1960,11 @@
     "days_many": "{{count}} Días",
     "signInPolicy": "Requisito de inicio de sesión",
     "signInPolicyLabel": "Exigir verificación en dos pasos o una llave de acceso",
-    "signInPolicyHint": "Cuando está activado, los miembros que no tengan verificación en dos pasos ni una llave de acceso no podrán abrir este espacio de trabajo hasta que configuren una de ellas en Ajustes de cuenta.",
+    "signInPolicyHint": "Cuando está activado, los miembros solo pueden abrir este espacio de trabajo después de iniciar sesión con una llave de acceso, o con su contraseña y un código de autenticación o de respaldo.",
     "signInPolicyManagersOnly": "Solo el propietario del espacio de trabajo o un administrador puede cambiar esto.",
-    "signInPolicySetUpFirst": "Configura la verificación en dos pasos o una llave de acceso en tu propia cuenta antes de exigirla aquí.",
+    "signInPolicySetUpFirst": "Para activarlo, inicia sesión con una llave de acceso o con tu código de autenticación. Si no tienes ninguno, configura uno en Ajustes de cuenta, cierra sesión y vuelve a iniciarla con él.",
     "openAccountSettings": "Abrir Ajustes de cuenta",
-    "signInPolicyOnNotice": "Ahora los miembros necesitan verificación en dos pasos o una llave de acceso para abrir este espacio de trabajo.",
+    "signInPolicyOnNotice": "Ahora los miembros deben iniciar sesión con una llave de acceso o un código de autenticación para abrir este espacio de trabajo.",
     "signInPolicyOffNotice": "Los miembros pueden volver a abrir este espacio de trabajo con cualquier método de inicio de sesión."
   },
   "cloudStorage": {

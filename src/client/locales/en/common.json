@@ -1052,8 +1052,8 @@
       "network": "Could not reach the server. Check your connection and try again.",
       "httpStatus": "The server could not complete the request (error {{status}}). Please try again.",
       "unexpectedResponse": "Unexpected response from the server. Please try again.",
-      "strongSignInRequired": "This workspace requires two-step sign-in or a passkey. Set one up in Account settings, then try again.",
-      "strongSignInSetupRequired": "Set up two-step sign-in or a passkey in Account settings before requiring it for this workspace."
+      "strongSignInRequired": "This workspace requires signing in with a passkey or an authenticator code. Sign out, then sign in again with your passkey or authenticator code. If you have neither, set one up in Account settings first.",
+      "strongSignInSetupRequired": "To require this, sign in with a passkey or your authenticator code first. If you have neither, set one up in Account settings, then sign out and sign in again with it."
     },
     "auth": {
       "invalidEmailOrPassword": "The email address or password is incorrect.",
@@ -1942,11 +1942,11 @@
     "cancel": "Cancel",
     "signInPolicy": "Sign-In Requirement",
     "signInPolicyLabel": "Require Two-Step Sign-In Or A Passkey",
-    "signInPolicyHint": "When this is on, members who have neither two-step sign-in nor a passkey cannot open this workspace until they set one up in Account settings.",
+    "signInPolicyHint": "When this is on, members can open this workspace only after signing in with a passkey, or with their password and an authenticator or backup code.",
     "signInPolicyManagersOnly": "Only the workspace owner or an admin can change this.",
-    "signInPolicySetUpFirst": "Set up two-step sign-in or a passkey for your own account before requiring it here.",
+    "signInPolicySetUpFirst": "To turn this on, sign in with a passkey or your authenticator code. If you have neither, set one up in Account settings, then sign out and sign in again with it.",
     "openAccountSettings": "Open Account Settings",
-    "signInPolicyOnNotice": "Members now need two-step sign-in or a passkey to open this workspace.",
+    "signInPolicyOnNotice": "Members now need to sign in with a passkey or an authenticator code to open this workspace.",
     "signInPolicyOffNotice": "Members can open this workspace with any sign-in method again."
   },
   "folders": {

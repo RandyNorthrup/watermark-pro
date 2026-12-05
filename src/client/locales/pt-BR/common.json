@@ -1066,8 +1066,8 @@
       "network": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente.",
       "httpStatus": "O servidor não conseguiu concluir a solicitação (erro {{status}}). Tente novamente.",
       "unexpectedResponse": "Resposta inesperada do servidor. Tente novamente.",
-      "strongSignInRequired": "Este espaço de trabalho exige verificação em duas etapas ou uma chave de acesso. Configure uma em Configurações da conta e tente novamente.",
-      "strongSignInSetupRequired": "Configure a verificação em duas etapas ou uma chave de acesso em Configurações da conta antes de exigi-la para este espaço de trabalho."
+      "strongSignInRequired": "Este espaço de trabalho exige entrar com uma chave de acesso ou um código de autenticação. Saia e entre novamente com sua chave de acesso ou seu código de autenticação. Se não tiver nenhum dos dois, configure um primeiro em Configurações da conta.",
+      "strongSignInSetupRequired": "Para exigir isso, entre primeiro com uma chave de acesso ou com seu código de autenticação. Se não tiver nenhum dos dois, configure um em Configurações da conta, saia e entre novamente usando-o."
     },
     "auth": {
       "invalidEmailOrPassword": "O e-mail ou a senha está incorreto.",
@@ -1960,11 +1960,11 @@
     "days_many": "{{count}} Dias",
     "signInPolicy": "Requisito de login",
     "signInPolicyLabel": "Exigir verificação em duas etapas ou uma chave de acesso",
-    "signInPolicyHint": "Quando ativado, membros que não têm verificação em duas etapas nem uma chave de acesso não conseguem abrir este espaço de trabalho até configurarem uma delas em Configurações da conta.",
+    "signInPolicyHint": "Quando ativado, os membros só conseguem abrir este espaço de trabalho depois de entrar com uma chave de acesso, ou com a senha e um código de autenticação ou de backup.",
     "signInPolicyManagersOnly": "Somente o proprietário do espaço de trabalho ou um administrador pode alterar isso.",
-    "signInPolicySetUpFirst": "Configure a verificação em duas etapas ou uma chave de acesso na sua própria conta antes de exigi-la aqui.",
+    "signInPolicySetUpFirst": "Para ativar, entre com uma chave de acesso ou com seu código de autenticação. Se não tiver nenhum dos dois, configure um em Configurações da conta, saia e entre novamente usando-o.",
     "openAccountSettings": "Abrir Configurações da conta",
-    "signInPolicyOnNotice": "Agora os membros precisam de verificação em duas etapas ou de uma chave de acesso para abrir este espaço de trabalho.",
+    "signInPolicyOnNotice": "Agora os membros precisam entrar com uma chave de acesso ou um código de autenticação para abrir este espaço de trabalho.",
     "signInPolicyOffNotice": "Os membros podem abrir este espaço de trabalho novamente com qualquer método de login."
   },
   "cloudStorage": {

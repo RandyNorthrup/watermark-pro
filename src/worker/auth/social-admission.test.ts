@@ -20,7 +20,10 @@ const AUTHORIZATION = z.object({ url: z.url() })
 const SESSION = z
   .object({
     user: z.object({ email: z.email(), emailVerified: z.boolean() }),
-    session: z.object({ credentialVerifiedAt: z.coerce.date().nullish() }),
+    session: z.object({
+      credentialVerifiedAt: z.coerce.date().nullish(),
+      strongSignInAt: z.coerce.date().nullish(),
+    }),
   })
   .nullable()
 const PROVIDERS = ['google', 'microsoft'] as const
@@ -273,6 +276,9 @@ describe.each(PROVIDERS)('%s account OAuth admission', (provider) => {
     expect(completed.headers.get('location')).toContain('/app')
     const currentSession = SESSION.parse(await responseJson(client.get('/api/auth/get-session')))
     expect(currentSession?.session.credentialVerifiedAt).toBeInstanceOf(Date)
+    // A provider sign-in is proof of credentials, but its second step is the
+    // provider's and unseen, so a workspace requiring strong sign-in refuses it.
+    expect(currentSession?.session.strongSignInAt).toBeNull()
     expect(currentSession?.user.email).toBe(PERSON.email)
     expect(await context.adapter.count({ model: 'user' })).toBe(2)
     expect(await context.adapter.count({ model: 'member' })).toBe(0)

@@ -9,6 +9,7 @@ import {
   type WorkspaceSignInPolicy,
 } from '../../shared/workspace-sign-in-policy'
 import type { AppContext } from '../app-context'
+import { hasStrongSignIn } from '../auth/recent-authentication'
 import { apiErrors } from '../errors'
 import { requirePermission } from '../middleware/permission'
 import { requireSession } from '../middleware/session'
@@ -31,11 +32,14 @@ async function policyFor(c: Context<AppContext>, organizationId: string) {
   return state
 }
 
-function policyDto(state: Awaited<ReturnType<typeof policyFor>>): WorkspaceSignInPolicy {
+function policyDto(
+  c: Context<AppContext>,
+  state: Awaited<ReturnType<typeof policyFor>>,
+): WorkspaceSignInPolicy {
   return workspaceSignInPolicySchema.parse({
     requiresStrongSignIn: state.requiresStrongSignIn,
     canManage: managerRoles.includes(state.role),
-    meetsRequirement: state.meetsStrongSignIn,
+    meetsRequirement: hasStrongSignIn(c.get('session').session),
   })
 }
 
@@ -43,12 +47,13 @@ function policyDto(state: Awaited<ReturnType<typeof policyFor>>): WorkspaceSignI
  * Workspace sign-in policy (PLAN.md §4 Q28). Enforcement is not here: it is in
  * `requireSession`, which every workspace route runs. Changing the policy needs
  * the owner or admin role, a recent sign-in (`recent-authentication.ts`) and,
- * to turn it on, that the person turning it on already meets it.
+ * to turn it on, that the session doing it was itself established with a
+ * passkey or a second factor.
  */
 export const workspaceSignInPolicyRoutes = new Hono<AppContext>()
   .get('/orgs/:orgId/sign-in-policy', requireSession, async (c) => {
     const organizationId = workspaceId(c)
-    return c.json(policyDto(await policyFor(c, organizationId)))
+    return c.json(policyDto(c, await policyFor(c, organizationId)))
   })
   .put(
     '/orgs/:orgId/sign-in-policy',
@@ -62,18 +67,24 @@ export const workspaceSignInPolicyRoutes = new Hono<AppContext>()
       if (!input.success) throw apiErrors.validation(input.error.issues)
       const { requiresStrongSignIn } = input.data
       const current = await policyFor(c, organizationId)
-      if (requiresStrongSignIn && !current.meetsStrongSignIn)
+      const { session, user } = c.get('session')
+      if (requiresStrongSignIn && !hasStrongSignIn(session))
         throw apiErrors.strongSignInSetupRequired()
-      if (current.requiresStrongSignIn === requiresStrongSignIn) return c.json(policyDto(current))
-      const actorId = c.get('session').user.id
-      // The write repeats the role and requirement checks atomically; a change
-      // between the read above and the write (a role or passkey removed) refuses.
+      if (current.requiresStrongSignIn === requiresStrongSignIn)
+        return c.json(policyDto(c, current))
+      // The write repeats the role and session checks atomically; a change
+      // between the read above and the write (a role removed, the session
+      // revoked) refuses.
       if (
         !(await c
           .get('services')
-          .workspacePolicies.setStrongSignIn(organizationId, actorId, requiresStrongSignIn))
+          .workspacePolicies.setStrongSignIn(
+            organizationId,
+            { userId: user.id, sessionId: session.id },
+            requiresStrongSignIn,
+          ))
       )
         throw apiErrors.conflict()
-      return c.json(policyDto(await policyFor(c, organizationId)))
+      return c.json(policyDto(c, await policyFor(c, organizationId)))
     },
   )

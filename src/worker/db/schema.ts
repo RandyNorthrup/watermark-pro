@@ -91,6 +91,7 @@ export const session = sqliteTable(
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn({ hasInsertDefault: false }),
     credentialVerifiedAt: integer('credential_verified_at', { mode: 'timestamp_ms' }),
+    strongSignInAt: integer('strong_sign_in_at', { mode: 'timestamp_ms' }),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
     userId: text('user_id')

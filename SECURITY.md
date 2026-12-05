@@ -466,26 +466,33 @@ own host name, so a passkey works only on that site.
 ### Workspace sign-in policy (not yet deployed)
 
 A workspace owner or admin can turn on "Require two-step sign-in or a passkey"
-on the workspace's access page (PLAN §4 Q28). While it is on, every request to
-that workspace's API (`/api/orgs/:orgId/...`) from a member whose account has
-neither two-step sign-in turned on nor a registered passkey is refused with
-403 `strong_sign_in_required`, a translated message that sends them to Account
-settings. The check runs in `requireSession`, the middleware every workspace
-route passes through, as one D1 query against the live `user` and `passkey`
-tables, so turning two-step sign-in off or removing the last passkey takes
-effect on the next request. Account and authentication routes (`/api/me`,
-`/api/auth`) and the app shell's bootstrap carry no workspace and stay
-reachable, so the member can set a method up; their other workspaces are
-unaffected. Better Auth's own organization endpoints (workspace name, member
-list, switching workspaces) also stay reachable for the shell; the workspace's
-content, files, access management and audit log do not. Changing the policy
-needs the owner or admin role, a sign-in within the recent-authentication
-window, and, to turn it on, that the person turning it on meets it (409
-`strong_sign_in_setup_required` otherwise). The role check, the change and its
-`workspace.sign_in_policy_updated` audit entry are one atomic D1 batch. The
-setting is stored in its own server-owned table, not in Better Auth's
-organization metadata, which workspace admins can rewrite. It applies to
-personal workspaces as well, since their owners can grant others access.
+on the workspace's access page (PLAN §4 Q28). The policy is bound to the
+session, not the account: a session satisfies it only if it was signed in with
+a passkey, or with the password and an authenticator or backup code. The
+session-create hook records that in `session.strong_sign_in_at`, which the
+browser cannot set. Password-only sessions, Google and Microsoft sign-ins
+(their second step is the provider's and unseen), trusted-device sign-ins that
+skip the code, and every session from before the release do not count, even
+when the account has a passkey. While the policy is on, every request to that
+workspace's API (`/api/orgs/:orgId/...`) from a member whose session does not
+count is refused with 403 `strong_sign_in_required`, a translated message that
+tells them to sign out and sign in again with their passkey or authenticator
+code. A non-member gets the ordinary 403 `forbidden`, the same as for a
+workspace that does not exist, so the policy reveals nothing. The check runs
+in `requireSession`, the middleware every workspace route passes through.
+Account and authentication routes (`/api/me`, `/api/auth`) and the app
+shell's bootstrap carry no workspace and stay reachable; the member's other
+workspaces are unaffected. Better Auth's own organization endpoints
+(workspace name, member list, switching workspaces) also stay reachable for
+the shell; the workspace's content, files, access management and audit log do
+not. Changing the policy needs the owner or admin role, a sign-in within the
+recent-authentication window, and, to turn it on, a session that itself
+satisfies it (409 `strong_sign_in_setup_required` otherwise). The role check,
+the session check, the change and its `workspace.sign_in_policy_updated` audit
+entry are one atomic D1 batch. The setting is stored in its own server-owned
+table, not in Better Auth's organization metadata, which workspace admins can
+rewrite. It applies to personal workspaces as well, since their owners can
+grant others access.
 
 ### Personal data export (on main, not yet deployed)
 

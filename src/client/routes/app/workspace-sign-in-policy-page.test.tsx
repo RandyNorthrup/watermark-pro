@@ -29,7 +29,7 @@ async function policySection() {
 }
 
 describe('workspace sign-in policy on the members page', () => {
-  it('asks an owner without either method to set one up first, linking to Account settings', async () => {
+  it('asks an owner whose session is not strong to sign in with one first, linking to Account settings', async () => {
     const user = userEvent.setup()
     seedOwnerWorkspace(fakeAuth())
     installLibraryApi()
@@ -39,7 +39,9 @@ describe('workspace sign-in policy on the members page', () => {
     expect(toggle).toBeDisabled()
     expect(toggle).toHaveAttribute('aria-checked', 'false')
     expect(
-      within(section).getByText(/Set up two-step sign-in or a passkey for your own account/),
+      within(section).getByText(
+        /To turn this on, sign in with a passkey or your authenticator code/,
+      ),
     ).toBeInTheDocument()
     await user.click(within(section).getByRole('link', { name: 'Open Account Settings' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/account'))
@@ -58,7 +60,7 @@ describe('workspace sign-in policy on the members page', () => {
     await user.click(toggle)
     expect(
       await within(section).findByText(
-        'Members now need two-step sign-in or a passkey to open this workspace.',
+        'Members now need to sign in with a passkey or an authenticator code to open this workspace.',
       ),
     ).toBeInTheDocument()
     expect(toggle).toHaveAttribute('aria-checked', 'true')
@@ -82,7 +84,7 @@ describe('workspace sign-in policy on the members page', () => {
     api.access.strongSignInUsers.delete(OWNER.id)
     await user.click(toggle)
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Set up two-step sign-in or a passkey in Account settings before requiring it for this workspace.',
+      'To require this, sign in with a passkey or your authenticator code first.',
     )
     expect(toggle).toHaveAttribute('aria-checked', 'false')
   })
@@ -102,14 +104,28 @@ describe('workspace sign-in policy on the members page', () => {
     ).toBeInTheDocument()
   })
 
-  it('explains the refusal to a member who has neither method', async () => {
+  it('rechecks eligibility when the person comes back after signing in strongly', async () => {
+    seedOwnerWorkspace(fakeAuth())
+    const api = installLibraryApi()
+    const { router } = renderApp('/app/members')
+    const toggle = await within(await policySection()).findByRole('switch', SWITCH)
+    expect(toggle).toBeDisabled()
+    api.access.strongSignInUsers.add(OWNER.id)
+    await router.navigate({ to: '/app/account' })
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/account'))
+    await router.navigate({ to: '/app/members' })
+    const refreshed = await within(await policySection()).findByRole('switch', SWITCH)
+    await waitFor(() => expect(refreshed).toBeEnabled())
+  })
+
+  it('explains the refusal to a member whose session is not strong', async () => {
     const organization = seedViewerWorkspace(fakeAuth())
     const api = installLibraryApi()
     api.access.requiresStrongSignIn.add(organization.id)
     renderApp('/app/members')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Manage Access')
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This workspace requires two-step sign-in or a passkey. Set one up in Account settings, then try again.',
+      'This workspace requires signing in with a passkey or an authenticator code. Sign out, then sign in again with your passkey or authenticator code.',
     )
     expect(screen.queryByRole('region', { name: 'Sign-In Requirement' })).not.toBeInTheDocument()
   })

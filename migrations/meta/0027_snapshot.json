@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d128132a-58de-4e4d-b4ad-feeed8a5e4c1",
+  "id": "cbe9bb0c-351c-45db-955a-267efc9a7b86",
   "prevId": "df8e36af-d3c4-4fbe-8bfa-1b757be7f42c",
   "tables": {
     "account": {
@@ -1762,6 +1762,13 @@
         },
         "credential_verified_at": {
           "name": "credential_verified_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "strong_sign_in_at": {
+          "name": "strong_sign_in_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,

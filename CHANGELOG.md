@@ -11,17 +11,25 @@ what was planned; superseded entries stay.
 
 - **Require two-step sign-in or a passkey** (production-readiness §7 security
   8, PLAN §4 Q28). A workspace owner or admin can turn this on from the
-  workspace's access page (the new "Sign-In Requirement" section). While it is
-  on, a member whose account has neither two-step sign-in nor a passkey gets
-  403 `strong_sign_in_required` from every `/api/orgs/:orgId/...` route, with a
-  message in all 12 languages that sends them to Account settings; account
-  routes, `/api/auth` and the app shell's bootstrap stay reachable, and the
-  member's other workspaces are unaffected. Enforced once, in `requireSession`.
-  Changing it needs the owner or admin role and a recent sign-in, and turning
-  it on refuses with 409 `strong_sign_in_setup_required` unless the person
-  turning it on meets it. The setting lives in a new server-owned table,
-  `workspace_policy` (migration 0027); the role check, the write and the
-  `workspace.sign_in_policy_updated` audit entry are one D1 batch. Personal
+  workspace's access page (the new "Sign-In Requirement" section). The policy
+  is bound to the session: only a session signed in with a passkey, or with the
+  password and an authenticator or backup code, satisfies it. The session-create
+  hook records that in a new `session.strong_sign_in_at` column (migration
+  0027); password-only, Google and Microsoft sign-ins and sessions from before
+  the release do not count, even when the account has a passkey. While the
+  policy is on, a member using any other session gets 403
+  `strong_sign_in_required` from every `/api/orgs/:orgId/...` route, with a
+  message in all 12 languages telling them to sign out and sign in again with
+  their passkey or authenticator code; a non-member gets the ordinary 403
+  `forbidden`, as for a workspace that does not exist. Account routes,
+  `/api/auth` and the app shell's bootstrap stay reachable, and the member's
+  other workspaces are unaffected. Enforced once, in `requireSession`. Changing
+  it needs the owner or admin role and a recent sign-in, and turning it on
+  refuses with 409 `strong_sign_in_setup_required` unless the session doing it
+  satisfies it. The setting lives in a new server-owned table,
+  `workspace_policy` (migration 0027); the role check, the session check, the
+  write and the `workspace.sign_in_policy_updated` audit entry are one D1
+  batch. The access page rechecks eligibility every time it opens. Personal
   workspaces have the same setting, since their owners can grant others
   access. New route `GET`/`PUT /api/orgs/:orgId/sign-in-policy`; new auth
   endpoints: none.

@@ -77,6 +77,40 @@ export async function credentialProofForNewSession(path: string | undefined): Pr
   return null
 }
 
+/**
+ * Sign-in completions that used a strong authenticator: an authenticator-app
+ * or backup code after the password, or a passkey (which verifies the person
+ * on the device). A workspace that requires strong sign-in (PLAN.md §4 Q28)
+ * admits only sessions created here.
+ */
+const STRONG_SIGN_IN_PATHS = new Set([
+  '/two-factor/verify-totp',
+  '/two-factor/verify-backup-code',
+  '/passkey/verify-authentication',
+])
+const strongSignInSchema = z.object({ strongSignInAt: z.date() })
+
+/**
+ * The strong sign-in marker for a session being created. A strong completion
+ * sets it. Any other sign-in, including password alone and Google or
+ * Microsoft (whose own second step the app cannot see), leaves it unset even
+ * if an earlier session in the browser had it. Better Auth also creates
+ * sessions outside sign-in, by copying the session it replaces (turning on
+ * two-step sign-in, for example); those keep the copied marker, and sessions
+ * created from nothing (email verification, a password change) start without.
+ */
+export function strongSignInForNewSession(path: string | undefined, copied: unknown): Date | null {
+  if (path !== undefined && STRONG_SIGN_IN_PATHS.has(path)) return new Date(Date.now())
+  if (path === undefined || SIGN_IN_COMPLETION_PATHS.has(path) || path.startsWith('/callback/'))
+    return null
+  return copied instanceof Date ? copied : null
+}
+
+/** True for a session established with a passkey or a second factor. */
+export function hasStrongSignIn(session: unknown): boolean {
+  return strongSignInSchema.safeParse(session).success
+}
+
 const SENSITIVE_ACCOUNT_PATHS = new Set([
   '/link-social',
   '/unlink-account',

@@ -1,8 +1,9 @@
 /**
  * D1 wiring for the workspace sign-in policy and the absolute session
  * lifetime: the policy row and its audit entry are written in one batch, the
- * requirement is read from the real `user.two_factor_enabled` and `passkey`
- * tables, and the session cap holds with drizzle's stored timestamps.
+ * requirement is met only by the session's own `strong_sign_in_at` (an
+ * account's passkey alone is not enough), the atomic write checks the actor's
+ * session, and the session cap holds with drizzle's stored timestamps.
  */
 import { env } from 'cloudflare:workers'
 
@@ -22,7 +23,7 @@ import {
   workspaceSignInPolicySchema,
 } from '../shared/workspace-sign-in-policy'
 import { absoluteSessionEnd } from './auth/session-lifetime'
-import { auditLog, member, passkey, session, user, workspacePolicy } from './db/schema'
+import { auditLog, member, passkey, session, workspacePolicy } from './db/schema'
 import { createApp } from './index'
 import { getServices } from './services'
 import { errorCodeOf, TestClient } from './test-support/client'
@@ -91,7 +92,12 @@ describe('workspace sign-in policy in D1', () => {
     expect(await errorCodeOf(refused)).toBe(API_ERROR_CODE.strongSignInSetupRequired)
     expect(await db.select().from(workspacePolicy)).toHaveLength(0)
 
-    await db.update(user).set({ twoFactorEnabled: true }).where(eq(user.id, ownerId))
+    // The marker belongs to the session, read from D1 on every request.
+    const ownerSession = await identity(owner)
+    await db
+      .update(session)
+      .set({ strongSignInAt: new Date() })
+      .where(eq(session.id, ownerSession.session.id))
     const enabled = await put(owner, path, true)
     expect(enabled.status).toBe(200)
     expect(workspaceSignInPolicySchema.parse(await enabled.json()).requiresStrongSignIn).toBe(true)
@@ -122,11 +128,24 @@ describe('workspace sign-in policy in D1', () => {
     const blocked = await other.get(`/api/orgs/${organizationId}/watermarks`)
     expect(blocked.status).toBe(403)
     expect(await errorCodeOf(blocked)).toBe(API_ERROR_CODE.strongSignInRequired)
+    const otherSession = await identity(other)
     // An editor cannot change it, even directly against the store's atomic write.
-    expect(await workspacePolicies.setStrongSignIn(organizationId, otherId, false)).toBe(false)
+    expect(
+      await workspacePolicies.setStrongSignIn(
+        organizationId,
+        { userId: otherId, sessionId: otherSession.session.id },
+        false,
+      ),
+    ).toBe(false)
     // Unchanged values write no row and no audit entry.
-    expect(await workspacePolicies.setStrongSignIn(organizationId, ownerId, true)).toBe(false)
-
+    expect(
+      await workspacePolicies.setStrongSignIn(
+        organizationId,
+        { userId: ownerId, sessionId: ownerSession.session.id },
+        true,
+      ),
+    ).toBe(false)
+    // A member's account-level passkey is not enough; the session must be strong.
     await db.insert(passkey).values({
       id: crypto.randomUUID(),
       name: 'D1 fixture passkey',
@@ -138,9 +157,31 @@ describe('workspace sign-in policy in D1', () => {
       backedUp: false,
       createdAt: new Date(),
     })
+    expect(await responseStatus(other.get(`/api/orgs/${organizationId}/watermarks`))).toBe(403)
+    await db
+      .update(session)
+      .set({ strongSignInAt: new Date() })
+      .where(eq(session.id, otherSession.session.id))
     expect(await responseStatus(other.get(`/api/orgs/${organizationId}/watermarks`))).toBe(200)
 
+    // While it is on, the owner's own session without the marker is refused too.
+    await db
+      .update(session)
+      .set({ strongSignInAt: null })
+      .where(eq(session.id, ownerSession.session.id))
+    expect(await responseStatus(put(owner, path, false))).toBe(403)
+    await db
+      .update(session)
+      .set({ strongSignInAt: new Date() })
+      .where(eq(session.id, ownerSession.session.id))
     expect(await responseStatus(put(owner, path, false))).toBe(200)
+    expect(
+      await workspacePolicies.setStrongSignIn(
+        organizationId,
+        { userId: ownerId, sessionId: otherSession.session.id },
+        true,
+      ),
+    ).toBe(false)
     expect(
       await db
         .select()
