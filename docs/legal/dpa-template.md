@@ -25,8 +25,9 @@
 
 - **the Customer** (controller): `[customer legal name, address]`, the
   organisation that owns one or more shared Lumafoil workspaces; and
-- **the Provider** (processor): `[OWNER: legal name, registered address,
-registration number]`, operator of Lumafoil at `https://lumafoil.com`,
+- **the Provider** (processor): TechIT, a business in California, United
+  States `[OWNER: owner's legal name and postal address, as a DBA is not a
+separate legal entity]`, operator of Lumafoil at `https://lumafoil.com`,
   contact `support@lumafoil.com`.
 
 Effective date: `[date]`. This agreement forms part of the Lumafoil terms of
