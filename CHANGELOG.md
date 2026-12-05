@@ -7,6 +7,13 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Privacy notice names the operator — 2026-12-05
+
+- The privacy notice now says Lumafoil is operated by TechIT, a business in
+  California, United States, and names TechIT as controller, in all 12
+  languages (owner, PLAN Q27 (a)). The DPA template and the privacy inventory
+  say the same; the owner's legal name and postal address remain open.
+
 ### Mobile calibration review — 2026-12-05
 
 - **Proposal for the owner, no change made**

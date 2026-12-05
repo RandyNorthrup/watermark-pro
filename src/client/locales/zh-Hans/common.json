@@ -1295,7 +1295,7 @@
       "siblingLabel": "服务条款",
       "controller": {
         "heading": "责任方",
-        "p1": "Lumafoil（即 lumafoil.com 上的服务）是本页所述个人数据的控制者：由它决定为何以及如何使用这些数据。如有任何隐私问题或请求，请发送电子邮件至 <support>support@lumafoil.com</support>。",
+        "p1": "Lumafoil（即 lumafoil.com 上的服务）由美国加利福尼亚州的企业 TechIT 运营。TechIT 是本页所述个人数据的控制者：由其决定为何以及如何使用这些数据。如有任何隐私问题或请求，请发送电子邮件至 <support>support@lumafoil.com</support>。",
         "p2": "当某个组织将共享工作区用于自身工作时，由该组织决定其成员在其中存储什么内容，Lumafoil 代表该组织处理这些内容。组织可以通过同一地址索取数据处理协议。"
       },
       "photos": {

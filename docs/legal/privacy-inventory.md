@@ -17,10 +17,12 @@ breached-password check, the data export and self-service deletion).
 
 ## Who and what
 
-- **Controller:** "Lumafoil, the service at lumafoil.com". The repository names
-  no legal entity, registered address, registration number or data protection
-  officer. `LICENSE` names the copyright holder, which is not the same thing as
-  the operator. The owner has to supply these details (PLAN.md §4 Q27). Contact:
+- **Controller:** TechIT, the owner's California DBA (fictitious business
+  name), which operates Lumafoil at lumafoil.com (owner, 2026-12-05). A DBA is
+  not a separate legal entity; the owner chose not to name themself or a
+  postal address on the public notice for now, and no registration number,
+  data protection officer or EU/UK representative is named (PLAN.md §4 Q27).
+  Contact:
   `support@lumafoil.com`, a Microsoft 365 shared mailbox
   (`docs/verification/m19/domain-migration.md`).
 - **Data subjects:** account holders, people invited by email who have not

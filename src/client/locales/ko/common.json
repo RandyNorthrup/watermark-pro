@@ -1295,7 +1295,7 @@
       "siblingLabel": "이용약관",
       "controller": {
         "heading": "책임 주체",
-        "p1": "lumafoil.com에서 제공되는 서비스인 Lumafoil은 이 페이지에 설명된 개인정보의 컨트롤러로서, 해당 정보를 어떤 목적으로 어떻게 이용할지 결정합니다. 개인정보와 관련된 문의나 요청은 <support>support@lumafoil.com</support>으로 이메일을 보내 주세요.",
+        "p1": "lumafoil.com에서 제공되는 서비스인 Lumafoil은 미국 캘리포니아주의 사업자인 TechIT가 운영합니다. TechIT는 이 페이지에 설명된 개인정보의 컨트롤러로서, 해당 정보를 어떤 목적으로 어떻게 이용할지 결정합니다. 개인정보와 관련된 문의나 요청은 <support>support@lumafoil.com</support>으로 이메일을 보내 주세요.",
         "p2": "조직이 자체 업무를 위해 공유 워크스페이스를 사용하는 경우, 멤버가 그곳에 무엇을 저장할지는 해당 조직이 결정하며 Lumafoil은 그 콘텐츠를 조직을 대신하여 처리합니다. 조직은 같은 주소로 데이터 처리 계약을 요청할 수 있습니다."
       },
       "photos": {
