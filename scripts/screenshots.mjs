@@ -60,6 +60,8 @@ const CAPTURES = new Map()
 const VISUAL_READY_TIMEOUT_MS = 30_000
 const NAVIGATION_QUIET_MS = 500
 const MAX_FAILED_REQUEST_DIAGNOSTICS = 50
+const MAX_CONSOLE_ERROR_DIAGNOSTICS = 20
+const MAX_DIAGNOSTIC_TEXT_LENGTH = 300
 const NAVIGATION_STATE = new WeakMap()
 /** The page each profile is currently driving, so a failure can record what that page shows. */
 const ACTIVE_PAGES = new Map()
@@ -141,7 +143,14 @@ function navigationEvidence(state) {
       sameOrigin: request.sameOrigin,
       requestCategory: request.requestCategory,
       aborted: request.error?.includes('ERR_ABORTED') === true,
+      error: request.error,
+      startedAt: request.at,
+      failedAt: request.completedAt,
     })),
+    lastNavigation: state.navigation,
+    consoleErrors: state.consoleErrors,
+    // Chromium's own report of each failed page load (`request-ledger.mjs`).
+    browserFailures: state.browserFailures,
     browserErrors: state.browserErrors.map((error) => ({
       name: [
         'Error',
@@ -410,6 +419,8 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
     lastCaptureId: null,
     requests: null,
     failedRequests: [],
+    consoleErrors: [],
+    browserFailures: [],
     lastActivity: Date.now(),
     navigation: null,
   }
@@ -436,6 +447,15 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
     onActivity: () => {
       state.lastActivity = Date.now()
     },
+    onBrowserFailure: (failure) => {
+      state.browserFailures.push({
+        ...failure,
+        at: new Date().toISOString(),
+        url: diagnosticUrl(failure.url),
+      })
+      if (state.browserFailures.length > MAX_FAILED_REQUEST_DIAGNOSTICS)
+        state.browserFailures.shift()
+    },
     onFailed: (request, entry) => {
       state.failedRequests.push({
         ...entry,
@@ -450,6 +470,14 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
   page.on('response', (response) => {
     const entry = state.requests.entry(response.request())
     if (entry !== undefined) entry.responseStatus = response.status()
+  })
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return
+    state.consoleErrors.push({
+      at: new Date().toISOString(),
+      text: diagnosticMessage(message.text()).slice(0, MAX_DIAGNOSTIC_TEXT_LENGTH),
+    })
+    if (state.consoleErrors.length > MAX_CONSOLE_ERROR_DIAGNOSTICS) state.consoleErrors.shift()
   })
   page.on('pageerror', (error) => {
     browserErrors.push({
@@ -962,6 +990,12 @@ async function recordProfileFailure(profileName, outputDir) {
   try {
     await recordEvidence(outputDir, `failed-final-${state.colorScheme}.json`, {
       pageUrl: diagnosticUrl(page.url()),
+      // The offline service worker serves assets once it controls the page.
+      serviceWorker: page.isClosed()
+        ? 'page-closed'
+        : await page.evaluate(
+            "navigator.serviceWorker?.controller ? navigator.serviceWorker.controller.state : 'not-controlling'",
+          ),
       ...navigationEvidence(state),
     })
     if (!page.isClosed())

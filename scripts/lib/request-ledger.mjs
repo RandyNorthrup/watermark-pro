@@ -13,6 +13,8 @@
  * loads are counted per URL rather than guessed per request, so a later load
  * of the same script still holds navigation until it really finishes.
  */
+const MS_PER_SECOND = 1000
+
 function increment(counts, key) {
   counts.set(key, (counts.get(key) ?? 0) + 1)
 }
@@ -93,8 +95,13 @@ function createRequestLedger() {
  * ends; `onFailed` receives each failed request with its entry. Must be awaited
  * before the page navigates, so Chromium's own events cover every request.
  */
-export async function trackPageRequests(page, { describe, onActivity, onFailed }) {
+export async function trackPageRequests(
+  page,
+  { describe, onActivity, onFailed, onBrowserFailure },
+) {
   const ledger = createRequestLedger()
+  /** Chromium request id → what its failure report needs, kept until the load ends. */
+  const starts = new Map()
   page.on('request', (request) => {
     ledger.started(request, describe(request))
     onActivity()
@@ -115,14 +122,33 @@ export async function trackPageRequests(page, { describe, onActivity, onFailed }
   })
   if (page.context().browser()?.browserType().name() === 'chromium') {
     const session = await page.context().newCDPSession(page)
-    session.on('Network.requestWillBeSent', ({ requestId, request }) => {
-      ledger.browserRequestStarted(requestId, request.url)
+    session.on(
+      'Network.requestWillBeSent',
+      ({ requestId, request, type, initiator, timestamp }) => {
+        ledger.browserRequestStarted(requestId, request.url)
+        starts.set(requestId, { url: request.url, type, initiator: initiator.type, timestamp })
+      },
+    )
+    session.on('Network.responseReceived', ({ requestId, response }) => {
+      const start = starts.get(requestId)
+      if (start !== undefined) start.fromServiceWorker = response.fromServiceWorker === true
     })
     session.on('Network.loadingFinished', ({ requestId }) => {
       ledger.browserRequestEnded(requestId)
+      starts.delete(requestId)
     })
-    session.on('Network.loadingFailed', ({ requestId }) => {
-      ledger.browserRequestEnded(requestId)
+    session.on('Network.loadingFailed', (event) => {
+      ledger.browserRequestEnded(event.requestId)
+      const start = starts.get(event.requestId)
+      starts.delete(event.requestId)
+      if (start !== undefined)
+        onBrowserFailure({
+          ...start,
+          errorText: event.errorText,
+          canceled: event.canceled === true,
+          blockedReason: event.blockedReason,
+          afterMs: Math.round((event.timestamp - start.timestamp) * MS_PER_SECOND),
+        })
     })
     session.on('Target.targetCreated', ({ targetInfo }) => {
       if (targetInfo.type === 'worker') ledger.workerTargetCreated(targetInfo.targetId)

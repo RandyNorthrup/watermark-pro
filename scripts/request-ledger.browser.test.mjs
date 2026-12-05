@@ -51,7 +51,7 @@ function release(script) {
 
 async function openPage() {
   const page = await browser.newPage()
-  const raw = { finished: 0, failed: 0, activity: 0, failures: 0 }
+  const raw = { finished: 0, failed: 0, activity: 0, failures: 0, browserFailures: [] }
   page.on('requestfinished', (request) => {
     if (new URL(request.url()).pathname === WORKER_PATH) raw.finished += 1
   })
@@ -65,6 +65,9 @@ async function openPage() {
     },
     onFailed: () => {
       raw.failures += 1
+    },
+    onBrowserFailure: (failure) => {
+      raw.browserFailures.push(failure)
     },
   })
   await page.goto(origin)
@@ -143,6 +146,32 @@ test('chromium: abandoned and normally closed workers never excuse a later load 
     release(script)
     assert.equal(await openCount(ledger, 0), 0)
     assert.equal(ledger.snapshot().abandoned.length, 1)
+  } finally {
+    await page.close()
+  }
+})
+
+test("chromium: a cancelled page load reports the browser's own reason", async () => {
+  const { page, ledger, raw } = await openPage()
+  const script = `${WORKER_PATH}?case=cancelled`
+  try {
+    const requested = workerRequested()
+    await page.evaluate(
+      `globalThis.cancel = new AbortController(); fetch(${JSON.stringify(script)}, { signal: globalThis.cancel.signal }).catch(() => {}); undefined`,
+    )
+    await requested
+    assert.equal(await openCount(ledger, 1), 1)
+    assert.deepEqual(raw.browserFailures, [])
+    await page.evaluate('globalThis.cancel.abort()')
+    assert.equal(await openCount(ledger, 0), 0)
+    assert.equal(raw.browserFailures.length, 1)
+    const [failure] = raw.browserFailures
+    assert.equal(new URL(failure.url).pathname, WORKER_PATH)
+    assert.equal(failure.type, 'Fetch')
+    assert.equal(failure.errorText, 'net::ERR_ABORTED')
+    assert.equal(failure.canceled, true)
+    assert.ok(failure.afterMs >= 0)
+    release(script)
   } finally {
     await page.close()
   }

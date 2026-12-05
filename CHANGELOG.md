@@ -37,8 +37,10 @@ reproductions against the built gate:
   load of the same script, still holds navigation. Browser tests reproduce the
   Playwright behaviour and cover the negative cases.
 - Failure evidence now survives: every profile failure records the failing
-  page's view (`failed-final-<scheme>.png`) and its open, abandoned and failed
-  requests (URLs redacted as before) beside the captures and in the job log;
+  page's view (`failed-final-<scheme>.png`), its open, abandoned and failed
+  requests (URLs redacted as before), Chromium's own reason for each failed
+  load, the page's console errors and its service-worker state, beside the
+  captures and in the job log;
   the artifact uploads that JSON, and a failed job prints the gate's classified
   request failures. `audit-ui.yml` takes a manual `kinds` input to measure one
   audit kind; Deploy (`workflow_call`) always runs the full matrix.
