@@ -174,4 +174,26 @@ describe('workspace sign-in policy in D1', () => {
     const [stored] = await db.select().from(session).where(eq(session.id, before.session.id))
     expect(stored?.expiresAt).toEqual(absoluteSessionEnd(createdAt))
   })
+
+  it('does not rewrite a D1 session that is already at its absolute end', async () => {
+    const { db } = getServices(env)
+    const before = await identity(owner)
+    const createdAt = new Date(
+      Date.now() -
+        (SESSION_ABSOLUTE_LIFETIME_SECONDS - SESSION_UPDATE_AGE_SECONDS) * MILLISECONDS_PER_SECOND,
+    )
+    const lastWritten = new Date(Date.now() - SESSION_UPDATE_AGE_SECONDS * MILLISECONDS_PER_SECOND)
+    await db
+      .update(session)
+      .set({ createdAt, expiresAt: absoluteSessionEnd(createdAt), updatedAt: lastWritten })
+      .where(eq(session.id, before.session.id))
+    for (let request = 0; request < 2; request += 1) {
+      const current = await identity(owner)
+      expect(current.session.expiresAt).toEqual(absoluteSessionEnd(createdAt))
+      expect(await responseStatus(owner.get(`/api/orgs/${organizationId}/watermarks`))).toBe(200)
+    }
+    const [stored] = await db.select().from(session).where(eq(session.id, before.session.id))
+    expect(stored?.updatedAt).toEqual(lastWritten)
+    expect(stored?.expiresAt).toEqual(absoluteSessionEnd(createdAt))
+  })
 })

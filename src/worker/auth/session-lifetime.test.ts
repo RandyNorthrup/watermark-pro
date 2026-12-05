@@ -3,7 +3,7 @@
  * session by the full idle window, renewal never reaches past the fixed age
  * from sign-in, and a session at that age ends however recently it was used.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import {
@@ -15,7 +15,7 @@ import {
 import { TestClient } from '../test-support/client'
 import { responseJson, responseStatus } from '../test-support/response'
 import { createTestHarness, type TestHarness } from '../test-support/test-app'
-import { absoluteSessionEnd, capSessionRenewal } from './session-lifetime'
+import { absoluteSessionEnd, capSessionRenewal, isAtLifetimeEnd } from './session-lifetime'
 
 const PERSON = {
   name: 'Lasting Session',
@@ -27,6 +27,7 @@ const IDLE_MS = SESSION_EXPIRES_IN_SECONDS * MILLISECONDS_PER_SECOND
 const UPDATE_AGE_MS = SESSION_UPDATE_AGE_SECONDS * MILLISECONDS_PER_SECOND
 /** Tolerance for the time that passes between a renewal and the assertion. */
 const CLOCK_SLACK_MS = 60_000
+const storedSchema = z.object({ updatedAt: z.date(), expiresAt: z.date() })
 const sessionSchema = z.object({
   session: z.object({ id: z.string(), expiresAt: z.coerce.date(), createdAt: z.coerce.date() }),
 })
@@ -57,6 +58,10 @@ async function age(harness: TestHarness, client: TestClient, ageMs: number) {
   })
   return { id: before.session.id, createdAt }
 }
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('absolute session lifetime', () => {
   it('outlasts the idle window, so daily use keeps the weekly renewal', () => {
@@ -89,6 +94,39 @@ describe('absolute session lifetime', () => {
     expect(renewed?.session.expiresAt.getTime()).toBeLessThan(Date.now() + IDLE_MS - CLOCK_SLACK_MS)
   })
 
+  it('does not rewrite a session at its end on every request, and still ends it on time', async () => {
+    const harness = createTestHarness()
+    const client = await signedIn(harness)
+    // Three days remain, so the stored expiry already sits at the end and
+    // Better Auth would treat a renewal as due on every request from now on.
+    const { id, createdAt } = await age(harness, client, LIFETIME_MS - 3 * UPDATE_AGE_MS)
+    const end = absoluteSessionEnd(createdAt)
+    const context = await harness.services.auth.$context
+    const lastWritten = new Date(Date.now() - UPDATE_AGE_MS)
+    await context.adapter.update({
+      model: 'session',
+      where: [{ field: 'id', value: id }],
+      update: { updatedAt: lastWritten },
+    })
+    for (let request = 0; request < 3; request += 1) {
+      const renewed = await current(client)
+      expect(renewed?.session.expiresAt).toEqual(end)
+      expect(await responseStatus(client.get('/api/me/recent-view'))).toBe(200)
+    }
+    const stored = storedSchema.parse(
+      await context.adapter.findOne({ model: 'session', where: [{ field: 'id', value: id }] }),
+    )
+    expect(stored.updatedAt).toEqual(lastWritten)
+    expect(stored.expiresAt).toEqual(end)
+
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(end.getTime() - CLOCK_SLACK_MS)
+    const beforeEnd = await current(client)
+    expect(beforeEnd?.session.id).toBe(id)
+    vi.setSystemTime(end.getTime() + 1)
+    expect(await current(client)).toBeNull()
+  })
+
   it('ends a session at the fixed age even while it is in use', async () => {
     const harness = createTestHarness()
     const client = await signedIn(harness)
@@ -101,6 +139,14 @@ describe('absolute session lifetime', () => {
 describe('the renewal cap', () => {
   const createdAt = new Date('2026-12-01T00:00:00.000Z')
   const context = { context: { session: { session: { createdAt } } } }
+
+  it('recognises only a stored session that renewal can no longer extend', () => {
+    const end = absoluteSessionEnd(createdAt)
+    const justBefore = new Date(end.getTime() - 1)
+    expect(isAtLifetimeEnd({ createdAt, expiresAt: end })).toBe(true)
+    expect(isAtLifetimeEnd({ createdAt, expiresAt: justBefore })).toBe(false)
+    expect(isAtLifetimeEnd(null)).toBe(false)
+  })
 
   it('leaves updates that do not move the expiry alone', async () => {
     expect(await capSessionRenewal({}, null)).toBeUndefined()

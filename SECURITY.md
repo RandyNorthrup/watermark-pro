@@ -90,8 +90,9 @@ controls were already in the deployed build.
   SameSite=Lax cookies, Secure on HTTPS. A session unused for 7 days ends; use
   renews it at most once a day, but never past 30 days after sign-in, when it
   ends however active it is (absolute lifetime, PLAN §4 Q26: Better Auth has no
-  setting for it, so the Worker caps every renewal and migration 0027 capped
-  the sessions that already existed). Signed OAuth state cookies last ten
+  setting for it, so the Worker caps every renewal, skips the renewal once the
+  cap is reached, and migration 0027 capped the sessions that already
+  existed). Signed OAuth state cookies last ten
   minutes and are always checked. Provider access/refresh tokens are encrypted;
   identity tokens and provider avatars are not persisted.
 - Site invitations and reusable referral links grant separate private accounts,

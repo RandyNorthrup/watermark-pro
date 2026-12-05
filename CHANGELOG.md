@@ -30,7 +30,11 @@ what was planned; superseded entries stay.
   the 7-day idle limit and daily renewal are unchanged. Better Auth has no such
   setting, so `src/worker/auth/session-lifetime.ts` caps every renewal from a
   `session.update.before` hook, and migration 0027 caps sessions created
-  before the release (one already older than 30 days ends at deploy).
+  before the release (one already older than 30 days ends at deploy). A
+  session whose stored expiry has reached the cap is not rewritten on later
+  requests: the auth database adapter is wrapped so that Better Auth's session
+  lookup sets its per-request "skip session refresh" flag for it, so reaching
+  the cap costs one D1 write, not one per request for the last 6 days.
 - Migration **0027** (after the audit log's 0026):
   `workspace_policy`, and the session cap. Tests:
   `src/worker/routes/workspace-sign-in-policy.test.ts` (real Better Auth on the

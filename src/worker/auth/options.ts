@@ -55,7 +55,7 @@ import {
 import { authenticationLogger } from './logger'
 import type { RateLimitStorage } from './rate-limit'
 import { credentialProofForNewSession } from './recent-authentication'
-import { capSessionRenewal } from './session-lifetime'
+import { capSessionRenewal, skipRenewalAtLifetimeEnd } from './session-lifetime'
 import { accountSocialProviders, type AccountOAuthConfiguration } from './social-providers'
 import { invitationEmail, resetPasswordEmail, verificationEmail } from './templates'
 
@@ -143,7 +143,8 @@ export function buildAuthOptions(deps: AuthDependencies) {
     basePath: '/api/auth',
     secret: deps.secret,
     trustedOrigins: [appOrigin.origin],
-    database: deps.database,
+    // Sessions at their absolute end are not rewritten on every request (./session-lifetime).
+    database: skipRenewalAtLifetimeEnd(deps.database),
     socialProviders: accountSocialProviders(deps.accountOAuth),
     account: {
       encryptOAuthTokens: true,
