@@ -4,6 +4,7 @@ import { infiniteQueryOptions } from '@tanstack/react-query'
 import { auditPageSchema, type AuditExportFormat, type AuditFilters } from '../../shared/audit'
 import { apiRequest, fetchJson } from './api'
 import { downloadBlob } from './download'
+import { captureOfflineOwner } from './offline-context'
 
 function auditPath(organizationId: string, suffix = ''): string {
   return `/api/orgs/${encodeURIComponent(organizationId)}/audit${suffix}`
@@ -43,6 +44,9 @@ export async function downloadAuditExport(
   format: AuditExportFormat,
   filters: AuditFilters,
 ): Promise<void> {
+  // The trail belongs to this account's view of the workspace: if the account
+  // signs out or another signs in while the body streams, nothing is saved.
+  const owner = captureOfflineOwner()
   const response = await apiRequest(auditPath(organizationId, '/export'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -50,5 +54,7 @@ export async function downloadAuditExport(
   })
   const name = ATTACHMENT_NAME.exec(response.headers.get('content-disposition') ?? '')?.[1]
   if (name === undefined) throw new Error('The audit export did not name its file.')
-  downloadBlob(await response.blob(), name)
+  const file = await response.blob()
+  owner.assertCurrent()
+  downloadBlob(file, name)
 }

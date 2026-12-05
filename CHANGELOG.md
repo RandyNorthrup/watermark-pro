@@ -27,6 +27,11 @@ Production-readiness §7 security item 5.
   sign-in from the last ten minutes (the page's GET does not): it writes an
   audit row and hands over the whole trail in one request. The JSON document
   is `{ organizationId, exportedAt, filters, entries }`.
+  The browser saves the file only if the same account is still signed in
+  when the body has arrived. Each export batch seeks the
+  `(organization_id, created_at)` index to its cursor (an explicit
+  `created_at <=` bound beside the tie-break), so long histories are read
+  once instead of rescanned per batch.
 - **Append-only in the database**: migration `0026_audit_log_append_only` adds
   triggers that make D1 refuse every `UPDATE` and `DELETE` on `audit_log`.
   Inserts, and the paths that read audit rows as working data (invitation send

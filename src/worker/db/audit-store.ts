@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lt, or, sql, type SQL } from 'drizzle-orm'
+import { and, desc, eq, gte, lt, lte, or, sql, type SQL } from 'drizzle-orm'
 
 import { AUDIT_PAGE_SIZE } from '../../shared/constants'
 import type { AuditQuery, AuditRecord, AuditStore } from '../audit'
@@ -60,7 +60,12 @@ function pageConditions(query: AuditQuery): SQL[] {
   if (query.after !== undefined) {
     const { createdAt, id } = query.after
     const sameInstant = and(eq(auditLog.createdAt, createdAt), lt(auditLog.id, id))
-    conditions.push(or(lt(auditLog.createdAt, createdAt), sameInstant) ?? sql`0`)
+    // The plain upper bound lets SQLite seek the (organization_id, created_at)
+    // index to the cursor; the OR alone would rescan every newer row per batch.
+    conditions.push(
+      lte(auditLog.createdAt, createdAt),
+      or(lt(auditLog.createdAt, createdAt), sameInstant) ?? sql`0`,
+    )
   }
   return conditions
 }
