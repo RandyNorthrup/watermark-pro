@@ -69,6 +69,23 @@ reproductions against the built gate:
   its own request). Every case so far follows a hard navigation within about 50
   ms, on a page the offline service worker controls; the next step is to record
   the main frame's navigations and the worker's fetch outcomes around it.
+- After the rebase onto #93 (with the recovery below and the new evidence):
+  47475051198 failed all four profiles because the first recovery reloaded on
+  every `vite:preloadError` (see below); 47479049736 passed desktop and tablet,
+  failed Android on the open failure and phone on a page error the evidence
+  then recorded only as `unknown-error`; 47480956578 passed all four profiles,
+  with the desktop log again showing the worker-load accounting deciding a
+  settle. The Android failure in 47479049736 narrows the open failure: after a
+  full navigation (gallery → saved watermark), `alert`, a module the new
+  document needed, was cancelled by the browser 50 ms after it started; the
+  page had requested no navigation of its own before that; the `/app` error
+  boundary then reloaded once as intended; and in the reloaded document the
+  app layout's `route` chunk got no answer for 33 s, the same stall as
+  47460422662. The stall outlives a reload, so it lies on the request path
+  (the offline service worker's fetch handling, or the connections it shares
+  with the page) rather than in the page that made the request. The two
+  console 404s that appear in every run were, where recorded (47479049736),
+  `/api/orgs/:workspace/recent-work`, not a module.
 - **A module that failed to download now recovers with one reload** instead of
   leaving the page on "Failed to fetch dynamically imported module"
   (`lib/chunk-recovery.ts`; the `/app` error boundary asks for it). The browser

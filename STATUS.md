@@ -71,10 +71,13 @@ waited forever. A third failure remains open (4 of 36 profile jobs in nine
 branch dispatches): within about 50 ms of a hard navigation, on a page the
 offline service worker controls, the browser cancels a module load (or leaves
 one unanswered), so a lazy import fails and the page shows the root error
-("Failed to fetch dynamically imported module"). The cause is not proven; the
-same PR makes a failed lazy module recover with one bounded reload and records
-the page's own navigations and Chromium's reason for each failed load. Details
-in CHANGELOG.md.
+("Failed to fetch dynamically imported module"). The cause is not proven: the
+page requests no navigation of its own first, and the stall survives a reload,
+which points at the request path (offline service worker, shared connections).
+The same PR makes a failed module recover with one bounded reload from the
+`/app` error screen and records the page's own navigations, Chromium's reason
+for each failed load and each page error's class and module. Details in
+CHANGELOG.md.
 
 From 2026-12-03 01:42 to the #32 merge, Deploy did not start at all
 (`startup_failure`): a setup-node pin was missing from the Actions allowlist.
