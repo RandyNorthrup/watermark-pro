@@ -393,3 +393,36 @@ test('refuses unavailable WebCodecs clearly while keeping other tools usable', a
   expect(await page.evaluate("typeof VideoEncoder === 'undefined'")).toBe(true)
   await expectUnsupported(page)
 })
+
+/** The release audit's layout-shift budget (scripts/lib/lighthouse-budget.mjs, PLAN.md §5.5). */
+const LAYOUT_SHIFT_BUDGET = 0.02
+
+/** Sums every layout shift without recent input from the start of the document, as CLS counts them. */
+const OBSERVE_LAYOUT_SHIFTS = `(() => {
+  const state = { total: 0 };
+  Object.defineProperty(globalThis, '__lumafoilLayoutShift', { value: state });
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) if (!entry.hadRecentInput) state.total += entry.value;
+  }).observe({ type: 'layout-shift', buffered: true });
+})()`
+
+/** Reads the sum once two frames have passed, so the last shifts have been reported. */
+const READ_LAYOUT_SHIFT = `new Promise((resolve) =>
+  requestAnimationFrame(() => requestAnimationFrame(() => resolve(globalThis.__lumafoilLayoutShift.total))))`
+
+test('the video studio keeps its place as its panels arrive on a fresh load', async ({
+  page,
+  request,
+  browserName,
+}) => {
+  // The studio's media pool, inspector and timeline render after its first
+  // commit; each must land where it was reserved instead of moving the viewer
+  // (desktop grid) or the panels below it (phone column).
+  test.skip(browserName !== 'chromium', 'Only Chromium reports layout-shift entries')
+  await openVideo(page, request)
+  await page.addInitScript(OBSERVE_LAYOUT_SHIFTS)
+  await page.reload()
+  await expect(page.locator('.studio-timeline')).toBeVisible()
+  const total = await page.evaluate<number>(READ_LAYOUT_SHIFT)
+  expect(total).toBeLessThan(LAYOUT_SHIFT_BUDGET)
+})

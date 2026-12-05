@@ -7,6 +7,38 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Desktop video layout shift — 2026-12-05
+
+- **The video studio no longer moves on a desktop-width load** (desktop CLS
+  0.092 in the UI audit of Deploy 47526331962, budget 0.02). #91 renders the
+  media pool and the inspector after the viewer's first commit so they arrive
+  with the timeline on a phone; in the desktop grid, auto-placement then put
+  the viewer in the media column until they arrived and moved it one column
+  over. The grid now names its areas (media, viewer, inspector), so each
+  panel lands in a column reserved from the first paint. Local Lighthouse:
+  desktop and mobile video CLS 0.
+- **Regression check:** `e2e/video.spec.ts` reloads the studio with a
+  layout-shift observer from the first byte and requires the total to stay
+  under the audit's 0.02 on desktop Chrome and Android (0.062 on desktop
+  before the fix). WebKit reports no layout-shift entries, so the phone and
+  tablet WebKit projects skip it.
+- **The tour invitation no longer covers the phone tab bar.** The card sat
+  12 px above the bottom of the visible viewport, over the bottom navigation,
+  so a new user had to answer it before switching pages (and #101's Android
+  e2e timed out clicking "Saved Watermarks" through it). It now rests above
+  the tab bar whenever that bar is on screen (fixed, or in the page flow on
+  the video studio), including its safe-area padding. New e2e check on every
+  project: the invitation ends above the tab bar and the bar's links work
+  while it is open (failed on Android before: card bottom 827 px, bar top
+  783 px).
+- **Deterministic tour dismissal in the e2e fixtures.** Since #91 the
+  invitation opens one background render after the page's claim, so the
+  fixtures' single "is it visible?" check could run before it appeared. They
+  now record the page's own claims from the verification link on: when a
+  claim sent before the fixtures' own claims won the offer, they decline the
+  invitation once it opens; a later claim finds the offer taken, and a page
+  that never claims (its editor held back by a test) shows nothing.
+
 ### Privacy notice names the operator — 2026-12-05
 
 - The privacy notice now says Lumafoil is operated by TechIT, a business in
