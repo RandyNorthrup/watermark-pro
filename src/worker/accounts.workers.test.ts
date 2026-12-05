@@ -15,6 +15,7 @@ import { INVITATION_HEADER } from '../shared/invitation'
 import { invitationTokenHash } from './auth/invitation-admission'
 import { user, siteInvitation, referralLink } from './db/schema'
 import { createApp } from './index'
+import { referralToken } from './referral'
 import { getServices } from './services'
 import { TestClient } from './test-support/client'
 import { responseJson, responseStatus } from './test-support/response'
@@ -52,7 +53,9 @@ describe('private account D1 wiring', () => {
       updatedAt: new Date(),
     })
     const targetHash = await invitationTokenHash('d1-targeted-ban-token')
-    const linkHash = await invitationTokenHash('d1-referral-ban-token')
+    const linkHash = await invitationTokenHash(
+      await referralToken(services.config.BETTER_AUTH_SECRET, id, 'fixture-nonce'),
+    )
     const expiresAt = new Date(Date.now() + SITE_INVITATION_POLICY.expiresInMs)
     expect(
       await services.accounts.createInvitation({

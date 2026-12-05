@@ -7,6 +7,7 @@ import { MEMBERSHIP_COHORT, SITE_INVITATION_POLICY } from '../shared/api-account
 import type { SiteInvitationRecord } from './account-store'
 import { invitationTokenHash } from './auth/invitation-admission'
 import { siteInvitation, user } from './db/schema'
+import { referralToken } from './referral'
 import { getServices } from './services'
 
 const services = getServices(env)
@@ -22,12 +23,15 @@ async function inviter(cohort: 'private' | 'public' = MEMBERSHIP_COHORT.private)
     role: 'user',
     membershipCohort: cohort,
   })
+  const nonce = crypto.randomUUID()
   const link = await services.accounts.saveReferralLink(
     {
       id: `link-${id}`,
       userId: id,
-      nonce: crypto.randomUUID(),
-      tokenHash: await invitationTokenHash(`link-${id}`),
+      nonce,
+      tokenHash: await invitationTokenHash(
+        await referralToken(services.config.BETTER_AUTH_SECRET, id, nonce),
+      ),
       createdAt: new Date(),
       revokedAt: null,
     },
@@ -120,13 +124,16 @@ describe('private membership D1 transactions', () => {
       available: 0,
     })
     await services.db.delete(user).where(eq(user.id, targetedUser))
+    const rotatedTokenHash = await invitationTokenHash(
+      await referralToken(services.config.BETTER_AUTH_SECRET, actor.id, 'rotated-fixture'),
+    )
     await services.accounts.saveReferralLink(
-      { ...actor.link, nonce: 'rotated-fixture', tokenHash: 'rotated-fixture-hash' },
+      { ...actor.link, nonce: 'rotated-fixture', tokenHash: rotatedTokenHash },
       true,
     )
     expect(await services.accounts.createInvitation(invitation(actor.id))).toBe(false)
     expect(
-      await services.accounts.pendingInvitation('rotated-fixture-hash', 'overflow@example.test'),
+      await services.accounts.pendingInvitation(rotatedTokenHash, 'overflow@example.test'),
     ).toBeNull()
     const accepted = await services.db
       .select()
@@ -160,7 +167,13 @@ describe('private membership D1 transactions', () => {
       available: 1,
     })
     const rotated = await services.accounts.saveReferralLink(
-      { ...actor.link, nonce: 'new-fixture', tokenHash: 'new-fixture-hash' },
+      {
+        ...actor.link,
+        nonce: 'new-fixture',
+        tokenHash: await invitationTokenHash(
+          await referralToken(services.config.BETTER_AUTH_SECRET, actor.id, 'new-fixture'),
+        ),
+      },
       true,
     )
     expect(

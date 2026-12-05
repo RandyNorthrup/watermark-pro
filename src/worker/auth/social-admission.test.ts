@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { SITE_INVITATION_POLICY } from '../../shared/api-accounts'
 import { INVITATION_HEADER } from '../../shared/invitation'
+import { referralToken } from '../referral'
 import { findLink, TestClient } from '../test-support/client'
 import { seedInviter } from '../test-support/inviter'
 import { responseJson, responseStatus } from '../test-support/response'
@@ -223,7 +224,10 @@ describe.each(PROVIDERS)('%s account OAuth admission', (provider) => {
     'rechecks a %s invitation after its inviter is %s while OAuth consent is pending',
     async (kind, state) => {
       const { harness, context, client, start } = await fixture(provider)
-      const token = kind === 'targeted' ? TOKEN : 'reusable-oauth-fixture-token'
+      const token =
+        kind === 'targeted'
+          ? TOKEN
+          : await referralToken(harness.env.BETTER_AUTH_SECRET, 'fixture-inviter', 'fixture-nonce')
       const hash = await invitationTokenHash(token)
       if (kind === 'referral')
         await harness.services.accounts.saveReferralLink(

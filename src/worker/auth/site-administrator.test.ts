@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import { SITE_INVITATION_POLICY } from '../../shared/api-accounts'
+import { referralToken } from '../referral'
 import { signUpOwner, TestClient } from '../test-support/client'
 import { responseJson, responseStatus } from '../test-support/response'
 import { createTestHarness, type TestHarness } from '../test-support/test-app'
@@ -41,7 +42,9 @@ beforeEach(async () => {
 describe('protected site owner', () => {
   it('banning an inviter permanently revokes outstanding targeted and reusable admissions', async () => {
     const targetHash = await invitationTokenHash('targeted-ban-fixture')
-    const referralHash = await invitationTokenHash('referral-ban-fixture')
+    const referralHash = await invitationTokenHash(
+      await referralToken(harness.env.BETTER_AUTH_SECRET, otherId, 'fixture-nonce'),
+    )
     const email = 'new-invitee@example.test'
     await harness.services.accounts.createInvitation({
       role: 'user',
