@@ -63,7 +63,7 @@ const MAX_FAILED_REQUEST_DIAGNOSTICS = 50
 const MAX_CONSOLE_ERROR_DIAGNOSTICS = 20
 /** Playwright refuses a screenshot larger than this many device pixels on either side. */
 const MAX_SCREENSHOT_PIXELS = 32_767
-const ERROR_CLASS_NAME = /^[A-Z][A-Za-z]{0,40}(?:Error|Exception)$/u
+const ERROR_CLASS_NAME = /^(?:[A-Z][A-Za-z]{0,40})?(?:Error|Exception)$/u
 /** A stack frame's script URL with its line and column. */
 const STACK_FRAME_URL = /https?:\/\/[^\s)]+/u
 const MAX_DIAGNOSTIC_TEXT_LENGTH = 300
