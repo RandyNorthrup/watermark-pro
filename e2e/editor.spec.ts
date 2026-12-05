@@ -107,6 +107,44 @@ test('the editor page is accessible while the editor itself is still loading', a
   await expectAccessible(page)
 })
 
+test('a lazily loaded module that fails once is recovered by one reload, not an error page', async ({
+  page,
+  request,
+  browserName,
+}) => {
+  // Under Playwright's interception, WebKit's reloaded document failed the
+  // import again without requesting the module; whether Safari does so on a
+  // real network failure is not established (CHANGELOG, 2026-12-04).
+  test.skip(browserName !== 'chromium', 'WebKit reuses the intercepted failure after reload')
+  await signUpAndVerify(page, request, { ...owner, email: `recovered-tool-${runId}@example.test` })
+  // Fail the Documents tool's own module once with a transient server error.
+  // Sign-up never visits that page, so no cache can answer it first. (An
+  // intercepted abort would not do: WebKit keeps Playwright's blocked load as
+  // a failure for the reloaded document too.)
+  const failures = { remaining: 1 }
+  await page.route('**/assets/*.js', async (route) => {
+    const response = await route.fetch()
+    const source = await response.text()
+    if (source.includes('documents.reader.open') && failures.remaining > 0) {
+      failures.remaining -= 1
+      await route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' }, body: '' })
+      return
+    }
+    await route.fulfill({ response })
+  })
+  const loads = { count: 0 }
+  page.on('load', () => {
+    loads.count += 1
+  })
+  await page.goto('/app/documents')
+  // The failed import fires vite:preloadError and the page reloads once on its own.
+  await expect.poll(() => loads.count).toBe(2)
+  expect(failures.remaining).toBe(0)
+  await expect(page.getByText('Open PDF', { exact: true })).toBeVisible()
+  await expect(page.getByText('Failed to fetch dynamically imported module')).toHaveCount(0)
+  expect(loads.count).toBe(2)
+})
+
 async function expectRendered(page: Page, name: RegExp) {
   const image = page.getByRole('img', { name })
   await expect(image).toBeVisible()

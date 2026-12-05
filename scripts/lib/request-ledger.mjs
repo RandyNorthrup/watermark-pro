@@ -92,12 +92,15 @@ function createRequestLedger() {
 /**
  * Tracks `page`'s requests from now on. `describe` turns a Playwright request
  * into its diagnostic entry; `onActivity` runs whenever a request starts or
- * ends; `onFailed` receives each failed request with its entry. Must be awaited
- * before the page navigates, so Chromium's own events cover every request.
+ * ends; `onFailed` receives each failed request with its entry. In Chromium,
+ * `onBrowserFailure` receives the browser's own report of each failed load and
+ * `onNavigationRequested` each cross-document navigation the page itself asked
+ * for (a script reload or location change, never the test's own `goto`). Must
+ * be awaited before the page navigates, so Chromium's events cover every request.
  */
 export async function trackPageRequests(
   page,
-  { describe, onActivity, onFailed, onBrowserFailure },
+  { describe, onActivity, onFailed, onBrowserFailure, onNavigationRequested },
 ) {
   const ledger = createRequestLedger()
   /** Chromium request id → what its failure report needs, kept until the load ends. */
@@ -156,8 +159,15 @@ export async function trackPageRequests(
     session.on('Target.targetDestroyed', ({ targetId }) => {
       if (ledger.targetDestroyed(targetId) !== undefined) onActivity()
     })
+    const frames = { main: null }
+    session.on('Page.frameRequestedNavigation', ({ frameId, reason, url, disposition }) => {
+      if (frameId === frames.main) onNavigationRequested({ reason, url, disposition })
+    })
     await session.send('Network.enable')
     await session.send('Target.setDiscoverTargets', { discover: true })
+    await session.send('Page.enable')
+    const { frameTree } = await session.send('Page.getFrameTree')
+    frames.main = frameTree.frame.id
   }
   return {
     entry: (request) => ledger.entry(request),

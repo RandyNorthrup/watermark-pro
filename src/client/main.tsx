@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 
 import { adoptCookieLocale, hasInterfaceLanguage, initI18n } from './i18n'
 import { showBootFailure } from './lib/boot-failure'
+import { installChunkLoadRecovery } from './lib/chunk-recovery'
 import { receiveLaunchFiles } from './lib/launch-files'
 import { createQueryClient } from './lib/query-client'
 import { installErrorReporting } from './lib/report-error'
@@ -22,6 +23,9 @@ if (rootElement === null) {
 
 applyTheme(readTheme())
 watchSystemTheme()
+// Before any lazy import can fail: reload once rather than strand the page on
+// "Failed to fetch dynamically imported module" (`lib/chunk-recovery.ts`).
+installChunkLoadRecovery()
 
 // Report uncaught errors to the admin console in production only (development
 // and the e2e run surface errors directly and would otherwise flood the table).

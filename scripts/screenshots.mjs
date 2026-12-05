@@ -151,6 +151,10 @@ function navigationEvidence(state) {
     consoleErrors: state.consoleErrors,
     // Chromium's own report of each failed page load (`request-ledger.mjs`).
     browserFailures: state.browserFailures,
+    // Cross-document navigations the page itself requested, and the offline
+    // service worker's own failed requests in this browser context.
+    navigationRequests: state.navigationRequests,
+    serviceWorkerFailures: state.serviceWorkerFailures,
     browserErrors: state.browserErrors.map((error) => ({
       name: [
         'Error',
@@ -421,6 +425,8 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
     failedRequests: [],
     consoleErrors: [],
     browserFailures: [],
+    navigationRequests: [],
+    serviceWorkerFailures: [],
     lastActivity: Date.now(),
     navigation: null,
   }
@@ -447,6 +453,21 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
     onActivity: () => {
       state.lastActivity = Date.now()
     },
+    onNavigationRequested: ({ reason, url, disposition }) => {
+      const request = {
+        at: new Date().toISOString(),
+        reason,
+        disposition,
+        url: diagnosticUrl(url),
+      }
+      state.navigationRequests.push(request)
+      if (state.navigationRequests.length > MAX_FAILED_REQUEST_DIAGNOSTICS)
+        state.navigationRequests.shift()
+      // In the job log, so a recovery reload is visible even when the profile passes.
+      console.info(
+        `${profileName}/${colorScheme}: the page requested a ${reason} navigation to ${request.url}`,
+      )
+    },
     onBrowserFailure: (failure) => {
       state.browserFailures.push({
         ...failure,
@@ -470,6 +491,16 @@ async function createCapture(page, outputDir, profileName, colorScheme) {
   page.on('response', (response) => {
     const entry = state.requests.entry(response.request())
     if (entry !== undefined) entry.responseStatus = response.status()
+  })
+  page.context().on('requestfailed', (request) => {
+    if (request.serviceWorker() === null) return
+    state.serviceWorkerFailures.push({
+      at: new Date().toISOString(),
+      url: diagnosticUrl(request.url()),
+      error: diagnosticMessage(request.failure()?.errorText ?? 'Unknown request failure'),
+    })
+    if (state.serviceWorkerFailures.length > MAX_FAILED_REQUEST_DIAGNOSTICS)
+      state.serviceWorkerFailures.shift()
   })
   page.on('console', (message) => {
     if (message.type() !== 'error') return

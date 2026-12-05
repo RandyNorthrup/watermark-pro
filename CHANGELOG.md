@@ -69,6 +69,37 @@ reproductions against the built gate:
   its own request). Every case so far follows a hard navigation within about 50
   ms, on a page the offline service worker controls; the next step is to record
   the main frame's navigations and the worker's fetch outcomes around it.
+- **A lazily loaded module that fails to download now recovers with one
+  reload** instead of leaving the page on "Failed to fetch dynamically imported
+  module" (`lib/chunk-recovery.ts`, installed first in `main.tsx`). Every lazy
+  import goes through Vite's preload helper, which fires `vite:preloadError`;
+  the browser keeps a failed module for the life of the document, so only a
+  reload can load it again. A second failure within a minute
+  (`CHUNK_RELOAD_GUARD_MS`) shows the error rather than reload in a loop, and
+  without session storage the error is shown at once. TanStack Router already
+  did this for its route components only; the tools, panels and boot modules
+  had no recovery. A document that is being left cancels its own pending loads
+  (WebKit does so as the next navigation starts), and reloading then would
+  replace the navigation the user asked for, so failures after `beforeunload`
+  are left alone until a back/forward restore (`pageshow`). Unit tests cover
+  the guard and the departing document; a new e2e test fails the Documents
+  tool's module once with a 503 and sees one reload and the working tool on
+  Chromium, and fails without the recovery. On WebKit the same test showed the
+  reloaded document failing the import again without requesting the module
+  (Playwright's interception); whether Safari does that on a real network
+  failure is not established, so the test runs on Chromium only and the guard
+  bounds WebKit to one wasted reload. This also covers users on flaky networks
+  and users holding a page across a release, whatever the screenshot audit's
+  cancellation turns out to be.
+- Failure evidence also records the cross-document navigations the page itself
+  requested (Chromium's `Page.frameRequestedNavigation`, with its reason) and
+  the offline service worker's own failed requests; the job log prints each
+  page-requested navigation, so a recovery reload stays visible when a profile
+  passes.
+- After #93, `ci-policy.test.mjs` checks the matrix step itself: `kinds` narrows
+  a manual dispatch to one audit kind, refuses unknown values, and
+  `workflow_call` has no inputs, so Deploy always selects every audit and
+  `audits_ran` keeps meaning "every selected audit ran".
 
 ### Workspace sign-in policy; absolute session lifetime — 2026-12-04
 

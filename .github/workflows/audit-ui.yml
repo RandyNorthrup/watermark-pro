@@ -6,9 +6,10 @@ on:
     outputs:
       audits_ran:
         description: >-
-          'true' when the matrix was derived and the audit jobs ran (each
-          succeeded or failed on its own), so a failed result is a measured
-          one. Deploy's owner exception (PLAN Q25) waives only that.
+          'true' when the matrix was derived and every audit job it selected
+          ran (each succeeded or failed on its own), so a failed result is a
+          measured one. A call has no `kinds` input, so it selects every audit.
+          Deploy's owner exception (PLAN Q25) waives only that.
         value: ${{ jobs.complete.outputs.audits_ran }}
   workflow_dispatch:
     inputs:
@@ -38,8 +39,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      - id: matrix
-        name: Derive the complete audit matrix from the shared page inventory
+      - name: Derive the complete audit matrix from the shared page inventory
+        id: matrix
         shell: bash
         env:
           # Empty under workflow_call: the Deploy gate never narrows the matrix.

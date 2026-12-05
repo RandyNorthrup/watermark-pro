@@ -51,7 +51,14 @@ function release(script) {
 
 async function openPage() {
   const page = await browser.newPage()
-  const raw = { finished: 0, failed: 0, activity: 0, failures: 0, browserFailures: [] }
+  const raw = {
+    finished: 0,
+    failed: 0,
+    activity: 0,
+    failures: 0,
+    browserFailures: [],
+    navigations: [],
+  }
   page.on('requestfinished', (request) => {
     if (new URL(request.url()).pathname === WORKER_PATH) raw.finished += 1
   })
@@ -65,6 +72,9 @@ async function openPage() {
     },
     onFailed: () => {
       raw.failures += 1
+    },
+    onNavigationRequested: (navigation) => {
+      raw.navigations.push(navigation)
     },
     onBrowserFailure: (failure) => {
       raw.browserFailures.push(failure)
@@ -172,6 +182,22 @@ test("chromium: a cancelled page load reports the browser's own reason", async (
     assert.equal(failure.canceled, true)
     assert.ok(failure.afterMs >= 0)
     release(script)
+  } finally {
+    await page.close()
+  }
+})
+
+test("chromium: a reload the page asks for is reported; the test's own navigation is not", async () => {
+  const { page, raw } = await openPage()
+  try {
+    await page.goto(`${origin}/second`)
+    assert.deepEqual(raw.navigations, [])
+    const loaded = page.waitForEvent('load')
+    await page.evaluate('setTimeout(() => location.reload(), 0); undefined')
+    await loaded
+    assert.equal(raw.navigations.length, 1)
+    assert.equal(raw.navigations[0].reason, 'reload')
+    assert.equal(new URL(raw.navigations[0].url).pathname, '/second')
   } finally {
     await page.close()
   }
