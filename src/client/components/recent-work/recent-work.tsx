@@ -7,7 +7,6 @@ import {
   Suspense,
   useDeferredValue,
   useEffect,
-  useMemo,
   useState,
   useSyncExternalStore,
 } from 'react'
@@ -22,6 +21,7 @@ import {
   type RecentWorkItem,
 } from '../../../shared/recent-work'
 import { describeError } from '../../lib/errors'
+import { formatDateTime } from '../../lib/format-date'
 import { deletePhotos, galleryQueryKey, photoFileUrl } from '../../lib/gallery'
 import { ACCOUNT_CHANGED_EVENT } from '../../lib/offline-account'
 import { captureOfflineOwner, currentOfflineUser } from '../../lib/offline-context'
@@ -93,15 +93,7 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
   const [opening, setOpening] = useState(false)
   const mode = preference.data ?? DEFAULT_RECENT_VIEW
   const locale = i18n.resolvedLanguage
-  // Cold Intl initialization is expensive; loading and empty views render no dates.
-  // Cache only the formatter for this locale, never account content or formatted values.
-  const formatUsedAt = useMemo(() => {
-    let formatter: Intl.DateTimeFormat | undefined
-    return (usedAt: string) => {
-      formatter ??= new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
-      return formatter.format(new Date(usedAt))
-    }
-  }, [locale])
+  const formatUsedAt = (usedAt: string) => formatDateTime(new Date(usedAt), locale)
   useEffect(
     () =>
       subscribeRecentWork(() => {

@@ -7,7 +7,7 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShieldCheck } from 'lucide-react'
-import { type SubmitEvent, useState } from 'react'
+import { lazy, Suspense, type SubmitEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiRequestError } from '../lib/api'
@@ -15,11 +15,15 @@ import { describeAuthError, describeError } from '../lib/errors'
 import { loadAuthClient } from '../lib/load-auth-client'
 import { PasswordField } from './auth-fields'
 import { BackupCodes } from './two-factor-backup-codes'
-import { TwoFactorSetup } from './two-factor-setup'
 import { Alert } from './ui/alert'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
+
+const TwoFactorSetup = lazy(async () => {
+  const module = await import('./two-factor-setup')
+  return { default: module.TwoFactorSetup }
+})
 
 type PasswordAction = 'enable' | 'disable' | 'codes'
 
@@ -74,12 +78,14 @@ export function TwoFactorCard({ userId, hasPassword }: { userId: string; hasPass
     )
   } else if (step.kind === 'setup') {
     body = (
-      <TwoFactorSetup
-        totpURI={step.totpURI}
-        backupCodes={step.backupCodes}
-        onConfirmed={() => refresh('enabled')}
-        onCancel={() => setStep(IDLE)}
-      />
+      <Suspense fallback={null}>
+        <TwoFactorSetup
+          totpURI={step.totpURI}
+          backupCodes={step.backupCodes}
+          onConfirmed={() => refresh('enabled')}
+          onCancel={() => setStep(IDLE)}
+        />
+      </Suspense>
     )
   } else if (step.kind === 'codes') {
     body = (

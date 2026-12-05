@@ -7,6 +7,54 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile blocking time, second round — 2026-12-05
+
+- **First-use guidance card without a positioned popover.** CPU traces of
+  the nine mobile pages still over the 150 ms budget (diagnostic run
+  47534829168, branch `diag/tbt-traces-2`) show the card's first open as one
+  of the longest tasks on video (61 ms observed with the profiler: floating-ui
+  measuring the card, Radix presence checks and the popper's layout effects).
+  The card sat at a fixed point (bottom centre of the visible viewport), so
+  it is now a non-modal dialog positioned with CSS: same role, labels, focus
+  on each tour step, Escape to exit, ignored outside clicks and swipe paging,
+  and it still follows the visual viewport above an on-screen keyboard. Like
+  the popover since #101, it rests above the phone tab bar whenever that bar
+  is on screen.
+- **Byte and date formatting without cold ICU init on the main thread.**
+  In the same cold-browser traces, the first `Intl.NumberFormat(..., { style:
+  'unit' })` call cost 19–40 ms unthrottled (78–160 ms at mobile throttling)
+  across Gallery views, and the first `Intl.DateTimeFormat` call cost 20–31 ms
+  unthrottled (80–123 ms throttled) on Library, Account and Recent Work.
+  `formatBytes` now formats all 12 shipped locales directly with byte-for-byte
+  parity verified against `Intl.NumberFormat` (falling back to cached
+  `Intl.NumberFormat` for other locales); `formatDateTime`, `formatMediumDate`
+  and `formatLongDate` format English (`lang="en"`) directly from local `Date`
+  fields with exact parity verified against `Intl.DateTimeFormat('en', ...)`
+  (falling back to cached `Intl.DateTimeFormat` for other languages), and
+  `RecentWork` uses `formatDateTime` instead of constructing its own formatter.
+- **Direct WebCodecs capability probing on `/app/video`.** `detectVideoCapability`
+  previously imported the ~314 KB `mediabunny` bundle on mount just to probe
+  codec support (~37 ms unthrottled / ~148 ms throttled before a clip is
+  chosen). On Chromium and WebKit it now probes `VideoEncoder.isConfigSupported`
+  and `AudioEncoder.isConfigSupported` directly with the same candidate configs
+  and keeps the `mediabunny` trial-frame fallback on Firefox.
+- **Split initial mount bursts on Account, Gallery and the shell.** Account
+  defers below-the-fold cards behind `AfterFirstCommit` and lazy-loads
+  `TwoFactorSetup` (`qr.ts`) only when setup begins; Gallery defers the main
+  photo grid behind `AfterFirstCommit`; `useWorkspaceMedia` updates blob URLs
+  in `startTransition` with `decoding="async"` on recent thumbnails; and
+  `AppShell` staggers `FirstUseGuidance` one macrotask after `OfflinePanel` so
+  the two idle subsystems do not share one blocking task.
+- **Local verification:** Calibrated mobile Lighthouse diagnostic samples
+  (`LIGHTHOUSE_SAMPLE=1`, `gate-server.mjs --built`, 1 trace per page) dropped
+  `documents` to 10 ms TBT, `library` to 20 ms, `editor-watermark` to 28 ms,
+  `account` to 7–72 ms TBT / 2134–2447 ms LCP, `private-editor-empty` to 79 ms,
+  `gallery` to 0 ms, `gallery-recent-list` to 9–74 ms, and
+  `gallery-recent-thumbnails` to 56 ms (`video` 101 ms on run 1, 423 ms on
+  noisy run 2; full 5-run CI certification pending after Deploy 47560582777).
+  Initial `/app/*` shell JS remains within budget at 139.7 kB gzip (budget
+  140.0 kB).
+
 ### STATUS refreshed after the December deploys — 2026-12-05
 
 - STATUS.md now records that production was deployed again on 2026-12-05
