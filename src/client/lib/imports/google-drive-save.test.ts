@@ -4,8 +4,8 @@ import {
   CLOUD_SAVE_FOLDER,
   GOOGLE_DRIVE_FILES_ENDPOINT,
   GOOGLE_DRIVE_UPLOAD_ENDPOINT,
-  HTTP_STATUS,
-} from '../../../shared/constants'
+} from '../../../shared/cloud/constants'
+import { HTTP_STATUS } from '../../../shared/constants'
 import { setOfflineUser } from '../offline-context'
 import {
   buildFolderQuery,

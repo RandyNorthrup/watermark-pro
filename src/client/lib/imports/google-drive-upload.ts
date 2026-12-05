@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { GOOGLE_DRIVE_UPLOAD_ENDPOINT } from '../../../shared/constants'
+import { GOOGLE_DRIVE_UPLOAD_ENDPOINT } from '../../../shared/cloud/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
 import { UserFacingError } from '../user-facing-error'
 import {

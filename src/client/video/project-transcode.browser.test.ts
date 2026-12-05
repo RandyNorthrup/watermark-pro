@@ -8,7 +8,7 @@ import {
 } from 'mediabunny'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { MAX_VIDEO_BYTES } from '../../shared/constants'
+import { MAX_VIDEO_BYTES } from '../../shared/video/constants'
 import {
   appendProjectClip,
   editProjectClip,

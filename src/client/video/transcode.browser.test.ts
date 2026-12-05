@@ -9,7 +9,7 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import { FLUENT_STICKER_NOTICE } from '../../shared/asset-licenses'
-import { VIDEO_CODEC_PREFERENCE } from '../../shared/constants'
+import { VIDEO_CODEC_PREFERENCE } from '../../shared/video/constants'
 import { DEFAULT_STYLE, type WatermarkSpec } from '../../shared/watermark'
 import type { RenderableMark } from '../engine/render'
 import { loadSticker } from '../stickers/load'

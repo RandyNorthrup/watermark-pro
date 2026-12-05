@@ -6,7 +6,7 @@ import {
   MAX_VIDEO_SIDE,
   VIDEO_BITRATE_LADDER,
   VIDEO_BITRATE_REFERENCE_PIXELS,
-} from '../../shared/constants'
+} from '../../shared/video/constants'
 import {
   audioCodecForContainer,
   checkVideoLimits,

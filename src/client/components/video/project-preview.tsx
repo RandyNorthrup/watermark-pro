@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react'
 
-import { VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
+import { VIDEO_PROJECT_LIMITS } from '../../../shared/video/constants'
 import {
   clipEnd,
   projectDuration,

@@ -11,7 +11,7 @@ import {
 import type { VideoSample } from 'mediabunny'
 
 import { artworkLicenseNotice } from '../../shared/asset-licenses'
-import { MAX_VIDEO_BYTES, VIDEO_PROJECT_LIMITS } from '../../shared/constants'
+import { MAX_VIDEO_BYTES, VIDEO_PROJECT_LIMITS } from '../../shared/video/constants'
 import {
   clipEnd,
   projectDuration,

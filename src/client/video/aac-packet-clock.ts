@@ -1,6 +1,10 @@
 import type { EncodedPacket } from 'mediabunny'
 
-import { AAC_TIMING_POLICY, MAX_VIDEO_SECONDS, VIDEO_PROJECT_LIMITS } from '../../shared/constants'
+import {
+  AAC_TIMING_POLICY,
+  MAX_VIDEO_SECONDS,
+  VIDEO_PROJECT_LIMITS,
+} from '../../shared/video/constants'
 
 /** Give AAC-LC frames a coded clock while refusing unexplained native durations and gaps. */
 export function createAacPacketClock(): (packet: EncodedPacket) => EncodedPacket {

@@ -6,7 +6,7 @@
  * worker (`heic-worker.ts`) decodes with libheif. Only loaded when someone
  * picks a HEIC photo.
  */
-import { HEIC_JPEG_QUALITY } from '../../shared/constants'
+import { HEIC_JPEG_QUALITY } from '../../shared/camera/constants'
 import type { PhotoMetadata } from '../../shared/metadata'
 import { buildExif, type ExifFields } from '../engine/metadata/exif-build'
 import { app1Segment, EXIF_IDENTIFIER, insertJpegSegments } from '../engine/metadata/segments'

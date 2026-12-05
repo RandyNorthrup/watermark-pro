@@ -320,88 +320,6 @@ export const SHARED_FILES_STORE = 'pending'
 export const SHARED_FILES_TTL_MS = 10 * 60 * MILLISECONDS_PER_SECOND
 
 /**
- * Cloud import pickers (M16). Each provider loads its vendor SDK from these
- * exact origins on demand and is offered only when its keys (see
- * src/worker/env.ts, surfaced through GET /api/config) are configured. The
- * origins are also the CSP allowances in public/_headers, so the two must move
- * together. Google requests the narrow per-file `drive.file` scope (which also
- * covers writing back the files the app creates) and reads/writes through the
- * Drive media and upload endpoints. All providers use durable confidential
- * server grants; Dropbox uses its content API and OneDrive uses Microsoft Graph
- * with `Files.ReadWrite`. Access and refresh credentials are encrypted at rest.
- */
-export const GOOGLE_API_SCRIPT_URL = 'https://apis.google.com/js/api.js'
-export const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
-export const GOOGLE_DRIVE_FILES_ENDPOINT = 'https://www.googleapis.com/drive/v3/files'
-/** Multipart upload endpoint for creating a Drive file (M16 save-to-cloud). */
-export const GOOGLE_DRIVE_UPLOAD_ENDPOINT = 'https://www.googleapis.com/upload/drive/v3/files'
-/** Space-separated Dropbox scopes for the save flow (write, plus read for parity). */
-export const DROPBOX_WRITE_SCOPES =
-  'files.content.write files.content.read files.metadata.read sharing.read sharing.write'
-/** `Files.ReadWrite` covers both the OneDrive browse (read) and save (write) flows. */
-export const MICROSOFT_GRAPH_SCOPE = 'Files.ReadWrite'
-export const MICROSOFT_GRAPH_ROOT = 'https://graph.microsoft.com/v1.0'
-/** Folder each provider saves watermarked photos into (created if missing). */
-export const CLOUD_SAVE_FOLDER = 'Lumafoil'
-
-/**
- * Video watermarking (M17). Everything runs in the browser through WebCodecs and
- * mediabunny; a file larger than any limit is refused before it is decoded.
- */
-export const MAX_VIDEO_BYTES = 2 * 1024 * BYTES_PER_MEGABYTE
-export const MAX_VIDEO_SECONDS = 600
-export const MAX_VIDEO_SIDE = 3840
-/**
- * Camera RAW files the editor and Bulk accept. They are decoded on the device
- * (FlashRaw, WASM, in a worker) and handed on as a JPEG: the camera's own
- * embedded preview when it is full size, otherwise a decode of the sensor data.
- * Browsers report no reliable MIME type for RAW, so admission goes by extension
- * and the decoder validates the bytes.
- */
-export const RAW_EXTENSIONS = [
-  '3fr',
-  'arw',
-  'cr2',
-  'cr3',
-  'crw',
-  'dcr',
-  'dng',
-  'erf',
-  'fff',
-  'iiq',
-  'kdc',
-  'mef',
-  'mos',
-  'mrw',
-  'nef',
-  'nrw',
-  'orf',
-  'pef',
-  'raf',
-  'rw2',
-  'sr2',
-  'srf',
-  'srw',
-  'x3f',
-] as const
-export const RAW_CONVERSION = {
-  /** The embedded preview is used when it covers this share of the image on both sides. */
-  previewMinCoverage: 0.9,
-  /** Quality of the JPEG a decoded RAW frame is handed on as. */
-  decodedJpegQuality: 0.95,
-  /** Touch devices decode frames above this many pixels at half size to stay within memory. */
-  touchFullDecodeMaxPixels: 24_000_000,
-} as const
-/**
- * HEIC/HEIF photos (iPhone and many Android cameras). The editor and Bulk
- * receive them as a JPEG made on the device: by the browser's own decoder
- * where it has one (Safari), otherwise by libheif (WASM, in a worker).
- */
-export const HEIC_EXTENSIONS = ['heic', 'heif'] as const
-export const HEIC_MIME_TYPES = ['image/heic', 'image/heif'] as const
-/** Quality of the JPEG a decoded HEIC photo is handed on as. */
-export const HEIC_JPEG_QUALITY = 0.95
-/**
  * How much of a JPEG is read for its metadata. Its Exif and XMP segments
  * (64 KB each) must precede the image data, so a large photo is never loaded
  * whole just to read its camera fields. Other formats may store metadata
@@ -410,99 +328,11 @@ export const HEIC_JPEG_QUALITY = 0.95
  */
 export const METADATA_HEAD_BYTES = 1024 * 1024
 /**
- * Video export time-left estimate: shown only once the pace is meaningful
- * (enough of the video done and enough time elapsed), rounded up to whole
- * minutes or to steps of a few seconds so it does not flicker.
- */
-export const VIDEO_ETA = {
-  minFraction: 0.03,
-  minElapsedMs: 2 * MILLISECONDS_PER_SECOND,
-  secondsStep: 5,
-  secondsPerMinute: 60,
-} as const
-/**
  * Longest side of the image the editor previews draw on. Photos, PDF pages and
  * designer samples are reduced to it before marks are drawn; exports always use
  * full resolution.
  */
 export const PREVIEW_MAX_SIDE = 1280
-/** Display-only mark raster; encoded video always uses the selected original/output resolution. */
-export const VIDEO_PREVIEW_MAX_SIDE = 1440
-/** Browser-local editing and streaming composition bounds; source limits still apply. */
-export const VIDEO_PROJECT_LIMITS = {
-  timeEpsilon: Number.EPSILON * MAX_VIDEO_SECONDS,
-  assets: 32,
-  clips: 64,
-  videoTracks: 2,
-  audioTracks: 4,
-  framesPerSecond: 30,
-  sampleRate: 48_000,
-  channels: 2,
-  audioChunkFrames: 2048,
-  timeStep: 0.01,
-  previewUpdateMilliseconds: 50,
-  millisecondsPerSecond: 1000,
-  defaultWidth: 1920,
-  defaultHeight: 1080,
-  identityCharacters: 128,
-  nameCharacters: 120,
-  rulerDivisions: 5,
-  maximumZoom: 8,
-  minimumScale: 0.1,
-  maximumScale: 2,
-} as const
-/**
- * Encoder codec preference, best first (docs/plans/m17 "Codec choice"): H.264 in
- * MP4, then HEVC in MP4 (Safari), then VP9 and AV1 in WebM. The first the running
- * browser can encode wins; the container follows the codec (see CODEC_CONTAINER).
- * These are mediabunny codec ids, kept as strings so this shared module pulls in
- * no browser-only dependency.
- */
-export const VIDEO_CODEC_PREFERENCE = ['avc', 'hevc', 'vp9', 'av1'] as const
-/** WebKit quality lookahead stalls the bounded encoder queue; exports verify every emitted frame. */
-export const VIDEO_ENCODER_LATENCY_MODE = 'realtime'
-/** Audio encoder preference: AAC for MP4, Opus for WebM. */
-export const AUDIO_CODEC_PREFERENCE = ['aac', 'opus'] as const
-/** Which container each video codec is muxed into. */
-export const CODEC_CONTAINER = { avc: 'mp4', hevc: 'mp4', vp9: 'webm', av1: 'webm' } as const
-/**
- * Target video bitrate for a 1080p frame, in bits per second; the transcoder
- * scales these by the actual pixel count so smaller frames get proportionally
- * fewer bits. Low/Standard/High are the user-facing "Quality" choices.
- */
-export const VIDEO_BITRATE_LADDER = {
-  low: 2_000_000,
-  standard: 6_000_000,
-  high: 12_000_000,
-} as const
-/** Reference frame area the ladder is quoted at (1920×1080). */
-export const VIDEO_BITRATE_REFERENCE_PIXELS = 1920 * 1080
-/** Heights offered by the "Fit" resolution options; "Original" keeps the source. */
-export const VIDEO_FIT_HEIGHTS = { '1080p': 1080, '720p': 720 } as const
-/** Bitrate for re-encoded audio when it cannot be copied through, in bits per second. */
-export const AUDIO_REENCODE_BITRATE = 128_000
-/** Synthetic AAC self-test bounds; two different chirps identify delay without inspecting user media. */
-export const AAC_TIMING_POLICY = {
-  calibrationFrames: 16_384,
-  calibrationPaddingFrames: 4096,
-  calibrationBytes: 65_536,
-  maximumDelayFrames: 8192,
-  packetFrames: 1024,
-  markerFrames: 2048,
-  markers: [
-    { start: 4096, frequency: 1000 },
-    { start: 10_240, frequency: 9000 },
-  ],
-  sweepHertz: 6000,
-  amplitude: 0.5,
-  measuredOffset: 512,
-  measuredFrames: 1024,
-  minimumCorrelation: 0.9,
-  minimumPeakGap: 0.02,
-  leadFrames: 4096,
-  tailFrames: 4096,
-} as const
-
 /**
  * PDF watermarking (M17). pdf-lib parses and writes each document in the browser;
  * the chosen layers are rasterised once per distinct page size and drawn on every

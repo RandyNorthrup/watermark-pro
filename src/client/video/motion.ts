@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { MAX_VIDEO_SECONDS } from '../../shared/constants'
+import { MAX_VIDEO_SECONDS } from '../../shared/video/constants'
 import { MAX_ROTATION_DEGREES, styleSchema, type WatermarkSpec } from '../../shared/watermark'
 
 export const VIDEO_MOTION_LIMITS = { keyframes: 100, timePrecision: 1000 } as const

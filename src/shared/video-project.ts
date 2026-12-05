@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { MAX_VIDEO_SECONDS, MAX_VIDEO_SIDE, VIDEO_PROJECT_LIMITS } from './constants'
+import { MAX_VIDEO_SECONDS, MAX_VIDEO_SIDE, VIDEO_PROJECT_LIMITS } from './video/constants'
 
 const identity = z.string().min(1).max(VIDEO_PROJECT_LIMITS.identityCharacters)
 const seconds = z.number().min(0).max(MAX_VIDEO_SECONDS)

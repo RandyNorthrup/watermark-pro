@@ -1,7 +1,7 @@
 import { Film, Music2, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
+import { VIDEO_PROJECT_LIMITS } from '../../../shared/video/constants'
 import type { ProjectMediaAsset } from '../../video/project-media'
 import { videoTimeLabel } from '../../video/time'
 import { Button } from '../ui/button'

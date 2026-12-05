@@ -1,6 +1,6 @@
 /** Google Drive Picker supplies per-file/folder authorization; durable OAuth tokens come from the Worker. */
 import type { PublicConfig } from '../../../shared/api'
-import { GOOGLE_API_SCRIPT_URL, GOOGLE_DRIVE_FILES_ENDPOINT } from '../../../shared/constants'
+import { GOOGLE_API_SCRIPT_URL, GOOGLE_DRIVE_FILES_ENDPOINT } from '../../../shared/cloud/constants'
 import { CLOUD_CONNECTION_CHANGED_EVENT, captureCloudOwner } from '../cloud-connection-context'
 import { ACCOUNT_CHANGED_EVENT } from '../offline-account'
 import { UserFacingError } from '../user-facing-error'

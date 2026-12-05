@@ -14,7 +14,7 @@ import {
 import type { AudioSample } from 'mediabunny'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { AAC_TIMING_POLICY } from '../../shared/constants'
+import { AAC_TIMING_POLICY } from '../../shared/video/constants'
 import { calibrateAacEncoder } from './aac-calibration'
 import { finalizeAacMp4 } from './aac-mp4-timing'
 import { createTimedAacSource } from './aac-source'
