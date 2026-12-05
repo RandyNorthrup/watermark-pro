@@ -58,6 +58,53 @@ test('the required aggregate rejects each failed, skipped, cancelled or absent p
   }
 })
 
+test('deploy needs passing UI audits or a current, dated owner exception', async () => {
+  const [script] = await stepScripts(
+    'workflows/deploy.yml',
+    'Require passing UI audits or a current owner exception',
+  )
+  const today = new Date().toISOString().slice(0, 10)
+  const run = (UI_RESULT, EXCEPTION_UNTIL, AUDITS_RAN = 'true') =>
+    shell(script, { UI_RESULT, EXCEPTION_UNTIL, AUDITS_RAN })
+  assert.equal(run('success', '').status, 0)
+  // A failure before any audit ran is not a measured failure.
+  for (const ran of ['false', ''])
+    assert.equal(run('failure', '9999-12-31', ran).status, 1, `audits ran=${ran || 'absent'}`)
+  assert.equal(run('failure', '').status, 1)
+  assert.equal(run('failure', 'soon').status, 1)
+  assert.equal(run('failure', '2000-01-01').status, 1)
+  assert.equal(run('failure', today).status, 0)
+  assert.equal(run('failure', '9999-12-31').status, 0)
+  for (const result of ['skipped', 'cancelled', ''])
+    assert.equal(run(result, '9999-12-31').status, 1, `${result || 'absent'} audits must block`)
+})
+
+test('the audit workflow reports that audits ran only when the matrix ran them', async () => {
+  const [script] = await stepScripts('workflows/audit-ui.yml', 'Record whether the audits ran')
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'lumafoil-audits-ran-'))
+  try {
+    const output = path.join(directory, 'output')
+    const ran = async (MATRIX_RESULT, AUDIT_RESULT) => {
+      await writeFile(output, '')
+      assert.equal(shell(script, { MATRIX_RESULT, AUDIT_RESULT, GITHUB_OUTPUT: output }).status, 0)
+      const written = await readFile(output, 'utf8')
+      return written.trim()
+    }
+    assert.equal(await ran('success', 'success'), 'audits_ran=true')
+    assert.equal(await ran('success', 'failure'), 'audits_ran=true')
+    for (const [matrix, audit] of [
+      ['failure', 'skipped'],
+      ['success', 'skipped'],
+      ['success', 'cancelled'],
+      ['cancelled', 'skipped'],
+      ['success', ''],
+    ])
+      assert.equal(await ran(matrix, audit), 'audits_ran=false', `${matrix}/${audit || 'absent'}`)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
 test('both production guards reject non-main refs, stale commits and failed API reads', async () => {
   const workflow = await readFile(
     new URL('../.github/workflows/deploy.yml', import.meta.url),

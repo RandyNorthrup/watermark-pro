@@ -8,6 +8,11 @@ Decisions and milestones: [PLAN.md](PLAN.md).
 
 ## Main and production
 
+- **Release exception (2026-12-04, PLAN Q25):** the owner approved deploying
+  past failed UI audits so invited testers can start; repository variable
+  `UI_AUDIT_EXCEPTION_UNTIL` = 2026-12-11. CI gates still must pass. Mobile
+  TBT (#91) and screenshot reliability continue; delete the variable once
+  audits pass.
 - `main` holds everything through #82 (passkeys for passwordless sign-in,
   migration 0025), #81 (CI: nearest browser cache restored on
   a miss), #80 (two-step sign-in with an authenticator app and backup codes,

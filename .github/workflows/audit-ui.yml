@@ -2,6 +2,13 @@ name: UI release audits
 
 on:
   workflow_call:
+    outputs:
+      audits_ran:
+        description: >-
+          'true' when the matrix was derived and the audit jobs ran (each
+          succeeded or failed on its own), so a failed result is a measured
+          one. Deploy's owner exception (PLAN Q25) waives only that.
+        value: ${{ jobs.complete.outputs.audits_ran }}
   workflow_dispatch:
 
 permissions:
@@ -104,7 +111,21 @@ jobs:
     needs: [matrix, audit]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      audits_ran: ${{ steps.ran.outputs.audits_ran }}
     steps:
+      - name: Record whether the audits ran
+        id: ran
+        env:
+          MATRIX_RESULT: ${{ needs.matrix.result }}
+          AUDIT_RESULT: ${{ needs.audit.result }}
+        run: |
+          set -euo pipefail
+          ran=false
+          if [[ "$MATRIX_RESULT" == success && ( "$AUDIT_RESULT" == success || "$AUDIT_RESULT" == failure ) ]]; then
+            ran=true
+          fi
+          printf 'audits_ran=%s\n' "$ran" >> "$GITHUB_OUTPUT"
       - name: Require every audit job to succeed
         env:
           MATRIX_RESULT: ${{ needs.matrix.result }}

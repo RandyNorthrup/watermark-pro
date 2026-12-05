@@ -7,6 +7,19 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Release: dated owner exception for UI audits — 2026-12-04
+
+- **Deploy can proceed past failed UI audits while the owner's dated
+  exception holds** (PLAN Q25), so invited testers get the features merged
+  since 2026-09-13. The CI gates (quality, Semgrep, end-to-end and axe on all
+  four devices) still must pass on the exact commit; the UI audits still run
+  and report. A new first step in the deploy job accepts a failed audit only
+  while the repository variable `UI_AUDIT_EXCEPTION_UNTIL` (YYYY-MM-DD, UTC)
+  has not passed and the audit workflow reports that its audits ran
+  (`audits_ran` output); skipped or cancelled audits, or a failure before any
+  audit ran, still block. Budgets are
+  unchanged. `scripts/ci-policy.test.mjs` exercises the step's shell.
+
 ### Hardening from the ASVS self-assessment — 2026-12-04
 
 - **Provider token endpoints switched off.** Better Auth's `/get-access-token`

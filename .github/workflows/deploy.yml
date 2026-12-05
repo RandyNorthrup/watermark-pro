@@ -50,6 +50,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [gates, ui]
+    # The CI gates (quality, SAST, end-to-end and axe on every device) must
+    # always pass. The UI audits (Lighthouse budgets, screenshots) must pass
+    # too, unless the owner has granted a dated exception by setting the
+    # repository variable UI_AUDIT_EXCEPTION_UNTIL (PLAN §4 Q25). The audits
+    # still run and report; budgets are unchanged.
+    if: ${{ !cancelled() && needs.gates.result == 'success' && (needs.ui.result == 'success' || vars.UI_AUDIT_EXCEPTION_UNTIL != '') }}
     # id-token signs the attestations with a short-lived Sigstore certificate
     # naming this workflow; attestations stores them on the repository.
     permissions:
@@ -60,6 +66,31 @@ jobs:
       name: production
       url: https://lumafoil.com
     steps:
+      - name: Require passing UI audits or a current owner exception
+        env:
+          UI_RESULT: ${{ needs.ui.result }}
+          AUDITS_RAN: ${{ needs.ui.outputs.audits_ran }}
+          EXCEPTION_UNTIL: ${{ vars.UI_AUDIT_EXCEPTION_UNTIL }}
+        run: |
+          set -euo pipefail
+          if [[ "$UI_RESULT" == success ]]; then exit 0; fi
+          # Only audits that ran and found budget misses can be excepted; a
+          # skipped or cancelled audit means nothing was measured.
+          # A failure before any audit ran (the matrix job, say) also reports
+          # failure, so the audit workflow states separately that they ran.
+          if [[ "$UI_RESULT" != failure || "$AUDITS_RAN" != true ]]; then
+            printf '::error::UI audits did not complete (%s, ran: %s).\n' "$UI_RESULT" "${AUDITS_RAN:-unknown}"
+            exit 1
+          fi
+          if [[ ! "$EXCEPTION_UNTIL" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            printf '::error::UI audits failed and UI_AUDIT_EXCEPTION_UNTIL is not a YYYY-MM-DD date.\n'
+            exit 1
+          fi
+          if [[ "$(date -u +%F)" > "$EXCEPTION_UNTIL" ]]; then
+            printf '::error::UI audits failed and the owner exception ended on %s.\n' "$EXCEPTION_UNTIL"
+            exit 1
+          fi
+          printf '::warning::Deploying with failed UI audits under the owner exception until %s (PLAN Q25).\n' "$EXCEPTION_UNTIL"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
