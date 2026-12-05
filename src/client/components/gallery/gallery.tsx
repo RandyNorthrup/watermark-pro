@@ -84,7 +84,11 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
   // so drawing every thumbnail on that update was one long task on a phone. The
   // deferred copy draws the grid in React's interruptible pass (PLAN.md §5.5).
   const photos = useDeferredValue(useInfiniteQuery(photosQueryOptions(organizationId, filters)))
-  const usage = useQuery(storageUsageQueryOptions(organizationId))
+  // Storage usage too: its first sizes build the first number formatter on the
+  // page, whose locale data cost a phone 20–40 ms (production-readiness §1a);
+  // in the background pass that no longer lengthens the update drawing the
+  // other query results.
+  const usage = useDeferredValue(useQuery(storageUsageQueryOptions(organizationId)))
   const presets = useQuery(watermarksQueryOptions(organizationId))
   const canDelete = canRole(role, { photo: ['delete'] })
   const canShare = canRole(role, { share: ['create'] })

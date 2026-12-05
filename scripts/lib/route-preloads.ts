@@ -6,10 +6,12 @@ import type { Plugin } from 'vite'
 import { z } from 'zod/mini'
 
 import {
+  ROUTE_PRELOAD_MAP_ID,
   SAMPLE_PHOTO_HEIGHT,
   SAMPLE_PHOTO_WIDTH,
   SAMPLE_SCENE_PATH,
   SAMPLE_SCENE_ROUTES,
+  TOOL_MODULE_SOURCES,
 } from '../../src/shared/constants.ts'
 
 const APP_SOURCE = 'src/client/routes/app/'
@@ -23,7 +25,6 @@ const COMMON_ENTRIES = [
   'src/client/routes/app/route.tsx?tsr-split=component',
   'src/client/routes/app/route.tsx?tsr-split=loader',
 ]
-const RESOURCE_MAP_ID = 'app-route-preloads'
 /** Static skeleton markup in `index.html` that a scene route paints into. */
 const SKELETON_ID = 'wm-skeleton'
 const SKELETON_MAIN_CLASS = 'wm-sk-main'
@@ -51,11 +52,17 @@ export interface FirstPaintScene {
   width: number
   height: number
 }
-/** Each route is `[path pattern, module URLs, 1 when its first paint is the scene]`. */
+/**
+ * Each route is `[path pattern, module URLs, 1 when its first paint is the scene]`.
+ * `tools` lists, per page tool, the module URLs its lazy import needs beyond the
+ * boot and shell files; the inline controller ignores it and the client reads it
+ * when a tool starts loading (`src/client/lib/module-hints.ts`).
+ */
 interface PreloadPlan {
   common: string[]
   scene: [string, number, number]
   routes: [string, string[], 0 | 1][]
+  tools: Record<string, string[]>
 }
 
 /** Refuse missing imports and unsafe resource URLs instead of emitting broken hints. */
@@ -108,11 +115,16 @@ function checkedScene(scene: FirstPaintScene): [string, number, number] {
   return [scene.src, scene.width, scene.height]
 }
 
-/** Select real static dependencies; the routing map contains data, never application code. */
+/**
+ * Select real static dependencies; the routing map contains data, never
+ * application code. `tools` maps each page tool to the manifest key of the
+ * chunk holding its module.
+ */
 export function createPreloadPlan(
   value: unknown,
   scene: FirstPaintScene,
   sceneRoutes: readonly string[],
+  tools: Readonly<Record<string, string>>,
 ): PreloadPlan {
   const manifest = manifestSchema.parse(value)
   const entries = Object.entries(manifest).filter(([, chunk]) => chunk.isEntry === true)
@@ -155,7 +167,43 @@ export function createPreloadPlan(
         sortedFiles(staticFiles(manifest, route.sources).difference(bootFiles).difference(common)),
         route.paintsScene ? 1 : 0,
       ]),
+    tools: Object.fromEntries(
+      Object.entries(tools).map(([tool, key]) => [
+        tool,
+        sortedFiles(staticFiles(manifest, [key]).difference(bootFiles).difference(common)),
+      ]),
+    ),
   }
+}
+
+/** One chunk's place in the output bundle: its file and the modules it holds. */
+interface BundleChunk {
+  fileName: string
+  moduleIds: readonly string[]
+}
+
+/**
+ * The manifest key of the one chunk holding each tool's module. A tool module
+ * that several chunks hold, or none, fails the build rather than hinting the
+ * wrong files.
+ */
+export function toolChunkKeys(
+  sources: Readonly<Record<string, string>>,
+  chunks: readonly BundleChunk[],
+  manifest: Readonly<Record<string, { file: string }>>,
+  root: string,
+): Record<string, string> {
+  const keyByFile = new Map(Object.entries(manifest).map(([key, chunk]) => [chunk.file, key]))
+  return Object.fromEntries(
+    Object.entries(sources).map(([tool, source]) => {
+      const id = path.resolve(root, source)
+      const holders = chunks.filter((chunk) => chunk.moduleIds.includes(id))
+      const key = holders.length === 1 ? keyByFile.get(holders[0]?.fileName ?? '') : undefined
+      if (key === undefined)
+        throw new Error(`Tool module ${source} must be in exactly one manifest chunk.`)
+      return [tool, key]
+    }),
+  )
 }
 
 /**
@@ -171,7 +219,7 @@ export function createPreloadPlan(
 export const PRELOAD_CONTROLLER =
   String.raw`(()=>{if(!/^\/app(?:\/|$)/.test(location.pathname))return;` +
   'const n=document.getElementById("' +
-  RESOURCE_MAP_ID +
+  ROUTE_PRELOAD_MAP_ID +
   '");' +
   'if(!n)throw Error("Route preload map missing.");' +
   'const p=JSON.parse(n.innerHTML),r=p.routes.find(r=>new RegExp(r[0]).test(location.pathname));' +
@@ -211,7 +259,7 @@ export function insertAppPreloads(source: string, plan: PreloadPlan): string {
     )
   const resources =
     '<template id="' +
-    RESOURCE_MAP_ID +
+    ROUTE_PRELOAD_MAP_ID +
     '" data-app-preload>' +
     JSON.stringify(plan) +
     '</template><script data-app-preload>' +
@@ -222,20 +270,28 @@ export function insertAppPreloads(source: string, plan: PreloadPlan): string {
 
 /** Runs before the existing inline CSP hash and final offline-inventory byte hashing. */
 export function routePreloadPlugin(): Plugin {
+  const project = { root: '' }
   return {
     name: 'app-route-preloads',
     apply: 'build',
+    configResolved(config) {
+      project.root = config.root
+    },
     writeBundle(options, bundle) {
       const html = bundle['index.html']
       if (html?.type !== 'asset') return
       const directory = options.dir ?? path.join('dist', 'client')
-      const raw: unknown = JSON.parse(
-        readFileSync(path.join(directory, '.vite', 'manifest.json'), 'utf8'),
-      )
+      const manifestPath = path.join(directory, '.vite', 'manifest.json')
+      const manifest = manifestSchema.parse(JSON.parse(readFileSync(manifestPath, 'utf8')))
+      const chunks: BundleChunk[] = []
+      for (const output of Object.values(bundle))
+        if (output.type === 'chunk')
+          chunks.push({ fileName: output.fileName, moduleIds: output.moduleIds })
       const plan = createPreloadPlan(
-        raw,
+        manifest,
         { src: SAMPLE_SCENE_PATH, width: SAMPLE_PHOTO_WIDTH, height: SAMPLE_PHOTO_HEIGHT },
         SAMPLE_SCENE_ROUTES,
+        toolChunkKeys(TOOL_MODULE_SOURCES, chunks, manifest, project.root),
       )
       const source =
         typeof html.source === 'string' ? html.source : Buffer.from(html.source).toString('utf8')

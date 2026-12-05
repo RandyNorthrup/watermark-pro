@@ -7,6 +7,39 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile blocking time: tool loading, panels and shell — 2026-12-04
+
+- **Page tools load as short tasks.** CPU traces of the nine pages over the
+  mobile Total Blocking Time budget (diagnostic run 47412516419,
+  production-readiness §1a) showed two long tasks on every tool page: Vite's
+  preload helper appending 60–70 `modulepreload` links in one task when a
+  tool's lazy import started (20–40 ms on a CI runner), and the whole tool
+  graph evaluating in one task (35–80 ms). The build now lists each tool's
+  module files in the route map (`tools` in `index.html`,
+  `scripts/lib/route-preloads.ts`); the client links them eight per task
+  (`src/client/lib/module-hints.ts`) and imports the modules each tool is
+  built on (engine, catalogues, folder picker, designer) one stage per task
+  before the tool (`src/client/lib/staged-import.ts`,
+  `components/tool-modules.ts`). The development server skips both.
+- **Tool panels without Radix tabs and radio groups.** `components/ui/tabs.tsx`
+  and a native `ChoiceGroup` replace Radix `Tabs` and `RadioGroup` in the
+  editor, designer, document and video panels: same roles, ARIA ids,
+  `data-state` hooks, tab stops and arrow-key behaviour, without the presence
+  check that forced a style recalculation in each commit, the per-radio size
+  observer and hidden form input that forced a layout and a synchronous
+  re-render, or the roving-focus collection.
+- **Members** shows its access list in React's background pass the first time
+  it arrives instead of in the synchronous query update (30–40 ms on a
+  runner).
+- **Shell queries**: the display-cache persister ignores observer events,
+  which cannot change persisted data, instead of rescheduling its write timer
+  on each.
+- **Gallery** draws storage usage from a deferred copy of its query: its first
+  sizes build the page's first number formatter, whose locale data cost
+  20–40 ms on a runner, and no longer lengthen the update that draws the other
+  results. The **first-use guidance** card likewise first appears in a
+  background pass rather than in its queue's synchronous update.
+
 ### Screenshot audit reliability — 2026-12-04
 
 The four screenshot profiles of the UI audit failed intermittently in almost
