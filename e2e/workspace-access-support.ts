@@ -8,6 +8,7 @@ import {
   navigateTo,
   prepareReturningUser,
   type Person,
+  watchGuidanceClaims,
 } from './support'
 
 /** Invite from the current-workspace modal through the real email delivery path. */
@@ -42,6 +43,7 @@ export async function signUpFromWorkspaceEmail(
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check your inbox')
   await expectAccessible(page)
+  const pageClaims = watchGuidanceClaims(page)
   await gotoRetrying(page, await latestLinkFor(request, person.email, '/api/auth/verify-email'))
   await expect(page).toHaveURL(/\/app\/editor\/?$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Images')
@@ -50,5 +52,5 @@ export async function signUpFromWorkspaceEmail(
     data: { email: person.email, password: person.password },
   })
   expect(signedIn.status()).toBe(200)
-  await prepareReturningUser(page)
+  await prepareReturningUser(page, pageClaims)
 }

@@ -8,6 +8,20 @@ import { PRODUCT_TOUR_STEPS } from './product-tour'
 
 const SWIPE_DISTANCE_PX = 40
 const VIEWPORT_INSET_PX = 12
+/** The phone layout's bottom tab bar (app-shell), which the card must never cover. */
+const TAB_BAR_SELECTOR = '[data-mobile-tools]'
+
+/**
+ * Where the card's bottom edge may sit: the bottom of the visible viewport, or
+ * the top of the phone tab bar when that bar is shown above it (fixed at the
+ * bottom, or in the page flow on the video studio). Hidden at wider layouts.
+ */
+function cardFloor(): number {
+  const viewport = window.visualViewport
+  const visibleBottom = viewport?.height ?? window.innerHeight
+  const bar = document.querySelector(TAB_BAR_SELECTOR)?.getBoundingClientRect()
+  return bar === undefined || bar.height === 0 ? visibleBottom : Math.min(visibleBottom, bar.top)
+}
 
 interface GuidanceCardProps {
   step: number | null
@@ -35,15 +49,8 @@ export function GuidanceCard({
   const contentRef = useRef<HTMLDivElement>(null)
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null)
   const anchorRef = useRef({
-    getBoundingClientRect: () => {
-      const viewport = window.visualViewport
-      return new DOMRect(
-        document.documentElement.clientWidth / 2,
-        viewport?.height ?? window.innerHeight,
-        0,
-        0,
-      )
-    },
+    getBoundingClientRect: () =>
+      new DOMRect(document.documentElement.clientWidth / 2, cardFloor(), 0, 0),
   })
   const item = step === null ? undefined : PRODUCT_TOUR_STEPS[step]
   const isInvitation = item === undefined
