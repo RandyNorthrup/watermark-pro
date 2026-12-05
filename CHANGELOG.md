@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Credential-isolated prebuilt deploy and Arabic RTL locale E2E — 2026-12-05
+
+- **Credential-isolated production builds (`scripts/deploy.mjs`,
+  `.github/workflows/deploy.yml`):** `Deploy` now builds the production bundle
+  in a credential-free step before `verify-production-source` and invokes
+  `npm run deploy -- --prebuilt` in the credentialed step. Local deploys strip
+  all `CLOUDFLARE_*` and `CF_*` environment variables from the build child
+  process, and `scripts/deploy.mjs` verifies the exact production redirect,
+  resolved `wrangler.json`, Worker entry, and static asset directory before
+  running any D1 migration or Cloudflare deploy. Covered by
+  `scripts/deploy.test.mjs` in `npm run test:ci`.
+- **Locale and RTL end-to-end coverage (`e2e/locale.spec.ts`):** switches a
+  signed-in account to Arabic (`lang="ar"`, `dir="rtl"`), verifies persistence
+  across a full reload, asserts zero axe accessibility violations in RTL, and
+  switches back to English (`production-readiness.md` §3).
+
 ### Mobile TBT cuts on Recent work and Video — 2026-12-05
 
 - **Eliminate redundant initial-mount invalidation in `RecentWork`.**
