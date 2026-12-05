@@ -1,4 +1,14 @@
-import { expect, expectAccessible, navigateTo, signUpAndVerify, test } from './support'
+import { guidanceClaimResponseSchema } from '../src/shared/guidance'
+import { PREVIEW_ORIGIN } from './preview'
+import {
+  expect,
+  expectAccessible,
+  latestLinkFor,
+  navigateTo,
+  nextGuidanceClaim,
+  signUpAndVerify,
+  test,
+} from './support'
 
 /** The wide rail must stay collapsed between destinations; phones retain their native-sized sheet. */
 test('expands the navigation bullet, restores focus and closes after routing', async ({
@@ -183,4 +193,38 @@ test('expands the navigation bullet, restores focus and closes after routing', a
     path: testInfo.outputPath('right-document-toolbox.png'),
     fullPage: false,
   })
+})
+
+test('the tour invitation leaves the phone tab bar uncovered and usable', async ({
+  page,
+  request,
+}) => {
+  // A new account's first page offers the tour; the fixtures elsewhere decline
+  // it, this one keeps it open and checks it against the bottom navigation.
+  const person = {
+    name: 'Tour Owner',
+    email: `tour-${crypto.randomUUID()}@example.test`,
+    password: 'synthetic tour passphrase',
+  }
+  const signup = await page.request.post('/api/auth/sign-up/email', {
+    headers: { origin: PREVIEW_ORIGIN },
+    data: { ...person, callbackURL: '/app' },
+  })
+  expect(signup.status()).toBe(200)
+  const verifyPath = await latestLinkFor(request, person.email, '/api/auth/verify-email')
+  const claim = nextGuidanceClaim(page)
+  await page.goto(verifyPath)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Images')
+  const claimResponse = await claim
+  expect(guidanceClaimResponseSchema.parse(await claimResponse.json()).claimed).toBe(true)
+  const invitation = page.getByRole('dialog', { name: 'Take A Quick Tour?', exact: true })
+  await expect(invitation).toBeVisible()
+  const tabBar = page.getByRole('navigation', { name: 'Tools' })
+  if (!(await tabBar.isVisible())) return
+  const card = await invitation.boundingBox()
+  const bar = await tabBar.boundingBox()
+  if (card === null || bar === null) throw new Error('Invitation and tab bar must render')
+  expect(card.y + card.height).toBeLessThanOrEqual(bar.y)
+  await tabBar.getByRole('link', { name: 'Saved Watermarks', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Saved Watermarks')
 })
