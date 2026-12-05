@@ -1,7 +1,7 @@
 import { Link2Off, Scissors, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { MAX_VIDEO_SECONDS, VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
+import { MAX_VIDEO_SECONDS, VIDEO_PROJECT_LIMITS } from '../../../shared/video/constants'
 import { clipEnd, type ClipEdit, type ProjectClip } from '../../../shared/video-project'
 import type { ProjectMediaAsset } from '../../video/project-media'
 import { Button } from '../ui/button'

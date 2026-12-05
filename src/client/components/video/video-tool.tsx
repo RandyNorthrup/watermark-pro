@@ -5,7 +5,7 @@ import { type DragEvent, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { useTranslation } from 'react-i18next'
 import { ZodError } from 'zod'
 
-import { MAX_VIDEO_BYTES, VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
+import { MAX_VIDEO_BYTES, VIDEO_PROJECT_LIMITS } from '../../../shared/video/constants'
 import {
   appendProjectClip,
   editProjectClip,

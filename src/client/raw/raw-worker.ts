@@ -24,7 +24,7 @@ import {
 import scalarWasm from 'flashraw/wasm/fallback?url'
 import simdWasm from 'flashraw/wasm/simd?url'
 
-import { RAW_CONVERSION } from '../../shared/constants'
+import { RAW_CONVERSION } from '../../shared/camera/constants'
 import type { ExifFields } from '../engine/metadata/exif-build'
 import type { RawFailure, RawWorkerRequest, RawWorkerResponse } from './protocol'
 import { sharedUntilRejected } from './shared-until-rejected'

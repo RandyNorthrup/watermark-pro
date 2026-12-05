@@ -11,6 +11,7 @@
  */
 import type { AudioCodec, VideoCodec } from 'mediabunny'
 
+import { MILLISECONDS_PER_SECOND } from '../../shared/constants'
 import {
   AUDIO_CODEC_PREFERENCE,
   AUDIO_REENCODE_BITRATE,
@@ -18,13 +19,12 @@ import {
   MAX_VIDEO_BYTES,
   MAX_VIDEO_SECONDS,
   MAX_VIDEO_SIDE,
-  MILLISECONDS_PER_SECOND,
   VIDEO_BITRATE_LADDER,
   VIDEO_BITRATE_REFERENCE_PIXELS,
   VIDEO_CODEC_PREFERENCE,
   VIDEO_ETA,
   VIDEO_FIT_HEIGHTS,
-} from '../../shared/constants'
+} from '../../shared/video/constants'
 import type { Size } from '../engine/layout'
 import { formatBytes } from '../lib/format-bytes'
 

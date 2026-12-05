@@ -1,4 +1,4 @@
-import { AAC_TIMING_POLICY, VIDEO_PROJECT_LIMITS } from '../../shared/constants'
+import { AAC_TIMING_POLICY, VIDEO_PROJECT_LIMITS } from '../../shared/video/constants'
 
 /** Known synthetic PCM measures the selected encoder, independent of personal content or platform names. */
 export function aacCalibrationSignal(): Float32Array {

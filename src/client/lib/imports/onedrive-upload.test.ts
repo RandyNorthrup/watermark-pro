@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
-import { MICROSOFT_GRAPH_ROOT } from '../../../shared/constants'
+import { MICROSOFT_GRAPH_ROOT } from '../../../shared/cloud/constants'
 import { setOfflineUser } from '../offline-context'
 import { ensureOneDriveFolder, oneDriveUploadUrl, uploadOneDriveImage } from './onedrive-upload'
 

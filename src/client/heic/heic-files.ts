@@ -1,5 +1,5 @@
 /** Recognising HEIC/HEIF photos at admission, by extension or reported type. */
-import { HEIC_EXTENSIONS, HEIC_MIME_TYPES } from '../../shared/constants'
+import { HEIC_EXTENSIONS, HEIC_MIME_TYPES } from '../../shared/camera/constants'
 
 const HEIC_PATTERN = new RegExp(String.raw`\.(?:${HEIC_EXTENSIONS.join('|')})$`, 'iu')
 const HEIC_TYPES: ReadonlySet<string> = new Set(HEIC_MIME_TYPES)

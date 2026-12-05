@@ -7,6 +7,17 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Smaller application shell — 2026-12-04
+
+- **Feature-only constants left the application shell.** Rolldown places a
+  shared module in one chunk whole, so every constant in
+  `src/shared/constants.ts` shipped with the initial `/app/*` JavaScript.
+  Video limits and encoder choices, cloud provider endpoints and scopes, and
+  camera RAW/HEIC settings now live in `src/shared/video/constants.ts`,
+  `src/shared/cloud/constants.ts` and `src/shared/camera/constants.ts` and load
+  with those features. The shell drops by about 0.7 kB gzip, leaving room
+  under its 140 kB budget (it had 51 bytes).
+
 ### Account page no longer shifts while it loads — 2026-12-04
 
 - The sign-in methods list and the signed-in devices list now load as a

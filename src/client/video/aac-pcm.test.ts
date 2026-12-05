@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { AAC_TIMING_POLICY } from '../../shared/constants'
+import { AAC_TIMING_POLICY } from '../../shared/video/constants'
 import { aacPcmBlocks } from './aac-pcm'
 
 const FRAME = AAC_TIMING_POLICY.packetFrames

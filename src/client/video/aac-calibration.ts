@@ -15,7 +15,7 @@ import {
   AAC_TIMING_POLICY,
   AUDIO_REENCODE_BITRATE,
   VIDEO_PROJECT_LIMITS,
-} from '../../shared/constants'
+} from '../../shared/video/constants'
 import { aacCalibrationSignal, measureAacDelay } from './aac-calibration-signal'
 import { CancelledError } from './errors'
 

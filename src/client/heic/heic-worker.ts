@@ -8,7 +8,7 @@
 import libheif from 'libheif-js/libheif-wasm/libheif.js'
 import libheifWasm from 'libheif-js/libheif-wasm/libheif.wasm?url'
 
-import { HEIC_JPEG_QUALITY } from '../../shared/constants'
+import { HEIC_JPEG_QUALITY } from '../../shared/camera/constants'
 import { sharedUntilRejected } from '../raw/shared-until-rejected'
 import type { HeicFailure, HeicWorkerRequest, HeicWorkerResponse } from './protocol'
 

@@ -1,4 +1,4 @@
-import { AAC_TIMING_POLICY, VIDEO_PROJECT_LIMITS } from '../../shared/constants'
+import { AAC_TIMING_POLICY, VIDEO_PROJECT_LIMITS } from '../../shared/video/constants'
 
 /** Split planar stereo PCM without moving samples between channels or changing their source clock. */
 export function* aacPcmBlocks(data: Float32Array, offset: number) {

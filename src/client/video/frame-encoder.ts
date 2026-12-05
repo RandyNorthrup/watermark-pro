@@ -1,6 +1,6 @@
 import { CanvasSource, Quality } from 'mediabunny'
 
-import { VIDEO_ENCODER_LATENCY_MODE } from '../../shared/constants'
+import { VIDEO_ENCODER_LATENCY_MODE } from '../../shared/video/constants'
 import type { TranscodePlan } from './plan'
 
 /** Avoid native lookahead deadlock and refuse exports if low-latency encoding omits a frame. */

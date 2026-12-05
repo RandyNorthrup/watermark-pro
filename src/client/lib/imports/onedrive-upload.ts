@@ -1,7 +1,8 @@
 /** Graph upload sessions preserve existing names and send bounded, aligned chunks. */
 import { z } from 'zod'
 
-import { CLOUD_SAVE_FOLDER, HTTP_STATUS, MICROSOFT_GRAPH_ROOT } from '../../../shared/constants'
+import { CLOUD_SAVE_FOLDER, MICROSOFT_GRAPH_ROOT } from '../../../shared/cloud/constants'
+import { HTTP_STATUS } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
 import { UserFacingError } from '../user-facing-error'
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { MAX_VIDEO_BYTES } from '../../shared/constants'
+import { MAX_VIDEO_BYTES } from '../../shared/video/constants'
 import { createProjectMedia, disposeProjectMedia, probeProjectMedia } from './project-media'
 import { encodeTestAudio } from './test-support/audio'
 import { encodeTestClip } from './test-support/clip'

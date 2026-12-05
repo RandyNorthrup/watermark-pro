@@ -2,11 +2,8 @@
 import { z } from 'zod'
 
 import type { PublicConfig } from '../../../shared/api'
-import {
-  GOOGLE_DRIVE_FILES_ENDPOINT,
-  HTTP_STATUS,
-  MICROSOFT_GRAPH_ROOT,
-} from '../../../shared/constants'
+import { GOOGLE_DRIVE_FILES_ENDPOINT, MICROSOFT_GRAPH_ROOT } from '../../../shared/cloud/constants'
+import { HTTP_STATUS } from '../../../shared/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
 import { cloudToken } from '../cloud-connections'
 import { UserFacingError } from '../user-facing-error'

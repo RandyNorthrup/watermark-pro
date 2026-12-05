@@ -1,7 +1,7 @@
 import { AudioSample, AudioSampleSink, AudioSampleSource, Quality } from 'mediabunny'
 import type { Input, Output } from 'mediabunny'
 
-import { AUDIO_REENCODE_BITRATE, VIDEO_PROJECT_LIMITS } from '../../shared/constants'
+import { AUDIO_REENCODE_BITRATE, VIDEO_PROJECT_LIMITS } from '../../shared/video/constants'
 import { clipEnd, type ProjectAudioClip, type VideoProject } from '../../shared/video-project'
 import { createTimedAacSource, type AacTiming } from './aac-source'
 import { CancelledError } from './errors'

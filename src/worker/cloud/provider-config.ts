@@ -1,9 +1,9 @@
-import type { CloudProvider } from '../../shared/cloud-connections'
 import {
   DROPBOX_WRITE_SCOPES,
   GOOGLE_DRIVE_SCOPE,
   MICROSOFT_GRAPH_SCOPE,
-} from '../../shared/constants'
+} from '../../shared/cloud/constants'
+import type { CloudProvider } from '../../shared/cloud-connections'
 import type { ValidatedEnv } from '../env'
 
 export interface CloudProviderConfig {

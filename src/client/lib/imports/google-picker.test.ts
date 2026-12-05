@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
-import { GOOGLE_DRIVE_FILES_ENDPOINT, HTTP_STATUS } from '../../../shared/constants'
+import { GOOGLE_DRIVE_FILES_ENDPOINT } from '../../../shared/cloud/constants'
+import { HTTP_STATUS } from '../../../shared/constants'
 import { setOfflineUser } from '../offline-context'
 import { downloadDriveFiles, driveMediaUrl, mapPickedDocuments } from './google-picker'
 

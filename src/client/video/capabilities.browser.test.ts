@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { VIDEO_CODEC_PREFERENCE } from '../../shared/constants'
+import { VIDEO_CODEC_PREFERENCE } from '../../shared/video/constants'
 import { detectVideoCapability, hasVideoEncoder } from './capabilities'
 import { containerForCodec } from './plan'
 

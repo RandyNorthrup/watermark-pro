@@ -1,4 +1,4 @@
-import { AUDIO_REENCODE_BITRATE } from '../../shared/constants'
+import { AUDIO_REENCODE_BITRATE } from '../../shared/video/constants'
 import type { VideoProject } from '../../shared/video-project'
 import { audioCodecForContainer, type AudioPlan, planAudio, type VideoContainer } from './plan'
 import type { ProjectMediaAsset, VideoProjectAsset } from './project-media'

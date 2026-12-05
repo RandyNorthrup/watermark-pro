@@ -1,5 +1,5 @@
 /** Recognising camera RAW files at admission, by extension (see RAW_EXTENSIONS). */
-import { RAW_EXTENSIONS } from '../../shared/constants'
+import { RAW_EXTENSIONS } from '../../shared/camera/constants'
 
 const RAW_PATTERN = new RegExp(String.raw`\.(?:${RAW_EXTENSIONS.join('|')})$`, 'iu')
 

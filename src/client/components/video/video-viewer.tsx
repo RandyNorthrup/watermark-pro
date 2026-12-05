@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { VIDEO_PREVIEW_MAX_SIDE, VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
+import { VIDEO_PREVIEW_MAX_SIDE, VIDEO_PROJECT_LIMITS } from '../../../shared/video/constants'
 import type { VideoProject } from '../../../shared/video-project'
 import type { LuminanceMap } from '../../engine/analysis'
 import { contextOf } from '../../engine/canvas'

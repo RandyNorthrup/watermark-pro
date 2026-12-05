@@ -2,7 +2,7 @@ import { Eye, EyeOff, Music2, Volume2, VolumeX } from 'lucide-react'
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MAX_VIDEO_SECONDS, VIDEO_PROJECT_LIMITS } from '../../../shared/constants'
+import { MAX_VIDEO_SECONDS, VIDEO_PROJECT_LIMITS } from '../../../shared/video/constants'
 import {
   clipEnd,
   projectDuration,

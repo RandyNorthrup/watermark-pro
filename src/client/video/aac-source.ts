@@ -14,7 +14,7 @@ import {
   AUDIO_REENCODE_BITRATE,
   MAX_VIDEO_SECONDS,
   VIDEO_PROJECT_LIMITS,
-} from '../../shared/constants'
+} from '../../shared/video/constants'
 import { calibrateAacEncoder } from './aac-calibration'
 import { createAacPacketClock } from './aac-packet-clock'
 import { aacPcmBlocks } from './aac-pcm'

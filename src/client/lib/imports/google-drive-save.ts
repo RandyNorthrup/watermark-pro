@@ -29,7 +29,7 @@ import {
   CLOUD_SAVE_FOLDER,
   GOOGLE_DRIVE_FILES_ENDPOINT,
   GOOGLE_DRIVE_UPLOAD_ENDPOINT,
-} from '../../../shared/constants'
+} from '../../../shared/cloud/constants'
 import { captureCloudOwner } from '../cloud-connection-context'
 import { UserFacingError } from '../user-facing-error'
 import { cloudTargetToken, type CloudSaveTarget } from './cloud-folders'
