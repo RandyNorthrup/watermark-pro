@@ -1,6 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Download, FileText, Share2, X } from 'lucide-react'
-import { type DragEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type DragEvent,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MAX_PDF_BYTES } from '../../../shared/constants'
@@ -17,6 +24,7 @@ import { MediaEditorLayout, MediaHistory, MediaTools } from '../editor/media-too
 import { useMediaScene } from '../editor/use-media-scene'
 import { CloudImportButtons } from '../import/cloud-import-buttons'
 import { CloudSaveButtons } from '../import/cloud-save-buttons'
+import { AfterFirstCommit } from '../ui/after-first-commit'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
@@ -33,6 +41,7 @@ export function DocumentsTool({ organizationId, canCreatePresets = false }: Docu
   const scene = useMediaScene(canCreatePresets)
   const [identity] = useState(captureOfflineGeneration)
   const config = useQuery(publicConfigQueryOptions)
+  const publicConfig = useDeferredValue(config.data)
   const input = useRef<HTMLInputElement>(null)
   const running = useRef<AbortController | null>(null)
   const [source, setSource] = useState<{ id: string; file: File } | null>(null)
@@ -149,9 +158,9 @@ export function DocumentsTool({ organizationId, canCreatePresets = false }: Docu
             <FileText aria-hidden="true" className="size-4" />
             {t('documents.reader.open')}
           </Button>
-          {config.data === undefined ? null : (
+          {publicConfig === undefined ? null : (
             <CloudImportButtons
-              config={config.data}
+              config={publicConfig}
               mediaKinds={['document']}
               onImport={(files) => {
                 const file = files[0]
@@ -194,41 +203,43 @@ export function DocumentsTool({ organizationId, canCreatePresets = false }: Docu
         {error === null ? null : <Alert tone="error">{error}</Alert>}
         {notice === null ? null : <Alert tone="success">{notice}</Alert>}
       </Card>
-      <MediaTools organizationId={organizationId} canCreate={canCreatePresets} scene={scene}>
-        <div className="tool-section flex flex-col gap-2">
-          {canShareFiles('application/pdf') ? (
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={source === null || scene.outputSpecs.length === 0 || pending}
-              onClick={() => {
-                void share()
-              }}
-            >
-              <Share2 aria-hidden="true" className="size-4" />
-              {t('editor.export.share')}
-            </Button>
-          ) : null}
-          {config.data === undefined ? null : (
-            <CloudSaveButtons
-              config={config.data}
-              disabled={source === null || scene.outputSpecs.length === 0 || pending}
-              buttonClassName="w-full"
-              buttonSize="md"
-              getUploads={async () => [{ name: fileName, blob: await exportDocument() }]}
-              onSaved={() => setNotice(t('documents.reader.cloudSaved'))}
-              onError={setError}
-            />
-          )}
-          {pending ? (
-            <Button type="button" variant="ghost" onClick={() => running.current?.abort()}>
-              <X aria-hidden="true" className="size-4" />
-              {t('editor.cancel')}
-            </Button>
-          ) : null}
-        </div>
-        <p className="text-xs text-ink-muted">{t('documents.reader.originalHint')}</p>
-      </MediaTools>
+      <AfterFirstCommit>
+        <MediaTools organizationId={organizationId} canCreate={canCreatePresets} scene={scene}>
+          <div className="tool-section flex flex-col gap-2">
+            {canShareFiles('application/pdf') ? (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={source === null || scene.outputSpecs.length === 0 || pending}
+                onClick={() => {
+                  void share()
+                }}
+              >
+                <Share2 aria-hidden="true" className="size-4" />
+                {t('editor.export.share')}
+              </Button>
+            ) : null}
+            {publicConfig === undefined ? null : (
+              <CloudSaveButtons
+                config={publicConfig}
+                disabled={source === null || scene.outputSpecs.length === 0 || pending}
+                buttonClassName="w-full"
+                buttonSize="md"
+                getUploads={async () => [{ name: fileName, blob: await exportDocument() }]}
+                onSaved={() => setNotice(t('documents.reader.cloudSaved'))}
+                onError={setError}
+              />
+            )}
+            {pending ? (
+              <Button type="button" variant="ghost" onClick={() => running.current?.abort()}>
+                <X aria-hidden="true" className="size-4" />
+                {t('editor.cancel')}
+              </Button>
+            ) : null}
+          </div>
+          <p className="text-xs text-ink-muted">{t('documents.reader.originalHint')}</p>
+        </MediaTools>
+      </AfterFirstCommit>
     </MediaEditorLayout>
   )
 }

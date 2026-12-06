@@ -1,5 +1,5 @@
 import { Image, Stamp } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 import type { WatermarkDto } from '../../../shared/api-watermark'
 import type { RecentWorkItem } from '../../../shared/recent-work'
@@ -78,7 +78,9 @@ function PresetThumbnail({ preset, isPriority }: { preset: WatermarkDto; isPrior
           imageUrl = undefined
           return
         }
-        setUrl(preview.url)
+        startTransition(() => {
+          setUrl(preview.url)
+        })
       } catch {
         if (imageUrl !== undefined) {
           URL.revokeObjectURL(imageUrl)

@@ -74,6 +74,7 @@ async function openDocuments() {
   })
   const view = renderApp('/app/documents')
   const input = await screen.findByLabelText('Open PDF')
+  await screen.findByRole('tab', { name: 'Watermark' })
   return { ...view, input, user }
 }
 async function loadDocument(user: ReturnType<typeof userEvent.setup>) {

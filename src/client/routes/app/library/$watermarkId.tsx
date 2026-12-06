@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { useDeferredValue, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { watermarkDesigner } from '../../../components/tool-modules'
@@ -37,6 +37,10 @@ function EditPresetPage() {
     ...watermarksQueryOptions(organizationId),
     enabled: organizationId !== '',
   })
+  // Defer the first designer render into React's interruptible transition so
+  // TanStack Query's external-store notification never mounts the entire
+  // designer synchronously in one blocking phone task (PLAN.md §5.5).
+  const isPresetReady = useDeferredValue(presets.data !== undefined)
   const preset = presets.data?.find((candidate) => candidate.id === watermarkId)
   const recorded = useRef('')
   useEffect(() => {
@@ -51,7 +55,7 @@ function EditPresetPage() {
     return <Alert tone="info">{t('library.orgRequiredShort')}</Alert>
   }
   const canUpdate = canRole(membership?.role, { watermark: ['update'] })
-  if (presets.isPending) {
+  if (presets.isPending || (!isPresetReady && presets.data !== undefined)) {
     return (
       <div className="flex flex-col gap-6">
         <header>
