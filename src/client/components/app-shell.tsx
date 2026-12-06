@@ -268,7 +268,7 @@ export function AppShell({ session, organization, organizations, children }: App
               key={`sync:${session.user.id}:${organization?.id ?? ''}`}
               className="workspace-sync hidden md:block"
               onToggle={(event) => {
-                if (event.currentTarget.open) setSyncOpened(true)
+                setSyncOpened(event.currentTarget.open)
               }}
             >
               <summary

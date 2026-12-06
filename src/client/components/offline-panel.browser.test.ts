@@ -151,4 +151,56 @@ describe('offline recovery panel', () => {
     await screen.findByText('Synchronized')
     expect(await pendingOperations(OFFLINE_USER)).toEqual([])
   })
+
+  it('keeps background sync active while hidden, mounts controls when opened, and unmounts them again when closed', async () => {
+    const preset = offlinePreset('Hidden Sync Preset')
+    await commitOfflineChange(offlineOperation({ kind: 'preset-create', preset }))
+    const wrap = (isVisible: boolean) =>
+      createElement(
+        I18nextProvider,
+        { i18n },
+        createElement(
+          QueryClientProvider,
+          { client: queryClient },
+          createElement(OfflinePanel, {
+            userId: OFFLINE_USER,
+            shouldManageSync: true,
+            isVisible,
+          }),
+        ),
+      )
+
+    const view = render(wrap(false))
+    expect(screen.queryByRole('region', { name: 'Offline work' })).toBeNull()
+    expect(queryClient.getQueryState(['offline-operations', OFFLINE_USER])).toMatchObject({
+      fetchStatus: 'idle',
+      dataUpdateCount: 0,
+    })
+
+    // Coming online while the popover stays closed still replays pending work in the background.
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json(preset))),
+    )
+    window.dispatchEvent(new Event('online'))
+    await expect
+      .poll(async () => {
+        const operations = await pendingOperations(OFFLINE_USER)
+        return operations.length
+      })
+      .toBe(0)
+    expect(screen.queryByRole('region', { name: 'Offline work' })).toBeNull()
+
+    // Opening the popover renders the recovery controls and populates the operations query.
+    view.rerender(wrap(true))
+    expect(await screen.findByRole('region', { name: 'Offline work' })).toBeTruthy()
+    await expect
+      .poll(() => queryClient.getQueryState(['offline-operations', OFFLINE_USER])?.status)
+      .toBe('success')
+
+    // Closing the popover again removes the controls and stops further operations fetches.
+    view.rerender(wrap(false))
+    expect(screen.queryByRole('region', { name: 'Offline work' })).toBeNull()
+  })
 })

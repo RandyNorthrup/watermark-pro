@@ -35,12 +35,13 @@ function bottomClearance(): number {
 }
 
 /** The card's bottom offset, following the visual viewport and page scroll. */
-function useBottomOffset(): number {
-  const [offset, setOffset] = useState(VIEWPORT_INSET_PX)
+function useBottomOffset(): number | null {
+  const [offset, setOffset] = useState<number | null>(null)
   useEffect(() => {
     let frame: number | undefined
     const update = () => setOffset(bottomClearance() + VIEWPORT_INSET_PX)
-    // Measure after paint so mounting the card never forces synchronous layout during commit.
+    // Measure after paint so mounting the card never forces synchronous layout during commit;
+    // CSS positions it above `--app-tab-bar-height` on the very first frame.
     frame = requestAnimationFrame(() => {
       frame = undefined
       update()
@@ -132,8 +133,8 @@ export function GuidanceCard({
       data-product-tour={isInvitation ? 'invitation' : 'step'}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      style={{ bottom }}
-      className="glass-popover tour-card fixed inset-x-0 z-40 mx-auto flex max-h-[calc(100dvh-1.5rem)] w-88 max-w-[calc(100vw-1.5rem)] touch-pan-y flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised p-4 text-ink shadow-card outline-none"
+      style={bottom === null ? undefined : { bottom }}
+      className="glass-popover tour-card fixed inset-x-0 bottom-[calc(var(--app-tab-bar-height,0px)+0.75rem)] z-40 mx-auto flex max-h-[calc(100dvh-1.5rem)] w-88 max-w-[calc(100vw-1.5rem)] touch-pan-y flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised p-4 text-ink shadow-card outline-none md:bottom-3"
       onKeyDown={(event) => {
         if (isInvitation || isMoving || event.target !== event.currentTarget) return
         if (event.key === 'ArrowRight') {
