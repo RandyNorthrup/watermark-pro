@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next'
 import { accountSearchSchema } from '../../../shared/client-search'
 import { SITE_ROLE } from '../../../shared/site-roles'
 import { ProviderLogo } from '../../components/provider-logo'
-import { SocialAuth } from '../../components/social-auth'
 import { TwoFactorCard } from '../../components/two-factor-card'
 import { AfterFirstCommit } from '../../components/ui/after-first-commit'
 import { Alert } from '../../components/ui/alert'
@@ -19,6 +18,11 @@ import { useActiveOrganization } from '../../lib/active-organization'
 import { ApiRequestError } from '../../lib/api'
 import { describeError } from '../../lib/errors'
 import { loadAuthClient } from '../../lib/load-auth-client'
+
+const SocialAuth = lazy(async () => {
+  const module = await import('../../components/social-auth')
+  return { default: module.SocialAuth }
+})
 
 const AccountSecondaryCards = lazy(async () => {
   const module = await import('../../components/account-secondary-cards')
@@ -145,7 +149,11 @@ function AccountPage() {
               })}
             </ul>
           )}
-          <SocialAuth mode="link" />
+          <AfterFirstCommit>
+            <Suspense fallback={null}>
+              <SocialAuth mode="link" />
+            </Suspense>
+          </AfterFirstCommit>
         </Card>
       </div>
       <TwoFactorCard

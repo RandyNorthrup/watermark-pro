@@ -263,6 +263,52 @@ describe('library page', () => {
       'Logo mark',
     ])
   })
+
+  it('preserves pending and error states independently during concurrent preset actions', async () => {
+    const user = userEvent.setup()
+    seedOwnerWorkspace(client())
+    installLibraryApi({
+      watermarks: [
+        makeWatermark({ id: 'wm-a', name: 'Alpha mark' }),
+        makeWatermark({ id: 'wm-b', name: 'Beta mark' }),
+      ],
+    })
+    const baseFetch = vi.mocked(globalThis.fetch).getMockImplementation()
+    if (baseFetch === undefined) throw new Error('Expected installed library fetch stub')
+    const alphaRequest = Promise.withResolvers<Response>()
+    const betaRequest = Promise.withResolvers<Response>()
+    vi.mocked(globalThis.fetch).mockImplementation((input, init) => {
+      let url: string
+      if (typeof input === 'string') url = input
+      else if (input instanceof URL) url = input.href
+      else url = input.url
+      const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
+      if (method === 'DELETE' && url.endsWith('/watermarks/wm-a')) return alphaRequest.promise
+      if (method === 'DELETE' && url.endsWith('/watermarks/wm-b')) return betaRequest.promise
+      return baseFetch(input, init)
+    })
+
+    renderApp('/app/library')
+    const alphaDeleteButton = await screen.findByRole('button', { name: 'Delete Alpha mark' })
+    const betaDeleteButton = await screen.findByRole('button', { name: 'Delete Beta mark' })
+
+    await user.click(alphaDeleteButton)
+    await waitFor(() => expect(alphaDeleteButton).toBeDisabled())
+
+    await user.click(betaDeleteButton)
+    await waitFor(() => expect(betaDeleteButton).toBeDisabled())
+    // Starting Beta's delete must not re-enable Alpha's in-flight delete button.
+    expect(alphaDeleteButton).toBeDisabled()
+
+    alphaRequest.resolve(
+      Response.json({ error: 'forbidden', message: 'Forbidden' }, { status: 403 }),
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your role does not allow this.')
+    expect(betaDeleteButton).toBeDisabled()
+
+    betaRequest.resolve(new Response(null, { status: 204 }))
+    await waitFor(() => expect(alphaDeleteButton).toBeEnabled())
+  })
 })
 
 describe('preset designer', () => {

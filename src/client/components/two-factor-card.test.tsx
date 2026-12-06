@@ -71,7 +71,7 @@ it('replaces the backup codes and turns off with the password', async () => {
   await user.click(screen.getByRole('button', { name: 'New backup codes' }))
   expect(await screen.findByText(/The old ones no longer work/)).toBeInTheDocument()
   expect(
-    within(screen.getByRole('list', { name: 'Backup codes' })).getByText('B0000-CODE'),
+    within(await screen.findByRole('list', { name: 'Backup codes' })).getByText('B0000-CODE'),
   ).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Download' }))
   const [saved] = downloads.mock.lastCall ?? []

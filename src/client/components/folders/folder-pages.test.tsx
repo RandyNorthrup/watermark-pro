@@ -53,7 +53,7 @@ it('creates nested folders, renames in place, excludes descendant move destinati
   const parent = state.folders[0]
   if (parent === undefined) throw new Error('Expected parent folder')
   await waitFor(() => expect(router.state.location.search).toMatchObject({ folderId: parent.id }))
-  await user.click(screen.getByRole('button', { name: 'New Folder' }))
+  await user.click(await screen.findByRole('button', { name: 'New Folder' }))
   dialog = await screen.findByRole('dialog', { name: 'New Folder' })
   await user.type(within(dialog).getByRole('textbox', { name: 'Folder Name' }), 'Drafts')
   await user.click(within(dialog).getByRole('button', { name: 'Save' }))
