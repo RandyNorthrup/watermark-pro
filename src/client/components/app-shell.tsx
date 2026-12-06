@@ -268,7 +268,7 @@ export function AppShell({ session, organization, organizations, children }: App
               key={`sync:${session.user.id}:${organization?.id ?? ''}`}
               className="workspace-sync hidden md:block"
               onToggle={(event) => {
-                if (event.currentTarget.open) setSyncOpened(true)
+                setSyncOpened(event.currentTarget.open)
               }}
             >
               <summary
@@ -332,11 +332,14 @@ function DeferredWorkspaceSync({
 }) {
   const isIdle = useIsIdle()
   return isOpened || isIdle ? (
-    <WorkspaceSync userId={userId} organizationId={organizationId} />
+    <WorkspaceSync userId={userId} organizationId={organizationId} isVisible={isOpened} />
   ) : null
 }
 
-/** Staggers guidance one macrotask past idle sync without re-rendering AppShell. */
+const GUIDANCE_IDLE_FALLBACK_MS = 150
+const GUIDANCE_IDLE_TIMEOUT_MS = 4000
+
+/** Staggers guidance onto a separate idle window past offline sync without re-rendering AppShell. */
 function DeferredFirstUseGuidance({
   userId,
   pathname,
@@ -350,12 +353,26 @@ function DeferredFirstUseGuidance({
   const [isGuidanceIdle, setGuidanceIdle] = useState(false)
   useEffect(() => {
     if (!isIdle) return
-    const timer = setTimeout(() => {
+    const scheduler = globalThis as unknown as {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
+      cancelIdleCallback?: (handle: number) => void
+    }
+    let idleHandle: number | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const activate = () => {
       startTransition(() => {
         setGuidanceIdle(true)
       })
-    }, 0)
+    }
+    if (typeof scheduler.requestIdleCallback === 'function') {
+      idleHandle = scheduler.requestIdleCallback(activate, { timeout: GUIDANCE_IDLE_TIMEOUT_MS })
+    } else {
+      timer = setTimeout(activate, GUIDANCE_IDLE_FALLBACK_MS)
+    }
     return () => {
+      if (idleHandle !== undefined && typeof scheduler.cancelIdleCallback === 'function') {
+        scheduler.cancelIdleCallback(idleHandle)
+      }
       clearTimeout(timer)
     }
   }, [isIdle])
@@ -375,10 +392,12 @@ function WorkspaceSync({
   userId,
   organizationId,
   shouldManageSync = true,
+  isVisible = true,
 }: {
   userId: string
   organizationId: string | undefined
   shouldManageSync?: boolean
+  isVisible?: boolean
 }) {
   return hasOfflineDatabase() ? (
     <Suspense fallback={null}>
@@ -386,6 +405,7 @@ function WorkspaceSync({
         userId={userId}
         organizationId={organizationId}
         shouldManageSync={shouldManageSync}
+        isVisible={isVisible}
       />
     </Suspense>
   ) : null

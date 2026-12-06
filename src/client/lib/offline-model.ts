@@ -90,13 +90,7 @@ function buildOfflineSchemas() {
     error: z.string().nullable(),
   })
 
-  const cachedRecordSchema = z.object({
-    key: z.string(),
-    userId: z.string(),
-    organizationId: z.string(),
-    value: z.unknown(),
-  })
-  return { offlineChangeSchema, pendingOperationSchema, cachedRecordSchema }
+  return { offlineChangeSchema, pendingOperationSchema }
 }
 
 const offlineSchemas: { built: ReturnType<typeof buildOfflineSchemas> | null } = { built: null }
@@ -106,9 +100,28 @@ function offlineSchemasOnce(): ReturnType<typeof buildOfflineSchemas> {
   return offlineSchemas.built
 }
 
+function buildCachedRecordSchema() {
+  return z.object({
+    key: z.string(),
+    userId: z.string(),
+    organizationId: z.string(),
+    value: z.unknown(),
+  })
+}
+
+const cachedRecordSchemaCache: { built: ReturnType<typeof buildCachedRecordSchema> | null } = {
+  built: null,
+}
+
+function cachedRecordSchemaOnce(): ReturnType<typeof buildCachedRecordSchema> {
+  cachedRecordSchemaCache.built ??= buildCachedRecordSchema()
+  return cachedRecordSchemaCache.built
+}
+
 export const offlineChangeSchema = z.lazy(() => offlineSchemasOnce().offlineChangeSchema)
 export const pendingOperationSchema = z.lazy(() => offlineSchemasOnce().pendingOperationSchema)
-export const cachedRecordSchema = z.lazy(() => offlineSchemasOnce().cachedRecordSchema)
+/** Kept separate from `offlineChangeSchema` so routine cache reads never build the 12-branch outbox union. */
+export const cachedRecordSchema = z.lazy(() => cachedRecordSchemaOnce())
 
 export type OfflineChange = z.infer<typeof offlineChangeSchema>
 export type PendingOperation = z.infer<typeof pendingOperationSchema>

@@ -28,8 +28,18 @@ import { renderApp } from '../../test-support/render-app'
 
 vi.mock('../../lib/auth-client', () => import('../../test-support/fake-auth-module'))
 vi.mock('../../components/offline-panel', () => ({
-  OfflinePanel: ({ shouldManageSync }: { shouldManageSync: boolean }) => (
-    <section aria-label="Offline work" data-sync-owner={String(shouldManageSync)}>
+  OfflinePanel: ({
+    shouldManageSync,
+    isVisible = true,
+  }: {
+    shouldManageSync: boolean
+    isVisible?: boolean
+  }) => (
+    <section
+      aria-label="Offline work"
+      data-sync-owner={String(shouldManageSync)}
+      data-visible={String(isVisible)}
+    >
       <button>Sync now</button>
     </section>
   ),
@@ -89,10 +99,15 @@ describe('application shell', () => {
       </QueryClientProvider>,
     )
     const header = await screen.findByRole('banner')
-    expect(await within(header).findByRole('region', { name: 'Offline work' })).toHaveAttribute(
-      'data-sync-owner',
-      'true',
-    )
+    const headerSync = await within(header).findByRole('region', { name: 'Offline work' })
+    expect(headerSync).toHaveAttribute('data-sync-owner', 'true')
+    expect(headerSync).toHaveAttribute('data-visible', 'false')
+    const syncSummary = header.querySelector(':scope details.workspace-sync > summary')
+    if (syncSummary === null) throw new Error('Expected header sync trigger')
+    await userEvent.setup().click(syncSummary)
+    expect(headerSync).toHaveAttribute('data-visible', 'true')
+    await userEvent.setup().click(syncSummary)
+    expect(headerSync).toHaveAttribute('data-visible', 'false')
     expect(
       within(screen.getByRole('main')).queryByRole('button', { name: 'Sync now' }),
     ).not.toBeInTheDocument()

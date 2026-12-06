@@ -89,6 +89,11 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
   // store that always renders synchronously (PLAN.md §5.5).
   const history = useDeferredValue(useQuery(historyOptions))
   const preference = useQuery(viewOptions)
+  // Wait for the initial view preference inside a deferred pass so list/details
+  // never flash and tear down thumbnails before synchronously switching, while
+  // user clicks on the view buttons stay synchronous (PLAN.md §5.5).
+  const isViewReady = useDeferredValue(!preference.isPending)
+  const isLoading = history.isPending || !isViewReady
   const sync = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
   const syncSnapshot = useRef({ pending: sync.pending, syncing: sync.syncing })
   const [search, setSearch] = useState('')
@@ -273,7 +278,7 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
         data-testid="recent-results"
         className="flex h-80 min-h-0 flex-col gap-4 overflow-y-auto sm:h-[22rem]"
       >
-        {history.isPending ? (
+        {isLoading ? (
           <div className="flex min-h-full items-center justify-center">
             <Spinner label={t('recent.loading')} />
           </div>
@@ -301,7 +306,7 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
         {recentWorkProblem(organizationId) === null ? null : (
           <Alert tone="info">{t('recent.activityPending')}</Alert>
         )}
-        {history.isSuccess && items.length === 0 ? (
+        {!isLoading && history.isSuccess && items.length === 0 ? (
           <Card className="flex min-h-full flex-col items-start justify-center gap-3">
             <p className="text-sm text-ink-muted">
               {t(search === '' ? 'recent.empty' : 'recent.noMatches')}
@@ -311,7 +316,7 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
             </Link>
           </Card>
         ) : null}
-        {mode === 'details' && items.length > 0 ? (
+        {!isLoading && mode === 'details' && items.length > 0 ? (
           <div
             className="min-w-0 overflow-x-auto rounded-card border border-line bg-surface-raised"
             role="region"
@@ -350,7 +355,7 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
             </table>
           </div>
         ) : null}
-        {mode !== 'details' && items.length > 0 ? (
+        {!isLoading && mode !== 'details' && items.length > 0 ? (
           <ul
             aria-label={t('recent.itemsLabel')}
             className={

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useDeferredValue, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { loginSearchSchema } from '../../shared/client-search'
@@ -36,6 +36,7 @@ export function SocialAuth({
 }: SocialAuthProps) {
   const { t } = useTranslation()
   const config = useQuery(publicConfigQueryOptions)
+  const publicConfig = useDeferredValue(config.data)
   const ownCaptcha = useCaptcha()
   const challenge = sharedCaptcha ?? ownCaptcha
   const [pending, setPending] = useState<'google' | 'microsoft' | null>(null)
@@ -45,8 +46,8 @@ export function SocialAuth({
     return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, clearPendingInvitation)
   }, [])
   const providers = [
-    { id: 'google', enabled: config.data?.googleAuthEnabled === true, name: 'Google' },
-    { id: 'microsoft', enabled: config.data?.microsoftAuthEnabled === true, name: 'Microsoft' },
+    { id: 'google', enabled: publicConfig?.googleAuthEnabled === true, name: 'Google' },
+    { id: 'microsoft', enabled: publicConfig?.microsoftAuthEnabled === true, name: 'Microsoft' },
   ] as const
   async function start(provider: 'google' | 'microsoft') {
     if (mode === 'sign-in' && !challenge.isReady) return
