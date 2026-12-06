@@ -20,13 +20,6 @@ import { asset, photo, share, watermark } from './schema'
 export function createDrizzleWatermarkStore(db: Database): WatermarkStore {
   const writer = createPresetWriter(db)
   return {
-    async countForOrganization(organizationId) {
-      const [row] = await db
-        .select({ total: count() })
-        .from(watermark)
-        .where(eq(watermark.organizationId, organizationId))
-      return row?.total ?? 0
-    },
     async findMany(organizationId, ids) {
       return ids.length === 0
         ? []
@@ -52,7 +45,7 @@ export function createDrizzleWatermarkStore(db: Database): WatermarkStore {
         .limit(1)
       return row ?? null
     },
-    create: (input, audit) => writer.create(input, audit),
+    create: (input, options) => writer.create(input, options),
     update: (organizationId, id, patch, audit) => writer.update(organizationId, id, patch, audit),
     setLocked: (organizationId, id, isLocked, audit) =>
       writer.setLocked(organizationId, id, isLocked, audit),

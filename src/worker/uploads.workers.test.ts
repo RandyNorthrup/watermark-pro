@@ -1,9 +1,11 @@
 import { env } from 'cloudflare:workers'
 
 import { eq, sql } from 'drizzle-orm'
+import { HTTPException } from 'hono/http-exception'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  HTTP_STATUS,
   MAX_LOGOS_PER_ORGANIZATION,
   MAX_PHOTOS_PER_ORGANIZATION,
   MAX_STORAGE_BYTES_PER_ORGANIZATION,
@@ -606,4 +608,44 @@ describe('atomic D1 upload admission and R2 recovery', () => {
       expect(await services.uploads.reserve(item.reservation)).toBe('deleted')
     },
   )
+  it('enforces preset capacity atomically across concurrent creates at the limit', async () => {
+    const maxPresets = 2
+    const existing = await services.watermarks.create(
+      {
+        id: crypto.randomUUID(),
+        organizationId,
+        name: 'Existing preset',
+        spec: DEFAULT_TEXT_SPEC,
+        createdBy: actorId,
+      },
+      { maxPresets },
+    )
+    expect(existing.organizationId).toBe(organizationId)
+    const concurrentAttempts = 4
+    const results = await Promise.allSettled(
+      Array.from({ length: concurrentAttempts }, (_, index) =>
+        services.watermarks.create(
+          {
+            id: crypto.randomUUID(),
+            organizationId,
+            name: `Concurrent preset ${String(index)}`,
+            spec: DEFAULT_TEXT_SPEC,
+            createdBy: actorId,
+          },
+          { maxPresets },
+        ),
+      ),
+    )
+    const fulfilled = results.filter((result) => result.status === 'fulfilled')
+    const rejected = results.filter((result) => result.status === 'rejected')
+    expect(fulfilled).toHaveLength(1)
+    expect(rejected).toHaveLength(concurrentAttempts - 1)
+    for (const failure of rejected) {
+      expect(failure.reason).toBeInstanceOf(HTTPException)
+      if (!(failure.reason instanceof HTTPException)) continue
+      expect(failure.reason.status).toBe(HTTP_STATUS.badRequest)
+      expect(await failure.reason.getResponse().json()).toMatchObject({ error: 'quota_exceeded' })
+    }
+    expect(await services.watermarks.listForOrganization(organizationId)).toHaveLength(maxPresets)
+  })
 })

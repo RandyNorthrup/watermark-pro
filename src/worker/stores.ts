@@ -20,15 +20,19 @@ export interface WatermarkRecord {
   folderVersionId?: string | null | undefined
 }
 
+export interface WatermarkCreateOptions {
+  readonly audit?: AuditEntry | undefined
+  /** Atomic workspace preset capacity cap enforced inside the insert statement. */
+  readonly maxPresets?: number | undefined
+}
+
 export interface WatermarkStore {
-  /** Indexed count for quota admission without loading every stored specification. */
-  countForOrganization(organizationId: string): Promise<number>
   listForOrganization(organizationId: string): Promise<WatermarkRecord[]>
   find(organizationId: string, id: string): Promise<WatermarkRecord | null>
   findMany(organizationId: string, ids: readonly string[]): Promise<WatermarkRecord[]>
   create(
     input: Omit<WatermarkRecord, 'createdAt' | 'updatedAt'>,
-    audit?: AuditEntry,
+    options?: WatermarkCreateOptions,
   ): Promise<WatermarkRecord>
   update(
     organizationId: string,

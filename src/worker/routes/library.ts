@@ -117,9 +117,6 @@ export const libraryRoutes = new Hono<AppContext>()
         return c.json(watermarkDtoSchema.parse(watermarkToDto(existing)), HTTP_STATUS.ok)
       }
       const limit = workspaceCapacity(await c.get('services').plans.get(organizationId)).presets
-      if ((await watermarks.countForOrganization(organizationId)) >= limit) {
-        throw apiErrors.quotaExceeded()
-      }
       const record = await watermarks.create(
         {
           id,
@@ -130,13 +127,16 @@ export const libraryRoutes = new Hono<AppContext>()
           folderId: body.folderId ?? null,
         },
         {
-          organizationId,
-          actorUserId: session.user.id,
-          actorName: session.user.name,
-          action: 'watermark.created',
-          targetType: 'watermark',
-          targetId: id,
-          metadata: { name: body.name, kind: body.spec.kind },
+          audit: {
+            organizationId,
+            actorUserId: session.user.id,
+            actorName: session.user.name,
+            action: 'watermark.created',
+            targetType: 'watermark',
+            targetId: id,
+            metadata: { name: body.name, kind: body.spec.kind },
+          },
+          maxPresets: limit,
         },
       )
       return c.json(watermarkDtoSchema.parse(watermarkToDto(record)), HTTP_STATUS.created)

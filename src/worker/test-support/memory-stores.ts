@@ -48,16 +48,21 @@ export function createMemoryWatermarkStore(audit?: AuditStore): WatermarkStore {
       .filter((record) => record.organizationId === organizationId)
       .toArray()
   return {
-    countForOrganization: (organizationId) => Promise.resolve(scoped(organizationId).length),
     listForOrganization: (organizationId) => Promise.resolve(scoped(organizationId)),
     findMany: (organizationId, ids) =>
       Promise.resolve(scoped(organizationId).filter((record) => ids.includes(record.id))),
     find: (organizationId, id) =>
       Promise.resolve(scoped(organizationId).find((record) => record.id === id) ?? null),
-    async create(input, entry) {
-      if (entry !== undefined) {
+    async create(input, options) {
+      if (
+        options?.maxPresets !== undefined &&
+        scoped(input.organizationId).length >= options.maxPresets
+      ) {
+        throw apiErrors.quotaExceeded()
+      }
+      if (options?.audit !== undefined) {
         if (audit === undefined) throw new Error('Preset audit fixture is not configured')
-        await audit.append(entry)
+        await audit.append(options.audit)
       }
       const now = new Date()
       const record: WatermarkRecord = {

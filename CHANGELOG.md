@@ -26,7 +26,8 @@ what was planned; superseded entries stay.
 - **Per-plan preset capacity enforcement.**
   `src/shared/plans.ts` defines per-plan `presets` limits (Free 20, Pro 1000,
   Team 2000, private 1000) and `POST /api/orgs/:orgId/watermarks` enforces them
-  via an indexed `WatermarkStore.countForOrganization` query.
+  atomically inside the guarded D1 `INSERT ... SELECT` in
+  `src/worker/db/preset-writes.ts`.
 
 ### Per-account API mutation and per-link share rate limits — 2026-12-06
 
