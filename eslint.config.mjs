@@ -15,7 +15,7 @@
 import js from '@eslint/js'
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
 import i18next from 'eslint-plugin-i18next'
-import { flatConfigs as importXFlatConfigs } from 'eslint-plugin-import-x'
+import { createNodeResolver, flatConfigs as importXFlatConfigs } from 'eslint-plugin-import-x'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefreshPlugin from 'eslint-plugin-react-refresh'
 import unicorn from 'eslint-plugin-unicorn'
@@ -98,6 +98,7 @@ export default defineEslintConfig(
   {
     ignores: [
       'dist/**',
+      'packages/*/dist/**',
       'coverage/**',
       'node_modules/**',
       '.wrangler/**',
@@ -139,6 +140,7 @@ export default defineEslintConfig(
           project: ['tsconfig.*.json'],
           noWarnOnMultipleProjects: true,
         }),
+        createNodeResolver(),
       ],
       // Virtual modules provided by workerd; they have no file on disk.
       'import-x/core-modules': ['cloudflare:workers', 'cloudflare:test'],

@@ -184,8 +184,6 @@ export const apiTokenCreateRequestSchema = z.lazy(() =>
     .strict(),
 )
 
-export type ApiTokenCreateRequest = z.infer<typeof apiTokenCreateRequestSchema>
-
 export const apiTokenDtoSchema = z.lazy(() =>
   z
     .object({

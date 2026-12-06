@@ -72,3 +72,9 @@ export const MCP_RENDER = {
   lineHeightRatio: 0.12,
   symbolViewBoxSize: 40,
 } as const
+
+export const MCP_SERVER_INFO = {
+  name: 'lumafoil',
+  version: '1.0.0',
+  defaultApiUrl: 'https://lumafoil.com',
+} as const

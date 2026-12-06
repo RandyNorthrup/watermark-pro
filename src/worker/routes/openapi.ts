@@ -21,6 +21,7 @@ import {
   saveWatermarkRequestSchema,
   watermarkDtoSchema,
   watermarkListResponseSchema,
+  watermarkLockRequestSchema,
 } from '../../shared/api-watermark'
 import {
   contentMoveSchema,
@@ -69,6 +70,7 @@ export function buildV1OpenApiDocument(appUrl: string): Record<string, unknown> 
         WatermarkPreset: schemaComponent(watermarkDtoSchema),
         WatermarkPresetList: schemaComponent(watermarkListResponseSchema),
         SaveWatermarkPresetRequest: schemaComponent(saveWatermarkRequestSchema),
+        LockWatermarkPresetRequest: schemaComponent(watermarkLockRequestSchema),
         LogoAsset: schemaComponent(assetDtoSchema),
         LogoAssetList: schemaComponent(assetListResponseSchema),
         Folder: schemaComponent(folderDtoSchema),
@@ -168,7 +170,24 @@ export function buildV1OpenApiDocument(appUrl: string): Record<string, unknown> 
           operationId: 'setPresetLock',
           summary: 'Lock or unlock a brand preset (Team owner/admin)',
           security: bearerSecurity('presets:lock'),
-          responses: { '200': { description: 'Updated preset lock state' } },
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/LockWatermarkPresetRequest' },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Updated preset lock state',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/WatermarkPreset' },
+                },
+              },
+            },
+          },
         },
       },
       '/logos': {

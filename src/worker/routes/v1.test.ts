@@ -392,4 +392,115 @@ describe('Public REST API (/api/v1/*)', () => {
     expect(blocked.status).toBe(HTTP_STATUS.tooManyRequests)
     expect(blocked.headers.get('retry-after')).toBe('45')
   })
+
+  it('enforces locked brand presets and encoded image dimensions over /api/v1/*', async () => {
+    const editorClient = await joinAsMember(
+      harness,
+      ownerClient,
+      organizationId,
+      editorUser,
+      'editor',
+    )
+    const ownerToken = await mintToken(ownerClient, organizationId, [
+      'presets:read',
+      'presets:write',
+      'presets:lock',
+      'photos:write',
+    ])
+    const editorToken = await mintToken(editorClient, organizationId, [
+      'presets:read',
+      'presets:write',
+    ])
+
+    const created = await bearerFetch(harness, '/api/v1/presets', ownerToken.secret, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Brand Lock', spec: DEFAULT_TEXT_SPEC }),
+    })
+    expect(created.status).toBe(HTTP_STATUS.created)
+    const preset = watermarkDtoSchema.parse(await created.json())
+    expect(preset.isLocked).toBe(false)
+
+    const locked = await bearerFetch(
+      harness,
+      `/api/v1/presets/${preset.id}/lock`,
+      ownerToken.secret,
+      {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ isLocked: true }),
+      },
+    )
+    expect(locked.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkDtoSchema.parse(await locked.json()).isLocked).toBe(true)
+
+    const editorEdit = await bearerFetch(
+      harness,
+      `/api/v1/presets/${preset.id}`,
+      editorToken.secret,
+      {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Tampered', spec: DEFAULT_TEXT_SPEC }),
+      },
+    )
+    expect(editorEdit.status).toBe(HTTP_STATUS.forbidden)
+
+    const editorDelete = await bearerFetch(
+      harness,
+      `/api/v1/presets/${preset.id}`,
+      editorToken.secret,
+      { method: 'DELETE' },
+    )
+    expect(editorDelete.status).toBe(HTTP_STATUS.forbidden)
+
+    const editorLockAttempt = await bearerFetch(
+      harness,
+      `/api/v1/presets/${preset.id}/lock`,
+      editorToken.secret,
+      {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ isLocked: false }),
+      },
+    )
+    expect(editorLockAttempt.status).toBe(HTTP_STATUS.forbidden)
+
+    const unlocked = await bearerFetch(
+      harness,
+      `/api/v1/presets/${preset.id}/lock`,
+      ownerToken.secret,
+      {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ isLocked: false }),
+      },
+    )
+    expect(unlocked.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkDtoSchema.parse(await unlocked.json()).isLocked).toBe(false)
+
+    const editorEditAfterUnlock = await bearerFetch(
+      harness,
+      `/api/v1/presets/${preset.id}`,
+      editorToken.secret,
+      {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Unlocked Edit', spec: DEFAULT_TEXT_SPEC }),
+      },
+    )
+    expect(editorEditAfterUnlock.status).toBe(HTTP_STATUS.ok)
+
+    const badPhoto = new FormData()
+    badPhoto.append('file', new File([PNG_BYTES], 'proof.png', { type: 'image/png' }))
+    badPhoto.append('thumbnail', new File([PNG_BYTES], 'thumb.png', { type: 'image/png' }))
+    badPhoto.append('name', 'Mismatched')
+    badPhoto.append('width', '999')
+    badPhoto.append('height', '999')
+    const rejected = await bearerFetch(harness, '/api/v1/photos', ownerToken.secret, {
+      method: 'POST',
+      body: badPhoto,
+    })
+    expect(rejected.status).toBe(HTTP_STATUS.badRequest)
+  })
 })

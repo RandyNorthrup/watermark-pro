@@ -8,10 +8,10 @@
  * cannot cross-authenticate.
  */
 import { API_TOKEN_POLICY, API_TOKEN_PREFIX } from '../shared/api-tokens'
+import { deriveHmacKey } from './secrets'
 
 const HKDF_SALT = 'lumafoil-api-token-v1'
 const HKDF_INFO = 'api-token-secret-hash-v1'
-const HMAC_KEY_BITS = 256
 const BASE64URL_PATTERN = /^[\w-]+$/
 const BASE64_CHUNK_BITS = 4
 const textEncoder = new TextEncoder()
@@ -66,25 +66,7 @@ function decodeBase64Url(value: string): Uint8Array | null {
 }
 
 async function deriveTokenHashKey(signingSecret: string): Promise<CryptoKey> {
-  const material = await crypto.subtle.importKey(
-    'raw',
-    textEncoder.encode(signingSecret),
-    'HKDF',
-    false,
-    ['deriveKey'],
-  )
-  return await crypto.subtle.deriveKey(
-    {
-      name: 'HKDF',
-      hash: 'SHA-256',
-      salt: textEncoder.encode(HKDF_SALT),
-      info: textEncoder.encode(HKDF_INFO),
-    },
-    material,
-    { name: 'HMAC', hash: 'SHA-256', length: HMAC_KEY_BITS },
-    false,
-    ['sign'],
-  )
+  return await deriveHmacKey(signingSecret, HKDF_SALT, HKDF_INFO, ['sign'])
 }
 
 function areBytesConstantTimeEqual(left: Uint8Array, right: Uint8Array): boolean {

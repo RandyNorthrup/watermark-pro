@@ -168,7 +168,7 @@ export function createLumafoilMcpTools(runtime: McpToolRuntime): readonly McpToo
         return presets.filter((preset) => {
           if (input.folderId !== undefined && preset.folderId !== input.folderId) return false
           if (input.kind !== undefined && preset.spec.kind !== input.kind) return false
-          if (input.lockedOnly === true && !('isLocked' in preset && preset.isLocked === true)) {
+          if (input.lockedOnly === true && !preset.isLocked) {
             return false
           }
           return true

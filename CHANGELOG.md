@@ -7,6 +7,37 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Pro/Team Public REST API (`/api/v1/*`), Workspace API & Agents UI, and `@lumafoil/mcp` — 2026-12-06
+
+- **Scoped Workspace API tokens & `/api/v1/*` REST API (`migrations/0029_api_tokens.sql`, `src/worker/routes/api-tokens.ts`, `src/worker/routes/v1.ts`, `src/worker/routes/openapi.ts`):**
+  - Tokens use `lf_live_<keyId>_<secret>` / `lf_test_<keyId>_<secret>` prefixes
+    with Gitleaks detection (`.gitleaks.toml`), HKDF-SHA-256 key derivation via
+    `deriveHmacKey` (`API_TOKEN_SECRET` + `API_TOKEN_PREVIOUS_SECRET` rotation
+    ring), constant-time verification, required expiry (`7`/`30`/`90`/`365`
+    days, defaulting to `90`), and 15 granular scopes.
+  - Every `/api/v1/*` call enforces Bearer-only isolation, blocks cross-site
+    browser origins, evaluates the 4-way live intersection (active Pro/Team
+    plan, live membership + RBAC ceiling, token scope + expiry/revocation, and
+    owner-only release switch `API_ACCESS_ENABLED=false`, which allows
+    site-owner hand-testing while keeping outside workspaces closed), reuses
+    `readImageUpload`, `shareTokenSecrets`, locked brand preset enforcement
+    (`PATCH /api/v1/presets/:id/lock`), and atomic preset capacity, and stamps
+    every mutation in `audit_log` with `via: 'api_token'`.
+  - Serves a schema-generated OpenAPI 3.1 document at `GET /api/v1/openapi.json`.
+- **Workspace "API & Agents" UI (`/app/api-access`, all 12 locales):**
+  - Owners/admins/editors create scoped tokens with one-time secret reveal,
+    inspect active/revoked/expired tokens, revoke tokens immediately, and copy
+    ready-to-use MCP configuration snippets for Claude Desktop, Cursor,
+    Antigravity, Claude Code, and Codex CLI (`src/client/lib/mcp-snippets.ts`).
+  - Verified with unit tests, Playwright + axe (`e2e/api-access.spec.ts` on
+    desktop and iPhone, 0 violations), and `/app/*` shell gzip within budget.
+- **Installable local stdio MCP server (`packages/lumafoil-mcp/`, `@modelcontextprotocol/sdk@1.32.2`):**
+  - Exposes 18 annotated tools, 6 `lumafoil://` resources, and 2 workflow
+    prompts over `StdioServerTransport` with strict stdout JSON-RPC hygiene.
+  - Performs photo (`sharp` + SVG) and PDF (`pdf-lib`) watermarking strictly
+    on-device inside `--allowed-dir` (`fs.realpath()` sandbox), upholding the
+    zero-original-upload privacy guarantee.
+
 ### Mobile TBT cuts on Bulk, Gallery, and Library — 2026-12-06
 
 - **Lazy-mount closed Bulk adjustments and defer external-store queries (`src/client/components/bulk/bulk-tool.tsx`):**

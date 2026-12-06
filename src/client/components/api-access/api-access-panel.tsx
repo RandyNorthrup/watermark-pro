@@ -37,6 +37,7 @@ import { Card } from '../ui/card'
 import { Field } from '../ui/field'
 import { Input } from '../ui/input'
 import { Select } from '../ui/select'
+import { Switch } from '../ui/switch'
 
 const COPY_FEEDBACK_MS = 2000
 
@@ -304,19 +305,21 @@ export function ApiAccessPanel({ organization }: { organization: ShellOrganizati
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {data.allowedScopes.map((scope) => {
                   const isChecked = selectedScopes.includes(scope)
+                  const scopeId = `${scopesHeadingId}-${scope}`
                   return (
-                    <label
+                    <div
                       key={scope}
-                      className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-sm"
+                      className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-sm"
                     >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleScope(scope)}
-                        className="size-4 accent-brand-600"
+                      <label htmlFor={scopeId} className="cursor-pointer font-mono text-xs">
+                        {scope}
+                      </label>
+                      <Switch
+                        id={scopeId}
+                        isChecked={isChecked}
+                        onCheckedChange={() => toggleScope(scope)}
                       />
-                      <span className="font-mono text-xs">{scope}</span>
-                    </label>
+                    </div>
                   )
                 })}
               </div>
