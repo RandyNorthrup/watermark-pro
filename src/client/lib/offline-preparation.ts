@@ -25,8 +25,12 @@ export async function prepareWorkspaceOffline(organizationId: string): Promise<v
     `${root}/folders?kind=photo`,
     `${root}/folders?kind=preset`,
   ]
+  // Yield before opening IndexedDB and building reconcilers so mounting the
+  // background sync panel never shares one task with initial route hydration.
+  await yieldToMain()
   const userId = offlineUserId()
   const operations = await offlineOperations(userId)
+  await yieldToMain()
   const reconcilePhotos = await workspaceCacheReconciliation(
     organizationId,
     'photo',

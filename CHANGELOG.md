@@ -7,6 +7,23 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Shell idle isolation and Documents CLS fix — 2026-12-05
+
+- **Eliminate `desktop-documents` layout shift (0.0720 -> 0.0000 CLS).**
+  `WatermarkDesigner` (`src/client/components/designer/watermark-designer.tsx`)
+  no longer defers inline `TextEffects` behind `AfterFirstCommit`, preventing
+  the right-hand `MediaTools` sidebar from growing after first commit and
+  shifting controls below it (standalone `PreviewPanel` remains deferred).
+- **Keep background offline sync and guidance off initial route hydration.**
+  `useIsIdle` (`src/client/lib/use-after-paint.ts`) now waits for `window`
+  `load` before scheduling `requestIdleCallback` (with a 4 s upper bound),
+  `AppShell` (`src/client/components/app-shell.tsx`) isolates idle activation
+  inside `DeferredWorkspaceSync` and `DeferredFirstUseGuidance` so mounting
+  background panels never re-renders the shell, `prepareWorkspaceOffline`
+  (`src/client/lib/offline-preparation.ts`) yields before opening IndexedDB,
+  and `WorkspaceAccess` (`src/client/components/workspace-access.tsx`) defers
+  below-the-fold link and sign-in policy controls behind `AfterFirstCommit`.
+
 ### Mobile LCP, TBT, and CLS polish, third round — 2026-12-05
 
 - **Eliminate the serial IndexedDB boot stall on `/app/*` routes.**
