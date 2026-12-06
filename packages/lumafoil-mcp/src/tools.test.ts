@@ -1,110 +1,24 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import os from 'node:os'
 import path from 'node:path'
 
 import sharp from 'sharp'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import type { WatermarkDto } from '../../../src/shared/api-watermark'
-import { DEFAULT_TEXT_SPEC } from '../../../src/shared/watermark'
-import type { LumafoilApiClient } from './api-client'
 import { createFilesystemSandbox } from './sandbox'
+import { createTempDirTracker, makeFakeApiClient } from './test-support/fixtures'
 import { createLumafoilMcpTools, LUMAFOIL_MCP_PROMPTS, readLumafoilResource } from './tools'
 
-const tempDirs: string[] = []
+const tempDirs = createTempDirTracker()
 
 afterEach(async () => {
-  while (tempDirs.length > 0) {
-    const dir = tempDirs.pop()
-    if (dir !== undefined) {
-      await rm(dir, { recursive: true, force: true })
-    }
-  }
+  await tempDirs.cleanup()
 })
-
-function stubPreset(overrides: Partial<WatermarkDto> = {}): WatermarkDto {
-  return {
-    id: 'preset-1',
-    organizationId: 'org-1',
-    name: 'Brand Proof',
-    spec: DEFAULT_TEXT_SPEC,
-    folderId: 'folder-1',
-    folderRevision: 1,
-    folderVersionId: null,
-    createdBy: 'user-1',
-    createdAt: '2026-12-01T00:00:00.000Z',
-    updatedAt: '2026-12-01T00:00:00.000Z',
-    ...overrides,
-  }
-}
-
-function makeFakeClient(): {
-  readonly client: LumafoilApiClient
-  readonly uploadSpy: ReturnType<typeof vi.fn>
-} {
-  const uploadSpy = vi.fn()
-  const client: LumafoilApiClient = {
-    getWorkspace: vi.fn().mockResolvedValue({
-      organization: { id: 'org-1', name: 'Studio', slug: 'studio' },
-      plan: 'pro',
-      scopes: ['workspace:read', 'presets:read'],
-      usage: {
-        photos: { count: 2, bytes: 2048, maxCount: 500, maxBytes: 1_000_000 },
-        presets: { count: 1, maxCount: 100 },
-      },
-    }),
-    listPresets: vi.fn().mockResolvedValue([
-      stubPreset(),
-      stubPreset({
-        id: 'preset-2',
-        name: 'QR Badge',
-        folderId: null,
-        spec: {
-          kind: 'qr',
-          content: 'https://lumafoil.com',
-          placement: DEFAULT_TEXT_SPEC.placement,
-          contrast: DEFAULT_TEXT_SPEC.contrast,
-          style: DEFAULT_TEXT_SPEC.style,
-        },
-      }),
-    ]),
-    getPreset: vi.fn().mockResolvedValue(stubPreset()),
-    createPreset: vi.fn().mockResolvedValue(stubPreset({ id: 'preset-new' })),
-    updatePreset: vi.fn().mockResolvedValue(stubPreset({ name: 'Updated' })),
-    deletePreset: vi.fn().mockResolvedValue(undefined),
-    setPresetLock: vi.fn().mockResolvedValue(stubPreset()),
-    listLogos: vi.fn().mockResolvedValue([]),
-    downloadLogo: vi.fn().mockResolvedValue({ bytes: new Uint8Array(), contentType: 'image/png' }),
-    uploadLogo: vi.fn(),
-    deleteLogo: vi.fn().mockResolvedValue(undefined),
-    listFolders: vi.fn().mockResolvedValue([]),
-    createFolder: vi.fn().mockResolvedValue({ folder: null, items: [] }),
-    moveItems: vi.fn().mockResolvedValue({ folder: null, items: [] }),
-    listPhotos: vi.fn().mockResolvedValue({ photos: [], nextCursor: null }),
-    uploadWatermarkedPhoto: uploadSpy,
-    deletePhotos: vi.fn().mockResolvedValue({ deletedIds: ['photo-1'] }),
-    listShares: vi.fn().mockResolvedValue([]),
-    createShare: vi.fn().mockResolvedValue({
-      id: 'share-1',
-      title: 'Client Proofs',
-      token: 'tok',
-      url: 'https://lumafoil.com/s/tok',
-      photoCount: 1,
-      createdAt: '2026-12-01T00:00:00.000Z',
-      expiresAt: '2026-12-08T00:00:00.000Z',
-    }),
-    revokeShare: vi.fn().mockResolvedValue(undefined),
-    listAuditLog: vi.fn().mockResolvedValue({ entries: [], nextCursor: null }),
-  }
-  return { client, uploadSpy }
-}
 
 describe('Lumafoil MCP tool, resource, and prompt registry', () => {
   it('registers all 18 tools with accurate MCP safety annotations', async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'lumafoil-mcp-tools-'))
-    tempDirs.push(dir)
+    const dir = await tempDirs.make('lumafoil-mcp-tools-')
     const sandbox = await createFilesystemSandbox([dir])
-    const { client } = makeFakeClient()
+    const { client } = makeFakeApiClient()
     const tools = createLumafoilMcpTools({ client, sandbox })
 
     expect(tools).toHaveLength(18)
@@ -120,8 +34,7 @@ describe('Lumafoil MCP tool, resource, and prompt registry', () => {
   })
 
   it('filters presets, executes on-device watermarking inside the sandbox, and rejects escapes', async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'lumafoil-mcp-exec-'))
-    tempDirs.push(dir)
+    const dir = await tempDirs.make('lumafoil-mcp-exec-')
     const samplePhoto = path.join(dir, 'shoot.png')
     await sharp({
       create: {
@@ -134,7 +47,7 @@ describe('Lumafoil MCP tool, resource, and prompt registry', () => {
       .png()
       .toFile(samplePhoto)
 
-    const { client, uploadSpy } = makeFakeClient()
+    const { client, uploadSpy } = makeFakeApiClient()
     const sandbox = await createFilesystemSandbox([dir])
     const tools = new Map(
       createLumafoilMcpTools({ client, sandbox }).map((tool) => [tool.name, tool]),
@@ -164,7 +77,7 @@ describe('Lumafoil MCP tool, resource, and prompt registry', () => {
   })
 
   it('serves all six lumafoil:// resources and builds both MCP prompts', async () => {
-    const { client } = makeFakeClient()
+    const { client } = makeFakeApiClient()
     for (const uri of [
       'lumafoil://workspace',
       'lumafoil://presets',

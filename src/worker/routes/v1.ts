@@ -13,6 +13,7 @@ import {
   assetDtoSchema,
   assetListResponseSchema,
   assetUploadFieldsSchema,
+  type ImageDimensions,
   photoDeleteRequestSchema,
   photoDeleteResponseSchema,
   photoDtoSchema,
@@ -29,19 +30,21 @@ import {
   saveWatermarkRequestSchema,
   watermarkDtoSchema,
   watermarkListResponseSchema,
+  watermarkLockRequestSchema,
 } from '../../shared/api-watermark'
 import { auditListQuerySchema, auditPageSchema } from '../../shared/audit'
 import {
   AUDIT_PAGE_SIZE,
   HTTP_STATUS,
-  LOGO_CONTENT_TYPES,
   MAX_LOGO_BYTES,
+  MAX_LOGO_SIDE,
   MAX_PHOTO_BYTES,
+  MAX_PHOTO_SIDE,
   MAX_THUMBNAIL_BYTES,
   MILLISECONDS_PER_SECOND,
-  PHOTO_CONTENT_TYPES,
   PHOTO_PAGE_SIZE,
   SHARE_PATH_PREFIX,
+  THUMBNAIL_MAX_SIDE,
 } from '../../shared/constants'
 import {
   contentMoveSchema,
@@ -64,12 +67,13 @@ import { apiErrors } from '../errors'
 import type { FolderWriteContext, FolderWriteOutcome } from '../folder-store'
 import { requireApiScope, requireApiToken } from '../middleware/api-token'
 import { readJsonBody } from '../request-body'
+import { shareTokenSecrets } from '../secrets'
 import { NEVER_EXPIRES, signShareToken } from '../share-token'
 import type { StoredObject } from '../stores'
 import { contentDigest, payloadFingerprint, syncOperationId } from '../sync'
 import { persistUpload } from '../upload-lifecycle'
 import { UPLOAD_POLICY } from '../upload-store'
-import { imageContentDisposition, SNIFF_LENGTH, sniffImageType } from '../uploads'
+import { imageContentDisposition, readImageUpload } from '../uploads'
 import { buildV1OpenApiDocument } from './openapi'
 
 const SECONDS_PER_DAY = 86_400
@@ -93,25 +97,22 @@ async function readMultipart(c: Context<AppContext>): Promise<FormData> {
   }
 }
 
-async function readValidatedImage(
+async function readImageField(
   form: FormData,
   field: string,
   maxBytes: number,
-  allowedTypes: readonly string[],
+  maxSide: number,
+  claimed?: ImageDimensions,
 ) {
   const entry = form.get(field)
   if (!(entry instanceof File)) {
     throw apiErrors.validation({ [field]: 'missing' })
   }
-  if (entry.size > maxBytes) {
-    throw apiErrors.payloadTooLarge()
-  }
-  const bytes = await entry.arrayBuffer()
-  const contentType = sniffImageType(new Uint8Array(bytes.slice(0, SNIFF_LENGTH)))
-  if (contentType === null || !allowedTypes.includes(contentType)) {
-    throw apiErrors.unsupportedMedia()
-  }
-  return { bytes, contentType, name: entry.name }
+  return await readImageUpload(entry, maxBytes, maxSide, claimed)
+}
+
+function isBrandAdmin(role: string): boolean {
+  return role === 'owner' || role === 'admin'
 }
 
 function binaryResponse(stored: StoredObject, contentType: string, fileName: string): Response {
@@ -243,6 +244,7 @@ export const v1Routes = new Hono<AppContext>()
       throw apiErrors.conflict()
     }
     const id = syncOperationId(c.req.raw) ?? crypto.randomUUID()
+    const limit = workspaceCapacity(await services.plans.get(token.organizationId)).presets
     const record = await services.watermarks.create(
       {
         id,
@@ -253,13 +255,16 @@ export const v1Routes = new Hono<AppContext>()
         folderId: body.folderId ?? null,
       },
       {
-        organizationId: token.organizationId,
-        actorUserId: token.userId,
-        actorName: token.userName,
-        action: 'watermark.created',
-        targetType: 'watermark',
-        targetId: id,
-        metadata: apiTokenAuditMetadata(token, { name: body.name, kind: body.spec.kind }),
+        audit: {
+          organizationId: token.organizationId,
+          actorUserId: token.userId,
+          actorName: token.userName,
+          action: 'watermark.created',
+          targetType: 'watermark',
+          targetId: id,
+          metadata: apiTokenAuditMetadata(token, { name: body.name, kind: body.spec.kind }),
+        },
+        maxPresets: limit,
       },
     )
     return c.json(watermarkDtoSchema.parse(watermarkToDto(record)), HTTP_STATUS.created)
@@ -270,6 +275,10 @@ export const v1Routes = new Hono<AppContext>()
     const body = await parseBody(c, saveWatermarkRequestSchema)
     const services = c.get('services')
     await assertLogoReferenceOwned(c, token.organizationId, body.spec)
+    const current = await services.watermarks.find(token.organizationId, presetId)
+    if (current?.isLocked === true && !isBrandAdmin(token.memberRole)) {
+      throw apiErrors.forbidden()
+    }
     const record = await services.watermarks.update(
       token.organizationId,
       presetId,
@@ -290,11 +299,38 @@ export const v1Routes = new Hono<AppContext>()
     }
     return c.json(watermarkDtoSchema.parse(watermarkToDto(record)), HTTP_STATUS.ok)
   })
+  .patch('/v1/presets/:id/lock', requireApiToken, requireApiScope('presets:lock'), async (c) => {
+    const token = c.get('apiToken')
+    const presetId = c.req.param('id')
+    const body = await parseBody(c, watermarkLockRequestSchema)
+    const record = await c
+      .get('services')
+      .watermarks.setLocked(token.organizationId, presetId, body.isLocked, {
+        organizationId: token.organizationId,
+        actorUserId: token.userId,
+        actorName: token.userName,
+        action: body.isLocked ? 'watermark.locked' : 'watermark.unlocked',
+        targetType: 'watermark',
+        targetId: presetId,
+        metadata: apiTokenAuditMetadata(token, { isLocked: body.isLocked }),
+      })
+    if (record === null) {
+      throw apiErrors.notFound()
+    }
+    return c.json(watermarkDtoSchema.parse(watermarkToDto(record)), HTTP_STATUS.ok)
+  })
   .delete('/v1/presets/:id', requireApiToken, requireApiScope('presets:write'), async (c) => {
     const token = c.get('apiToken')
     const presetId = c.req.param('id')
     const services = c.get('services')
-    const isDeleted = await services.watermarks.delete(token.organizationId, presetId)
+    const existing = await services.watermarks.find(token.organizationId, presetId)
+    if (existing === null) {
+      throw apiErrors.notFound()
+    }
+    if (existing.isLocked === true && !isBrandAdmin(token.memberRole)) {
+      throw apiErrors.forbidden()
+    }
+    const isDeleted = await services.watermarks.delete(token.organizationId, presetId, token.userId)
     if (!isDeleted) {
       throw apiErrors.notFound()
     }
@@ -329,7 +365,6 @@ export const v1Routes = new Hono<AppContext>()
     const token = c.get('apiToken')
     const services = c.get('services')
     const form = await readMultipart(c)
-    const upload = await readValidatedImage(form, 'file', MAX_LOGO_BYTES, LOGO_CONTENT_TYPES)
     const fields = assetUploadFieldsSchema.safeParse({
       name: form.get('name'),
       width: form.get('width'),
@@ -338,6 +373,7 @@ export const v1Routes = new Hono<AppContext>()
     if (!fields.success) {
       throw apiErrors.validation(fields.error.issues)
     }
+    const upload = await readImageField(form, 'file', MAX_LOGO_BYTES, MAX_LOGO_SIDE, fields.data)
     const id = syncOperationId(c.req.raw) ?? crypto.randomUUID()
     const digest = await contentDigest(upload.bytes)
     const leaseId = crypto.randomUUID()
@@ -345,6 +381,8 @@ export const v1Routes = new Hono<AppContext>()
     const fingerprint = await payloadFingerprint({
       digest,
       ...fields.data,
+      width: upload.width,
+      height: upload.height,
     })
     const value = {
       id,
@@ -354,8 +392,8 @@ export const v1Routes = new Hono<AppContext>()
       key,
       contentType: upload.contentType,
       size: upload.bytes.byteLength,
-      width: fields.data.width,
-      height: fields.data.height,
+      width: upload.width,
+      height: upload.height,
       createdBy: token.userId,
     }
     const outcome = await persistUpload(
@@ -519,10 +557,6 @@ export const v1Routes = new Hono<AppContext>()
     const token = c.get('apiToken')
     const services = c.get('services')
     const form = await readMultipart(c)
-    const [photo, thumbnail] = await Promise.all([
-      readValidatedImage(form, 'file', MAX_PHOTO_BYTES, PHOTO_CONTENT_TYPES),
-      readValidatedImage(form, 'thumbnail', MAX_THUMBNAIL_BYTES, PHOTO_CONTENT_TYPES),
-    ])
     const rawPhotoFields = {
       name: form.get('name'),
       width: form.get('width'),
@@ -541,6 +575,10 @@ export const v1Routes = new Hono<AppContext>()
     ) {
       throw apiErrors.conflict()
     }
+    const [photo, thumbnail] = await Promise.all([
+      readImageField(form, 'file', MAX_PHOTO_BYTES, MAX_PHOTO_SIDE, fields.data),
+      readImageField(form, 'thumbnail', MAX_THUMBNAIL_BYTES, THUMBNAIL_MAX_SIDE),
+    ])
     const preset =
       fields.data.presetId === undefined
         ? null
@@ -558,6 +596,8 @@ export const v1Routes = new Hono<AppContext>()
       digest: photoDigest,
       thumbnailDigest: thumbDigest,
       ...legacyFields,
+      width: photo.width,
+      height: photo.height,
       ...(folderId !== null && { folderId }),
       presetId: preset?.id ?? null,
     })
@@ -570,8 +610,8 @@ export const v1Routes = new Hono<AppContext>()
       contentType: photo.contentType,
       size: photo.bytes.byteLength,
       thumbnailSize: thumbnail.bytes.byteLength,
-      width: fields.data.width,
-      height: fields.data.height,
+      width: photo.width,
+      height: photo.height,
       presetId: preset?.id ?? null,
       presetName: preset?.name ?? null,
       folderId,
@@ -655,7 +695,7 @@ export const v1Routes = new Hono<AppContext>()
     const records = await shares.listForOrganization(token.organizationId)
     const dtos = await Promise.all(
       records.map(async (record) => {
-        const signed = await signShareToken(config.BETTER_AUTH_SECRET, {
+        const signed = await signShareToken(shareTokenSecrets(config).signing, {
           id: record.id,
           expiresAt: record.expiresAt,
         })
@@ -698,7 +738,7 @@ export const v1Routes = new Hono<AppContext>()
         expiresAt: record.expiresAt,
       }),
     })
-    const signed = await signShareToken(services.config.BETTER_AUTH_SECRET, {
+    const signed = await signShareToken(shareTokenSecrets(services.config).signing, {
       id: record.id,
       expiresAt: record.expiresAt,
     })
