@@ -7,6 +7,31 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Shared `/app/*` shell and Recents mobile TBT cuts — 2026-12-06
+
+- **Decouple `cachedRecordSchema` from the 12-branch offline outbox union (`src/client/lib/offline-model.ts`, `src/client/lib/offline-cache.ts`):**
+  Routine IndexedDB cache reads/writes no longer construct `watermarkDtoSchema`,
+  `saveWatermarkRequestSchema`, `photoDtoSchema`, `assetDtoSchema`,
+  `folderDtoSchema`, or the 12-branch `offlineChangeSchema` discriminated union,
+  and `cachedWorkspaceJson` yields to main between JSON/Zod validation and the
+  IndexedDB write transaction.
+- **Eliminate `GuidanceCard` render-time synchronous reflow and stagger idle shell background work (`src/client/components/guidance/guidance-card.tsx`, `src/client/components/guidance/first-use-guidance.tsx`, `src/client/components/offline-panel.tsx`, `src/client/components/app-shell.tsx`):**
+  Measures bottom clearance inside `requestAnimationFrame` in `useEffect` instead
+  of synchronously calling `getBoundingClientRect()` during render, fast-paths
+  empty conflicting-surface checks, keeps `OfflinePanel` UI and its `operations`
+  query unmounted while the header sync `<details>` popover is closed (still
+  running background sync/preparation), and staggers `DeferredFirstUseGuidance`
+  onto a separate idle window.
+- **Defer `TwoFactorCard`, `SocialAuth`, and initial `RecentWork` view preference (`src/client/components/two-factor-card.tsx`, `src/client/components/social-auth.tsx`, `src/client/components/recent-work/recent-work.tsx`):**
+  Defers initial query appearance on `TwoFactorCard` and `SocialAuth` while
+  keeping interactive toggles synchronous, and waits for the initial recent-view
+  preference inside a deferred pass so `list`/`details` views never mount and
+  tear down thumbnails before synchronously switching. Calibrated 5-run local
+  mobile Lighthouse cuts: `dashboard` 166 -> 25 ms, `library` 159 -> 40 ms,
+  `account` 160 -> 54 ms, `members` 161 -> 67 ms, `private-editor-empty` 72 ms,
+  `gallery-recent-list` 204 -> 75 ms, `editor-watermark` 77 ms, and
+  `designer-new` 82 ms (all Acc 100, BP 100, LCP <= 2444 ms).
+
 ### Mobile TBT cuts on Documents, Preset Designer, Members, and offline preparation — 2026-12-06
 
 - **Staged Documents toolbox and deferred public config (`src/client/components/documents/documents-tool.tsx`):**

@@ -25,7 +25,9 @@ const CONFLICTING_SURFACES =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
 
 function hasConflictingSurface(): boolean {
-  return [...document.querySelectorAll<HTMLElement>(CONFLICTING_SURFACES)].some((surface) => {
+  const surfaces = document.querySelectorAll<HTMLElement>(CONFLICTING_SURFACES)
+  if (surfaces.length === 0) return false
+  return [...surfaces].some((surface) => {
     if (
       surface.closest('[data-first-use-tip]') !== null ||
       surface.hidden !== false ||

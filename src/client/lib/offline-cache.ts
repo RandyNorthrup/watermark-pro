@@ -6,6 +6,7 @@ import { captureOfflineOwner, hasOfflineDatabase } from './offline-context'
 import { cacheOfflineRecord, offlineRecordKey, readOfflineRecord } from './offline-database'
 import { updateOfflineStatus } from './offline-status'
 import { UserFacingError } from './user-facing-error'
+import { yieldToMain } from './yield-to-main'
 
 /** Offline cache keys always include the signed-in account and organization. */
 export async function cachedWorkspaceJson<T>(
@@ -26,6 +27,8 @@ export async function cachedWorkspaceJson<T>(
       throw new TypeError('The device is offline.')
     }
     const value = await fetchJson(path, schema)
+    owner.assertCurrent()
+    await yieldToMain()
     owner.assertCurrent()
     try {
       await cacheOfflineRecord({ key, userId, organizationId, value })

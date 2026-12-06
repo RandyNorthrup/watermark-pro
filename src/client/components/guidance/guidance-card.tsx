@@ -36,15 +36,22 @@ function bottomClearance(): number {
 
 /** The card's bottom offset, following the visual viewport and page scroll. */
 function useBottomOffset(): number {
-  const [offset, setOffset] = useState(() => bottomClearance() + VIEWPORT_INSET_PX)
+  const [offset, setOffset] = useState(VIEWPORT_INSET_PX)
   useEffect(() => {
+    let frame: number | undefined
     const update = () => setOffset(bottomClearance() + VIEWPORT_INSET_PX)
+    // Measure after paint so mounting the card never forces synchronous layout during commit.
+    frame = requestAnimationFrame(() => {
+      frame = undefined
+      update()
+    })
     const viewport = visibleViewport()
     viewport?.addEventListener('resize', update)
     viewport?.addEventListener('scroll', update)
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame)
       viewport?.removeEventListener('resize', update)
       viewport?.removeEventListener('scroll', update)
       window.removeEventListener('scroll', update)

@@ -30,11 +30,14 @@ export function OfflinePanel({
   userId,
   organizationId,
   shouldManageSync = true,
+  isVisible = true,
 }: {
   userId: string
   organizationId?: string | undefined
   /** The persistent header owns synchronization; the phone sheet shares its state and controls. */
   shouldManageSync?: boolean
+  /** Closed header popovers still run background sync without rendering hidden popover controls. */
+  isVisible?: boolean
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -55,6 +58,7 @@ export function OfflinePanel({
   const operations = useQuery({
     queryKey: ['offline-operations', userId],
     queryFn: () => pendingOperations(userId),
+    enabled: isVisible,
     networkMode: 'always',
   })
   useEffect(() => {
@@ -65,8 +69,9 @@ export function OfflinePanel({
     return installOfflineSync(queryClient)
   }, [queryClient, userId, shouldManageSync])
   useEffect(() => {
+    if (!isVisible) return
     void queryClient.invalidateQueries({ queryKey: ['offline-operations', userId] })
-  }, [queryClient, userId, status.pending, status.blocked])
+  }, [isVisible, queryClient, userId, status.pending, status.blocked])
 
   const resolve = useMutation({
     networkMode: 'always',
@@ -133,6 +138,8 @@ export function OfflinePanel({
     }
     return t('offline.upToDate')
   }
+
+  if (!isVisible) return null
 
   const readinessLabel = t(
     status.isReady && preparation.isSuccess ? 'offline.ready' : 'offline.preparing',

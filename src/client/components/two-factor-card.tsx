@@ -7,7 +7,7 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShieldCheck } from 'lucide-react'
-import { lazy, Suspense, type SubmitEvent, useState } from 'react'
+import { lazy, Suspense, type SubmitEvent, useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiRequestError } from '../lib/api'
@@ -57,7 +57,8 @@ export function TwoFactorCard({ userId, hasPassword }: { userId: string; hasPass
       return result.data?.user.twoFactorEnabled === true
     },
   })
-  const isEnabled = status.data === true
+  const isStatusReady = useDeferredValue(status.data !== undefined)
+  const isEnabled = isStatusReady && status.data === true
 
   async function refresh(notice: 'enabled' | 'disabled' | null) {
     await queryClient.invalidateQueries({ queryKey: statusKey(userId) })
