@@ -7,6 +7,30 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile TBT cuts on Documents, Preset Designer, Members, and offline preparation — 2026-12-06
+
+- **Staged Documents toolbox and deferred public config (`src/client/components/documents/documents-tool.tsx`):**
+  Wraps `<MediaTools>` in `<AfterFirstCommit>` (matching `VideoTool` and `Editor`)
+  and defers `publicConfigQueryOptions`, cutting calibrated 5-run mobile TBT on
+  `documents` from 207 ms to 48 ms (Perf 99, CLS 0.0000).
+- **Deferred Preset Designer first mount (`src/client/routes/app/library/$watermarkId.tsx`):**
+  Defers the first transition from loading state into `<WatermarkDesigner>` via
+  `useDeferredValue(presets.data !== undefined)` so TanStack Query's external
+  store never mounts the entire designer synchronously in one phone task, cutting
+  calibrated 5-run mobile TBT on `designer-edit` from 229 ms to 35 ms (Perf 98,
+  CLS 0.0000).
+- **Staged Members sections and deferred sign-in policy (`src/client/components/workspace-access.tsx`, `src/client/components/workspace-sign-in-policy.tsx`):**
+  Stages the People list, General access controls, and `WorkspaceSignInPolicy`
+  across `<AfterFirstCommit>` passes and defers the policy's initial appearance
+  while keeping user toggle mutations synchronous, cutting calibrated 5-run
+  mobile TBT on `members` from 162 ms to 36 ms (Perf 94, CLS 0.0000).
+- **Yielding offline cache reconciliation and preset thumbnail queue (`src/client/lib/offline-preparation.ts`, `src/client/lib/preset-thumbnails.ts`, `src/client/components/recent-work/recent-thumbnail.tsx`):**
+  Yields to the main thread between the five `workspaceCacheReconciliation` calls
+  and between queued preset thumbnail renders, and wraps thumbnail URL updates in
+  `startTransition`, cutting calibrated 5-run mobile TBT on
+  `library-recent-thumbnails` (145 ms -> 36 ms, Perf 98) and `designer-new`
+  (133 ms -> 88 ms, Perf 97).
+
 ### Mobile TBT cuts on Bulk, Gallery, and Library — 2026-12-06
 
 - **Lazy-mount closed Bulk adjustments and defer external-store queries (`src/client/components/bulk/bulk-tool.tsx`):**

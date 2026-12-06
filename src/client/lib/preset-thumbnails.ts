@@ -10,6 +10,7 @@ import type { WatermarkSpec } from '../../shared/watermark'
 import { assetFileUrl } from './library'
 import { loadWorkspaceMedia } from './offline-media'
 import type { PreviewRenderer, PreviewResult } from './preview'
+import { yieldToMain } from './yield-to-main'
 
 interface SharedRenderer {
   renderer: PreviewRenderer
@@ -67,6 +68,7 @@ async function takeTurn(
   signal: AbortSignal,
 ): Promise<PreviewResult | null> {
   await previous
+  await yieldToMain()
   return signal.aborted ? null : await renderer.render(spec)
 }
 

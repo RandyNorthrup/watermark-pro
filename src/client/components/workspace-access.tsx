@@ -109,48 +109,52 @@ export function WorkspaceAccess({
           ) : (
             <p className="text-sm text-ink-muted">{t('workspaceAccess.ownerOnly')}</p>
           )}
-          <section aria-labelledby={headingId}>
-            <h2 id={headingId} className="mb-2 text-base font-semibold">
-              {t('workspaceAccess.people')}
-            </h2>
-            <ul className="divide-y divide-line">
-              {access.data.members.map((member) => (
-                <MemberRow
-                  key={member.id}
-                  member={member}
-                  isOwner={access.data.isOwner}
-                  organizationId={organization.id}
-                  userId={userId}
-                />
-              ))}
-            </ul>
-          </section>
-          {access.data.isOwner ? (
-            <LegacyInvitations organization={organization} userId={userId} />
-          ) : null}
           <AfterFirstCommit>
-            <section
-              className="border-t border-line pt-4"
-              aria-label={t('workspaceAccess.general')}
-            >
-              <div className="flex items-start gap-3">
-                <LockKeyhole aria-hidden="true" className="mt-1 size-5 shrink-0 text-ink-muted" />
-                <div>
-                  <h2 className="font-semibold">{t('workspaceAccess.restricted')}</h2>
-                  <p className="mt-1 text-sm text-ink-muted">
-                    {t('workspaceAccess.restrictedHint')}
-                  </p>
-                </div>
-              </div>
-              {access.data.isOwner ? (
-                <LinkControls
-                  organizationId={organization.id}
-                  userId={userId}
-                  links={access.data.links}
-                />
-              ) : null}
+            <section aria-labelledby={headingId}>
+              <h2 id={headingId} className="mb-2 text-base font-semibold">
+                {t('workspaceAccess.people')}
+              </h2>
+              <ul className="divide-y divide-line">
+                {access.data.members.map((member) => (
+                  <MemberRow
+                    key={member.id}
+                    member={member}
+                    isOwner={access.data.isOwner}
+                    organizationId={organization.id}
+                    userId={userId}
+                  />
+                ))}
+              </ul>
             </section>
-            <WorkspaceSignInPolicy organizationId={organization.id} userId={userId} />
+            {access.data.isOwner ? (
+              <LegacyInvitations organization={organization} userId={userId} />
+            ) : null}
+            <AfterFirstCommit>
+              <section
+                className="border-t border-line pt-4"
+                aria-label={t('workspaceAccess.general')}
+              >
+                <div className="flex items-start gap-3">
+                  <LockKeyhole aria-hidden="true" className="mt-1 size-5 shrink-0 text-ink-muted" />
+                  <div>
+                    <h2 className="font-semibold">{t('workspaceAccess.restricted')}</h2>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      {t('workspaceAccess.restrictedHint')}
+                    </p>
+                  </div>
+                </div>
+                {access.data.isOwner ? (
+                  <LinkControls
+                    organizationId={organization.id}
+                    userId={userId}
+                    links={access.data.links}
+                  />
+                ) : null}
+              </section>
+              <AfterFirstCommit>
+                <WorkspaceSignInPolicy organizationId={organization.id} userId={userId} />
+              </AfterFirstCommit>
+            </AfterFirstCommit>
           </AfterFirstCommit>
         </>
       )}

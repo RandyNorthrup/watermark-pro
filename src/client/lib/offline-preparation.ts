@@ -37,24 +37,28 @@ export async function prepareWorkspaceOffline(organizationId: string): Promise<v
     undefined,
     operations,
   )
+  await yieldToMain()
   const reconcilePresets = await workspaceCacheReconciliation(
     organizationId,
     'preset',
     undefined,
     operations,
   )
+  await yieldToMain()
   const reconcileLogos = await workspaceCacheReconciliation(
     organizationId,
     'logo',
     undefined,
     operations,
   )
+  await yieldToMain()
   const reconcilePhotoFolders = await workspaceCacheReconciliation(
     organizationId,
     'folder',
     'photo',
     operations,
   )
+  await yieldToMain()
   const reconcilePresetFolders = await workspaceCacheReconciliation(
     organizationId,
     'folder',

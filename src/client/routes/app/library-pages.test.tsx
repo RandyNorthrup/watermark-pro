@@ -197,7 +197,11 @@ describe('library page', () => {
     renderApp('/app/library')
     await screen.findByRole('heading', { level: 1 })
 
-    await user.click(await screen.findByRole('button', { name: 'Export' }))
+    const exportButton = await screen.findByRole('button', { name: 'Export' })
+    await waitFor(() => {
+      expect(exportButton).toBeEnabled()
+    })
+    await user.click(exportButton)
     await waitFor(() => {
       expect(vi.mocked(downloadBlob)).toHaveBeenCalled()
     })

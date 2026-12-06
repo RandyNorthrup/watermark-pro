@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ShieldCheck } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useDeferredValue, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { workspaceSignInPolicySchema } from '../../shared/workspace-sign-in-policy'
@@ -62,7 +62,8 @@ export function WorkspaceSignInPolicy({
       )
     },
   })
-  const data = policy.data
+  const isPolicyShown = useDeferredValue(policy.data !== undefined)
+  const data = isPolicyShown ? policy.data : undefined
   const isSetupNeededFirst =
     data !== undefined && data.canManage && !data.requiresStrongSignIn && !data.meetsRequirement
   return (
