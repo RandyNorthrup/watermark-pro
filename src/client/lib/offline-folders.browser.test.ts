@@ -195,7 +195,13 @@ describe('first-party folders offline', () => {
     const decoded = offlineChangeSchema.parse({ kind: 'preset-create', preset: legacy })
     expect(decoded).toEqual({
       kind: 'preset-create',
-      preset: { ...legacy, folderId: null, folderRevision: 0, folderVersionId: null },
+      preset: {
+        ...legacy,
+        isLocked: false,
+        folderId: null,
+        folderRevision: 0,
+        folderVersionId: null,
+      },
     })
     await cacheOfflineRecord({
       key: offlineRecordKey(OFFLINE_USER, OFFLINE_ORG, `/api/orgs/${OFFLINE_ORG}/watermarks`),
