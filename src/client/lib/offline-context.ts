@@ -11,9 +11,10 @@ export function setOfflineUser(userId: string | null): void {
 }
 
 /** Fence identity discovery even before any account has been admitted to local data. */
-export function captureOfflineGeneration(): { assertCurrent: () => void } {
+export function captureOfflineGeneration(): { generation: number; assertCurrent: () => void } {
   const generation = context.generation
   return {
+    generation,
     assertCurrent() {
       if (context.generation !== generation) {
         throw new UserFacingError('errors.accountChanged')
@@ -23,7 +24,11 @@ export function captureOfflineGeneration(): { assertCurrent: () => void } {
 }
 
 /** Capture before asynchronous work; a cookie/account transition invalidates every older result. */
-export function captureOfflineOwner(): { userId: string; assertCurrent: () => void } {
+export function captureOfflineOwner(): {
+  userId: string
+  generation: number
+  assertCurrent: () => void
+} {
   return { userId: offlineUserId(), ...captureOfflineGeneration() }
 }
 

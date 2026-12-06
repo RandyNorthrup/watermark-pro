@@ -190,7 +190,12 @@ export function createAuthAccountHooks(): Pick<
 > {
   const owners = new WeakMap<
     object,
-    { assertCurrent: () => void; userId?: string; sessionUserId?: string | null }
+    {
+      generation: number
+      assertCurrent: () => void
+      userId?: string
+      sessionUserId?: string | null
+    }
   >()
   return {
     onRequest(context) {
@@ -198,7 +203,7 @@ export function createAuthAccountHooks(): Pick<
       if (path === '/get-session') {
         const userId = currentOfflineUser()
         owners.set(context, {
-          assertCurrent: captureOfflineGeneration().assertCurrent,
+          ...captureOfflineGeneration(),
           sessionUserId: userId,
         })
         const expected = context.headers.get(ACCOUNT_ID_HEADER)
@@ -237,7 +242,11 @@ export function createAuthAccountHooks(): Pick<
       owner?.assertCurrent()
       const code: unknown = context.error['code']
       if (code === AUTH_RECENT_AUTHENTICATION_REQUIRED && owner?.userId !== undefined)
-        requestRecentAuthentication({ userId: owner.userId, assertCurrent: owner.assertCurrent })
+        requestRecentAuthentication({
+          userId: owner.userId,
+          generation: owner.generation,
+          assertCurrent: owner.assertCurrent,
+        })
       owners.delete(context.request)
     },
   }

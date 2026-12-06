@@ -126,7 +126,7 @@ export async function loadWorkspaceMedia(organizationId: string, path: string): 
     return await response.blob()
   }
   const owner = captureOfflineOwner()
-  const flightKey = `${owner.userId}\0${organizationId}\0${path}`
+  const flightKey = `${String(owner.generation)}\0${owner.userId}\0${organizationId}\0${path}`
   const existing = inFlightMedia.get(flightKey)
   if (existing !== undefined) {
     const blob = await existing
