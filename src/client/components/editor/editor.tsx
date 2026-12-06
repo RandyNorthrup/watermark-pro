@@ -966,7 +966,9 @@ function EditorSession({
                 {t('editor.exportImage')}
               </Button>
             ) : null}
-            {isRendering ? <Spinner className="size-4" label={t('editor.rendering')} /> : null}
+            <span className="inline-flex size-4 shrink-0 items-center justify-center">
+              {isRendering ? <Spinner className="size-4" label={t('editor.rendering')} /> : null}
+            </span>
             <Button
               type="button"
               variant="ghost"

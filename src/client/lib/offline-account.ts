@@ -99,12 +99,9 @@ export async function activateOfflineAccount(
     assertTransition()
     if (hasOfflineDatabase()) {
       try {
-        const { clearOtherOfflineAccounts, rememberOfflineAccount } =
-          await import('./offline-database')
+        const { activateOfflineAccountStorage } = await import('./offline-database')
         assertTransition()
-        if (previous !== userId) await clearOtherOfflineAccounts(userId)
-        assertTransition()
-        await rememberOfflineAccount(userId)
+        await activateOfflineAccountStorage(userId, previous !== userId)
       } catch (error) {
         throw new UserFacingError('errors.client.storageSwitchBlocked', { cause: error })
       }

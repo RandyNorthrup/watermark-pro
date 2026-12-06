@@ -16,7 +16,13 @@ import { noteRecentWork } from '../../../lib/recent-work-events'
 import { canRole } from '../../../lib/roles'
 
 export const Route = createFileRoute('/app/library/$watermarkId')({
-  loader: async ({ context }) => await readActiveMemberRole(context.queryClient),
+  loader: async ({ context }) => {
+    const organizationId = context.session.session.activeOrganizationId
+    if (typeof organizationId === 'string' && organizationId !== '') {
+      void context.queryClient.query(watermarksQueryOptions(organizationId)).catch(() => null)
+    }
+    return await readActiveMemberRole(context.queryClient)
+  },
   component: EditPresetPage,
 })
 
@@ -44,8 +50,19 @@ function EditPresetPage() {
   if (organization === null) {
     return <Alert tone="info">{t('library.orgRequiredShort')}</Alert>
   }
+  const canManage = canRole(membership?.role, { watermark: ['update'] })
   if (presets.isPending) {
-    return <Spinner className="size-6" label={t('library.loadingPreset')} />
+    return (
+      <div className="flex flex-col gap-6">
+        <header>
+          <h1 className="text-3xl font-semibold tracking-tight">{t('library.loadingPreset')}</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            {t(canManage ? 'library.editSubtitleManage' : 'library.editSubtitleReadOnly')}
+          </p>
+        </header>
+        <Spinner className="size-6" label={t('library.loadingPreset')} />
+      </div>
+    )
   }
   if (presets.isError) {
     return (
@@ -57,7 +74,6 @@ function EditPresetPage() {
   if (preset === undefined) {
     return <Alert tone="error">{t('library.presetGone')}</Alert>
   }
-  const canManage = canRole(membership?.role, { watermark: ['update'] })
   return (
     <div className="flex flex-col gap-6">
       <header>

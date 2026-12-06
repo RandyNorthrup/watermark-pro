@@ -153,11 +153,12 @@ export function TwoFactorCard({ userId, hasPassword }: { userId: string; hasPass
             <p className="text-sm text-ink-muted">{t('accountAuth.twoFactor.description')}</p>
           </div>
         </div>
-        {status.isPending ? null : (
-          <Badge>
-            {t(isEnabled ? 'accountAuth.twoFactor.statusOn' : 'accountAuth.twoFactor.statusOff')}
-          </Badge>
-        )}
+        <Badge
+          aria-hidden={status.isPending ? true : undefined}
+          className={status.isPending ? 'invisible' : undefined}
+        >
+          {t(isEnabled ? 'accountAuth.twoFactor.statusOn' : 'accountAuth.twoFactor.statusOff')}
+        </Badge>
       </div>
       {status.isError ? <Alert tone="error">{describeError(status.error)}</Alert> : null}
       {body}

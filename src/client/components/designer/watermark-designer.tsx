@@ -23,6 +23,7 @@ import {
   withPlacement,
 } from '../../lib/spec-edit'
 import { FolderPicker } from '../folders/folder-picker'
+import { AfterFirstCommit } from '../ui/after-first-commit'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
@@ -396,7 +397,9 @@ function WatermarkDesignerSession({
                         setSpec({ ...spec, fontWeight })
                       }}
                     />
-                    <TextEffects spec={spec} onChange={setSpec} />
+                    <AfterFirstCommit>
+                      <TextEffects spec={spec} onChange={setSpec} />
+                    </AfterFirstCommit>
                   </>
                 ) : null}
               </Tabs.Content>
@@ -515,16 +518,18 @@ function WatermarkDesignerSession({
         )}
       </Card>
       {inline === undefined ? (
-        <PreviewPanel
-          organizationId={organizationId}
-          spec={spec}
-          initialPhoto={previewPhoto}
-          onSpecChange={canManage ? setSpec : undefined}
-          onGesturePhase={(phase) => {
-            if (phase === 'start') history.begin()
-            else if (phase === 'end') history.end()
-          }}
-        />
+        <AfterFirstCommit>
+          <PreviewPanel
+            organizationId={organizationId}
+            spec={spec}
+            initialPhoto={previewPhoto}
+            onSpecChange={canManage ? setSpec : undefined}
+            onGesturePhase={(phase) => {
+              if (phase === 'start') history.begin()
+              else if (phase === 'end') history.end()
+            }}
+          />
+        </AfterFirstCommit>
       ) : null}
       <PresetNameDialog
         organizationId={organizationId}
