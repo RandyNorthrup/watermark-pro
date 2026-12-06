@@ -49,4 +49,32 @@ describe('LumafoilApiClient', () => {
       'https://',
     )
   })
+
+  it('sends listPhotos search text under the server search query parameter', async () => {
+    const requestedUrls: string[] = []
+    const fetchMock = vi.fn<typeof fetch>((input) => {
+      let url: string
+      if (typeof input === 'string') {
+        url = input
+      } else {
+        url = input instanceof URL ? input.href : input.url
+      }
+      requestedUrls.push(url)
+      return Promise.resolve(Response.json({ photos: [], nextCursor: null }, { status: 200 }))
+    })
+    const client = createLumafoilApiClient({
+      baseUrl: 'https://lumafoil.com',
+      token: 'lf_test_token',
+      fetchImpl: fetchMock,
+    })
+
+    await client.listPhotos({ query: 'wedding', folderId: 'folder-1', cursor: 'next-1' })
+    expect(requestedUrls).toHaveLength(1)
+    const parsed = new URL(requestedUrls[0]!)
+    expect(parsed.pathname).toBe('/api/v1/photos')
+    expect(parsed.searchParams.get('search')).toBe('wedding')
+    expect(parsed.searchParams.get('query')).toBeNull()
+    expect(parsed.searchParams.get('folderId')).toBe('folder-1')
+    expect(parsed.searchParams.get('cursor')).toBe('next-1')
+  })
 })

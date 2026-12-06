@@ -5,10 +5,10 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { DEFAULT_TEXT_SPEC } from '../../../src/shared/watermark'
 import type { LumafoilApiClient } from './api-client'
 import { createLogoCache, runWatermarkBatch } from './batch'
 import { createFilesystemSandbox } from './sandbox'
+import { stubPreset } from './test-support/fixtures'
 
 describe('on-device batch watermarking workflow', () => {
   let root: string
@@ -67,18 +67,7 @@ describe('on-device batch watermarking workflow', () => {
 
     const client = {
       getPreset: vi.fn(() =>
-        Promise.resolve({
-          id: 'preset-1',
-          organizationId: 'org-1',
-          name: 'Studio Signature',
-          spec: DEFAULT_TEXT_SPEC,
-          folderId: null,
-          folderRevision: 0,
-          folderVersionId: null,
-          createdBy: 'user-1',
-          createdAt: '2026-12-05T00:00:00.000Z',
-          updatedAt: '2026-12-05T00:00:00.000Z',
-        }),
+        Promise.resolve(stubPreset({ name: 'Studio Signature', folderId: null })),
       ),
       uploadWatermarkedPhoto,
       createShare,
@@ -103,5 +92,66 @@ describe('on-device batch watermarking workflow', () => {
       expiresInDays: 7,
     })
     expect(result.share?.url).toBe('https://lumafoil.com/s/test-token')
+  })
+
+  it('generates collision-free output paths when inputs share a stem under a common format', async () => {
+    const shootDir = path.join(root, 'mixed-stems')
+    await mkdir(shootDir, { recursive: true })
+    const jpgSample = await sharp({
+      create: { width: 120, height: 80, channels: 3, background: { r: 20, g: 40, b: 60 } },
+    })
+      .jpeg()
+      .toBuffer()
+    const pngSample = await sharp({
+      create: {
+        width: 120,
+        height: 80,
+        channels: 4,
+        background: { r: 80, g: 40, b: 20, alpha: 1 },
+      },
+    })
+      .png()
+      .toBuffer()
+    await writeFile(path.join(shootDir, 'photo.jpg'), jpgSample)
+    await writeFile(path.join(shootDir, 'photo.png'), pngSample)
+
+    const client = {
+      getPreset: vi.fn(() =>
+        Promise.resolve(stubPreset({ name: 'Studio Signature', folderId: null })),
+      ),
+    } as unknown as LumafoilApiClient
+
+    const sandbox = await createFilesystemSandbox([root])
+    const result = await runWatermarkBatch(
+      { client, sandbox, logos: createLogoCache(client) },
+      { inputDir: shootDir, presetId: 'preset-1', format: 'webp' },
+    )
+
+    expect(result.processedCount).toBe(2)
+    const destinations = result.items.map((item) => path.basename(item.outputPath))
+    expect(new Set(destinations).size).toBe(2)
+    expect(destinations).toEqual(['photo.webp', 'photo-png.webp'])
+  })
+
+  it('rejects batches larger than MAX_BATCH_FILES instead of silently dropping images', async () => {
+    const hugeDir = path.join(root, 'too-many')
+    await mkdir(hugeDir, { recursive: true })
+    await Promise.all(
+      Array.from({ length: 201 }, (_, index) =>
+        writeFile(path.join(hugeDir, `img-${String(index).padStart(3, '0')}.jpg`), Buffer.alloc(1)),
+      ),
+    )
+
+    const getPreset = vi.fn()
+    const client = { getPreset } as unknown as LumafoilApiClient
+    const sandbox = await createFilesystemSandbox([root])
+
+    await expect(
+      runWatermarkBatch(
+        { client, sandbox, logos: createLogoCache(client) },
+        { inputDir: hugeDir, presetId: 'preset-1' },
+      ),
+    ).rejects.toThrow('exceeding the maximum batch size')
+    expect(getPreset).not.toHaveBeenCalled()
   })
 })

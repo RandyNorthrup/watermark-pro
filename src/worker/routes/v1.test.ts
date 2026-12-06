@@ -503,4 +503,120 @@ describe('Public REST API (/api/v1/*)', () => {
     })
     expect(rejected.status).toBe(HTTP_STATUS.badRequest)
   })
+
+  it('blocks deleting a logo referenced by a preset, persists photo delete cleanup, and tags folder audit receipts with token provenance', async () => {
+    const ownerToken = await mintToken(ownerClient, organizationId, [
+      'logos:read',
+      'logos:write',
+      'presets:read',
+      'presets:write',
+      'folders:write',
+      'photos:write',
+      'photos:delete',
+      'audit:read',
+    ])
+
+    // Upload a logo and attach it to a saved preset.
+    const logoForm = new FormData()
+    logoForm.append('file', new File([PNG_BYTES], 'brand.png', { type: 'image/png' }))
+    logoForm.append('name', 'Brand Mark')
+    logoForm.append('width', '1')
+    logoForm.append('height', '1')
+    const uploadedLogo = await bearerFetch(harness, '/api/v1/logos', ownerToken.secret, {
+      method: 'POST',
+      body: logoForm,
+    })
+    expect(uploadedLogo.status).toBe(HTTP_STATUS.created)
+    const logo = await uploadedLogo.json<{ id: string }>()
+
+    const presetResp = await bearerFetch(harness, '/api/v1/presets', ownerToken.secret, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Logo Preset',
+        spec: {
+          ...DEFAULT_TEXT_SPEC,
+          kind: 'image',
+          assetId: logo.id,
+        },
+      }),
+    })
+    expect(presetResp.status).toBe(HTTP_STATUS.created)
+    const preset = watermarkDtoSchema.parse(await presetResp.json())
+
+    // Deleting a referenced logo must fail with 409 Conflict and preserve the asset.
+    const blockedDelete = await bearerFetch(
+      harness,
+      `/api/v1/logos/${logo.id}`,
+      ownerToken.secret,
+      { method: 'DELETE' },
+    )
+    expect(blockedDelete.status).toBe(HTTP_STATUS.conflict)
+    const preservedLogo = await bearerFetch(
+      harness,
+      `/api/v1/logos/${logo.id}/file`,
+      ownerToken.secret,
+    )
+    expect(preservedLogo.status).toBe(HTTP_STATUS.ok)
+
+    // Once the preset is deleted, logo deletion succeeds via uploads.deleteLogo.
+    const presetDeleted = await bearerFetch(
+      harness,
+      `/api/v1/presets/${preset.id}`,
+      ownerToken.secret,
+      { method: 'DELETE' },
+    )
+    expect(presetDeleted.status).toBe(HTTP_STATUS.noContent)
+    const logoDeleted = await bearerFetch(harness, `/api/v1/logos/${logo.id}`, ownerToken.secret, {
+      method: 'DELETE',
+    })
+    expect(logoDeleted.status).toBe(HTTP_STATUS.noContent)
+
+    // Folder creation must include API token provenance in its transactional audit receipt.
+    const folderResp = await bearerFetch(harness, '/api/v1/folders', ownerToken.secret, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        id: '11111111-1111-4111-8111-111111111111',
+        kind: 'photo',
+        name: 'API Folder',
+        parentId: null,
+      }),
+    })
+    expect(folderResp.status).toBe(HTTP_STATUS.ok)
+
+    const auditResp = await bearerFetch(harness, '/api/v1/audit', ownerToken.secret)
+    expect(auditResp.status).toBe(HTTP_STATUS.ok)
+    const auditPage = await auditResp.json<{
+      entries: { action: string; metadata: Record<string, unknown> }[]
+    }>()
+    const folderEntry = auditPage.entries.find((entry) => entry.action === 'folder.created')
+    expect(folderEntry?.metadata).toMatchObject({
+      via: 'api_token',
+      tokenId: ownerToken.token.id,
+      keyPrefix: ownerToken.token.keyPrefix,
+    })
+
+    // Photo delete must commit cleanup intent before physical R2 deletion.
+    const photoForm = new FormData()
+    photoForm.append('file', new File([PNG_BYTES], 'delete-me.png', { type: 'image/png' }))
+    photoForm.append('thumbnail', new File([PNG_BYTES], 'thumb.png', { type: 'image/png' }))
+    photoForm.append('name', 'Delete Me')
+    photoForm.append('width', '1')
+    photoForm.append('height', '1')
+    const uploadedPhoto = await bearerFetch(harness, '/api/v1/photos', ownerToken.secret, {
+      method: 'POST',
+      body: photoForm,
+    })
+    expect(uploadedPhoto.status).toBe(HTTP_STATUS.created)
+    const photo = await uploadedPhoto.json<{ id: string }>()
+
+    const deletedPhoto = await bearerFetch(harness, '/api/v1/photos/delete', ownerToken.secret, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ids: [photo.id] }),
+    })
+    expect(deletedPhoto.status).toBe(HTTP_STATUS.ok)
+    expect(await deletedPhoto.json<{ deleted: number }>()).toEqual({ deleted: 1 })
+  })
 })

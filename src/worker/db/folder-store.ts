@@ -100,11 +100,16 @@ export function createDrizzleFolderStore(db: Database): FolderStore {
     if (authorized.length === 0) return { status: 'forbidden' }
     const attempt = crypto.randomUUID()
     const freshReceipt = sql`EXISTS (SELECT 1 FROM audit_log WHERE id = ${context.operationId} AND organization_id = ${context.organizationId} AND actor_user_id = ${context.actorId} AND json_extract(metadata, '$.attempt') = ${attempt})`
+    const baseMetadata = sql`json_object('attempt', ${attempt}, 'fingerprint', ${context.fingerprint}, 'result', json(${result}))`
+    const metadataJson =
+      context.auditMetadata === undefined
+        ? baseMetadata
+        : sql`json_patch(json(${JSON.stringify(context.auditMetadata)}), ${baseMetadata})`
     await db.$client.batch([
       prepare(sql`
         INSERT INTO audit_log (id, organization_id, actor_user_id, actor_name, action, target_type, target_id, metadata, created_at)
                 SELECT ${context.operationId}, ${context.organizationId}, ${context.actorId}, ${context.actorName}, ${action}, 'folder', ${targetId},
-                  json_object('attempt', ${attempt}, 'fingerprint', ${context.fingerprint}, 'result', json(${result})), ${Date.now()}
+                  ${metadataJson}, ${Date.now()}
                 WHERE ${permission} AND ${valid} AND NOT EXISTS (SELECT 1 FROM audit_log WHERE id = ${context.operationId})
       `),
       prepare(mutation(freshReceipt)),

@@ -229,7 +229,7 @@ export function createLumafoilApiClient(options: LumafoilApiClientOptions) {
     }): Promise<z.infer<typeof photoListResponseSchema>> {
       const search = new URLSearchParams()
       if (params?.cursor !== undefined) search.set('cursor', params.cursor)
-      if (params?.query !== undefined) search.set('query', params.query)
+      if (params?.query !== undefined) search.set('search', params.query)
       if (params?.folderId !== undefined) search.set('folderId', params.folderId)
       const suffix = search.size > 0 ? `?${search.toString()}` : ''
       return await requestJson(`/photos${suffix}`, photoListResponseSchema)

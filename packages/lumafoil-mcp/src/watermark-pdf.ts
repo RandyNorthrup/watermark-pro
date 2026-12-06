@@ -6,6 +6,7 @@
  */
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib'
 import qrcode from 'qrcode-generator'
+import sharp from 'sharp'
 
 import {
   resolveTextTokens,
@@ -13,7 +14,12 @@ import {
   type WatermarkSpec,
 } from '../../../src/shared/watermark'
 import { MCP_COLOR, MCP_RENDER } from './constants'
-import { parseHexRgbUnit, resolveContrastInk, resolveMarkPlacement } from './watermark-svg'
+import {
+  parseHexRgbUnit,
+  renderWatermarkSvgOverlay,
+  resolveContrastInk,
+  resolveMarkPlacement,
+} from './watermark-svg'
 
 const QR_MARGIN_MODULES = 2
 
@@ -46,9 +52,9 @@ export async function watermarkPdfOnDevice(options: WatermarkPdfOptions): Promis
   const inkColor = hexToRgb(ink.fill)
 
   const font =
-    spec.kind === 'text' || spec.kind === 'symbol'
+    spec.kind === 'text'
       ? await document.embedFont(
-          spec.kind === 'text' && spec.fontWeight >= MCP_RENDER.pdfBoldThreshold
+          spec.fontWeight >= MCP_RENDER.pdfBoldThreshold
             ? StandardFonts.HelveticaBold
             : StandardFonts.Helvetica,
         )
@@ -60,9 +66,16 @@ export async function watermarkPdfOnDevice(options: WatermarkPdfOptions): Promis
       throw new Error('A logo resolver is required for image watermarks.')
     }
     const logo = await options.resolveLogo(spec.assetId)
-    embeddedLogo = logo.contentType.includes('png')
-      ? await document.embedPng(logo.bytes)
-      : await document.embedJpg(logo.bytes)
+    if (logo.contentType === 'image/png') {
+      embeddedLogo = await document.embedPng(logo.bytes)
+    } else if (logo.contentType === 'image/jpeg') {
+      embeddedLogo = await document.embedJpg(logo.bytes)
+    } else {
+      // Convert WebP and any other accepted raster logo to PNG so alpha
+      // transparency is preserved when embedding into pdf-lib.
+      const pngBytes = await sharp(logo.bytes).png().toBuffer()
+      embeddedLogo = await document.embedPng(pngBytes)
+    }
   }
 
   for (const page of pages) {
@@ -155,38 +168,24 @@ export async function watermarkPdfOnDevice(options: WatermarkPdfOptions): Promis
           })
         }
       }
-    } else if (spec.kind === 'shape') {
-      const drawWidth = targetWidth
-      const drawHeight = Math.max(MCP_RENDER.pdfFallbackPadding, targetWidth / spec.aspect)
-      page.drawRectangle({
-        x: box.cx - drawWidth / 2,
-        y: pdfY - drawHeight / 2,
-        width: drawWidth,
-        height: drawHeight,
-        borderWidth: spec.stroke.width * Math.min(drawWidth, drawHeight),
-        borderColor: hexToRgb(spec.stroke.colour ?? ink.fill),
-        borderOpacity: spec.style.opacity,
-        ...(spec.fill.enabled && {
-          color: hexToRgb(spec.fill.colour),
-          opacity: spec.fill.opacity * spec.style.opacity,
-        }),
-        rotate,
+    } else if (spec.kind === 'shape' || spec.kind === 'symbol') {
+      // Rasterize the exact SVG overlay (preserving all shapes, Lucide icons,
+      // tiling, rotation, fill/stroke, and explicit rejection of unsupported
+      // stickers) at 2x scale and embed as transparent PNG over the PDF page.
+      const overlaySvg = renderWatermarkSvgOverlay({
+        spec,
+        canvasWidth: Math.max(1, Math.round(width * MCP_RENDER.pdfOverlayScale)),
+        canvasHeight: Math.max(1, Math.round(height * MCP_RENDER.pdfOverlayScale)),
+        backgroundLuminance: MCP_RENDER.pdfPillOpacity,
+        tokenContext: options.tokenContext,
       })
-    } else if (font !== null && spec.kind === 'symbol') {
-      const label = spec.symbol.type === 'glyph' ? spec.symbol.glyph : '*'
-      const fontSize = Math.max(
-        MCP_RENDER.pdfFallbackFontPx,
-        targetWidth * MCP_RENDER.pdfFallbackWidthFactor,
-      )
-      const textWidth = font.widthOfTextAtSize(label, fontSize)
-      page.drawText(label, {
-        x: box.cx - textWidth / 2,
-        y: pdfY - fontSize / MCP_RENDER.pdfFallbackOffset,
-        size: fontSize,
-        font,
-        color: inkColor,
-        opacity: spec.style.opacity,
-        rotate,
+      const overlayPng = await sharp(overlaySvg).png().toBuffer()
+      const embeddedOverlay = await document.embedPng(overlayPng)
+      page.drawImage(embeddedOverlay, {
+        x: 0,
+        y: 0,
+        width,
+        height,
       })
     }
   }

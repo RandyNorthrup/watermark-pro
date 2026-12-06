@@ -5,6 +5,7 @@
  * placement/style/tiling/contrast settings) into an SVG overlay buffer that
  * `sharp` composites onto local images — keeping original photos 100% on-device.
  */
+import { type IconNode, icons as lucideIcons } from 'lucide'
 import qrcode from 'qrcode-generator'
 
 import {
@@ -282,9 +283,55 @@ function resolveTextStrokeWidth(effect: string, fontSize: number, outlineStrengt
   return 0
 }
 
-function resolveSymbolGlyph(spec: Extract<WatermarkSpec, { kind: 'symbol' }>): string {
-  if (spec.symbol.type === 'glyph') return spec.symbol.glyph
-  return spec.symbol.type === 'icon' ? '★' : '✦'
+const LUCIDE_ICON_MAP: Readonly<Record<string, IconNode>> = lucideIcons
+
+function kebabToPascal(name: string): string {
+  return name
+    .split('-')
+    .filter((segment) => segment.length > 0)
+    .map((segment) => `${segment.slice(0, 1).toUpperCase()}${segment.slice(1)}`)
+    .join('')
+}
+
+function renderLucideIconMarkup(name: string, targetSize: number, color: string): string {
+  const pascal = kebabToPascal(name)
+  const node = Object.hasOwn(LUCIDE_ICON_MAP, pascal) ? LUCIDE_ICON_MAP[pascal] : undefined
+  if (node === undefined) {
+    throw new Error(`Unknown icon symbol "${name}".`)
+  }
+  const elements = node
+    .map(([tag, attrs]) => {
+      const serialized = Object.entries(attrs)
+        .filter((entry): entry is [string, string | number] => entry[1] !== undefined)
+        .map(([key, value]) => `${escapeXml(key)}="${escapeXml(String(value))}"`)
+        .join(' ')
+      return `<${escapeXml(tag)} ${serialized} />`
+    })
+    .join('')
+  const scale = targetSize / MCP_RENDER.lucideViewBoxSize
+  const half = MCP_RENDER.lucideViewBoxSize / 2
+  return `<g transform="scale(${String(scale)}) translate(${String(-half)}, ${String(-half)})" fill="none" stroke="${color}" stroke-width="${String(MCP_RENDER.lucideStrokeWidth)}" stroke-linecap="round" stroke-linejoin="round">${elements}</g>`
+}
+
+function renderSymbolMarkup(
+  spec: Extract<WatermarkSpec, { kind: 'symbol' }>,
+  targetWidth: number,
+  color: string,
+): string {
+  switch (spec.symbol.type) {
+    case 'glyph': {
+      const size = targetWidth * MCP_RENDER.svgBadgeOpacity
+      return `<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="${escapeXml(spec.symbol.fontFamily)}, sans-serif" font-size="${String(size)}" fill="${color}">${escapeXml(spec.symbol.glyph)}</text>`
+    }
+    case 'icon': {
+      return renderLucideIconMarkup(spec.symbol.name, targetWidth, color)
+    }
+    case 'sticker': {
+      throw new Error(
+        `Sticker symbol "${spec.symbol.id}" is not supported by the local CLI renderer. Use a text, shape, glyph, icon, logo, or QR preset, or export in Lumafoil web.`,
+      )
+    }
+  }
 }
 
 export interface RenderSvgOverlayOptions {
@@ -361,10 +408,7 @@ export function renderWatermarkSvgOverlay(options: RenderSvgOverlayOptions): Buf
     case 'symbol': {
       markWidth = targetWidth
       markHeight = targetWidth
-      const glyph = resolveSymbolGlyph(spec)
-      const fontFamily = spec.symbol.type === 'glyph' ? spec.symbol.fontFamily : 'sans-serif'
-      const size = targetWidth * MCP_RENDER.svgBadgeOpacity
-      innerMarkup = `<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="${escapeXml(fontFamily)}, sans-serif" font-size="${String(size)}" fill="${ink.fill}">${escapeXml(glyph)}</text>`
+      innerMarkup = renderSymbolMarkup(spec, targetWidth, ink.fill)
       break
     }
     case 'qr': {

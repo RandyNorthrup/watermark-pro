@@ -158,6 +158,42 @@ export interface WatermarkBatchOutput {
   readonly share?: ShareDto | undefined
 }
 
+/**
+ * Precomputes collision-free output filenames for a batch so inputs sharing a
+ * stem (e.g. `photo.jpg` and `photo.png` exported as WebP) never overwrite one
+ * another.
+ */
+function planBatchOutputPaths(
+  imageFiles: readonly string[],
+  targetDir: string,
+  format: WatermarkBatchInput['format'],
+): readonly string[] {
+  const used = new Set<string>()
+  return imageFiles.map((filePath) => {
+    const parsed = path.parse(filePath)
+    const ext = format === undefined ? parsed.ext : `.${format === 'jpeg' ? 'jpg' : format}`
+    const primary = `${parsed.name}${ext}`
+    if (!used.has(primary.toLowerCase())) {
+      used.add(primary.toLowerCase())
+      return path.join(targetDir, primary)
+    }
+    const sourceExtSlug = parsed.ext.replace(/^\./, '').toLowerCase()
+    const withSourceExt = sourceExtSlug === '' ? primary : `${parsed.name}-${sourceExtSlug}${ext}`
+    if (!used.has(withSourceExt.toLowerCase())) {
+      used.add(withSourceExt.toLowerCase())
+      return path.join(targetDir, withSourceExt)
+    }
+    let suffix = 2
+    let candidate = `${parsed.name}-${String(suffix)}${ext}`
+    while (used.has(candidate.toLowerCase())) {
+      suffix += 1
+      candidate = `${parsed.name}-${String(suffix)}${ext}`
+    }
+    used.add(candidate.toLowerCase())
+    return path.join(targetDir, candidate)
+  })
+}
+
 /** Watermarks every supported image in an approved local directory on-device. */
 export async function runWatermarkBatch(
   deps: {
@@ -181,17 +217,23 @@ export async function runWatermarkBatch(
     )
     .map((entry) => path.join(resolvedDir, entry.name))
     .toSorted((left, right) => left.localeCompare(right))
-    .slice(0, MAX_BATCH_FILES)
 
+  if (imageFiles.length > MAX_BATCH_FILES) {
+    throw new Error(
+      `Directory contains ${String(imageFiles.length)} supported images, exceeding the maximum batch size of ${String(MAX_BATCH_FILES)}. Split the files into smaller batches and retry.`,
+    )
+  }
+
+  const outputPaths = planBatchOutputPaths(imageFiles, targetDir, input.format)
   const preset = await deps.client.getPreset(input.presetId)
   const shouldSave = input.saveToGallery === true || input.createShareTitle !== undefined
   const items: WatermarkSingleImageOutput[] = []
 
   for (const [index, filePath] of imageFiles.entries()) {
-    const parsed = path.parse(filePath)
-    const ext =
-      input.format === undefined ? parsed.ext : `.${input.format === 'jpeg' ? 'jpg' : input.format}`
-    const outputPath = path.join(targetDir, `${parsed.name}${ext}`)
+    const outputPath = outputPaths[index]
+    if (outputPath === undefined) {
+      throw new Error(`Missing planned output path for ${filePath}.`)
+    }
     const item = await runWatermarkImage(
       deps,
       {

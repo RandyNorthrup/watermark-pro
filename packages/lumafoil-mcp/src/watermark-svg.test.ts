@@ -66,4 +66,49 @@ describe('on-device SVG watermark renderer', () => {
     expect(box.cx).toBeCloseTo(140)
     expect(box.cy).toBeCloseTo(90)
   })
+
+  it('renders actual Lucide icon geometry and explicitly rejects unsupported stickers', () => {
+    const iconSvg = renderWatermarkSvgOverlay({
+      spec: {
+        kind: 'symbol',
+        symbol: { type: 'icon', name: 'shield-check' },
+        placement: { mode: 'anchor', anchor: 'center' },
+        contrast: { mode: 'auto' },
+        style: DEFAULT_TEXT_SPEC.style,
+      },
+      canvasWidth: 800,
+      canvasHeight: 600,
+    }).toString('utf8')
+
+    expect(iconSvg).toContain('<path ')
+    expect(iconSvg).not.toContain('★')
+
+    expect(() =>
+      renderWatermarkSvgOverlay({
+        spec: {
+          kind: 'symbol',
+          symbol: { type: 'icon', name: 'does-not-exist' },
+          placement: { mode: 'anchor', anchor: 'center' },
+          contrast: { mode: 'auto' },
+          style: DEFAULT_TEXT_SPEC.style,
+        },
+        canvasWidth: 800,
+        canvasHeight: 600,
+      }),
+    ).toThrow('Unknown icon symbol')
+
+    expect(() =>
+      renderWatermarkSvgOverlay({
+        spec: {
+          kind: 'symbol',
+          symbol: { type: 'sticker', id: 'fluent:camera' },
+          placement: { mode: 'anchor', anchor: 'center' },
+          contrast: { mode: 'auto' },
+          style: DEFAULT_TEXT_SPEC.style,
+        },
+        canvasWidth: 800,
+        canvasHeight: 600,
+      }),
+    ).toThrow('not supported by the local CLI renderer')
+  })
 })
