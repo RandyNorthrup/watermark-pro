@@ -7,6 +7,24 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile TBT cuts on Bulk, Gallery, and Library — 2026-12-06
+
+- **Lazy-mount closed Bulk adjustments and defer external-store queries (`src/client/components/bulk/bulk-tool.tsx`):**
+  The closed `<details data-testid="bulk-adjustments">` panel no longer mounts
+  `OrientationControls`, `AdjustPanel`, and `FrameControls` until opened, and
+  `presets`/`publicConfig` queries render via `useDeferredValue`, cutting
+  calibrated 5-run mobile TBT on `bulk` from 166 ms to 102 ms (Perf 97, CLS 0.0000).
+- **Defer folder and preset queries and isolate Library page root (`src/client/components/folders/folder-browser.tsx`, `src/client/components/folders/folder-picker.tsx`, `src/client/components/gallery/gallery.tsx`, `src/client/routes/app/library/index.tsx`):**
+  `FolderBrowser`, `FolderPicker`, and `Gallery`'s `presets` query render from
+  deferred copies, and `LibraryPage` isolates `watermarksQueryOptions` inside
+  `LibraryHeaderActions` and `<AfterFirstCommit><PresetList /></AfterFirstCommit>`
+  (matching `GalleryPage`), cutting calibrated 5-run mobile TBT on `gallery`
+  (200 ms -> 29 ms, Perf 98) and `library-recent-details` (223 ms -> 78 ms, Perf 97).
+- **Clean WebAuthn virtual authenticator teardown (`e2e/passkeys.spec.ts`):**
+  Removes the CDP virtual authenticator and detaches its session before
+  `context.close()` to prevent intermittent Chromium `Target.disposeBrowserContext`
+  teardown hangs in CI.
+
 ### Upload header validation, R2 write fence, and preset capacity — 2026-12-06
 
 - **Server-side encoded image header and EXIF orientation validation.**

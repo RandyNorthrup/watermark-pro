@@ -25,6 +25,7 @@ import { LOGO_CONTENT_TYPES } from '../../../../shared/constants'
 import type { WatermarkSpec } from '../../../../shared/watermark'
 import { FolderBrowser, MoveItemsDialog } from '../../../components/folders/folder-browser'
 import { RecentWork } from '../../../components/recent-work/recent-work'
+import { AfterFirstCommit } from '../../../components/ui/after-first-commit'
 import { Alert } from '../../../components/ui/alert'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
@@ -176,10 +177,6 @@ function LibraryPage() {
   const navigate = Route.useNavigate()
   const organizationId = organization?.id ?? ''
   const queryClient = useQueryClient()
-  const presets = useQuery({
-    ...watermarksQueryOptions(organizationId),
-    enabled: organizationId !== '',
-  })
   const exportPresets = useMutation({
     mutationFn: async (chosen: readonly WatermarkDto[]) => {
       if (organization === null) {
@@ -198,7 +195,6 @@ function LibraryPage() {
   }
   const canManage = canRole(membership?.role, { watermark: ['create'] })
   const canLock = canRole(membership?.role, { watermark: ['lock'] })
-  const items = (presets.data ?? []).filter((preset) => preset.folderId === folderId)
 
   return (
     <div className="flex flex-col gap-6">
@@ -209,57 +205,15 @@ function LibraryPage() {
             {t('library.description', { name: organization.name })}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={items.length === 0}
-            isPending={exportPresets.isPending}
-            onClick={() => {
-              exportPresets.mutate(items)
-            }}
-          >
-            {exportPresets.isPending ? null : <Download aria-hidden="true" className="size-4" />}
-            {t('library.export')}
-          </Button>
-          {canManage ? (
-            <Link
-              to="/app/library/new"
-              search={{ kind: 'qr', folderId: folderId ?? undefined }}
-              className={buttonVariants({ variant: 'secondary' })}
-            >
-              <QrCode aria-hidden="true" className="size-4" />
-              {t('library.newQr')}
-            </Link>
-          ) : null}
-          {canManage ? (
-            <DeferredDialog
-              dialog={importDialog}
-              props={{
-                organizationId: organization.id,
-                existingNames: items.map((preset) => preset.name),
-                folderId,
-                initialOpen: true,
-              }}
-              trigger={(triggerProps) => (
-                <Button type="button" variant="secondary" {...triggerProps}>
-                  <Upload aria-hidden="true" className="size-4" />
-                  {t('library.importPresets')}
-                </Button>
-              )}
-            />
-          ) : null}
-          {canManage ? (
-            <Link
-              to="/app/library/new"
-              search={{ folderId: folderId ?? undefined }}
-              className={buttonVariants({ variant: 'primary' })}
-            >
-              <Plus aria-hidden="true" className="size-4" />
-              {t('library.newPreset')}
-            </Link>
-          ) : null}
-        </div>
+        <LibraryHeaderActions
+          organizationId={organization.id}
+          folderId={folderId}
+          canManage={canManage}
+          isExportPending={exportPresets.isPending}
+          onExport={(items) => {
+            exportPresets.mutate(items)
+          }}
+        />
       </header>
       <RecentWork
         organizationId={organization.id}
@@ -282,25 +236,98 @@ function LibraryPage() {
           {describeError(exportPresets.error)}
         </Alert>
       ) : null}
-      <section aria-label={t('library.heading')}>
-        <PresetList
-          query={presets}
-          folderId={folderId}
-          organizationId={organization.id}
-          canManage={canManage}
-          canLock={canLock}
-          onExport={(preset) => {
-            exportPresets.mutate([preset])
+      <AfterFirstCommit>
+        <section aria-label={t('library.heading')}>
+          <PresetList
+            folderId={folderId}
+            organizationId={organization.id}
+            canManage={canManage}
+            canLock={canLock}
+            onExport={(preset) => {
+              exportPresets.mutate([preset])
+            }}
+          />
+        </section>
+      </AfterFirstCommit>
+    </div>
+  )
+}
+
+interface LibraryHeaderActionsProps {
+  organizationId: string
+  folderId: string | null
+  canManage: boolean
+  isExportPending: boolean
+  onExport: (items: readonly WatermarkDto[]) => void
+}
+
+function LibraryHeaderActions({
+  organizationId,
+  folderId,
+  canManage,
+  isExportPending,
+  onExport,
+}: LibraryHeaderActionsProps) {
+  const { t } = useTranslation()
+  const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
+  const items = (presets.data ?? []).filter((preset) => preset.folderId === folderId)
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={items.length === 0}
+        isPending={isExportPending}
+        onClick={() => {
+          onExport(items)
+        }}
+      >
+        {isExportPending ? null : <Download aria-hidden="true" className="size-4" />}
+        {t('library.export')}
+      </Button>
+      {canManage ? (
+        <Link
+          to="/app/library/new"
+          search={{ kind: 'qr', folderId: folderId ?? undefined }}
+          className={buttonVariants({ variant: 'secondary' })}
+        >
+          <QrCode aria-hidden="true" className="size-4" />
+          {t('library.newQr')}
+        </Link>
+      ) : null}
+      {canManage ? (
+        <DeferredDialog
+          dialog={importDialog}
+          props={{
+            organizationId,
+            existingNames: items.map((preset) => preset.name),
+            folderId,
+            initialOpen: true,
           }}
+          trigger={(triggerProps) => (
+            <Button type="button" variant="secondary" {...triggerProps}>
+              <Upload aria-hidden="true" className="size-4" />
+              {t('library.importPresets')}
+            </Button>
+          )}
         />
-      </section>
+      ) : null}
+      {canManage ? (
+        <Link
+          to="/app/library/new"
+          search={{ folderId: folderId ?? undefined }}
+          className={buttonVariants({ variant: 'primary' })}
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          {t('library.newPreset')}
+        </Link>
+      ) : null}
     </div>
   )
 }
 
 interface PresetListProps {
   folderId: string | null
-  query: ReturnType<typeof useQuery<WatermarkDto[]>>
   organizationId: string
   canManage: boolean
   canLock: boolean
@@ -314,17 +341,10 @@ interface PresetListProps {
  * phone. The deferred copy keeps the update to this list's loading state and
  * draws the cards in React's interruptible background pass (PLAN.md §5.5).
  */
-function PresetList({
-  query: current,
-  folderId,
-  organizationId,
-  canManage,
-  canLock,
-  onExport,
-}: PresetListProps) {
+function PresetList({ folderId, organizationId, canManage, canLock, onExport }: PresetListProps) {
   const { t } = useTranslation()
   const [qrOnly, setQrOnly] = useState(false)
-  const query = useDeferredValue(current)
+  const query = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
   const items = (query.data ?? []).filter((preset) => preset.folderId === folderId)
   if (query.isPending) {
     return <Spinner className="size-6" label={t('library.loadingPresets')} />

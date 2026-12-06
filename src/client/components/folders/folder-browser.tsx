@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Folder, FolderInput, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { FolderDto, FolderKind } from '../../../shared/folders'
@@ -32,7 +32,7 @@ export function FolderBrowser({
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [account] = useState(captureOfflineOwner)
-  const folders = useQuery(foldersQueryOptions(organizationId, kind))
+  const folders = useDeferredValue(useQuery(foldersQueryOptions(organizationId, kind)))
   const path = folderPath(folders.data ?? [], folderId)
   const current = folders.data?.find((folder) => folder.id === folderId)
   const remove = useMutation({

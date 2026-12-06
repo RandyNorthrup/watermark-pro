@@ -92,7 +92,7 @@ export function Gallery({ organizationId, role, folderId }: GalleryProps) {
   // appearance waits; later usage updates render as before.
   const isUsageShown = useDeferredValue(usage.data !== undefined)
   const usageData = isUsageShown ? usage.data : undefined
-  const presets = useQuery(watermarksQueryOptions(organizationId))
+  const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
   const canDelete = canRole(role, { photo: ['delete'] })
   const canShare = canRole(role, { share: ['create'] })
 
