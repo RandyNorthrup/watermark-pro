@@ -31,6 +31,27 @@ function silenceConsoleError() {
   })
 }
 
+function createScheduledInvocation() {
+  const pending: Promise<unknown>[] = []
+  const ctx = {
+    waitUntil(promise: Promise<unknown>) {
+      pending.push(promise)
+    },
+    passThroughOnException() {
+      // no-op in tests
+    },
+    props: {},
+  } as unknown as ExecutionContext
+  const controller = {
+    scheduledTime: Date.now(),
+    cron: '*/5 * * * *',
+    noRetry() {
+      // no-op in tests
+    },
+  } as unknown as ScheduledController
+  return { pending, ctx, controller }
+}
+
 describe('GET /api/health', () => {
   it('returns ok with the validated environment', async () => {
     const { app, env } = createTestHarness()
@@ -140,32 +161,35 @@ describe('default worker handler', () => {
         expiresAt: new Date(0),
       }),
     ).toBe('reserved')
-    const pending: Promise<unknown>[] = []
-    const ctx = {
-      waitUntil(promise: Promise<unknown>) {
-        pending.push(promise)
-      },
-      passThroughOnException() {
-        // no-op in tests
-      },
-      props: {},
-    } as unknown as ExecutionContext
-    const controller = {
-      scheduledTime: Date.now(),
-      cron: '*/5 * * * *',
-      noRetry() {
-        // no-op in tests
-      },
-    } as unknown as ScheduledController
+    const { pending, ctx, controller } = createScheduledInvocation()
+    const purgeSpy = vi.spyOn(harness.services.users, 'purgeExpiredSessions')
     handler.scheduled(controller, harness.env, ctx)
-    expect(pending).toHaveLength(2)
+    expect(pending).toHaveLength(3)
     await Promise.all(pending)
+    expect(purgeSpy).toHaveBeenCalledOnce()
     expect(await harness.services.observability.listHealthChecks()).toMatchObject([
       { ok: true, detail: null },
     ])
     expect(harness.objects.keys()).toEqual([])
     expect(await harness.services.uploads.cleanupCandidates('cron-workspace')).toEqual([])
     expect(await harness.services.uploads.usage('cron-workspace')).toEqual({ count: 0, bytes: 0 })
+  })
+
+  it('logs expired-session cleanup failures safely without leaking underlying errors', async () => {
+    const harness = createTestHarness()
+    vi.spyOn(serviceContainer, 'getServices').mockReturnValue(harness.services)
+    const logger = silenceConsoleError()
+    vi.spyOn(harness.services.users, 'purgeExpiredSessions').mockRejectedValueOnce(
+      new Error('PRIVATE_SESSION_CANARY'),
+    )
+    const { pending, ctx, controller } = createScheduledInvocation()
+    handler.scheduled(controller, harness.env, ctx)
+    await Promise.all(pending)
+    expect(logger).toHaveBeenCalledWith(
+      'session cleanup failed',
+      expect.objectContaining({ message: 'Expired session cleanup failed' }),
+    )
+    expect(JSON.stringify(logger.mock.calls)).not.toContain('PRIVATE_SESSION_CANARY')
   })
 
   it('records a failed health probe and reports a failed health write without leaking the underlying error', async () => {

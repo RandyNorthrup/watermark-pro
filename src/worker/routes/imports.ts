@@ -1,9 +1,10 @@
 /**
  * Import a photo from a URL (M16). The Worker fetches on the user's behalf,
- * under the SSRF policy in `url-policy.ts`, then streams the image back to the
- * client. Gated by `photo:['upload']` (the same permission as a direct upload),
- * rate limited per address, size-capped, redirect-capped with every hop
- * re-checked, and sniffed by its bytes rather than its declared type.
+ * under the SSRF policy in `url-policy.ts`, sniffs the leading magic bytes,
+ * and streams the image back to the client under a strict byte cap without
+ * buffering the whole payload in Worker memory. Gated by `photo:['upload']`
+ * (the same permission as a direct upload), rate limited per account,
+ * redirect-capped with every hop re-checked.
  */
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
@@ -74,30 +75,76 @@ async function fetchWithinPolicy(initial: URL): Promise<Response> {
   throw apiErrors.unsupportedUrl('The link redirects too many times.')
 }
 
-/** Reads the body, refusing to buffer more than `MAX_PHOTO_BYTES`. */
-async function readCapped(body: ReadableStream<Uint8Array>): Promise<Uint8Array> {
+/**
+ * Reads only enough leading chunks to sniff the image signature, then returns
+ * a byte-capped stream forwarding those chunks followed by the remaining body
+ * without buffering up to `MAX_PHOTO_BYTES` in Worker memory.
+ */
+async function openSniffedImageStream(
+  body: ReadableStream<Uint8Array>,
+): Promise<{ type: ImageType; stream: ReadableStream<Uint8Array> }> {
   const reader = body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  for (;;) {
+  const prefixChunks: Uint8Array[] = []
+  let prefixBytes = 0
+  let isExhausted = false
+  while (prefixBytes < SNIFF_LENGTH) {
     const { done, value } = await reader.read()
     if (done) {
+      isExhausted = true
       break
     }
-    total += value.byteLength
-    if (total > MAX_PHOTO_BYTES) {
+    prefixBytes += value.byteLength
+    if (prefixBytes > MAX_PHOTO_BYTES) {
       await reader.cancel()
       throw apiErrors.payloadTooLarge()
     }
-    chunks.push(value)
+    prefixChunks.push(value)
   }
-  const out = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    out.set(chunk, offset)
-    offset += chunk.byteLength
+
+  const head = new Uint8Array(Math.min(prefixBytes, SNIFF_LENGTH))
+  let copied = 0
+  for (const chunk of prefixChunks) {
+    const slice = chunk.subarray(0, head.byteLength - copied)
+    head.set(slice, copied)
+    copied += slice.byteLength
   }
-  return out
+
+  const type = sniffImageType(head)
+  if (type === null) {
+    await reader.cancel()
+    throw apiErrors.unsupportedMedia()
+  }
+
+  let streamedBytes = prefixBytes
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const next = prefixChunks.shift()
+      if (next !== undefined) {
+        controller.enqueue(next)
+        return
+      }
+      if (isExhausted) {
+        controller.close()
+        return
+      }
+      const { done, value } = await reader.read()
+      if (done) {
+        controller.close()
+        return
+      }
+      streamedBytes += value.byteLength
+      if (streamedBytes > MAX_PHOTO_BYTES) {
+        await reader.cancel()
+        controller.error(apiErrors.payloadTooLarge())
+        return
+      }
+      controller.enqueue(value)
+    },
+    async cancel() {
+      await reader.cancel()
+    },
+  })
+  return { type, stream }
 }
 
 export const importRoutes = new Hono<AppContext>().post(
@@ -108,8 +155,9 @@ export const importRoutes = new Hono<AppContext>().post(
     const organizationId = c.req.param('orgId')
     const { importLimiter, audit } = c.get('services')
     const session = c.get('session')
-    const address = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'unknown'
-    if (!(await importLimiter(`${address}|import`))) {
+    // Key by signed-in account so shared office/carrier-NAT addresses never
+    // block other users and one account cannot bypass limits by rotating IPs.
+    if (!(await importLimiter(`user:${session.user.id}|import`))) {
       throw apiErrors.rateLimited(IMPORT_RATE_LIMIT.windowSeconds)
     }
 
@@ -153,11 +201,9 @@ export const importRoutes = new Hono<AppContext>().post(
     }
 
     // workerd types the body as ReadableStream<any>; it yields Uint8Array chunks.
-    const bytes = await readCapped(response.body as ReadableStream<Uint8Array>)
-    const type = sniffImageType(bytes.subarray(0, SNIFF_LENGTH))
-    if (type === null) {
-      throw apiErrors.unsupportedMedia()
-    }
+    const { type, stream } = await openSniffedImageStream(
+      response.body as ReadableStream<Uint8Array>,
+    )
 
     await audit.append({
       organizationId,
@@ -169,7 +215,7 @@ export const importRoutes = new Hono<AppContext>().post(
       metadata: { host: target.hostname },
     })
 
-    return new Response(bytes, {
+    return new Response(stream, {
       status: HTTP_STATUS.ok,
       headers: {
         'content-type': type,

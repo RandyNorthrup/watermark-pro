@@ -1,10 +1,13 @@
 import { sql } from 'drizzle-orm'
 
+import { MILLISECONDS_PER_SECOND, SESSION_ABSOLUTE_LIFETIME_SECONDS } from '../../shared/constants'
 import { SITE_ROLE } from '../../shared/site-roles'
 import type { UserStore } from '../stores'
 import type { Database } from './client'
 
-/** D1-backed account roles: the dev route's promotion and the owner's alert address. */
+const SESSION_ABSOLUTE_LIFETIME_MS = SESSION_ABSOLUTE_LIFETIME_SECONDS * MILLISECONDS_PER_SECOND
+
+/** D1-backed account roles, owner alert lookup, and scheduled session cleanup. */
 export function createDrizzleUserStore(db: Database): UserStore {
   return {
     async promoteToSiteOwner(email) {
@@ -24,6 +27,16 @@ export function createDrizzleUserStore(db: Database): UserStore {
                 WHERE site_owner.id = 1 AND user.email_verified = 1
       `)
       return rows[0]?.email ?? null
+    },
+    async purgeExpiredSessions(now = new Date()) {
+      const nowMs = now.getTime()
+      const oldestCreatedAtMs = nowMs - SESSION_ABSOLUTE_LIFETIME_MS
+      const rows = await db.all<{ id: string }>(sql`
+        DELETE FROM session
+        WHERE expires_at <= ${nowMs} OR created_at <= ${oldestCreatedAtMs}
+        RETURNING id
+      `)
+      return rows.length
     },
   }
 }

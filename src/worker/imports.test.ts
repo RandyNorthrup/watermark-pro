@@ -24,8 +24,8 @@ function redirectTo(location: string): Response {
   return new Response(null, { status: HTTP_STATUS.found, headers: { location } })
 }
 
-/** A body that streams `chunks` chunks of `chunkSize` bytes, to exercise the streamed size cap. */
-function streamResponse(chunks: number, chunkSize: number): Response {
+/** A body that streams `chunks` chunks of `chunkSize` bytes, with optional leading signature bytes. */
+function streamResponse(chunks: number, chunkSize: number, prefix?: Uint8Array): Response {
   let sent = 0
   const body = new ReadableStream<Uint8Array>({
     pull(controller) {
@@ -33,8 +33,12 @@ function streamResponse(chunks: number, chunkSize: number): Response {
         controller.close()
         return
       }
+      const chunk = new Uint8Array(chunkSize)
+      if (sent === 0 && prefix !== undefined) {
+        chunk.set(prefix.subarray(0, Math.min(prefix.byteLength, chunkSize)))
+      }
       sent += 1
-      controller.enqueue(new Uint8Array(chunkSize))
+      controller.enqueue(chunk)
     },
   })
   return new Response(body, { status: HTTP_STATUS.ok })
@@ -110,13 +114,67 @@ describe('import from a URL', () => {
     expect(response.status).toBe(HTTP_STATUS.payloadTooLarge)
   })
 
-  it('rejects a body larger than the cap while streaming', async () => {
+  it('rejects a non-image stream immediately after sniffing its leading bytes', async () => {
     const chunkSize = 4 * 1024 * 1024
     fetchMock.mockResolvedValue(
       streamResponse(Math.ceil(MAX_PHOTO_BYTES / chunkSize) + 1, chunkSize),
     )
+    const response = await importUrl(ownerClient, 'https://cdn.example.com/streamed.bin')
+    expect(response.status).toBe(HTTP_STATUS.unsupportedMediaType)
+  })
+
+  it('aborts a valid image stream that exceeds the byte cap without a content-length header', async () => {
+    const chunkSize = 4 * 1024 * 1024
+    fetchMock.mockResolvedValue(
+      streamResponse(Math.ceil(MAX_PHOTO_BYTES / chunkSize) + 1, chunkSize, PNG_BYTES),
+    )
     const response = await importUrl(ownerClient, 'https://cdn.example.com/streamed.png')
+    expect(response.status).toBe(HTTP_STATUS.ok)
+    expect(response.headers.get('content-type')).toBe('image/png')
+    await expect(response.arrayBuffer()).rejects.toThrow()
+  })
+
+  it('rejects an oversized leading chunk before streaming begins', async () => {
+    fetchMock.mockResolvedValue(streamResponse(1, MAX_PHOTO_BYTES + 1, PNG_BYTES))
+    const response = await importUrl(ownerClient, 'https://cdn.example.com/single-huge-chunk.png')
     expect(response.status).toBe(HTTP_STATUS.payloadTooLarge)
+  })
+
+  it('streams multi-chunk valid images whose signature spans leading chunks', async () => {
+    const first = PNG_BYTES.subarray(0, 4)
+    const second = PNG_BYTES.subarray(4, 10)
+    const third = PNG_BYTES.subarray(10)
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(first)
+        controller.enqueue(second)
+        controller.enqueue(third)
+        controller.close()
+      },
+    })
+    fetchMock.mockResolvedValue(new Response(body, { status: HTTP_STATUS.ok }))
+    const response = await importUrl(ownerClient, 'https://cdn.example.com/split.png')
+    expect(response.status).toBe(HTTP_STATUS.ok)
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(PNG_BYTES)
+  })
+
+  it('cancels the upstream reader when the client cancels the streamed response', async () => {
+    let wasCancelled = false
+    let sent = 0
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 1
+        controller.enqueue(sent === 1 ? PNG_BYTES : new Uint8Array(1024))
+      },
+      cancel() {
+        wasCancelled = true
+      },
+    })
+    fetchMock.mockResolvedValue(new Response(body, { status: HTTP_STATUS.ok }))
+    const response = await importUrl(ownerClient, 'https://cdn.example.com/cancel.png')
+    expect(response.status).toBe(HTTP_STATUS.ok)
+    await response.body?.cancel()
+    expect(wasCancelled).toBe(true)
   })
 
   it('rejects bytes that are not a supported image', async () => {
@@ -138,13 +196,26 @@ describe('import from a URL', () => {
     expect(response.status).toBe(HTTP_STATUS.forbidden)
   })
 
-  it('rate limits repeated imports from one address', async () => {
-    harness = createTestHarness({ importLimiter: () => Promise.resolve(false) })
+  it('rate limits repeated imports per signed-in account rather than IP address', async () => {
+    const keys: string[] = []
+    harness = createTestHarness({
+      importLimiter: (key) => {
+        keys.push(key)
+        return Promise.resolve(false)
+      },
+    })
     ;({ client: ownerClient, organizationId } = await signUpOwner(harness, owner, {
       name: 'Import Studio',
       slug: 'import-studio',
     }))
-    const response = await importUrl(ownerClient, 'https://cdn.example.com/a.png')
+    const response = await ownerClient.request(`/api/orgs/${organizationId}/imports/url`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.10' },
+      body: JSON.stringify({ url: 'https://cdn.example.com/a.png' }),
+    })
     expect(response.status).toBe(HTTP_STATUS.tooManyRequests)
+    expect(keys).toHaveLength(1)
+    expect(keys[0]).toMatch(/^user:[^|]+\|import$/u)
+    expect(keys[0]).not.toContain('203.0.113.10')
   })
 })

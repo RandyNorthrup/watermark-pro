@@ -2,6 +2,8 @@ import {
   ADMIN_ORGANIZATION_PAGE_SIZE,
   CLIENT_ERROR_PAGE_SIZE,
   HEALTH_CHECK_PAGE_SIZE,
+  MILLISECONDS_PER_SECOND,
+  SESSION_ABSOLUTE_LIFETIME_SECONDS,
 } from '../../shared/constants'
 import { SITE_ROLE } from '../../shared/site-roles'
 import type { AuditStore } from '../audit'
@@ -276,12 +278,17 @@ export function createMemoryShareStore(): ShareStore {
 /** The rows Better Auth's memory adapter keeps for tenants; shared by reference. */
 export interface MemoryTenantTables {
   user: { email: string; role?: string | null; emailVerified?: boolean }[]
+  session: { id: string; expiresAt: Date; createdAt: Date }[]
   organization: { id: string; name: string; slug: string; createdAt: Date }[]
   member: { organizationId: string }[]
 }
 
+const SESSION_ABSOLUTE_LIFETIME_MS = SESSION_ABSOLUTE_LIFETIME_SECONDS * MILLISECONDS_PER_SECOND
+
 /** Promotes straight in the array Better Auth's memory adapter reads users from. */
-export function createMemoryUserStore(tables: Pick<MemoryTenantTables, 'user'>): UserStore {
+export function createMemoryUserStore(
+  tables: Pick<MemoryTenantTables, 'user' | 'session'>,
+): UserStore {
   return {
     promoteToSiteOwner(email) {
       const currentOwner = tables.user.find((candidate) => candidate.role === SITE_ROLE.owner)
@@ -298,6 +305,23 @@ export function createMemoryUserStore(tables: Pick<MemoryTenantTables, 'user'>):
         (candidate) => candidate.role === SITE_ROLE.owner && candidate.emailVerified === true,
       )
       return Promise.resolve(owner?.email ?? null)
+    },
+    purgeExpiredSessions(now = new Date()) {
+      const nowMs = now.getTime()
+      const oldestCreatedAtMs = nowMs - SESSION_ABSOLUTE_LIFETIME_MS
+      let removed = 0
+      for (let index = tables.session.length - 1; index >= 0; index -= 1) {
+        const row = tables.session[index]
+        if (
+          row === undefined ||
+          (row.expiresAt.getTime() > nowMs && row.createdAt.getTime() > oldestCreatedAtMs)
+        ) {
+          continue
+        }
+        tables.session.splice(index, 1)
+        removed += 1
+      }
+      return Promise.resolve(removed)
     },
   }
 }

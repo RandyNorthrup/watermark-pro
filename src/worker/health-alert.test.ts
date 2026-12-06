@@ -46,6 +46,7 @@ function harness(ownerEmail: string | null = OWNER) {
   const users = {
     promoteToSiteOwner: () => Promise.resolve(false),
     findSiteOwnerEmail: vi.fn(() => Promise.resolve(ownerEmail)),
+    purgeExpiredSessions: () => Promise.resolve(0),
   }
   const deps: HealthAlertDependencies = { objects, users, email: mailbox, appUrl: APP_URL }
   /** Runs the check `count` times, five minutes apart, starting at `from`. */
