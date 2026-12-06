@@ -77,9 +77,8 @@ function EditPresetPage() {
   const canLock = canRole(membership?.role, { watermark: ['lock'] })
   const canManage = canUpdate && (!preset.isLocked || canLock)
   let subtitleKey:
-    | 'library.editSubtitleManage'
-    | 'library.editSubtitleLocked'
-    | 'library.editSubtitleReadOnly' = 'library.editSubtitleReadOnly'
+    'library.editSubtitleManage' | 'library.editSubtitleLocked' | 'library.editSubtitleReadOnly' =
+    'library.editSubtitleReadOnly'
   if (canManage) subtitleKey = 'library.editSubtitleManage'
   else if (preset.isLocked) subtitleKey = 'library.editSubtitleLocked'
   return (
