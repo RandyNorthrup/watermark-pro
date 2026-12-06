@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_TEXT_SPEC } from '../../shared/watermark'
 import {
+  activateOfflineAccountStorage,
   cacheOfflineRecord,
   clearOfflineDatabase,
   commitOfflineChange,
@@ -10,6 +11,7 @@ import {
   offlineRecordKey,
   pendingOperations,
   readOfflineRecord,
+  readOfflineRecords,
   updatePendingOperation,
 } from './offline-database'
 import type { NewOperation } from './offline-model'
@@ -105,5 +107,28 @@ describe('durable offline database', () => {
     await clearOfflineDatabase()
     expect(await offlineOperations(USER)).toEqual([])
     expect(await readOfflineRecord(record.key)).toBeNull()
+  })
+
+  it('activates account storage atomically and rolls back when another account has unsynced work', async () => {
+    await cacheOfflineRecord(record)
+    await activateOfflineAccountStorage('next-user', true)
+    expect(await readOfflineRecord(record.key)).toBeNull()
+    const activated = await readOfflineRecord('active-account')
+    expect(activated?.userId).toBe('next-user')
+
+    await commitOfflineChange(operation())
+    await expect(activateOfflineAccountStorage('third-user', true)).rejects.toThrow()
+    const retained = await readOfflineRecord('active-account')
+    expect(retained?.userId).toBe('next-user')
+    expect(await pendingOperations(USER)).toHaveLength(1)
+  })
+
+  it('reads present and absent keys in a single batch transaction', async () => {
+    await cacheOfflineRecord(record)
+    const missingKey = offlineRecordKey(USER, ORG, 'missing')
+    const found = await readOfflineRecords([record.key, missingKey])
+    expect(found.size).toBe(1)
+    expect(found.get(record.key)?.value).toEqual(['original'])
+    expect(found.has(missingKey)).toBe(false)
   })
 })

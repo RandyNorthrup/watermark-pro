@@ -2,30 +2,28 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { KeyRound } from 'lucide-react'
-import { useDeferredValue } from 'react'
+import { lazy, Suspense, useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { accountSearchSchema } from '../../../shared/client-search'
 import { SITE_ROLE } from '../../../shared/site-roles'
-import { AccountDeletionCard } from '../../components/account-deletion-card'
-import { CloudConnectionsCard } from '../../components/cloud-connections-card'
-import { DataExportCard } from '../../components/data-export-card'
-import { requestProductTour } from '../../components/guidance/product-tour'
-import { PasskeysCard } from '../../components/passkeys-card'
 import { ProviderLogo } from '../../components/provider-logo'
-import { SessionsCard } from '../../components/sessions-card'
 import { SocialAuth } from '../../components/social-auth'
 import { TwoFactorCard } from '../../components/two-factor-card'
 import { AfterFirstCommit } from '../../components/ui/after-first-commit'
 import { Alert } from '../../components/ui/alert'
 import { Avatar } from '../../components/ui/avatar'
 import { Badge } from '../../components/ui/badge'
-import { Button } from '../../components/ui/button'
 import { Card } from '../../components/ui/card'
 import { useActiveOrganization } from '../../lib/active-organization'
 import { ApiRequestError } from '../../lib/api'
 import { describeError } from '../../lib/errors'
 import { loadAuthClient } from '../../lib/load-auth-client'
+
+const AccountSecondaryCards = lazy(async () => {
+  const module = await import('../../components/account-secondary-cards')
+  return { default: module.AccountSecondaryCards }
+})
 
 export const Route = createFileRoute('/app/account')({
   validateSearch: accountSearchSchema,
@@ -157,90 +155,15 @@ function AccountPage() {
         hasPassword={accounts.data?.some((account) => account.providerId === 'credential') ?? true}
       />
       <AfterFirstCommit>
-        <PasskeysCard key={`passkeys-${session.user.id}`} userId={session.user.id} />
-        <SessionsCard
-          key={`sessions-${session.user.id}`}
-          userId={session.user.id}
-          currentSessionId={session.session.id}
-        />
-        <CloudConnectionsCard key={session.user.id} userId={session.user.id} />
-        <DataExportCard />
-        <Card className="flex flex-col gap-3 p-6">
-          <h2 className="text-xl font-semibold">{t('tour.settingsTitle')}</h2>
-          <p className="text-sm text-ink-muted">{t('tour.settingsBody')}</p>
-          <div>
-            <Button
-              variant="secondary"
-              onClick={() => requestProductTour(session.user.id, organization?.id ?? null)}
-            >
-              {t('tour.replay')}
-            </Button>
-          </div>
-          <details className="mt-2 border-t border-line pt-4">
-            <summary className="cursor-pointer text-sm font-medium">
-              {t('tour.licensesTitle')}
-            </summary>
-            <p className="mt-3 text-sm text-ink-muted">{t('tour.licensesBody')}</p>
-            <ul className="mt-3 flex flex-col gap-2 text-sm">
-              <li>
-                <a
-                  href="/fonts/licenses/packages.json"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-ink underline"
-                >
-                  {t('tour.fontPackages')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/fonts/manifest.json"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-ink underline"
-                >
-                  {t('tour.fontCatalog')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/stickers/LICENSE.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-ink underline"
-                >
-                  {t('tour.stickerLicense')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/stickers/ICON-LICENSE.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-ink underline"
-                >
-                  {t('tour.iconLicense')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/stickers/USAGE.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-ink underline"
-                >
-                  {t('tour.artworkUsage')}
-                </a>
-              </li>
-            </ul>
-          </details>
-        </Card>
-        <AccountDeletionCard
-          key={`deletion-${session.user.id}`}
-          userId={session.user.id}
-          email={session.user.email}
-          isSiteOwner={session.user.role === SITE_ROLE.owner}
-        />
+        <Suspense fallback={null}>
+          <AccountSecondaryCards
+            userId={session.user.id}
+            sessionId={session.session.id}
+            email={session.user.email}
+            role={session.user.role}
+            organizationId={organization?.id ?? null}
+          />
+        </Suspense>
       </AfterFirstCommit>
     </div>
   )

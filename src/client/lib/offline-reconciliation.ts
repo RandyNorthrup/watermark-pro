@@ -42,9 +42,10 @@ export async function workspaceCacheReconciliation(
   organizationId: string,
   kind: CollectionKind,
   folderKind?: FolderKind,
+  preloadedOperations?: readonly PendingOperation[],
 ): Promise<(ids: string[], isComplete: boolean) => Promise<void>> {
   const owner = captureOfflineOwner()
-  const operations = await offlineOperations(owner.userId)
+  const operations = preloadedOperations ?? (await offlineOperations(owner.userId))
   owner.assertCurrent()
   const confirmed = operations.filter(
     (operation) =>

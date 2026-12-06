@@ -7,6 +7,35 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile LCP, TBT, and CLS polish, third round — 2026-12-05
+
+- **Eliminate the serial IndexedDB boot stall on `/app/*` routes.**
+  `resolveAppContext` (`src/client/lib/app-bootstrap.ts`) now starts loading
+  `offline-database` in parallel with `/api/me/bootstrap`, and
+  `activateOfflineAccountStorage` (`src/client/lib/offline-database.ts`,
+  `src/client/lib/offline-account.ts`) clears previous-account cache and writes
+  the active-account marker inside a single atomic IndexedDB transaction (and
+  skips empty-store cursor scans on a newly created database).
+- **Remove the background offline-preparation main-thread burst.**
+  `prepareWorkspaceOffline` (`src/client/lib/offline-preparation.ts`) now reads
+  the outbox once for all five reconcilers (`workspaceCacheReconciliation`),
+  yields between workspace collection caches instead of launching six concurrent
+  IndexedDB writes during initial editor mount, and verifies prepared records in
+  one read-only transaction (`readOfflineRecords`).
+- **Lazy-load below-the-fold account settings and remove badge shift.**
+  `src/client/routes/app/account.tsx` now lazy-loads below-the-fold cards
+  (`src/client/components/account-secondary-cards.tsx`) after first commit,
+  keeping passkey, session, cloud-storage (including the 130 kB Dropbox icon),
+  export, and deletion modules off the critical preload graph. `TwoFactorCard`
+  reserves badge space while status loads, removing the 0.0011 CLS shift.
+- **Cut `designer-edit` LCP and `FontPicker`/editor mount blocking time.**
+  `/app/library/$watermarkId` now prefetches workspace presets in its route
+  loader and paints the page header immediately while loading; `WatermarkDesigner`
+  defers `TextEffects` and standalone `PreviewPanel` behind `AfterFirstCommit`;
+  `FontPicker` skips filtering the 500+ font catalogue while closed; and the
+  editor toolbar reserves a fixed-size slot for the rendering spinner, removing
+  its 0.0053 CLS shift.
+
 ### Offline service-worker reliability and error-class diagnostics — 2026-12-05
 
 - **Keep foreground HTTP/1.1 connections free during offline precaching.**

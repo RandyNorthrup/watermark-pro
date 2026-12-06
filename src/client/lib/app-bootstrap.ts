@@ -13,6 +13,7 @@ import {
   captureOfflineGeneration,
   captureOfflineOwner,
   currentOfflineUser,
+  hasOfflineDatabase,
 } from './offline-context'
 import { updateOfflineStatus } from './offline-status'
 import { installPrivateBoot } from './private-boot'
@@ -95,6 +96,11 @@ async function resolveAppContext(
   let session = cachedSession
   let snapshot: BootstrapSnapshot | undefined
   if (hasNetwork) {
+    // Load the offline storage module while the bootstrap request is in flight
+    // so account activation does not pay a serial module-download stall.
+    if (hasOfflineDatabase()) {
+      void import('./offline-database').catch(() => null)
+    }
     try {
       snapshot = await fetchBootstrapSnapshot()
       admission.assertCurrent()

@@ -125,15 +125,19 @@ export function FontPicker({
   const weightId = useId()
   const font = findFont(family)
   const availableWeights = font?.weights ?? []
-  const query = search.trim().toLocaleLowerCase()
-  const matches = useMemo(
-    () =>
-      FONT_CATALOGUE.filter((candidate) => candidate.family.toLocaleLowerCase().includes(query)),
-    [query],
-  )
-  const recentMatches = recentFonts.filter((candidate) =>
-    candidate.family.toLocaleLowerCase().includes(query),
-  )
+  const query = open ? search.trim().toLocaleLowerCase() : ''
+  const matches = useMemo(() => {
+    if (!open) return []
+    if (query === '') return FONT_CATALOGUE
+    return FONT_CATALOGUE.filter((candidate) =>
+      candidate.family.toLocaleLowerCase().includes(query),
+    )
+  }, [open, query])
+  const recentMatches = useMemo(() => {
+    if (!open) return []
+    if (query === '') return recentFonts
+    return recentFonts.filter((candidate) => candidate.family.toLocaleLowerCase().includes(query))
+  }, [open, query, recentFonts])
   const recentKey = recentFonts.map((candidate) => candidate.id).join(',')
   useEffect(() => {
     if (font === undefined) return

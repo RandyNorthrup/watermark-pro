@@ -25,17 +25,19 @@ export async function rememberOfflineAccount(userId: string): Promise<void> {
   await cacheOfflineRecord({ key: ACTIVE_ACCOUNT_KEY, userId, organizationId: '', value: null })
 }
 
-function openDatabase(): Promise<IDBDatabase> {
+function openDatabaseWithState(): Promise<{ database: IDBDatabase; isFresh: boolean }> {
   return new Promise((resolve, reject) => {
+    let isFresh = false
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION)
     request.addEventListener('upgradeneeded', () => {
+      isFresh = true
       request.result.createObjectStore(RECORDS, { keyPath: 'key' })
       request.result.createObjectStore(OUTBOX, { keyPath: 'sequence', autoIncrement: true })
     })
     request.addEventListener('success', () => {
       const database = request.result
       database.addEventListener('versionchange', () => database.close())
-      resolve(database)
+      resolve({ database, isFresh })
     })
     request.addEventListener('error', () =>
       reject(request.error ?? new Error('Offline storage could not open.')),
@@ -44,6 +46,11 @@ function openDatabase(): Promise<IDBDatabase> {
       reject(new Error('Close other Lumafoil tabs to update offline storage.')),
     )
   })
+}
+
+async function openDatabase(): Promise<IDBDatabase> {
+  const { database } = await openDatabaseWithState()
+  return database
 }
 
 function requestValue<T>(request: IDBRequest<T>): Promise<T> {
@@ -55,8 +62,10 @@ function requestValue<T>(request: IDBRequest<T>): Promise<T> {
   })
 }
 
-async function write(action: (transaction: IDBTransaction) => void): Promise<void> {
-  const database = await openDatabase()
+async function write(
+  action: (transaction: IDBTransaction, isFresh: boolean) => void,
+): Promise<void> {
+  const { database, isFresh } = await openDatabaseWithState()
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction([RECORDS, OUTBOX], 'readwrite')
@@ -73,7 +82,7 @@ async function write(action: (transaction: IDBTransaction) => void): Promise<voi
         )
       })
       try {
-        action(transaction)
+        action(transaction, isFresh)
       } catch (error) {
         transaction.abort()
         reject(error instanceof Error ? error : new Error(String(error)))
@@ -97,6 +106,29 @@ export async function readOfflineRecord(key: string): Promise<CachedRecord | nul
       database.transaction(RECORDS).objectStore(RECORDS).get(key),
     )
     return value === undefined ? null : decodeOfflineRecord(value)
+  } finally {
+    database.close()
+  }
+}
+
+/** Verify a batch of scoped cache entries in one read-only transaction. */
+export async function readOfflineRecords(
+  keys: readonly string[],
+): Promise<Map<string, CachedRecord>> {
+  const database = await openDatabase()
+  try {
+    const store = database.transaction(RECORDS).objectStore(RECORDS)
+    const values = await Promise.all(
+      keys.map(async (key): Promise<[string, unknown]> => [
+        key,
+        await requestValue(store.get(key)),
+      ]),
+    )
+    const records = new Map<string, CachedRecord>()
+    for (const [key, value] of values) {
+      if (value !== undefined) records.set(key, decodeOfflineRecord(value))
+    }
+    return records
   } finally {
     database.close()
   }
@@ -294,33 +326,54 @@ function eraseAccountRows(transaction: IDBTransaction, userId: string): void {
   }
 }
 
+function clearOtherAccountsInTransaction(transaction: IDBTransaction, userId: string): void {
+  for (const storeName of [RECORDS, OUTBOX]) {
+    const request = transaction.objectStore(storeName).openCursor()
+    request.addEventListener('success', () => {
+      const cursor = request.result
+      if (cursor === null) {
+        return
+      }
+      try {
+        const row =
+          storeName === OUTBOX
+            ? decodeOfflineOperation(cursor.value)
+            : decodeOfflineRecord(cursor.value)
+        if (row.userId !== userId) {
+          if ('state' in row && row.state !== 'synced') {
+            transaction.abort()
+            return
+          }
+          cursor.delete()
+        }
+        cursor.continue()
+      } catch {
+        transaction.abort()
+      }
+    })
+  }
+}
+
 /** Preserve this account's durable saves; refuse to erase another account's unresolved work. */
 export async function clearOtherOfflineAccounts(userId: string): Promise<void> {
-  await write((transaction) => {
-    for (const storeName of [RECORDS, OUTBOX]) {
-      const request = transaction.objectStore(storeName).openCursor()
-      request.addEventListener('success', () => {
-        const cursor = request.result
-        if (cursor === null) {
-          return
-        }
-        try {
-          const row =
-            storeName === OUTBOX
-              ? decodeOfflineOperation(cursor.value)
-              : decodeOfflineRecord(cursor.value)
-          if (row.userId !== userId) {
-            if ('state' in row && row.state !== 'synced') {
-              transaction.abort()
-              return
-            }
-            cursor.delete()
-          }
-          cursor.continue()
-        } catch {
-          transaction.abort()
-        }
-      })
-    }
+  await write((transaction, isFresh) => {
+    if (!isFresh) clearOtherAccountsInTransaction(transaction, userId)
+  })
+}
+
+/** Atomically clear other accounts' cached data and record the active offline account in one transaction. */
+export async function activateOfflineAccountStorage(
+  userId: string,
+  shouldClearOthers: boolean,
+): Promise<void> {
+  const encoded = await encodeOfflineRecord({
+    key: ACTIVE_ACCOUNT_KEY,
+    userId,
+    organizationId: '',
+    value: null,
+  })
+  await write((transaction, isFresh) => {
+    transaction.objectStore(RECORDS).put(encoded)
+    if (shouldClearOthers && !isFresh) clearOtherAccountsInTransaction(transaction, userId)
   })
 }
