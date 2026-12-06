@@ -7,6 +7,7 @@ import {
   Suspense,
   useDeferredValue,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
@@ -85,8 +86,9 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
   // Rendered from a deferred copy: query results reach React through an external
   // store that always renders synchronously (PLAN.md §5.5).
   const history = useDeferredValue(useQuery(historyOptions))
-  const preference = useQuery(viewOptions)
+  const preference = useDeferredValue(useQuery(viewOptions))
   const sync = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
+  const syncSnapshot = useRef({ pending: sync.pending, syncing: sync.syncing })
   const [search, setSearch] = useState('')
   const [photo, setPhoto] = useState<PhotoDto | null>(null)
   const [openError, setOpenError] = useState<string | null>(null)
@@ -103,8 +105,11 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
     [client, organizationId, userId],
   )
   useEffect(() => {
-    if (!sync.syncing)
+    const previous = syncSnapshot.current
+    syncSnapshot.current = { pending: sync.pending, syncing: sync.syncing }
+    if (!sync.syncing && (previous.syncing || previous.pending !== sync.pending)) {
       void client.invalidateQueries({ queryKey: recentWorkQueryOptions(organizationId).queryKey })
+    }
   }, [client, organizationId, userId, sync.pending, sync.syncing])
   useEffect(() => {
     const clear = () => {

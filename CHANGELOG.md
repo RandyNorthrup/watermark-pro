@@ -7,6 +7,25 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile TBT cuts on Recent work and Video — 2026-12-05
+
+- **Eliminate redundant initial-mount invalidation in `RecentWork`.**
+  `RecentWork` (`src/client/components/recent-work/recent-work.tsx`) now tracks
+  offline sync transitions in a ref instead of invalidating the recent-work
+  query on initial mount when `sync.syncing` is already `false`, and defers
+  the view-preference query copy via `useDeferredValue`, cutting calibrated
+  mobile TBT on `library-recent-list` (183 ms -> 47 ms) and
+  `gallery-recent-list` (175 ms -> 87 ms).
+- **Deduplicate concurrent workspace media loads.**
+  `loadWorkspaceMedia` (`src/client/lib/offline-media.ts`) coalesces concurrent
+  requests for the same account, workspace, and path so `RecentThumbnail` and
+  `GalleryThumbnail` do not run duplicate IndexedDB reads, fetches, and cache
+  writes for the same photo thumbnail.
+- **Mount `VideoWorkbench` inside a concurrent transition.**
+  `useVideoCapability` (`src/client/video/capabilities.ts`) wraps
+  `setCapability` in `startTransition`, cutting calibrated mobile TBT on
+  `video` from 154 ms to 56 ms.
+
 ### Shell idle isolation and Documents CLS fix — 2026-12-05
 
 - **Eliminate `desktop-documents` layout shift (0.0720 -> 0.0000 CLS).**

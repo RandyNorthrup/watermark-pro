@@ -64,14 +64,14 @@ function localMedia(
   return undefined
 }
 
-/** Load a durable local export, fetch an authorized remote file, or read its last downloaded bytes offline. */
-export async function loadWorkspaceMedia(organizationId: string, path: string): Promise<Blob> {
-  const media = mediaIdentity(organizationId, path)
-  if (!hasOfflineDatabase()) {
-    const response = await apiRequest(path)
-    return await response.blob()
-  }
-  const owner = captureOfflineOwner()
+const inFlightMedia = new Map<string, Promise<Blob>>()
+
+async function loadWorkspaceMediaUncached(
+  organizationId: string,
+  path: string,
+  media: MediaIdentity,
+  owner: ReturnType<typeof captureOfflineOwner>,
+): Promise<Blob> {
   const { userId } = owner
   const key = offlineRecordKey(userId, organizationId, path)
   const operations = await offlineOperations(userId)
@@ -115,5 +115,31 @@ export async function loadWorkspaceMedia(organizationId: string, path: string): 
       throw new UserFacingError('errors.client.offlineImage', { cause: error })
     }
     return cached.value
+  }
+}
+
+/** Load a durable local export, fetch an authorized remote file, or read its last downloaded bytes offline. */
+export async function loadWorkspaceMedia(organizationId: string, path: string): Promise<Blob> {
+  const media = mediaIdentity(organizationId, path)
+  if (!hasOfflineDatabase()) {
+    const response = await apiRequest(path)
+    return await response.blob()
+  }
+  const owner = captureOfflineOwner()
+  const flightKey = `${owner.userId}\0${organizationId}\0${path}`
+  const existing = inFlightMedia.get(flightKey)
+  if (existing !== undefined) {
+    const blob = await existing
+    owner.assertCurrent()
+    return blob
+  }
+  const request = loadWorkspaceMediaUncached(organizationId, path, media, owner)
+  inFlightMedia.set(flightKey, request)
+  try {
+    return await request
+  } finally {
+    if (inFlightMedia.get(flightKey) === request) {
+      inFlightMedia.delete(flightKey)
+    }
   }
 }

@@ -3,6 +3,7 @@ import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setLocale } from '../../i18n'
+import { updateOfflineStatus } from '../../lib/offline-status'
 import { RECENT_WORK_CHANGED_EVENT } from '../../lib/recent-work-notifications'
 import { seedOwnerWorkspace } from '../../test-support/fake-auth-client'
 import { fakeAuth, installFakeAuth } from '../../test-support/fake-auth-module'
@@ -10,6 +11,7 @@ import { makePhoto } from '../../test-support/fake-gallery-api'
 import { installLibraryApi, makeWatermark } from '../../test-support/fake-library-api'
 import { resetFakePreview } from '../../test-support/fake-preview'
 import { renderApp } from '../../test-support/render-app'
+import { requestUrl } from '../../test-support/request-url'
 
 vi.mock('../../lib/auth-client', () => import('../../test-support/fake-auth-module'))
 vi.mock('../../lib/preview', () => import('../../test-support/fake-preview'))
@@ -223,5 +225,28 @@ describe('recent work in Library and Gallery', () => {
     })
     await userEvent.setup().click(recent.getByRole('button', { name: 'Try again' }))
     expect(await recent.findByText(/Your recent work appears here/)).toBeInTheDocument()
+  })
+
+  it('does not invalidate recent work on initial mount, but refreshes after an offline sync completes', async () => {
+    seedRecents()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const recentFetches = () =>
+      fetchSpy.mock.calls.filter(([input]) => requestUrl(input).includes('/recent-work')).length
+
+    renderApp('/app/library')
+    const recent = await recentRegion()
+    expect(await recent.findByText('Private saved mark')).toBeInTheDocument()
+    const afterInitialLoad = recentFetches()
+    expect(afterInitialLoad).toBe(1)
+
+    act(() => {
+      updateOfflineStatus({ syncing: true, pending: 1 })
+    })
+    act(() => {
+      updateOfflineStatus({ syncing: false, pending: 0 })
+    })
+    await waitFor(() => {
+      expect(recentFetches()).toBeGreaterThan(afterInitialLoad)
+    })
   })
 })

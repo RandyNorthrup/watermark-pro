@@ -6,7 +6,7 @@
  * probe because `VideoEncoder.isConfigSupported` can over-report there.
  */
 import type { AudioCodec, VideoCodec } from 'mediabunny'
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 import {
   audioCodecForContainer,
@@ -204,7 +204,11 @@ export function useVideoCapability(): VideoCapability | null {
     let isLive = true
     void detectVideoCapability()
       .then((result) => {
-        if (isLive) setCapability(result)
+        if (isLive) {
+          startTransition(() => {
+            setCapability(result)
+          })
+        }
       })
       .catch((error_: unknown) => {
         if (isLive)
