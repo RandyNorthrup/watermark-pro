@@ -44,6 +44,7 @@ import type { AuditStore } from '../audit'
 import type { CloudRevocation } from '../cloud/connections'
 import type { EmailSender } from '../email/sender'
 import type { PlanStore } from '../plan-store'
+import type { VersionedSecret } from '../secrets'
 import type { WorkspaceAccessStore } from '../workspace-access-store'
 import { accountDeletionHook } from './account-deletion'
 import { humanVerificationPlugins } from './human-verification'
@@ -90,6 +91,8 @@ export interface AuthDependencies {
   hasWorkspaceContent: (organizationId: string) => Promise<boolean>
   database: DatabaseAdapter
   secret: string
+  /** Optional versioned rotation ring (`BETTER_AUTH_SECRETS`); entry 0 is active. */
+  secrets?: readonly VersionedSecret[] | undefined
   /** Public origin, e.g. https://lumafoil.com */
   appUrl: string
   email: EmailSender
@@ -142,6 +145,9 @@ export function buildAuthOptions(deps: AuthDependencies) {
     disabledPaths: DISABLED_AUTH_PATHS,
     basePath: '/api/auth',
     secret: deps.secret,
+    ...(deps.secrets !== undefined && {
+      secrets: deps.secrets.map(({ version, value }) => ({ version, value })),
+    }),
     trustedOrigins: [appOrigin.origin],
     // Sessions at their absolute end are not rewritten on every request (./session-lifetime).
     database: skipRenewalAtLifetimeEnd(deps.database),

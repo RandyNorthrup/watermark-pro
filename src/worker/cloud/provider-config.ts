@@ -11,6 +11,7 @@ export interface CloudProviderConfig {
   clientId: string
   clientSecret: string
   encryptionSecret: string
+  previousEncryptionSecret?: string | undefined
   authorizationUrl: string
   tokenUrl: string
   redirectUri: string
@@ -58,6 +59,9 @@ export function cloudProviderConfig(
     clientId,
     clientSecret,
     encryptionSecret: env.CLOUD_TOKEN_SECRET,
+    ...(env.CLOUD_TOKEN_PREVIOUS_SECRET !== undefined && {
+      previousEncryptionSecret: env.CLOUD_TOKEN_PREVIOUS_SECRET,
+    }),
     redirectUri: `${env.APP_URL}/api/cloud/${provider}/callback`,
     ...endpoints,
   }

@@ -21,7 +21,8 @@ import { PRIVATE_PLAN_CAPACITY, WORKSPACE_CREATION_KIND } from '../../shared/pla
 import { SITE_ROLE } from '../../shared/site-roles'
 import type { AccountStore } from '../account-store'
 import { apiErrors } from '../errors'
-import { referralAdmissionHash } from '../referral'
+import { referralAdmissionHash, resolveReferralToken } from '../referral'
+import type { SigningSecretRing } from '../secrets'
 import type { Database } from './client'
 import { rawBatch } from './raw-statements'
 import { member, privateWorkspace, referralLink, siteInvitation, siteOwner, user } from './schema'
@@ -57,7 +58,31 @@ const pending = () =>
   )
 
 /** D1 admission storage. Personal workspace provisioning is one atomic, repeatable batch. */
-export function createDrizzleAccountStore(db: Database): AccountStore {
+export function createDrizzleAccountStore(
+  db: Database,
+  referralSecrets?: SigningSecretRing,
+): AccountStore {
+  async function findActiveReferral(tokenHash: string) {
+    const [link] = await db
+      .select()
+      .from(referralLink)
+      .where(
+        and(
+          eq(referralLink.tokenHash, tokenHash),
+          isNull(referralLink.revokedAt),
+          eligibleInviter(referralLink.userId),
+        ),
+      )
+    if (link === undefined) return null
+    if (
+      referralSecrets !== undefined &&
+      (await resolveReferralToken(referralSecrets, link.userId, link.nonce, link.tokenHash)) ===
+        null
+    ) {
+      return null
+    }
+    return link
+  }
   async function findPending(tokenHash: string, email: string, referralId?: string) {
     const [record] = await db
       .select()
@@ -133,17 +158,8 @@ export function createDrizzleAccountStore(db: Database): AccountStore {
       const normalizedEmail = email.toLowerCase()
       const direct = await findPending(tokenHash, normalizedEmail)
       if (direct !== null) return direct
-      const [link] = await db
-        .select()
-        .from(referralLink)
-        .where(
-          and(
-            eq(referralLink.tokenHash, tokenHash),
-            isNull(referralLink.revokedAt),
-            eligibleInviter(referralLink.userId),
-          ),
-        )
-      if (link === undefined) return null
+      const link = await findActiveReferral(tokenHash)
+      if (link === null) return null
       const reservedHash = await referralAdmissionHash(tokenHash, normalizedEmail)
       const existing = await findPending(reservedHash, normalizedEmail, link.id)
       if (existing !== null) return existing
@@ -160,7 +176,11 @@ export function createDrizzleAccountStore(db: Database): AccountStore {
     },
     async acceptInvitation(tokenHash, email, userId) {
       const normalizedEmail = email.toLowerCase()
-      const hashes = [tokenHash, await referralAdmissionHash(tokenHash, normalizedEmail)]
+      const activeReferral = await findActiveReferral(tokenHash)
+      const hashes =
+        activeReferral === null
+          ? [tokenHash]
+          : [tokenHash, await referralAdmissionHash(tokenHash, normalizedEmail)]
       const match = and(
         inArray(siteInvitation.tokenHash, hashes),
         eq(siteInvitation.email, normalizedEmail),

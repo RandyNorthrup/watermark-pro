@@ -7,17 +7,19 @@ import type { AppContext } from '../app-context'
 import { invitationTokenHash } from '../auth/invitation-admission'
 import { apiErrors } from '../errors'
 import { requireSession } from '../middleware/session'
-import { referralToken } from '../referral'
+import { referralToken, resolveReferralToken } from '../referral'
+import { referralTokenSecrets } from '../secrets'
 
 async function linkResponse(c: Context<AppContext>, shouldReplace: boolean) {
   const { accounts, audit, config } = c.get('services')
   const user = c.get('session').user
   if (user.membershipCohort !== MEMBERSHIP_COHORT.private || !user.emailVerified)
     throw apiErrors.forbidden()
+  const ring = referralTokenSecrets(config)
   let link = await accounts.findReferralLink(user.id)
   if (link === null || shouldReplace) {
     const nonce = crypto.randomUUID()
-    const token = await referralToken(config.BETTER_AUTH_SECRET, user.id, nonce)
+    const token = await referralToken(ring.signing, user.id, nonce)
     link = await accounts.saveReferralLink(
       {
         id: `referral-${user.id}`,
@@ -37,11 +39,17 @@ async function linkResponse(c: Context<AppContext>, shouldReplace: boolean) {
       targetId: link.id,
     })
   }
-  const token = await referralToken(config.BETTER_AUTH_SECRET, user.id, link.nonce)
+  const activeToken =
+    link.revokedAt === null
+      ? await resolveReferralToken(ring, user.id, link.nonce, link.tokenHash)
+      : null
   const acceptedAccounts = await accounts.referralAcceptedAccounts(user.id)
   return c.json(
     referralLinkSchema.parse({
-      url: link.revokedAt === null ? `${config.APP_URL}/signup?invitation=${token}` : null,
+      url:
+        activeToken !== null && link.revokedAt === null
+          ? `${config.APP_URL}/signup?invitation=${activeToken}`
+          : null,
       acceptedAccounts,
     }),
     HTTP_STATUS.ok,

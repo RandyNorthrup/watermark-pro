@@ -12,7 +12,8 @@ import {
 import { canManageSite, SITE_ROLE, type AssignableSiteRole } from '../../shared/site-roles'
 import type { AccountStore, ReferralLinkRecord, SiteInvitationRecord } from '../account-store'
 import { apiErrors } from '../errors'
-import { referralAdmissionHash } from '../referral'
+import { referralAdmissionHash, resolveReferralToken } from '../referral'
+import type { SigningSecretRing } from '../secrets'
 
 interface AccountTables {
   user: {
@@ -35,7 +36,10 @@ interface AccountTables {
 }
 
 /** Real auth tables remain shared with Better Auth; only D1 persistence is replaced. */
-export function createMemoryAccountStore(tables: AccountTables): AccountStore {
+export function createMemoryAccountStore(
+  tables: AccountTables,
+  referralSecrets?: SigningSecretRing,
+): AccountStore {
   const invitations = new Map<string, SiteInvitationRecord>()
   const referralLinks = new Map<string, ReferralLinkRecord>()
   const workspaces = new Map<string, string>()
@@ -61,6 +65,23 @@ export function createMemoryAccountStore(tables: AccountTables): AccountStore {
     record.revokedAt === null &&
     record.expiresAt.getTime() > Date.now() &&
     canInvite(record.inviterId, record.role)
+  async function findActiveReferral(tokenHash: string): Promise<ReferralLinkRecord | null> {
+    const link = referralLinks
+      .values()
+      .find(
+        (record) =>
+          record.tokenHash === tokenHash && record.revokedAt === null && canInvite(record.userId),
+      )
+    if (link === undefined) return null
+    if (
+      referralSecrets !== undefined &&
+      (await resolveReferralToken(referralSecrets, link.userId, link.nonce, link.tokenHash)) ===
+        null
+    ) {
+      return null
+    }
+    return link
+  }
   const hasCapacity = (id: string) =>
     invitations
       .values()
@@ -147,13 +168,8 @@ export function createMemoryAccountStore(tables: AccountTables): AccountStore {
             isPending(record),
         )
       if (direct !== undefined) return direct
-      const link = referralLinks
-        .values()
-        .find(
-          (record) =>
-            record.tokenHash === tokenHash && record.revokedAt === null && canInvite(record.userId),
-        )
-      if (link === undefined) return null
+      const link = await findActiveReferral(tokenHash)
+      if (link === null) return null
       const reservedHash = await referralAdmissionHash(tokenHash, normalizedEmail)
       const existing = invitations.values().find((record) => record.tokenHash === reservedHash)
       if (existing !== undefined && isPending(existing)) return existing
@@ -188,7 +204,12 @@ export function createMemoryAccountStore(tables: AccountTables): AccountStore {
       return record
     },
     async acceptInvitation(tokenHash, email, userId) {
-      const hashes = new Set([tokenHash, await referralAdmissionHash(tokenHash, email)])
+      const activeReferral = await findActiveReferral(tokenHash)
+      const hashes = new Set(
+        activeReferral === null
+          ? [tokenHash]
+          : [tokenHash, await referralAdmissionHash(tokenHash, email)],
+      )
       const record = invitations
         .values()
         .find(

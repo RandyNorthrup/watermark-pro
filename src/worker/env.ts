@@ -9,6 +9,7 @@
 import { z } from 'zod'
 
 import { APP_ENVIRONMENTS, AUTH_SECRET_MIN_LENGTH, EMAIL_PROVIDERS } from '../shared/constants'
+import { parseVersionedSecrets } from './secrets'
 
 const bindingSchema = <T>(name: string) =>
   z.custom<T>((value) => typeof value === 'object' && value !== null, {
@@ -25,6 +26,17 @@ const envSchema = z
     APP_URL: z.url({ protocol: /^https?$/ }),
     /** At least 32 characters; signs session cookies and tokens. Set with `wrangler secret put`. */
     BETTER_AUTH_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH),
+    /**
+     * Optional versioned auth secrets (`2:<secret>,1:<secret>`) for non-destructive
+     * rotation of Better Auth's encrypted 2FA secrets and sign-in OAuth tokens.
+     */
+    BETTER_AUTH_SECRETS: z.string().min(1).optional(),
+    /** Dedicated share-link signing key and optional previous key during rotation. */
+    SHARE_TOKEN_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
+    SHARE_TOKEN_PREVIOUS_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
+    /** Dedicated referral-link signing key and optional previous key during rotation. */
+    REFERRAL_TOKEN_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
+    REFERRAL_TOKEN_PREVIOUS_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
     EMAIL_PROVIDER: z.enum(EMAIL_PROVIDERS),
     /** Sender address for transactional email; must belong to a zone in the Cloudflare account. */
     EMAIL_FROM: z.email(),
@@ -45,6 +57,7 @@ const envSchema = z
     MICROSOFT_AUTH_TENANT_ID: z.string().min(1).optional(),
     /** Cloud import pickers (M16): each provider is offered only when its keys are set; all optional. */
     CLOUD_TOKEN_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
+    CLOUD_TOKEN_PREVIOUS_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
     GOOGLE_CLOUD_CLIENT_SECRET: z.string().min(1).optional(),
     MICROSOFT_CLOUD_CLIENT_SECRET: z.string().min(1).optional(),
     DROPBOX_APP_SECRET: z.string().min(1).optional(),
@@ -103,6 +116,38 @@ const envSchema = z
     error: 'EMAIL_PROVIDER=cloudflare requires the SEND_EMAIL binding',
     path: ['SEND_EMAIL'],
   })
+  .refine(
+    (env) =>
+      env.BETTER_AUTH_SECRETS === undefined ||
+      parseVersionedSecrets(env.BETTER_AUTH_SECRETS) !== null,
+    {
+      error:
+        'BETTER_AUTH_SECRETS must use unique version:secret entries with secrets of at least 32 characters',
+      path: ['BETTER_AUTH_SECRETS'],
+    },
+  )
+  .refine(
+    (env) => env.SHARE_TOKEN_PREVIOUS_SECRET === undefined || env.SHARE_TOKEN_SECRET !== undefined,
+    {
+      error: 'SHARE_TOKEN_PREVIOUS_SECRET requires SHARE_TOKEN_SECRET',
+      path: ['SHARE_TOKEN_PREVIOUS_SECRET'],
+    },
+  )
+  .refine(
+    (env) =>
+      env.REFERRAL_TOKEN_PREVIOUS_SECRET === undefined || env.REFERRAL_TOKEN_SECRET !== undefined,
+    {
+      error: 'REFERRAL_TOKEN_PREVIOUS_SECRET requires REFERRAL_TOKEN_SECRET',
+      path: ['REFERRAL_TOKEN_PREVIOUS_SECRET'],
+    },
+  )
+  .refine(
+    (env) => env.CLOUD_TOKEN_PREVIOUS_SECRET === undefined || env.CLOUD_TOKEN_SECRET !== undefined,
+    {
+      error: 'CLOUD_TOKEN_PREVIOUS_SECRET requires CLOUD_TOKEN_SECRET',
+      path: ['CLOUD_TOKEN_PREVIOUS_SECRET'],
+    },
+  )
 
 export type ValidatedEnv = z.infer<typeof envSchema>
 

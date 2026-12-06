@@ -300,19 +300,47 @@ users link providers from their authenticated Account page. Microsoft identities
 without verified email must complete Lumafoil mailbox verification. Track
 credential expiry/renewal in a private operator calendar.
 
-### Rotating the authentication secret
+### Key separation and rotation
 
-`BETTER_AUTH_SECRET` protects sessions, gallery links, reusable invitations and
-stored account-provider token encryption. Replacement invalidates sessions and
-outstanding signed flows/links. Existing provider ciphertext is not automatically
-re-encrypted. The app currently configures one secret, not a multi-key rotation
-mechanism.
+Each cryptographic domain has its own Worker secret and supports rotation
+without breaking the other domains:
 
-Plan rotation with a private backup of the prior configuration, account
-recovery/reauthorization, replacement gallery links and rotated reusable
-invitation links. Verification/reset flows need fresh messages. A blind rotation
-does more than sign users out. Prove recovery on isolated state before changing
-production, and never put either secret value in logs.
+- **Authentication (`BETTER_AUTH_SECRET` + `BETTER_AUTH_SECRETS`):** Signs
+  session and OAuth state cookies and encrypts Better Auth's stored 2FA TOTP
+  secrets, backup codes and sign-in OAuth tokens. To rotate without destroying
+  existing 2FA secrets or linked OAuth tokens, set
+  `BETTER_AUTH_SECRETS="2:<new-secret>,1:<current-secret>"` (keeping
+  `BETTER_AUTH_SECRET` as the legacy fallback for pre-envelope rows). The first
+  entry signs new cookies (signing active users out cleanly); remaining entries
+  and `BETTER_AUTH_SECRET` remain decryption-only for existing encrypted rows.
+- **Share links (`SHARE_TOKEN_SECRET` + `SHARE_TOKEN_PREVIOUS_SECRET`):** Signs
+  and verifies public share tokens via HKDF-SHA-256. While unset, the Worker
+  falls back to `BETTER_AUTH_SECRET`. To migrate or rotate with zero downtime:
+  1. Set `SHARE_TOKEN_PREVIOUS_SECRET` to the outgoing key (`BETTER_AUTH_SECRET`
+     during initial separation, or the prior `SHARE_TOKEN_SECRET`).
+  2. Set `SHARE_TOKEN_SECRET` to a fresh 32+ byte random secret. Existing links
+     keep verifying; newly listed/created links carry signatures from the new
+     key.
+  3. After the overlap window (or immediately on key compromise), run
+     `npx wrangler secret delete SHARE_TOKEN_PREVIOUS_SECRET --env production`.
+- **Referral links (`REFERRAL_TOKEN_SECRET` + `REFERRAL_TOKEN_PREVIOUS_SECRET`):**
+  Same zero-downtime migration and rotation flow as share links. Existing
+  owners' links resolve against their stored `tokenHash` across the active and
+  previous keys; once the previous key is deleted, links signed under a retired
+  key display as inactive (`url: null`) until the owner clicks Rotate.
+- **Cloud-storage credentials (`CLOUD_TOKEN_SECRET` + `CLOUD_TOKEN_PREVIOUS_SECRET`):**
+  Encrypts Google Drive, OneDrive and Dropbox OAuth credentials with
+  AES-256-GCM (HKDF-SHA-256 + account/provider/purpose AAD). To rotate without
+  forcing reconnects:
+  1. Set `CLOUD_TOKEN_PREVIOUS_SECRET` to the outgoing `CLOUD_TOKEN_SECRET`.
+  2. Set `CLOUD_TOKEN_SECRET` to a fresh 32+ byte random secret. Every token
+     refresh automatically re-encrypts both access and refresh tokens under the
+     new primary key; existing credentials decrypt cleanly via the previous key.
+  3. After connected grants have refreshed (or immediately on compromise, which
+     forces affected users to reconnect), delete `CLOUD_TOKEN_PREVIOUS_SECRET`.
+
+Never log secret values. Prove any rotation procedure against isolated state
+before modifying production.
 
 ## Observability and privacy
 

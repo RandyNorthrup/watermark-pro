@@ -38,6 +38,29 @@ describe('account-bound cloud credential encryption', () => {
       await expect(decryptCloudValue(key, user, provider, purpose, cipher)).rejects.toThrow()
   })
 
+  it('decrypts across a primary and previous rotation ring and still fails closed when no key matches', async () => {
+    const previousSecret = 'previous-cloud-encryption-secret-32-characters'
+    const rotated = await encryptCloudValue(
+      previousSecret,
+      'account-a',
+      'google',
+      'refresh',
+      'rotated-refresh-token',
+    )
+    expect(
+      await decryptCloudValue([SECRET, previousSecret], 'account-a', 'google', 'refresh', rotated),
+    ).toBe('rotated-refresh-token')
+    await expect(
+      decryptCloudValue(
+        [SECRET, 'unrelated-secret-with-at-least-thirty-two-chars'],
+        'account-a',
+        'google',
+        'refresh',
+        rotated,
+      ),
+    ).rejects.toThrow()
+  })
+
   it('uses cryptographic 32-byte nonces and the independently specified S256 PKCE vector', async () => {
     const first = cloudNonce()
     expect(first).toMatch(/^[\w-]{43}$/)

@@ -7,6 +7,31 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Cryptographic key separation and zero-downtime rotation — 2026-12-06
+
+- **Separated signing and encryption keys by domain (`src/worker/secrets.ts`,
+  `src/worker/env.ts`):** share links (`SHARE_TOKEN_SECRET`), referral links
+  (`REFERRAL_TOKEN_SECRET`), cloud-storage token encryption
+  (`CLOUD_TOKEN_SECRET`) and Better Auth sessions/2FA/sign-in OAuth
+  (`BETTER_AUTH_SECRET`) now have dedicated key namespaces with zero-downtime
+  rotation rings (`*_PREVIOUS_SECRET` and Better Auth's versioned
+  `BETTER_AUTH_SECRETS`). Once a dedicated domain secret is provisioned and its
+  previous key removed, `BETTER_AUTH_SECRET` has zero authority over share or
+  referral tokens.
+- **HKDF-SHA-256 domain separation:** share-token and referral-token HMAC keys
+  are now derived via HKDF-SHA-256 (`lumafoil-share-token` /
+  `lumafoil-referral-token`) rather than raw secret concatenation, with
+  controlled migration-window verification of pre-HKDF tokens only when
+  unmigrated or explicitly placed in `*_PREVIOUS_SECRET`.
+- **Cloud credential rotation:** `decryptCloudValue` now accepts an ordered key
+  ring (`CLOUD_TOKEN_SECRET` primary, optional `CLOUD_TOKEN_PREVIOUS_SECRET`
+  fallback) while preserving full AES-256-GCM AAD verification and re-encrypting
+  under the primary key on token refresh.
+- **Updated key inventory and rotation runbook:** `SECURITY.md` now lists every
+  key, its allowed scope, algorithm/KDF and NIST SP 800-57 lifecycle;
+  `docs/runbook.md` documents independent rotation per domain; `.dev.vars.example`
+  lists every new optional secret.
+
 ### Synchronous RecentWork view-mode switch — 2026-12-06
 
 - **Immediate view-mode switch in `RecentWork` (`src/client/components/recent-work/recent-work.tsx`):**
