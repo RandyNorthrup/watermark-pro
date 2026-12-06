@@ -140,7 +140,11 @@ export function createMemoryFolderStore(
           targetType: 'folder',
           targetId,
           createdAt: new Date(),
-          metadata: { fingerprint: context.fingerprint, result: structuredClone(next.value) },
+          metadata: {
+            ...context.auditMetadata,
+            fingerprint: context.fingerprint,
+            result: structuredClone(next.value),
+          },
         })
         return { status: 'applied', value: structuredClone(next.value) }
       } finally {

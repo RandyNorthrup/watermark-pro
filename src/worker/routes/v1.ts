@@ -71,7 +71,7 @@ import { shareTokenSecrets } from '../secrets'
 import { NEVER_EXPIRES, signShareToken } from '../share-token'
 import type { StoredObject } from '../stores'
 import { contentDigest, payloadFingerprint, syncOperationId } from '../sync'
-import { persistUpload } from '../upload-lifecycle'
+import { cleanupUploads, persistUpload } from '../upload-lifecycle'
 import { UPLOAD_POLICY } from '../upload-store'
 import { imageContentDisposition, readImageUpload } from '../uploads'
 import { buildV1OpenApiDocument } from './openapi'
@@ -144,6 +144,7 @@ async function v1FolderContext(
       organizationId: token.organizationId,
       input,
     }),
+    auditMetadata: apiTokenAuditMetadata(token),
   }
 }
 
@@ -442,12 +443,10 @@ export const v1Routes = new Hono<AppContext>()
     if (existing === null) {
       throw apiErrors.notFound()
     }
-    const isDeleted = await services.assets.delete(token.organizationId, logoId)
-    if (!isDeleted) {
-      throw apiErrors.notFound()
+    if ((await services.watermarks.countReferencingAsset(token.organizationId, logoId)) > 0) {
+      throw apiErrors.conflict()
     }
-    await services.objects.delete(existing.key)
-    await services.audit.append({
+    const isDeleted = await services.uploads.deleteLogo(token.organizationId, logoId, {
       organizationId: token.organizationId,
       actorUserId: token.userId,
       actorName: token.userName,
@@ -456,6 +455,10 @@ export const v1Routes = new Hono<AppContext>()
       targetId: logoId,
       metadata: apiTokenAuditMetadata(token, { name: existing.name }),
     })
+    if (!isDeleted) {
+      throw apiErrors.conflict()
+    }
+    await cleanupUploads(services, token.organizationId)
     return c.body(null, HTTP_STATUS.noContent)
   })
   .get('/v1/folders', requireApiToken, requireApiScope('folders:read'), async (c) => {
@@ -663,30 +666,19 @@ export const v1Routes = new Hono<AppContext>()
     const services = c.get('services')
     const body = await parseBody(c, photoDeleteRequestSchema)
     const records = await services.photos.findMany(token.organizationId, body.ids)
-    const deleted = await services.photos.deleteMany(
-      token.organizationId,
-      records.map((record) => record.id),
-    )
-    await Promise.all(
-      records.flatMap((record) => [
-        services.objects.delete(record.key),
-        services.objects.delete(record.thumbnailKey),
-      ]),
-    )
-    if (deleted > 0) {
-      await services.audit.append({
-        organizationId: token.organizationId,
-        actorUserId: token.userId,
-        actorName: token.userName,
-        action: 'photo.deleted',
-        targetType: 'photo',
-        ...(records[0] !== undefined && { targetId: records[0].id }),
-        metadata: apiTokenAuditMetadata(token, {
-          count: deleted,
-          ids: records.slice(0, V1_AUDIT_SAMPLE).map((record) => record.id),
-        }),
-      })
-    }
+    const deleted = await services.uploads.deletePhotos(token.organizationId, body.ids, {
+      organizationId: token.organizationId,
+      actorUserId: token.userId,
+      actorName: token.userName,
+      action: 'photo.deleted',
+      targetType: 'photo',
+      targetId: records.length === 1 ? (records[0]?.id ?? '') : '',
+      metadata: apiTokenAuditMetadata(token, {
+        count: records.length,
+        ids: records.slice(0, V1_AUDIT_SAMPLE).map((record) => record.id),
+      }),
+    })
+    await cleanupUploads(services, token.organizationId)
     return c.json(photoDeleteResponseSchema.parse({ deleted }), HTTP_STATUS.ok)
   })
   .get('/v1/shares', requireApiToken, requireApiScope('shares:read'), async (c) => {

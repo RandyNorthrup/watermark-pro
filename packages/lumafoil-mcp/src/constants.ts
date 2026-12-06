@@ -71,6 +71,9 @@ export const MCP_RENDER = {
   starInnerRadiusRatio: 0.42,
   lineHeightRatio: 0.12,
   symbolViewBoxSize: 40,
+  lucideViewBoxSize: 24,
+  lucideStrokeWidth: 2,
+  pdfOverlayScale: 2,
 } as const
 
 export const MCP_SERVER_INFO = {
