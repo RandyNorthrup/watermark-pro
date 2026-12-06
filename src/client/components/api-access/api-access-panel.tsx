@@ -6,7 +6,7 @@
  * tokens instantly, and copy ready-to-paste `@lumafoil/mcp` setup snippets.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Copy, ExternalLink, KeyRound, ShieldCheck, Terminal, Trash2 } from 'lucide-react'
+import { Check, Copy, KeyRound, ShieldCheck, Terminal, Trash2 } from 'lucide-react'
 import { type SubmitEvent, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -189,22 +189,6 @@ export function ApiAccessPanel({ organization }: { organization: ShellOrganizati
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{t('apiAccess.heading')}</h1>
-          <p className="mt-1 text-sm text-ink-muted">{t('apiAccess.description')}</p>
-        </div>
-        <a
-          href="/api/v1/openapi.json"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface-raised px-3 py-2 text-sm font-medium text-ink hover:bg-surface"
-        >
-          <ExternalLink aria-hidden="true" className="size-4" />
-          {t('apiAccess.openApiLink')}
-        </a>
-      </header>
-
       {list.error === null ? null : <Alert tone="error">{describeError(list.error)}</Alert>}
       {list.isPending ? (
         <p role="status" className="text-sm text-ink-muted">
@@ -412,74 +396,80 @@ export function ApiAccessPanel({ organization }: { organization: ShellOrganizati
         </Card>
       )}
 
-      <Card className="flex flex-col gap-4">
-        <div className="space-y-1">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Terminal aria-hidden="true" className="size-5 text-brand-600 dark:text-brand-300" />
-            {t('apiAccess.mcpHeading')}
-          </h2>
-          <p className="text-sm text-ink-muted">{t('apiAccess.mcpDescription')}</p>
-        </div>
+      {list.isPending ? null : (
+        <Card className="flex flex-col gap-4">
+          <div className="space-y-1">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Terminal aria-hidden="true" className="size-5 text-brand-600 dark:text-brand-300" />
+              {t('apiAccess.mcpHeading')}
+            </h2>
+            <p className="text-sm text-ink-muted">{t('apiAccess.mcpDescription')}</p>
+          </div>
 
-        <div className="flex items-start gap-2 rounded-xl border border-line bg-surface-raised p-3 text-sm text-ink">
-          <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-600" />
-          <p>{t('apiAccess.mcpPrivacyNote')}</p>
-        </div>
+          <div className="flex items-start gap-2 rounded-xl border border-line bg-surface-raised p-3 text-sm text-ink">
+            <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-600" />
+            <p>{t('apiAccess.mcpPrivacyNote')}</p>
+          </div>
 
-        <Field label={t('apiAccess.allowedDirLabel')} hint={t('apiAccess.allowedDirHint')}>
-          {(controlProps) => (
-            <Input
-              {...controlProps}
-              value={allowedDir}
-              onChange={(event) => setAllowedDir(event.currentTarget.value)}
-            />
-          )}
-        </Field>
-
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('apiAccess.mcpHeading')}>
-          {MCP_CLIENT_TARGETS.map((target) => {
-            const isSelected = target === mcpHost
-            return (
-              <Button
-                key={target}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                variant={isSelected ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={() => setMcpHost(target)}
-              >
-                {t(HOST_LABEL_KEY[target])}
-              </Button>
-            )
-          })}
-        </div>
-
-        <pre
-          tabIndex={0}
-          className="overflow-x-auto rounded-xl border border-line bg-surface-raised p-4 font-mono text-xs text-ink focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
-        >
-          <code>{snippet}</code>
-        </pre>
-
-        <div aria-live="polite">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              void copyText(snippet, 'snippet')
-            }}
-          >
-            {copiedTarget === 'snippet' ? (
-              <Check aria-hidden="true" className="size-4" />
-            ) : (
-              <Copy aria-hidden="true" className="size-4" />
+          <Field label={t('apiAccess.allowedDirLabel')} hint={t('apiAccess.allowedDirHint')}>
+            {(controlProps) => (
+              <Input
+                {...controlProps}
+                value={allowedDir}
+                onChange={(event) => setAllowedDir(event.currentTarget.value)}
+              />
             )}
-            {t(copiedTarget === 'snippet' ? 'apiAccess.copied' : 'apiAccess.copySnippet')}
-          </Button>
-        </div>
-      </Card>
+          </Field>
+
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label={t('apiAccess.mcpHeading')}
+          >
+            {MCP_CLIENT_TARGETS.map((target) => {
+              const isSelected = target === mcpHost
+              return (
+                <Button
+                  key={target}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  variant={isSelected ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => setMcpHost(target)}
+                >
+                  {t(HOST_LABEL_KEY[target])}
+                </Button>
+              )
+            })}
+          </div>
+
+          <pre
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border border-line bg-surface-raised p-4 font-mono text-xs text-ink focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
+          >
+            <code>{snippet}</code>
+          </pre>
+
+          <div aria-live="polite">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                void copyText(snippet, 'snippet')
+              }}
+            >
+              {copiedTarget === 'snippet' ? (
+                <Check aria-hidden="true" className="size-4" />
+              ) : (
+                <Copy aria-hidden="true" className="size-4" />
+              )}
+              {t(copiedTarget === 'snippet' ? 'apiAccess.copied' : 'apiAccess.copySnippet')}
+            </Button>
+          </div>
+        </Card>
+      )}
     </div>
   )
 }
