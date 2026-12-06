@@ -54,6 +54,7 @@ const STATUS_BY_CODE: Record<keyof typeof API_ERROR_CODE, number> = {
   unsupportedUrl: HTTP_STATUS.badRequest,
   strongSignInRequired: HTTP_STATUS.forbidden,
   strongSignInSetupRequired: HTTP_STATUS.conflict,
+  planRequired: HTTP_STATUS.forbidden,
 }
 
 function readBody(init: RequestInit): string {

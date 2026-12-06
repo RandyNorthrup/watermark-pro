@@ -13,7 +13,8 @@
       "gallery": "Images filigranées",
       "members": "Membres",
       "audit": "Journal d'audit",
-      "admin": "Admin"
+      "admin": "Admin",
+      "apiAccess": "API et agents"
     },
     "skipToContent": "Aller au contenu",
     "menu": "Menu",
@@ -1071,7 +1072,8 @@
       "httpStatus": "Le serveur n'a pas pu traiter la requête (erreur {{status}}). Réessayez.",
       "unexpectedResponse": "Réponse inattendue du serveur. Réessayez.",
       "strongSignInRequired": "Cet espace de travail exige une connexion avec une clé d’accès ou un code d’authentification. Déconnectez-vous, puis reconnectez-vous avec votre clé d’accès ou votre code d’authentification. Si vous n’avez ni l’un ni l’autre, configurez-en un d’abord dans Paramètres du compte.",
-      "strongSignInSetupRequired": "Pour l’exiger, connectez-vous d’abord avec une clé d’accès ou votre code d’authentification. Si vous n’avez ni l’un ni l’autre, configurez-en un dans Paramètres du compte, puis déconnectez-vous et reconnectez-vous avec."
+      "strongSignInSetupRequired": "Pour l’exiger, connectez-vous d’abord avec une clé d’accès ou votre code d’authentification. Si vous n’avez ni l’un ni l’autre, configurez-en un dans Paramètres du compte, puis déconnectez-vous et reconnectez-vous avec.",
+      "planRequired": "Cette fonctionnalité nécessite un forfait d’espace de travail Pro ou Team actif."
     },
     "auth": {
       "invalidEmailOrPassword": "L'adresse e-mail ou le mot de passe est incorrect.",
@@ -2144,6 +2146,56 @@
     "workspace": {
       "title": "Espaces et accès",
       "body": "Le menu utilisateur permet de changer d’espace, inviter des personnes ou Gérer L’Accès. Les propriétaires accordent Lecture ou Modification. Les invitations personnelles ne partagent aucun contenu. La synchronisation apparaît au bas de la barre latérale."
+    }
+  },
+  "apiAccess": {
+    "heading": "API et agents",
+    "description": "Créez des jetons à portée limitée pour les automatisations Pro et Team et connectez vos agents IA via @lumafoil/mcp.",
+    "orgRequired": "Choisissez un espace de travail avant de gérer les jetons API.",
+    "loading": "Chargement de l’accès API…",
+    "closedNotice": "L’accès API et agents est actuellement réservé aux tests du propriétaire avant le lancement.",
+    "planRequired": "Les jetons API et @lumafoil/mcp nécessitent un forfait Pro ou Team actif.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "Créer un jeton API",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "Créer le jeton",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "Copier le jeton",
+    "copied": "Copié",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "Jetons de l’espace de travail",
+    "emptyTokens": "Aucun jeton API créé pour le moment.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "Révoquer",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "Vos photos sont filigranées sur votre appareil. Rien n’est téléversé sauf si vous choisissez de l’enregistrer ou de le partager, et jamais les originaux.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "Copier la configuration",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

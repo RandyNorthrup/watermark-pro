@@ -13,7 +13,8 @@
       "gallery": "带水印的图像",
       "members": "成员",
       "audit": "审计日志",
-      "admin": "管理"
+      "admin": "管理",
+      "apiAccess": "API 与智能体"
     },
     "skipToContent": "跳到内容",
     "menu": "菜单",
@@ -1043,7 +1044,8 @@
       "httpStatus": "服务器无法完成请求（错误 {{status}}），请重试。",
       "unexpectedResponse": "服务器返回了意外的响应，请重试。",
       "strongSignInRequired": "此工作区要求使用通行密钥或验证码登录。请退出，然后使用通行密钥或验证码重新登录。如果两者都没有，请先在账号设置中设置其中一种。",
-      "strongSignInSetupRequired": "要设为必需，请先使用通行密钥或验证码登录。如果两者都没有，请先在账号设置中设置其中一种，然后退出并用它重新登录。"
+      "strongSignInSetupRequired": "要设为必需，请先使用通行密钥或验证码登录。如果两者都没有，请先在账号设置中设置其中一种，然后退出并用它重新登录。",
+      "planRequired": "此功能需要有效的 Pro 或 Team 工作区套餐。"
     },
     "auth": {
       "invalidEmailOrPassword": "电子邮件地址或密码不正确。",
@@ -2109,6 +2111,56 @@
     "workspace": {
       "title": "工作区与访问权限",
       "body": "通过用户菜单切换工作区、邀请他人或管理访问。工作区所有者可授予查看或编辑权限。个人邀请链接不会分享你的内容。同步状态位于侧栏底部。"
+    }
+  },
+  "apiAccess": {
+    "heading": "API 与智能体",
+    "description": "为 Pro 和 Team 自动化创建受限作用域令牌，并通过 @lumafoil/mcp 连接 AI 智能体。",
+    "orgRequired": "管理 API 令牌前请先选择工作区。",
+    "loading": "正在加载 API 访问设置…",
+    "closedNotice": "公开发布前，API 与智能体访问仅限所有者测试使用。",
+    "planRequired": "API 令牌和 @lumafoil/mcp 需要有效的 Pro 或 Team 工作区套餐。",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "创建 API 令牌",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "创建令牌",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "复制令牌",
+    "copied": "已复制",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "工作区令牌",
+    "emptyTokens": "尚未创建任何 API 令牌。",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "吊销",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "您的照片在本地设备上添加水印。除非您选择保存或分享，否则不会上传任何内容，且原始照片绝不会被上传。",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "复制配置",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

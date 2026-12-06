@@ -318,6 +318,8 @@ export const API_ERROR_CODE = {
   strongSignInRequired: 'strong_sign_in_required',
   /** Turning the workspace sign-in policy on needs the person doing it to meet it first. */
   strongSignInSetupRequired: 'strong_sign_in_setup_required',
+  /** Paid Pro or Team workspace plan is required for this API or agent capability. */
+  planRequired: 'plan_required',
 } as const
 
 /** One year in seconds; the HSTS max-age recommended by hstspreload.org. */

@@ -13,7 +13,8 @@
       "gallery": "Imagens com marca d’água",
       "members": "Membros",
       "audit": "Registro de auditoria",
-      "admin": "Admin"
+      "admin": "Admin",
+      "apiAccess": "API e agentes"
     },
     "skipToContent": "Pular para o conteúdo",
     "menu": "Menu",
@@ -1071,7 +1072,8 @@
       "httpStatus": "O servidor não conseguiu concluir a solicitação (erro {{status}}). Tente novamente.",
       "unexpectedResponse": "Resposta inesperada do servidor. Tente novamente.",
       "strongSignInRequired": "Este espaço de trabalho exige entrar com uma chave de acesso ou um código de autenticação. Saia e entre novamente com sua chave de acesso ou seu código de autenticação. Se não tiver nenhum dos dois, configure um primeiro em Configurações da conta.",
-      "strongSignInSetupRequired": "Para exigir isso, entre primeiro com uma chave de acesso ou com seu código de autenticação. Se não tiver nenhum dos dois, configure um em Configurações da conta, saia e entre novamente usando-o."
+      "strongSignInSetupRequired": "Para exigir isso, entre primeiro com uma chave de acesso ou com seu código de autenticação. Se não tiver nenhum dos dois, configure um em Configurações da conta, saia e entre novamente usando-o.",
+      "planRequired": "Este recurso requer um plano de espaço de trabalho Pro ou Team ativo."
     },
     "auth": {
       "invalidEmailOrPassword": "O e-mail ou a senha está incorreto.",
@@ -2144,6 +2146,56 @@
     "workspace": {
       "title": "Espaços e acesso",
       "body": "Use o menu do usuário para mudar de espaço, convidar pessoas ou Gerenciar Acesso. Proprietários concedem Visualização ou Edição. Convites pessoais não compartilham conteúdo. O status de sincronização fica no rodapé da barra lateral."
+    }
+  },
+  "apiAccess": {
+    "heading": "API e agentes",
+    "description": "Crie tokens com escopo limitado para automações Pro e Team e conecte agentes de IA com @lumafoil/mcp.",
+    "orgRequired": "Escolha um espaço de trabalho antes de gerenciar tokens de API.",
+    "loading": "Carregando acesso à API…",
+    "closedNotice": "O acesso à API e agentes está restrito aos testes do proprietário até o lançamento.",
+    "planRequired": "Tokens de API e @lumafoil/mcp exigem um plano Pro ou Team ativo.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "Criar token de API",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "Criar token",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "Copiar token",
+    "copied": "Copiado",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "Tokens do espaço de trabalho",
+    "emptyTokens": "Nenhum token de API criado ainda.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "Revogar",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "Suas fotos recebem marca d’água no seu dispositivo. Nada é enviado a menos que você escolha salvar ou compartilhar, e os originais nunca são enviados.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "Copiar configuração",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

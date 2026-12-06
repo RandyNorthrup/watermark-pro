@@ -10,6 +10,12 @@ title = "Lumafoil"
 [extend]
 useDefault = true
 
+[[rules]]
+id = "lumafoil-api-token"
+description = "Lumafoil Pro/Team workspace API token"
+regex = '''\blf_(?:live|test)_[A-Za-z0-9_-]{12}_[A-Za-z0-9_-]{43}\b'''
+keywords = ["lf_live_", "lf_test_"]
+
 [allowlist]
 description = "Exact public Dropbox application identifiers; no credentials or file exclusions"
 regexes = [
