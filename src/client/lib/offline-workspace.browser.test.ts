@@ -9,6 +9,7 @@ import {
   offlinePhoto,
   offlinePreset,
 } from '../test-support/offline-fixtures'
+import { requestUrl } from '../test-support/request-url'
 import { cachedWorkspaceJson } from './offline-cache'
 import { offlineUserId, setOfflineUser } from './offline-context'
 import {
@@ -285,5 +286,75 @@ describe('private media cache', () => {
     dispose()
     updateOfflineStatus({ pending: 0 })
     expect(listener).toHaveBeenCalledOnce()
+  })
+
+  it('coalesces concurrent media loads, fences account generations, and evicts failed flights', async () => {
+    const thumbA = `/api/orgs/${OFFLINE_ORG}/photos/p-1/thumbnail`
+    const thumbB = `/api/orgs/${OFFLINE_ORG}/photos/p-2/thumbnail`
+    const deferredA = Promise.withResolvers<Response>()
+    let hasStartedA = false
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      if (requestUrl(input).endsWith(thumbA)) {
+        hasStartedA = true
+        return deferredA.promise
+      }
+      return Promise.resolve(new Response(new Blob(['thumb-b'])))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    // Identical concurrent calls share one network fetch while distinct paths stay independent.
+    const first = loadWorkspaceMedia(OFFLINE_ORG, thumbA)
+    const second = loadWorkspaceMedia(OFFLINE_ORG, thumbA)
+    const other = loadWorkspaceMedia(OFFLINE_ORG, thumbB)
+    await vi.waitFor(() => {
+      expect(hasStartedA).toBe(true)
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    deferredA.resolve(new Response(new Blob(['thumb-a'])))
+    const [blob1, blob2, blobOther] = await Promise.all([first, second, other])
+    expect(await blob1.text()).toBe('thumb-a')
+    expect(await blob2.text()).toBe('thumb-a')
+    expect(await blobOther.text()).toBe('thumb-b')
+
+    // Locking and re-activating the same user ID starts a fresh generation that never attaches to an obsolete flight.
+    const staleDeferred = Promise.withResolvers<Response>()
+    let generationFetchCount = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        generationFetchCount += 1
+        return generationFetchCount === 1
+          ? staleDeferred.promise
+          : Promise.resolve(new Response(new Blob(['fresh-generation'])))
+      }),
+    )
+    const obsoleteFlight = loadWorkspaceMedia(OFFLINE_ORG, thumbA)
+    await vi.waitFor(() => {
+      expect(generationFetchCount).toBe(1)
+    })
+    setOfflineUser(null)
+    setOfflineUser(OFFLINE_USER)
+    const reactivated = await loadWorkspaceMedia(OFFLINE_ORG, thumbA)
+    expect(await reactivated.text()).toBe('fresh-generation')
+    expect(generationFetchCount).toBe(2)
+    staleDeferred.resolve(new Response(new Blob(['stale-generation'])))
+    await expect(obsoleteFlight).rejects.toThrow()
+
+    // A rejected flight is removed so the next load can succeed.
+    let retryAttempt = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        retryAttempt += 1
+        return Promise.resolve(
+          retryAttempt === 1
+            ? Response.json({ error: 'server_error' }, { status: 500 })
+            : new Response(new Blob(['recovered'])),
+        )
+      }),
+    )
+    await expect(loadWorkspaceMedia(OFFLINE_ORG, thumbA)).rejects.toMatchObject({ status: 500 })
+    const recovered = await loadWorkspaceMedia(OFFLINE_ORG, thumbA)
+    expect(await recovered.text()).toBe('recovered')
   })
 })

@@ -3,13 +3,15 @@ import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setLocale } from '../../i18n'
-import { RECENT_WORK_CHANGED_EVENT } from '../../lib/recent-work-notifications'
+import { updateOfflineStatus } from '../../lib/offline-status'
+import { notifyRecentWork, RECENT_WORK_CHANGED_EVENT } from '../../lib/recent-work-notifications'
 import { seedOwnerWorkspace } from '../../test-support/fake-auth-client'
 import { fakeAuth, installFakeAuth } from '../../test-support/fake-auth-module'
 import { makePhoto } from '../../test-support/fake-gallery-api'
 import { installLibraryApi, makeWatermark } from '../../test-support/fake-library-api'
 import { resetFakePreview } from '../../test-support/fake-preview'
 import { renderApp } from '../../test-support/render-app'
+import { requestUrl } from '../../test-support/request-url'
 
 vi.mock('../../lib/auth-client', () => import('../../test-support/fake-auth-module'))
 vi.mock('../../lib/preview', () => import('../../test-support/fake-preview'))
@@ -223,5 +225,65 @@ describe('recent work in Library and Gallery', () => {
     })
     await userEvent.setup().click(recent.getByRole('button', { name: 'Try again' }))
     expect(await recent.findByText(/Your recent work appears here/)).toBeInTheDocument()
+  })
+
+  it('does not invalidate recent work on initial mount, but refreshes after an offline sync completes', async () => {
+    seedRecents()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const recentFetches = () =>
+      fetchSpy.mock.calls.filter(([input]) => requestUrl(input).includes('/recent-work')).length
+
+    renderApp('/app/library')
+    const recent = await recentRegion()
+    expect(await recent.findByText('Private saved mark')).toBeInTheDocument()
+    const afterInitialLoad = recentFetches()
+    expect(afterInitialLoad).toBe(1)
+
+    act(() => {
+      updateOfflineStatus({ syncing: true, pending: 1 })
+    })
+    act(() => {
+      updateOfflineStatus({ syncing: false, pending: 0 })
+    })
+    await waitFor(() => {
+      expect(recentFetches()).toBeGreaterThan(afterInitialLoad)
+    })
+  })
+
+  it('refreshes on remount when recent-work activity was recorded while unmounted', async () => {
+    const api = seedRecents()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const recentFetches = () =>
+      fetchSpy.mock.calls.filter(([input]) => requestUrl(input).includes('/recent-work')).length
+
+    const view = renderApp('/app/library')
+    const recent = await recentRegion()
+    expect(await recent.findByText('Private saved mark')).toBeInTheDocument()
+    const afterFirstVisit = recentFetches()
+    expect(afterFirstVisit).toBe(1)
+
+    // Navigate away to the preset editor so RecentWork unmounts, then record activity off-page.
+    await userEvent.setup().click(recent.getByRole('link', { name: 'Private saved mark' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Recent work' })).not.toBeInTheDocument()
+    })
+    const added = makeWatermark({
+      id: 'wm-off-page',
+      name: 'Opened off-page mark',
+      updatedAt: '2026-12-05T12:00:00.000Z',
+    })
+    api.watermarks.push(added)
+    api.recents.activity.set(JSON.stringify(['user-1', 'org-1']), [
+      { kind: 'preset', resourceId: added.id, usedAt: '2026-12-05T12:00:00.000Z' },
+    ])
+    act(() => {
+      notifyRecentWork()
+    })
+
+    // Returning within the query freshness window still invalidates and displays the new activity.
+    await view.router.navigate({ to: '/app/library' })
+    const refreshed = await recentRegion()
+    expect(await refreshed.findByText('Opened off-page mark')).toBeInTheDocument()
+    expect(recentFetches()).toBeGreaterThan(afterFirstVisit)
   })
 })

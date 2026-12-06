@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Image, LayoutGrid, List, Stamp, Table2 } from 'lucide-react'
 import {
@@ -7,6 +7,7 @@ import {
   Suspense,
   useDeferredValue,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
@@ -35,7 +36,7 @@ import {
   subscribeRecentWork,
 } from '../../lib/recent-work'
 import { noteRecentWork } from '../../lib/recent-work-events'
-import { recentWorkProblem } from '../../lib/recent-work-notifications'
+import { recentWorkChangeSequence, recentWorkProblem } from '../../lib/recent-work-notifications'
 import { canRole } from '../../lib/roles'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
@@ -71,6 +72,8 @@ interface RecentWorkProps {
   kind?: RecentWorkItem['kind']
 }
 
+const observedRecentSequence = new WeakMap<QueryClient, number>()
+
 function itemName(item: RecentWorkItem): string {
   return item.kind === 'photo' ? item.photo.name : item.preset.name
 }
@@ -85,8 +88,9 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
   // Rendered from a deferred copy: query results reach React through an external
   // store that always renders synchronously (PLAN.md §5.5).
   const history = useDeferredValue(useQuery(historyOptions))
-  const preference = useQuery(viewOptions)
+  const preference = useDeferredValue(useQuery(viewOptions))
   const sync = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
+  const syncSnapshot = useRef({ pending: sync.pending, syncing: sync.syncing })
   const [search, setSearch] = useState('')
   const [photo, setPhoto] = useState<PhotoDto | null>(null)
   const [openError, setOpenError] = useState<string | null>(null)
@@ -94,17 +98,26 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
   const mode = preference.data ?? DEFAULT_RECENT_VIEW
   const locale = i18n.resolvedLanguage
   const formatUsedAt = (usedAt: string) => formatDateTime(new Date(usedAt), locale)
-  useEffect(
-    () =>
-      subscribeRecentWork(() => {
-        void client.invalidateQueries({ queryKey: recentWorkQueryOptions(organizationId).queryKey })
-        void client.invalidateQueries({ queryKey: recentViewQueryOptions().queryKey })
-      }),
-    [client, organizationId, userId],
-  )
   useEffect(() => {
-    if (!sync.syncing)
+    const currentSequence = recentWorkChangeSequence()
+    const previousSequence = observedRecentSequence.get(client)
+    observedRecentSequence.set(client, currentSequence)
+    if (previousSequence !== undefined && previousSequence !== currentSequence) {
       void client.invalidateQueries({ queryKey: recentWorkQueryOptions(organizationId).queryKey })
+      void client.invalidateQueries({ queryKey: recentViewQueryOptions().queryKey })
+    }
+    return subscribeRecentWork(() => {
+      observedRecentSequence.set(client, recentWorkChangeSequence())
+      void client.invalidateQueries({ queryKey: recentWorkQueryOptions(organizationId).queryKey })
+      void client.invalidateQueries({ queryKey: recentViewQueryOptions().queryKey })
+    })
+  }, [client, organizationId, userId])
+  useEffect(() => {
+    const previous = syncSnapshot.current
+    syncSnapshot.current = { pending: sync.pending, syncing: sync.syncing }
+    if (!sync.syncing && (previous.syncing || previous.pending !== sync.pending)) {
+      void client.invalidateQueries({ queryKey: recentWorkQueryOptions(organizationId).queryKey })
+    }
   }, [client, organizationId, userId, sync.pending, sync.syncing])
   useEffect(() => {
     const clear = () => {

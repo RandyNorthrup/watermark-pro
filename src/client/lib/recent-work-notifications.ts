@@ -2,9 +2,16 @@ import { captureOfflineOwner, currentOfflineUser } from './offline-context'
 
 export const RECENT_WORK_CHANGED_EVENT = 'lumafoil:recent-work-changed'
 const problem = { owner: '', organizationId: '', message: null as string | null }
+const state = { changeSequence: 0 }
 
 export function notifyRecentWork(): void {
+  state.changeSequence += 1
   window.dispatchEvent(new Event(RECENT_WORK_CHANGED_EVENT))
+}
+
+/** Monotonic count of local recent-work updates, used to detect off-page activity on remount. */
+export function recentWorkChangeSequence(): number {
+  return state.changeSequence
 }
 
 /** The persistence layer and lazy activity entry point share state without importing each other. */
