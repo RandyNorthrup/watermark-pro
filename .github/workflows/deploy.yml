@@ -97,6 +97,11 @@ jobs:
       - uses: ./.github/actions/setup-node-gitleaks
         with:
           install-browsers: 'false'
+      - name: Build production artifact without deployment credentials
+        env:
+          CLOUDFLARE_ENV: production
+          CI: 'true'
+        run: npm run build
       # A newer main merge must not be overwritten by an older queued release.
       - uses: ./.github/actions/verify-production-source
       # The SBOM the CI gates made from this commit; fetched before deploying
@@ -106,12 +111,12 @@ jobs:
         with:
           name: sbom-cyclonedx
           path: ${{ runner.temp }}/sbom
-      - name: Build, migrate, deploy
+      - name: Migrate and deploy verified artifact
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CI: 'true'
-        run: npm run deploy
+        run: npm run deploy -- --prebuilt
       # Attestation subjects: every file of the Worker bundle wrangler deployed
       # and one SHA-256 manifest of the static assets (2,500+ files, over the
       # 1,024-subject limit), plus the SBOM for the provenance attestation.
