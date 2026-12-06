@@ -1,5 +1,6 @@
 import { and, count, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm'
 
+import { apiErrors } from '../errors'
 import type {
   AssetKind,
   AssetRecord,
@@ -19,6 +20,13 @@ import { asset, photo, share, watermark } from './schema'
 export function createDrizzleWatermarkStore(db: Database): WatermarkStore {
   const writer = createPresetWriter(db)
   return {
+    async countForOrganization(organizationId) {
+      const [row] = await db
+        .select({ total: count() })
+        .from(watermark)
+        .where(eq(watermark.organizationId, organizationId))
+      return row?.total ?? 0
+    },
     async findMany(organizationId, ids) {
       return ids.length === 0
         ? []
@@ -134,8 +142,23 @@ export function createDrizzleAssetStore(db: Database): AssetStore {
 /** R2-backed object store. */
 export function createR2ObjectStore(bucket: R2Bucket): ObjectStore {
   return {
-    async put(key, body, contentType) {
-      await bucket.put(key, body, { httpMetadata: { contentType } })
+    async preparePut(key) {
+      const marker = await bucket.put(key, new Uint8Array(), {
+        onlyIf: new Headers({ 'If-None-Match': '*' }),
+      })
+      if (marker === null) throw apiErrors.retryLater()
+      return marker.etag
+    },
+    async put(key, body, contentType, etag) {
+      if (etag === undefined) {
+        await bucket.put(key, body, { httpMetadata: { contentType } })
+        return
+      }
+      const saved = await bucket.put(key, body, {
+        httpMetadata: { contentType },
+        onlyIf: { etagMatches: etag },
+      })
+      if (saved === null) throw apiErrors.retryLater()
     },
     async get(key) {
       const object = await bucket.get(key)

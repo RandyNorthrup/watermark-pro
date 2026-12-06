@@ -110,6 +110,7 @@ export function createDrizzleUploadStore(db: Database): UploadStore {
     async reserve(input) {
       const records = input.kind === 'photo' ? photo : asset
       const now = Date.now()
+      const permission = workspaceWriter(input.organizationId, input.userId)
       const maxCount = workspaceCapacitySql(
         input.organizationId,
         input.kind === 'photo' ? 'photos' : 'logos',
@@ -120,13 +121,15 @@ export function createDrizzleUploadStore(db: Database): UploadStore {
       }>(sql`
         INSERT INTO upload_reservation (id, organization_id, upload_id, kind, user_id, fingerprint, keys, bytes, status, expires_at)
                 SELECT ${input.id}, ${input.organizationId}, ${input.uploadId}, ${input.kind}, ${input.userId}, ${input.fingerprint}, ${JSON.stringify(input.keys)}, ${input.bytes}, 'pending', ${input.expiresAt.getTime()}
-                WHERE NOT EXISTS (SELECT 1 FROM ${records} WHERE organization_id = ${input.organizationId} AND id = ${input.uploadId})
+                WHERE ${permission} AND NOT EXISTS (SELECT 1 FROM ${records} WHERE organization_id = ${input.organizationId} AND id = ${input.uploadId})
                 AND NOT EXISTS (SELECT 1 FROM upload_reservation WHERE organization_id = ${input.organizationId} AND kind = ${input.kind} AND upload_id = ${input.uploadId} AND status IN ('committed', 'deleted'))
                 AND ${uploadCount(input.organizationId, input.kind)} < ${maxCount}
                 AND ${usageBytes(input.organizationId)} + ${input.bytes} <= ${workspaceCapacitySql(input.organizationId, 'storageBytes', now)}
                 ON CONFLICT DO NOTHING RETURNING id
       `)
       if (rows.length > 0) return 'reserved'
+      const writer = await db.all(sql`SELECT 1 WHERE ${permission}`)
+      if (writer.length === 0) throw apiErrors.forbidden()
       const pending = await pendingFor(input)
       if (pending !== undefined)
         return pending.userId === input.userId && pending.fingerprint === input.fingerprint
@@ -140,6 +143,17 @@ export function createDrizzleUploadStore(db: Database): UploadStore {
         sql`SELECT id FROM upload_reservation WHERE organization_id = ${input.organizationId} AND kind = ${input.kind} AND upload_id = ${input.uploadId} AND status IN ('committed', 'deleted')`,
       )
       return receipt.length > 0 ? 'deleted' : 'quota'
+    },
+    async isLeaseWritable(input) {
+      const rows = await db.all(sql`
+        SELECT id FROM upload_reservation WHERE id = ${input.id}
+          AND organization_id = ${input.organizationId} AND user_id = ${input.userId}
+          AND upload_id = ${input.uploadId} AND kind = ${input.kind}
+          AND fingerprint = ${input.fingerprint} AND keys = ${JSON.stringify(input.keys)}
+          AND status = 'pending' AND expires_at > ${Date.now()}
+          AND ${workspaceWriter(input.organizationId, input.userId)}
+      `)
+      return rows.length === 1
     },
     async commit(input, record, audit) {
       const destination =

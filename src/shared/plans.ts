@@ -31,6 +31,7 @@ export const PUBLIC_PLANS = {
     storageBytes: PLAN_CONFIGURATION.freeStorageMiB * BYTES_PER_MEGABYTE,
     photos: 100,
     logos: 10,
+    presets: 20,
     members: 1,
   },
   pro: {
@@ -41,6 +42,7 @@ export const PUBLIC_PLANS = {
       BYTES_PER_MEGABYTE,
     photos: 10_000,
     logos: 50,
+    presets: 1000,
     members: 1,
   },
   team: {
@@ -51,6 +53,7 @@ export const PUBLIC_PLANS = {
       BYTES_PER_MEGABYTE,
     photos: 10_000,
     logos: 100,
+    presets: 2000,
     members: 3,
   },
 } as const
@@ -60,6 +63,7 @@ export const PRIVATE_PLAN_CAPACITY = {
   storageBytes: MAX_STORAGE_BYTES_PER_ORGANIZATION,
   photos: MAX_PHOTOS_PER_ORGANIZATION,
   logos: MAX_LOGOS_PER_ORGANIZATION,
+  presets: 1000,
   sharedMembers: 3,
   sharedWorkspaces: 1,
 } as const
@@ -111,6 +115,7 @@ export interface WorkspaceCapacity {
   storageBytes: number
   photos: number
   logos: number
+  presets: number
   members: number
 }
 /** Member-visible limits disclose no billing identifiers or another person's cohort. */
@@ -120,6 +125,7 @@ export const workspaceCapacitySchema = z.lazy(() =>
       storageBytes: z.number().int().nonnegative(),
       photos: z.number().int().nonnegative(),
       logos: z.number().int().nonnegative(),
+      presets: z.number().int().nonnegative(),
       members: z.number().int().positive(),
     })
     .strict(),
@@ -129,6 +135,7 @@ function limits(plan: WorkspaceCapacity): WorkspaceCapacity {
     storageBytes: plan.storageBytes,
     photos: plan.photos,
     logos: plan.logos,
+    presets: plan.presets,
     members: plan.members,
   }
 }
@@ -161,6 +168,7 @@ export function workspaceCapacity(
     storageBytes: PRIVATE_PLAN_CAPACITY.storageBytes,
     photos: PRIVATE_PLAN_CAPACITY.photos,
     logos: PRIVATE_PLAN_CAPACITY.logos,
+    presets: PRIVATE_PLAN_CAPACITY.presets,
     members: baseMembers,
   }
 }

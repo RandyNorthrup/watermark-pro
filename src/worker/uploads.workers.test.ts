@@ -352,11 +352,27 @@ describe('atomic D1 upload admission and R2 recovery', () => {
         fingerprint: 'different',
       }),
     ).toBe('conflict')
+    const otherUserId = crypto.randomUUID()
+    await services.db.insert(user).values({
+      id: otherUserId,
+      name: 'Second Editor',
+      email: `${otherUserId}@example.test`,
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    await services.db.insert(member).values({
+      id: crypto.randomUUID(),
+      organizationId,
+      userId: otherUserId,
+      role: 'editor',
+      createdAt: new Date(),
+    })
     expect(
       await services.uploads.reserve({
         ...item.reservation,
         id: crypto.randomUUID(),
-        userId: 'different-account',
+        userId: otherUserId,
       }),
     ).toBe('conflict')
     expect(await services.uploads.commit(item.reservation, item.record, item.audit)).toBe(true)

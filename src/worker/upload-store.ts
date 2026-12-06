@@ -31,6 +31,8 @@ export type ReservationResult =
 /** All ownership-changing writes use the unique reservation id as a fencing token. */
 export interface UploadStore {
   reserve(reservation: UploadReservation): Promise<ReservationResult>
+  /** Recheck this exact pending lease and the live writer immediately before payload storage. */
+  isLeaseWritable(reservation: UploadReservation): Promise<boolean>
   commit(reservation: UploadReservation, record: UploadRecord, audit: AuditEntry): Promise<boolean>
   abandon(reservationId: string): Promise<void>
   cleanupCandidates(organizationId?: string): Promise<UploadReservation[]>
