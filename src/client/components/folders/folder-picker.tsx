@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ChevronRight, Folder, FolderOpen } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
+import { useDeferredValue, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { FolderDto, FolderKind } from '../../../shared/folders'
@@ -36,10 +36,12 @@ export function FolderPicker({
   const { t } = useTranslation()
   const id = useId()
   const [expanded, setExpanded] = useState(false)
-  const folders = useQuery({
-    ...foldersQueryOptions(organizationId, kind),
-    enabled: organizationId !== '',
-  })
+  const folders = useDeferredValue(
+    useQuery({
+      ...foldersQueryOptions(organizationId, kind),
+      enabled: organizationId !== '',
+    }),
+  )
   const items = folders.data ?? []
   const excluded = useMemo(
     () => excludedFolderDestinations(folders.data ?? [], excludedId),

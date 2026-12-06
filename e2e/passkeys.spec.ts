@@ -34,9 +34,10 @@ test('adds a passkey and signs in with it, without a password', async ({
   expect(credentials).toHaveLength(1)
 
   const context = await browser.newContext()
+  let second: Awaited<ReturnType<typeof virtualAuthenticator>> | null = null
   try {
     const other = await context.newPage()
-    const second = await virtualAuthenticator(other)
+    second = await virtualAuthenticator(other)
     for (const credential of credentials) {
       await second.session.send('WebAuthn.addCredential', {
         authenticatorId: second.id,
@@ -50,6 +51,20 @@ test('adds a passkey and signs in with it, without a password', async ({
     const signedIn = await other.request.get('/api/auth/get-session')
     expect(await signedIn.json()).not.toBeNull()
   } finally {
+    if (second !== null) {
+      try {
+        await second.session.send('WebAuthn.removeVirtualAuthenticator', {
+          authenticatorId: second.id,
+        })
+      } catch {
+        // Ignore teardown races if Chromium already disposed the target.
+      }
+      try {
+        await second.session.detach()
+      } catch {
+        // Ignore teardown races if Chromium already closed the CDP session.
+      }
+    }
     await context.close()
   }
 })

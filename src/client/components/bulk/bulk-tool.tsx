@@ -15,7 +15,16 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { type DragEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  type DragEvent,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import {
@@ -205,8 +214,11 @@ export function BulkTool(props: BulkToolProps) {
 
 function BulkSession({ organizationId, organizationName, canSave = false }: BulkToolProps) {
   const { t } = useTranslation()
-  const presets = useQuery(watermarksQueryOptions(organizationId))
-  const publicConfig = useQuery(publicConfigQueryOptions)
+  // Rendered from deferred copies: TanStack Query updates arrive through an
+  // external store that renders synchronously, lengthening mobile hydration.
+  const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
+  const publicConfig = useDeferredValue(useQuery(publicConfigQueryOptions))
+  const [isAdjustmentsOpen, setIsAdjustmentsOpen] = useState(false)
   const { snapshot, workers, add, start, setOverride, pause, resume, cancel, retry, clear } =
     useBulkQueue(organizationId)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -959,21 +971,29 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
               </p>
             </div>
 
-            <details className="rounded-lg border border-line" data-testid="bulk-adjustments">
+            <details
+              className="rounded-lg border border-line"
+              data-testid="bulk-adjustments"
+              onToggle={(event) => {
+                setIsAdjustmentsOpen(event.currentTarget.open)
+              }}
+            >
               <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
                 {t('bulk.photoAdjustments')}
               </summary>
-              <div className="flex flex-col gap-4 border-t border-line p-3">
-                <OrientationControls orientation={orientation} onChange={setOrientation} />
-                <AdjustPanel
-                  adjust={adjust}
-                  onChange={setAdjust}
-                  photoFile={
-                    files.find((entry) => bulkMediaKind(entry.file) === 'image')?.file ?? null
-                  }
-                />
-                <FrameControls border={border} onChange={setBorder} />
-              </div>
+              {isAdjustmentsOpen ? (
+                <div className="flex flex-col gap-4 border-t border-line p-3">
+                  <OrientationControls orientation={orientation} onChange={setOrientation} />
+                  <AdjustPanel
+                    adjust={adjust}
+                    onChange={setAdjust}
+                    photoFile={
+                      files.find((entry) => bulkMediaKind(entry.file) === 'image')?.file ?? null
+                    }
+                  />
+                  <FrameControls border={border} onChange={setBorder} />
+                </div>
+              ) : null}
             </details>
 
             <p className="text-xs text-ink-muted">{t('bulk.media.imageSettingsHint')}</p>
