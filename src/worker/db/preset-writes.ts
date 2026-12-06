@@ -7,7 +7,7 @@ import type { AuditEntry } from '../audit'
 import { apiErrors } from '../errors'
 import type { WatermarkRecord, WatermarkStore } from '../stores'
 import type { Database } from './client'
-import { folderDestination, workspaceWriter } from './folder-guards'
+import { folderDestination, workspaceBrandAdmin, workspaceWriter } from './folder-guards'
 import { watermark } from './schema'
 
 const storedPresetSchema = z.object({
@@ -15,6 +15,7 @@ const storedPresetSchema = z.object({
   organization_id: z.string(),
   name: z.string(),
   spec: z.string(),
+  is_locked: z.number(),
   created_by: z.string().nullable(),
   created_at: z.number(),
   updated_at: z.number(),
@@ -25,6 +26,9 @@ const storedPresetSchema = z.object({
 
 const permission = (org: string, audit: AuditEntry | undefined) =>
   audit === undefined ? sql`1` : workspaceWriter(org, audit.actorUserId ?? '')
+
+const lockPermission = (org: string, audit: AuditEntry | undefined) =>
+  audit === undefined ? sql`1` : workspaceBrandAdmin(org, audit.actorUserId ?? '')
 
 /** Preset content and optional folder reassignment share one metadata/audit transaction. */
 export function createPresetWriter(db: Database) {
@@ -54,6 +58,7 @@ export function createPresetWriter(db: Database) {
       organizationId: row.organization_id,
       name: row.name,
       spec: watermarkSpecSchema.parse(JSON.parse(row.spec)),
+      isLocked: row.is_locked === 1,
       createdBy: row.created_by,
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
@@ -101,7 +106,27 @@ export function createPresetWriter(db: Database) {
                   folder_id = ${destination}, updated_at = max(${Date.now()}, updated_at + 1)
                   WHERE organization_id = ${organizationId} AND id = ${id}
                     AND (${expected} IS NULL OR updated_at = ${expected}) AND ${version}
-                    AND ${permission(organizationId, audit)} AND ${folderDestination(organizationId, 'preset', destination)} RETURNING *
+                    AND ${permission(organizationId, audit)}
+                    AND (is_locked = 0 OR ${lockPermission(organizationId, audit)})
+                    AND ${folderDestination(organizationId, 'preset', destination)} RETURNING *
+        `,
+        audit,
+      )
+    },
+    async setLocked(
+      organizationId: string,
+      id: string,
+      isLocked: boolean,
+      audit?: AuditEntry,
+    ): Promise<WatermarkRecord | null> {
+      // Lock state does not alter preset content (`name`/`spec`), so keep
+      // `updated_at` stable to avoid spurious 409 conflicts with queued
+      // offline content saves carrying `expectedUpdatedAt`.
+      return await commit(
+        sql`
+          UPDATE watermark SET is_locked = ${isLocked ? 1 : 0}
+                  WHERE organization_id = ${organizationId} AND id = ${id}
+                    AND ${lockPermission(organizationId, audit)} RETURNING *
         `,
         audit,
       )

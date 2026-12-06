@@ -11,6 +11,7 @@ export interface WatermarkRecord {
   organizationId: string
   name: string
   spec: WatermarkSpec
+  isLocked?: boolean | undefined
   createdBy: string | null
   createdAt: Date
   updatedAt: Date
@@ -41,7 +42,14 @@ export interface WatermarkStore {
     },
     audit?: AuditEntry,
   ): Promise<WatermarkRecord | null>
-  delete(organizationId: string, id: string): Promise<boolean>
+  /** Toggles the locked brand-preset state; only workspace owners and admins may call this. */
+  setLocked(
+    organizationId: string,
+    id: string,
+    isLocked: boolean,
+    audit?: AuditEntry,
+  ): Promise<WatermarkRecord | null>
+  delete(organizationId: string, id: string, actorUserId?: string): Promise<boolean>
   /** Presets whose image mark references the asset. */
   countReferencingAsset(organizationId: string, assetId: string): Promise<number>
 }

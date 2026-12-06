@@ -172,7 +172,11 @@
     },
     "newQr": "Nuovo codice QR",
     "qrOnly": "Solo codici QR",
-    "noQr": "Nessun codice QR salvato. Creane uno per ogni link che usi."
+    "noQr": "Nessun codice QR salvato. Creane uno per ogni link che usi.",
+    "lockPreset": "Blocca {{name}}",
+    "unlockPreset": "Sblocca {{name}}",
+    "lockedBadge": "Bloccata",
+    "editSubtitleLocked": "Filigrana del brand bloccata. Chiunque può applicarla; solo i proprietari e gli amministratori dello spazio possono modificarla o sbloccarla."
   },
   "designer": {
     "presetName": "Nome del preset",

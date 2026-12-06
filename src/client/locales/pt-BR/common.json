@@ -172,7 +172,11 @@
     },
     "newQr": "Novo código QR",
     "qrOnly": "Somente códigos QR",
-    "noQr": "Nenhum código QR salvo. Crie um para cada link que você usa."
+    "noQr": "Nenhum código QR salvo. Crie um para cada link que você usa.",
+    "lockPreset": "Bloquear {{name}}",
+    "unlockPreset": "Desbloquear {{name}}",
+    "lockedBadge": "Bloqueada",
+    "editSubtitleLocked": "Marca d’água de marca bloqueada. Qualquer pessoa pode aplicá-la; apenas proprietários e administradores do espaço podem editá-la ou desbloquear."
   },
   "designer": {
     "presetName": "Nome da predefinição",

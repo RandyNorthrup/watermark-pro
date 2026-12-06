@@ -60,6 +60,7 @@ export function createMemoryWatermarkStore(audit?: AuditStore): WatermarkStore {
       const now = new Date()
       const record: WatermarkRecord = {
         ...input,
+        isLocked: input.isLocked ?? false,
         folderId: input.folderId ?? null,
         folderRevision: 0,
         folderVersionId: null,
@@ -98,6 +99,22 @@ export function createMemoryWatermarkStore(audit?: AuditStore): WatermarkStore {
         folderRevision:
           (existing.folderRevision ?? 0) + (nextFolder === (existing.folderId ?? null) ? 0 : 1),
         updatedAt: new Date(Math.max(Date.now(), existing.updatedAt.getTime() + 1)),
+      }
+      records.set(id, updated)
+      return updated
+    },
+    async setLocked(organizationId, id, isLocked, entry) {
+      const existing = scoped(organizationId).find((record) => record.id === id)
+      if (existing === undefined) {
+        return null
+      }
+      if (entry !== undefined) {
+        if (audit === undefined) throw new Error('Preset audit fixture is not configured')
+        await audit.append(entry)
+      }
+      const updated: WatermarkRecord = {
+        ...existing,
+        isLocked,
       }
       records.set(id, updated)
       return updated

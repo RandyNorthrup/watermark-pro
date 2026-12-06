@@ -11,6 +11,7 @@ import type {
   WatermarkStore,
 } from '../stores'
 import type { Database } from './client'
+import { workspaceBrandAdmin } from './folder-guards'
 import { createPresetWriter } from './preset-writes'
 import { asset, photo, share, watermark } from './schema'
 
@@ -45,10 +46,18 @@ export function createDrizzleWatermarkStore(db: Database): WatermarkStore {
     },
     create: (input, audit) => writer.create(input, audit),
     update: (organizationId, id, patch, audit) => writer.update(organizationId, id, patch, audit),
-    async delete(organizationId, id) {
+    setLocked: (organizationId, id, isLocked, audit) =>
+      writer.setLocked(organizationId, id, isLocked, audit),
+    async delete(organizationId, id, actorUserId) {
+      const lockCondition =
+        actorUserId === undefined
+          ? sql`1`
+          : sql`(${watermark.isLocked} = 0 OR ${workspaceBrandAdmin(organizationId, actorUserId)})`
       const rows = await db
         .delete(watermark)
-        .where(and(eq(watermark.organizationId, organizationId), eq(watermark.id, id)))
+        .where(
+          and(eq(watermark.organizationId, organizationId), eq(watermark.id, id), lockCondition),
+        )
         .returning({ id: watermark.id })
       return rows.length > 0
     },

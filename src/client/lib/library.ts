@@ -3,7 +3,7 @@
  * organization. Queries are keyed under the organization so switching
  * organizations never shows another organization's library.
  */
-import { queryOptions } from '@tanstack/react-query'
+import { type QueryClient, queryOptions } from '@tanstack/react-query'
 
 import { type AssetDto, assetDtoSchema, assetListResponseSchema } from '../../shared/api'
 import {
@@ -16,6 +16,7 @@ import { fetchJson, sendNoContent } from './api'
 import { cachedWorkspaceJson } from './offline-cache'
 import { captureOfflineOwner, hasOfflineDatabase, offlineUserId } from './offline-context'
 import { workspaceCacheReconciliation } from './offline-reconciliation'
+import { synchronizeOfflineWork } from './offline-sync'
 import {
   deleteLocally,
   mergeLocalAssets,
@@ -155,6 +156,31 @@ export function deleteWatermark(organizationId: string, watermarkId: string): Pr
   return sendNoContent(libraryPath(organizationId, `/watermarks/${watermarkId}`), {
     method: 'DELETE',
   })
+}
+
+/**
+ * Locks or unlocks a saved watermark preset (workspace owners and admins only).
+ * Flushes any queued offline preset saves first so newly created or edited
+ * presets reach the server before toggling their lock state.
+ */
+export async function setWatermarkLocked(
+  organizationId: string,
+  watermarkId: string,
+  isLocked: boolean,
+  queryClient?: QueryClient,
+): Promise<WatermarkDto> {
+  if (queryClient !== undefined && hasOfflineDatabase()) {
+    await synchronizeOfflineWork(queryClient)
+  }
+  return await fetchJson(
+    libraryPath(organizationId, `/watermarks/${watermarkId}/lock`),
+    watermarkDtoSchema,
+    {
+      method: 'PATCH',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ isLocked }),
+    },
+  )
 }
 
 export interface LogoUpload {

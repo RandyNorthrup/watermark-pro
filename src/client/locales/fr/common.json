@@ -172,7 +172,11 @@
     },
     "newQr": "Nouveau code QR",
     "qrOnly": "Codes QR uniquement",
-    "noQr": "Aucun code QR enregistré. Créez-en un pour chaque lien utilisé."
+    "noQr": "Aucun code QR enregistré. Créez-en un pour chaque lien utilisé.",
+    "lockPreset": "Verrouiller {{name}}",
+    "unlockPreset": "Déverrouiller {{name}}",
+    "lockedBadge": "Verrouillé",
+    "editSubtitleLocked": "Filigrane de marque verrouillé. Tout le monde peut l’appliquer ; seuls les propriétaires et administrateurs de l’espace peuvent le modifier ou le déverrouiller."
   },
   "designer": {
     "presetName": "Nom du préréglage",

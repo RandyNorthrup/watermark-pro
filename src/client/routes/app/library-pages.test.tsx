@@ -127,6 +127,45 @@ describe('library page', () => {
     expect(api.watermarks.map((preset) => preset.id)).toEqual(['wm-1', 'wm-3', 'wm-4'])
   })
 
+  it('lets an owner lock and unlock a brand preset', async () => {
+    const user = userEvent.setup()
+    seedOwnerWorkspace(client())
+    const api = installLibraryApi({ watermarks: [makeWatermark()] })
+    renderApp('/app/library')
+
+    const lockButton = await screen.findByRole('button', { name: 'Lock Studio signature' })
+    expect(lockButton).toHaveAttribute('aria-pressed', 'false')
+    await user.click(lockButton)
+    await waitFor(() => expect(api.watermarks[0]?.isLocked).toBe(true))
+    expect(await screen.findByText('Locked')).toBeInTheDocument()
+    const unlockButton = screen.getByRole('button', { name: 'Unlock Studio signature' })
+    expect(unlockButton).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('hides destructive actions on locked presets from editors and opens them read-only', async () => {
+    const organization = seedViewerWorkspace(client())
+    const member = organization.members.find((entry) => entry.userId === VIEWER.id)
+    if (member !== undefined) member.role = 'editor'
+    installLibraryApi({ watermarks: [makeWatermark({ isLocked: true })] })
+    const { unmount } = renderApp('/app/library')
+
+    await screen.findByText('Studio signature')
+    expect(screen.getByText('Locked')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Open Studio signature in the editor' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Delete Studio signature' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Unlock Studio signature' }),
+    ).not.toBeInTheDocument()
+    unmount()
+
+    renderApp('/app/library/wm-1')
+    expect(await screen.findByText(/Locked brand watermark/)).toBeInTheDocument()
+  })
+
   it('shows an empty state and hides creation from viewers', async () => {
     seedViewerWorkspace(client())
     installLibraryApi()

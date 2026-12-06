@@ -383,9 +383,27 @@ describe('library access control', () => {
       method: 'DELETE',
     })
     expect(viewerDelete.status).toBe(HTTP_STATUS.forbidden)
+    const viewerLock = await viewerClient.request(base(`/watermarks/${presetId}/lock`), {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ isLocked: true }),
+    })
+    expect(viewerLock.status).toBe(HTTP_STATUS.forbidden)
 
     expect(await getStatus(outsiderClient, '/watermarks')).toBe(HTTP_STATUS.forbidden)
+    const outsiderLock = await outsiderClient.request(base(`/watermarks/${presetId}/lock`), {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ isLocked: true }),
+    })
+    expect(outsiderLock.status).toBe(HTTP_STATUS.forbidden)
     expect(await getStatus(anonymous, '/watermarks')).toBe(HTTP_STATUS.unauthorized)
+    const anonymousLock = await anonymous.request(base(`/watermarks/${presetId}/lock`), {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ isLocked: true }),
+    })
+    expect(anonymousLock.status).toBe(HTTP_STATUS.unauthorized)
     expect(await getStatus(anonymous, '/assets')).toBe(HTTP_STATUS.unauthorized)
   })
 
@@ -400,5 +418,113 @@ describe('library access control', () => {
     })
     expect(created.status).toBe(HTTP_STATUS.created)
     expect(await uploadStatus(editorClient)).toBe(HTTP_STATUS.created)
+  })
+
+  it('enforces locked brand presets across owner, admin, editor, outsider and anonymous roles', async () => {
+    const adminClient = await inviteAndJoin(
+      { name: 'Ada Admin', email: 'ada-lock@example.test', password: 'admins long password' },
+      'admin',
+    )
+    const editorClient = await inviteAndJoin(
+      { name: 'Ed Editor', email: 'ed-lock@example.test', password: 'editors long password' },
+      'editor',
+    )
+    const outsiderClient = new TestClient(harness.app, harness.env)
+    await outsiderClient.signUpAndVerify(harness.mailbox, outsider)
+    const anonymous = new TestClient(harness.app, harness.env)
+
+    const created = await ownerClient.post(base('/watermarks'), {
+      name: 'Brand Signature',
+      spec: DEFAULT_TEXT_SPEC,
+    })
+    const preset = watermarkDtoSchema.parse(await created.json())
+    expect(preset.isLocked).toBe(false)
+
+    const setLock = (actor: TestClient, isLocked: boolean, id = preset.id) =>
+      actor.request(base(`/watermarks/${id}/lock`), {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ isLocked }),
+      })
+
+    const lockStatus = async (actor: TestClient, isLocked: boolean, id = preset.id) => {
+      const response = await setLock(actor, isLocked, id)
+      return response.status
+    }
+
+    // Non-admins cannot lock a preset; anonymous receives 401.
+    expect(await lockStatus(editorClient, true)).toBe(HTTP_STATUS.forbidden)
+    expect(await lockStatus(outsiderClient, true)).toBe(HTTP_STATUS.forbidden)
+    expect(await lockStatus(anonymous, true)).toBe(HTTP_STATUS.unauthorized)
+
+    // Validation & 404 handling for owner.
+    const invalidLock = await ownerClient.request(base(`/watermarks/${preset.id}/lock`), {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ isLocked: 'yes' }),
+    })
+    expect(invalidLock.status).toBe(HTTP_STATUS.badRequest)
+    expect(await lockStatus(ownerClient, true, 'does-not-exist')).toBe(HTTP_STATUS.notFound)
+
+    // Owner locks the brand preset.
+    const lockedResponse = await setLock(ownerClient, true)
+    expect(lockedResponse.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkDtoSchema.parse(await lockedResponse.json()).isLocked).toBe(true)
+
+    // Editor cannot unlock a locked preset either.
+    expect(await lockStatus(editorClient, false)).toBe(HTTP_STATUS.forbidden)
+
+    // Editor can still read/apply the locked preset, but cannot edit, move, or delete it.
+    const editorList = await editorClient.get(base('/watermarks'))
+    expect(editorList.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkListResponseSchema.parse(await editorList.json()).watermarks[0]?.isLocked).toBe(
+      true,
+    )
+    const editorEdit = await editorClient.request(base(`/watermarks/${preset.id}`), {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Tampered', spec: DEFAULT_TEXT_SPEC }),
+    })
+    expect(editorEdit.status).toBe(HTTP_STATUS.forbidden)
+    const editorDelete = await editorClient.request(base(`/watermarks/${preset.id}`), {
+      method: 'DELETE',
+    })
+    expect(editorDelete.status).toBe(HTTP_STATUS.forbidden)
+    const editorMove = await editorClient.post(base('/folders/move-content'), {
+      kind: 'preset',
+      folderId: null,
+      items: [{ id: preset.id, expectedFolderRevision: 0, expectedFolderVersionId: null }],
+    })
+    expect(editorMove.status).toBe(HTTP_STATUS.forbidden)
+
+    // Admin can still update (even with pre-lock expectedUpdatedAt from a queued offline edit) and unlock.
+    const adminEdit = await adminClient.request(base(`/watermarks/${preset.id}`), {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Brand Signature v2',
+        spec: DEFAULT_TEXT_SPEC,
+        expectedUpdatedAt: preset.updatedAt,
+      }),
+    })
+    expect(adminEdit.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkDtoSchema.parse(await adminEdit.json()).isLocked).toBe(true)
+
+    const unlocked = await setLock(adminClient, false)
+    expect(unlocked.status).toBe(HTTP_STATUS.ok)
+    expect(watermarkDtoSchema.parse(await unlocked.json()).isLocked).toBe(false)
+
+    // Once unlocked, editor can edit again.
+    const editorEditUnlocked = await editorClient.request(base(`/watermarks/${preset.id}`), {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Editor Updated', spec: DEFAULT_TEXT_SPEC }),
+    })
+    expect(editorEditUnlocked.status).toBe(HTTP_STATUS.ok)
+
+    const actions = harness.audit.records
+      .filter((record) => record.organizationId === organizationId)
+      .map((record) => record.action)
+    expect(actions).toEqual(expect.arrayContaining(['watermark.locked', 'watermark.unlocked']))
   })
 })

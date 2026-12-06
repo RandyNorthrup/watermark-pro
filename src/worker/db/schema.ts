@@ -407,6 +407,7 @@ export const watermark = sqliteTable(
     ...folderPlacementColumns(),
     name: text('name').notNull(),
     spec: text('spec', { mode: 'json' }).$type<WatermarkSpec>().notNull(),
+    isLocked: integer('is_locked', { mode: 'boolean' }).default(false).notNull(),
     createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn({ hasInsertDefault: true }),

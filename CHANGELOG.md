@@ -7,6 +7,24 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Locked brand presets — 2026-12-06
+
+- **Workspace owners and admins can lock saved watermark presets**
+  (`production-readiness.md` §7 security item 8). Migration
+  `0028_locked_presets.sql` adds `watermark.is_locked` (default `0`). New
+  `PATCH /api/orgs/:orgId/watermarks/:id/lock` (gated by `{ watermark: ['lock'] }`)
+  toggles lock state and writes `watermark.locked` / `watermark.unlocked` audit
+  entries.
+- **Apply-only enforcement for editors.** While a preset is locked, editors and
+  viewers can still list and apply it across Images, Documents, Video and Bulk,
+  but editors receive `403` attempting to edit (`PUT`), move
+  (`POST /folders/move-content`), or delete (`DELETE`) it — enforced both in
+  route RBAC checks and atomically in D1 SQL (`workspaceBrandAdmin`).
+- **Saved Watermarks UI (all 12 locales).** Owners and admins see a lock/unlock
+  toggle on each preset card; locked presets display a `Locked` badge, hide
+  move/delete controls from editors, and open read-only in the designer for
+  editors with a clear explanation.
+
 ### Cryptographic key separation and zero-downtime rotation — 2026-12-06
 
 - **Separated signing and encryption keys by domain (`src/worker/secrets.ts`,

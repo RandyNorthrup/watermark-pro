@@ -170,7 +170,11 @@
     },
     "newQr": "新建二维码",
     "qrOnly": "仅显示二维码",
-    "noQr": "尚无已保存的二维码。可以为每个常用链接创建一个。"
+    "noQr": "尚无已保存的二维码。可以为每个常用链接创建一个。",
+    "lockPreset": "锁定 {{name}}",
+    "unlockPreset": "解锁 {{name}}",
+    "lockedBadge": "已锁定",
+    "editSubtitleLocked": "已锁定的品牌水印。任何成员都可以应用；仅工作区所有者和管理员可以编辑或解锁。"
   },
   "designer": {
     "presetName": "预设名称",

@@ -171,7 +171,11 @@
     },
     "newQr": "Nieuwe QR-code",
     "qrOnly": "Alleen QR-codes",
-    "noQr": "Nog geen QR-codes opgeslagen. Maak er één voor elke link die je gebruikt."
+    "noQr": "Nog geen QR-codes opgeslagen. Maak er één voor elke link die je gebruikt.",
+    "lockPreset": "{{name}} vergrendelen",
+    "unlockPreset": "{{name}} ontgrendelen",
+    "lockedBadge": "Vergrendeld",
+    "editSubtitleLocked": "Vergrendeld merkwatermerk. Iedereen kan het toepassen; alleen eigenaren en beheerders van de werkruimte kunnen het bewerken of ontgrendelen."
   },
   "designer": {
     "presetName": "Presetnaam",

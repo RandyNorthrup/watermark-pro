@@ -24,11 +24,16 @@ export const saveWatermarkRequestSchema = z.lazy(() =>
 
 export type SaveWatermarkRequest = z.infer<typeof saveWatermarkRequestSchema>
 
+export const watermarkLockRequestSchema = z.object({
+  isLocked: z.boolean(),
+})
+
 export const watermarkDtoSchema = z.object({
   id: z.string(),
   organizationId: z.string(),
   name: z.string(),
   spec: watermarkSpecSchema,
+  isLocked: z.boolean().default(false),
   createdBy: z.string().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

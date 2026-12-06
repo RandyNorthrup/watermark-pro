@@ -11,13 +11,14 @@ import {
   saveWatermarkRequestSchema,
   watermarkDtoSchema,
   watermarkListResponseSchema,
+  watermarkLockRequestSchema,
 } from '../../shared/api-watermark'
 import { HTTP_STATUS, LOGO_CONTENT_TYPES, MAX_LOGO_BYTES } from '../../shared/constants'
 import type { WatermarkSpec } from '../../shared/watermark'
 import type { AppContext } from '../app-context'
 import { assetToDto, watermarkToDto } from '../dto'
 import { apiErrors } from '../errors'
-import { requirePermission } from '../middleware/permission'
+import { hasOrganizationPermission, requirePermission } from '../middleware/permission'
 import { requireSession } from '../middleware/session'
 import type { AssetRecord, WatermarkRecord } from '../stores'
 import { contentDigest, payloadFingerprint, syncOperationId } from '../sync'
@@ -146,6 +147,12 @@ export const libraryRoutes = new Hono<AppContext>()
       const { watermarks } = c.get('services')
       const existing = await watermarks.find(organizationId, c.req.param('id'))
       if (
+        existing?.isLocked === true &&
+        !(await hasOrganizationPermission(c, organizationId, { watermark: ['lock'] }))
+      ) {
+        throw apiErrors.forbidden()
+      }
+      if (
         body.folderId !== undefined &&
         (body.expectedFolderRevision === undefined || body.expectedFolderVersionId === undefined)
       )
@@ -184,25 +191,63 @@ export const libraryRoutes = new Hono<AppContext>()
       return c.json(watermarkDtoSchema.parse(watermarkToDto(record)), HTTP_STATUS.ok)
     },
   )
+  .patch(
+    '/orgs/:orgId/watermarks/:id/lock',
+    requireSession,
+    requirePermission({ watermark: ['lock'] }),
+    async (c) => {
+      const organizationId = c.req.param('orgId')
+      const parsed = watermarkLockRequestSchema.safeParse(await parseJson(c.req.raw))
+      if (!parsed.success) {
+        throw apiErrors.validation(parsed.error.issues)
+      }
+      const session = c.get('session')
+      const record = await c
+        .get('services')
+        .watermarks.setLocked(organizationId, c.req.param('id'), parsed.data.isLocked, {
+          organizationId,
+          actorUserId: session.user.id,
+          actorName: session.user.name,
+          action: parsed.data.isLocked ? 'watermark.locked' : 'watermark.unlocked',
+          targetType: 'watermark',
+          targetId: c.req.param('id'),
+        })
+      if (record === null) {
+        throw apiErrors.notFound()
+      }
+      return c.json(watermarkDtoSchema.parse(watermarkToDto(record)), HTTP_STATUS.ok)
+    },
+  )
   .delete(
     '/orgs/:orgId/watermarks/:id',
     requireSession,
     requirePermission({ watermark: ['delete'] }),
     async (c) => {
       const organizationId = c.req.param('orgId')
+      const id = c.req.param('id')
       const { watermarks, audit } = c.get('services')
-      const isDeleted = await watermarks.delete(organizationId, c.req.param('id'))
+      const existing = await watermarks.find(organizationId, id)
+      if (existing === null) {
+        throw apiErrors.notFound()
+      }
+      if (
+        existing.isLocked === true &&
+        !(await hasOrganizationPermission(c, organizationId, { watermark: ['lock'] }))
+      ) {
+        throw apiErrors.forbidden()
+      }
+      const session = c.get('session')
+      const isDeleted = await watermarks.delete(organizationId, id, session.user.id)
       if (!isDeleted) {
         throw apiErrors.notFound()
       }
-      const session = c.get('session')
       await audit.append({
         organizationId,
         actorUserId: session.user.id,
         actorName: session.user.name,
         action: 'watermark.deleted',
         targetType: 'watermark',
-        targetId: c.req.param('id'),
+        targetId: id,
       })
       return c.body(null, HTTP_STATUS.noContent)
     },
