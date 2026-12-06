@@ -11,6 +11,7 @@ import { parseVersionedSecrets, referralTokenSecrets } from '../secrets'
 import type { ImportLimiter, Services } from '../services'
 import { createMemoryAccountDeletionStore } from './memory-account-deletion-store'
 import { createMemoryAccountStore } from './memory-account-store'
+import { createMemoryApiTokenStore } from './memory-api-token-store'
 import { createMemoryAuditStore } from './memory-audit-store'
 import { createMemoryCloudStore } from './memory-cloud-store'
 import { createMemoryFolderStore } from './memory-folder-store'
@@ -64,6 +65,9 @@ export type TestEnv = Env & {
   GOOGLE_CLOUD_CLIENT_SECRET?: string
   MICROSOFT_CLOUD_CLIENT_SECRET?: string
   DROPBOX_APP_SECRET?: string
+  API_TOKEN_SECRET?: string
+  API_TOKEN_PREVIOUS_SECRET?: string
+  API_ACCESS_ENABLED?: 'true' | 'false'
 }
 
 export function createTestEnv(overrides: Partial<TestEnv> = {}): TestEnv {
@@ -148,6 +152,12 @@ export interface TestHarnessOptions {
         >
       >
     | undefined
+  /** Configures Pro/Team API access flags and key rotation secrets in tests. */
+  apiAccess?:
+    | Partial<
+        Pick<TestEnv, 'API_ACCESS_ENABLED' | 'API_TOKEN_SECRET' | 'API_TOKEN_PREVIOUS_SECRET'>
+      >
+    | undefined
 }
 
 export function createTestHarness(options: TestHarnessOptions = {}): TestHarness {
@@ -159,6 +169,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     ...options.cloudImport,
     ...options.cloudConnections,
     ...options.secrets,
+    ...options.apiAccess,
   })
   const config = validateEnv(env)
   const mailbox = createConsoleEmailSender()
@@ -176,6 +187,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
   }
   const accounts = createMemoryAccountStore(tables, referralTokenSecrets(config))
   const plans = createMemoryPlanStore(tables, accounts)
+  const apiTokens = createMemoryApiTokenStore(tables, audit, plans)
   const workspaceAccess = createMemoryWorkspaceAccessStore(tables, audit, plans)
   const assets = createMemoryAssetStore()
   const photos = createMemoryPhotoStore()
@@ -238,6 +250,7 @@ export function createTestHarness(options: TestHarnessOptions = {}): TestHarness
     auth,
     email: mailbox,
     accounts,
+    apiTokens,
     deletions,
     audit,
     workspaceAccess,

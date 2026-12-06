@@ -13,7 +13,8 @@
       "gallery": "Immagini con filigrana",
       "members": "Membri",
       "audit": "Registro",
-      "admin": "Admin"
+      "admin": "Admin",
+      "apiAccess": "API e agenti"
     },
     "skipToContent": "Vai al contenuto",
     "menu": "Menu",
@@ -1071,7 +1072,8 @@
       "httpStatus": "Il server non è riuscito a completare la richiesta (errore {{status}}). Riprova.",
       "unexpectedResponse": "Risposta imprevista dal server. Riprova.",
       "strongSignInRequired": "Questo spazio di lavoro richiede l’accesso con una passkey o un codice di autenticazione. Esci, poi accedi di nuovo con la tua passkey o il tuo codice di autenticazione. Se non hai nessuno dei due, configurane prima uno in Impostazioni account.",
-      "strongSignInSetupRequired": "Per richiederlo, accedi prima con una passkey o con il tuo codice di autenticazione. Se non hai nessuno dei due, configurane uno in Impostazioni account, poi esci e accedi di nuovo usandolo."
+      "strongSignInSetupRequired": "Per richiederlo, accedi prima con una passkey o con il tuo codice di autenticazione. Se non hai nessuno dei due, configurane uno in Impostazioni account, poi esci e accedi di nuovo usandolo.",
+      "planRequired": "Questa funzionalità richiede un piano spazio di lavoro Pro o Team attivo."
     },
     "auth": {
       "invalidEmailOrPassword": "L'indirizzo email o la password non sono corretti.",
@@ -2144,6 +2146,56 @@
     "workspace": {
       "title": "Spazi e accesso",
       "body": "Usa il menu utente per cambiare spazio, invitare persone o Gestire L’Accesso. I proprietari concedono Visualizzazione o Modifica. Gli inviti personali non condividono contenuti. La sincronizzazione è in fondo alla barra laterale."
+    }
+  },
+  "apiAccess": {
+    "heading": "API e agenti",
+    "description": "Crea token con ambiti limitati per automazioni Pro e Team e collega gli agenti IA con @lumafoil/mcp.",
+    "orgRequired": "Seleziona uno spazio di lavoro prima di gestire i token API.",
+    "loading": "Caricamento accesso API…",
+    "closedNotice": "L’accesso API e agenti è attualmente limitato ai test del proprietario fino al lancio.",
+    "planRequired": "I token API e @lumafoil/mcp richiedono un piano Pro o Team attivo.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "Crea token API",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "Crea token",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "Copia token",
+    "copied": "Copiato",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "Token dello spazio di lavoro",
+    "emptyTokens": "Nessun token API creato.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "Revoca",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "Le tue foto vengono filigranate sul tuo dispositivo. Nulla viene caricato a meno che tu non scelga di salvarlo o condividerlo, e mai gli originali.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "Copia configurazione",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

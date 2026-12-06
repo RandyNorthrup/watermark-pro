@@ -13,7 +13,8 @@
       "gallery": "Bilder Mit Wasserzeichen",
       "members": "Mitglieder",
       "audit": "Audit-Log",
-      "admin": "Admin"
+      "admin": "Admin",
+      "apiAccess": "API & Agenten"
     },
     "skipToContent": "Zum Inhalt springen",
     "menu": "Menü",
@@ -1057,7 +1058,8 @@
       "httpStatus": "Der Server konnte die Anfrage nicht abschließen (Fehler {{status}}). Bitte versuchen Sie es erneut.",
       "unexpectedResponse": "Unerwartete Antwort vom Server. Bitte versuchen Sie es erneut.",
       "strongSignInRequired": "Dieser Arbeitsbereich verlangt eine Anmeldung mit einem Passkey oder einem Authentifizierungscode. Melden Sie sich ab und erneut mit Ihrem Passkey oder Authentifizierungscode an. Wenn Sie keines davon haben, richten Sie zuerst eines in den Kontoeinstellungen ein.",
-      "strongSignInSetupRequired": "Um dies zu verlangen, melden Sie sich zuerst mit einem Passkey oder Ihrem Authentifizierungscode an. Wenn Sie keines davon haben, richten Sie eines in den Kontoeinstellungen ein, melden Sie sich ab und melden Sie sich damit erneut an."
+      "strongSignInSetupRequired": "Um dies zu verlangen, melden Sie sich zuerst mit einem Passkey oder Ihrem Authentifizierungscode an. Wenn Sie keines davon haben, richten Sie eines in den Kontoeinstellungen ein, melden Sie sich ab und melden Sie sich damit erneut an.",
+      "planRequired": "Diese Funktion erfordert einen aktiven Pro- oder Team-Arbeitsbereichsplan."
     },
     "auth": {
       "invalidEmailOrPassword": "Die E-Mail-Adresse oder das Passwort ist falsch.",
@@ -2126,6 +2128,56 @@
     "workspace": {
       "title": "Arbeitsbereiche Und Zugriff",
       "body": "Im Benutzermenü wechselst du Arbeitsbereiche, lädst Personen ein und verwaltest Zugriff. Eigentümer vergeben Ansichts- oder Bearbeitungsrechte. Persönliche Einladungslinks geben keine Inhalte frei. Der Synchronisierungsstatus steht unten in der Seitenleiste."
+    }
+  },
+  "apiAccess": {
+    "heading": "API & Agenten",
+    "description": "Erstelle bereichsbezogene Tokens für Pro- und Team-Automationen und verbinde KI-Agenten mit @lumafoil/mcp.",
+    "orgRequired": "Wähle zuerst einen Arbeitsbereich aus, um API-Tokens zu verwalten.",
+    "loading": "API-Zugriff wird geladen…",
+    "closedNotice": "Der API- und Agenten-Zugriff ist bis zur Freigabe auf Eigentümer-Tests beschränkt.",
+    "planRequired": "API-Tokens und @lumafoil/mcp erfordern einen aktiven Pro- oder Team-Plan.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "API-Token erstellen",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "Token erstellen",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "Token kopieren",
+    "copied": "Kopiert",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "Arbeitsbereich-Tokens",
+    "emptyTokens": "Noch keine API-Tokens erstellt.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "Widerrufen",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "Deine Fotos werden direkt auf deinem Gerät mit Wasserzeichen versehen. Nichts wird hochgeladen, außer du speicherst oder teilst es, und Originale niemals.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "Konfiguration kopieren",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

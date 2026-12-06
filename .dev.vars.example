@@ -77,3 +77,9 @@ BETTER_AUTH_SECRET=
 # DROPBOX_APP_SECRET=
 # Match the Dropbox developer-console access type; changing this does not expand an OAuth grant.
 # DROPBOX_ACCESS_TYPE=app_folder
+
+# Pro/Team API tokens and /api/v1/* access.
+# API_ACCESS_ENABLED stays 'false' (closed to outside users; site owner can hand-test) until launch.
+# API_TOKEN_SECRET=
+# API_TOKEN_PREVIOUS_SECRET=
+# API_ACCESS_ENABLED=false

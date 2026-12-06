@@ -218,6 +218,7 @@ export default defineEslintConfig(
             'e2e/**',
             'scripts/**',
             '*.config.ts',
+            'packages/*/*.config.ts',
             'eslint.config.mjs',
           ],
         },

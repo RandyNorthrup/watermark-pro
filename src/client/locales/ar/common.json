@@ -13,7 +13,8 @@
       "gallery": "الصور ذات العلامات المائية",
       "members": "الأعضاء",
       "audit": "سجل التدقيق",
-      "admin": "الإدارة"
+      "admin": "الإدارة",
+      "apiAccess": "واجهة البرمجة والوكلاء"
     },
     "skipToContent": "تخطّي إلى المحتوى",
     "menu": "القائمة",
@@ -1113,7 +1114,8 @@
       "httpStatus": "تعذّر على الخادم إكمال الطلب (الخطأ {{status}}). حاول مجددًا.",
       "unexpectedResponse": "استجابة غير متوقعة من الخادم. حاول مجددًا.",
       "strongSignInRequired": "تشترط مساحة العمل هذه تسجيل الدخول بمفتاح مرور أو برمز مصادقة. سجّل الخروج، ثم سجّل الدخول مجددًا بمفتاح المرور أو رمز المصادقة. إذا لم يكن لديك أيّ منهما، فأعدّ أحدهما أولًا في إعدادات الحساب.",
-      "strongSignInSetupRequired": "لاشتراط ذلك، سجّل الدخول أولًا بمفتاح مرور أو برمز المصادقة. إذا لم يكن لديك أيّ منهما، فأعدّ أحدهما في إعدادات الحساب، ثم سجّل الخروج وسجّل الدخول مجددًا باستخدامه."
+      "strongSignInSetupRequired": "لاشتراط ذلك، سجّل الدخول أولًا بمفتاح مرور أو برمز المصادقة. إذا لم يكن لديك أيّ منهما، فأعدّ أحدهما في إعدادات الحساب، ثم سجّل الخروج وسجّل الدخول مجددًا باستخدامه.",
+      "planRequired": "تتطلب هذه الميزة خطة مساحة عمل Pro أو Team نشطة."
     },
     "auth": {
       "invalidEmailOrPassword": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
@@ -2198,6 +2200,56 @@
     "workspace": {
       "title": "مساحات العمل والوصول",
       "body": "استخدم قائمة المستخدم لتبديل المساحات أو دعوة أشخاص أو إدارة الوصول. يمنح المالك صلاحية العرض أو التعديل. لا تشارك روابط الدعوة الشخصية محتواك. حالة المزامنة أسفل الشريط الجانبي."
+    }
+  },
+  "apiAccess": {
+    "heading": "واجهة البرمجة والوكلاء",
+    "description": "أنشئ رموزاً محددة الصلاحية لأتمتة Pro وTeam واربط وكلاء الذكاء الاصطناعي عبر @lumafoil/mcp.",
+    "orgRequired": "اختر مساحة عمل قبل إدارة رموز واجهة البرمجة.",
+    "loading": "جارٍ تحميل إعدادات واجهة البرمجة…",
+    "closedNotice": "الوصول إلى واجهة البرمجة والوكلاء مقتصر حالياً على اختبار المالك حتى الإطلاق العام.",
+    "planRequired": "تتطلب رموز واجهة البرمجة وخادم @lumafoil/mcp خطة Pro أو Team نشطة.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "إنشاء رمز واجهة برمجة",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "إنشاء الرمز",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "نسخ الرمز",
+    "copied": "تم النسخ",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "رموز مساحة العمل",
+    "emptyTokens": "لم يتم إنشاء أي رموز بعد.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "إلغاء",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "تُضاف العلامة المائية إلى صورك على جهازك. لا يُرفع أي شيء إلا إذا اخترت حفظه أو مشاركته، ولا تُرفع الصور الأصلية أبداً.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "نسخ الإعدادات",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

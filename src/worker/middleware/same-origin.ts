@@ -4,17 +4,17 @@ import type { AppContext } from '../app-context'
 import { apiErrors } from '../errors'
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+const PUBLIC_API_V1_PREFIX = '/api/v1/'
 
 /**
- * Cross-site request forgery guard for the whole API. Authentication is
- * cookie-based and the only legitimate caller is the SPA on the same origin,
- * so every state-changing request must carry an `Origin` header equal to the
- * configured app origin. Browsers always send `Origin` on cross-origin and
- * same-origin POSTs; a request without one is treated as foreign.
+ * Cross-site request forgery guard for the cookie-authenticated SPA API.
+ * Every state-changing SPA request must carry an `Origin` header equal to the
+ * configured app origin.
  *
- * Hono's `csrf()` only inspects form content types (the classic CSRF vector)
- * and Better Auth only checks origins on requests that carry redirect URLs,
- * so this closes the remaining gap for JSON and text bodies.
+ * `/api/v1/*` is strictly Bearer-authenticated (cookies are ignored), so
+ * non-browser CLI/MCP clients without an `Origin` header are permitted there
+ * while any browser cross-origin or `Sec-Fetch-Site: cross-site` request is
+ * still refused with 403.
  */
 export const requireSameOrigin = createMiddleware<AppContext>(async (c, next) => {
   if (SAFE_METHODS.has(c.req.method)) {
@@ -23,6 +23,16 @@ export const requireSameOrigin = createMiddleware<AppContext>(async (c, next) =>
   }
   const origin = c.req.header('origin')
   const expected = new URL(c.get('services').config.APP_URL).origin
+  if (c.req.path.startsWith(PUBLIC_API_V1_PREFIX)) {
+    if (
+      (origin !== undefined && origin !== expected) ||
+      c.req.header('sec-fetch-site') === 'cross-site'
+    ) {
+      throw apiErrors.forbidden()
+    }
+    await next()
+    return
+  }
   if (origin !== expected) {
     throw apiErrors.forbidden()
   }

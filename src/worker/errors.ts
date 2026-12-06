@@ -82,4 +82,8 @@ export const apiErrors = {
     new HTTPException(HTTP_STATUS.badRequest, {
       res: jsonError(HTTP_STATUS.badRequest, API_ERROR_CODE.quotaExceeded),
     }),
+  planRequired: () =>
+    new HTTPException(HTTP_STATUS.forbidden, {
+      res: jsonError(HTTP_STATUS.forbidden, API_ERROR_CODE.planRequired),
+    }),
 }
