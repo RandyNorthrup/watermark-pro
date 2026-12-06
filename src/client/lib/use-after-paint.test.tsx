@@ -48,6 +48,25 @@ describe('useIsIdle', () => {
     expect(await screen.findByText('idle')).toBeInTheDocument()
   })
 
+  it('waits for window load before scheduling idle work while the document is still loading', async () => {
+    const requestIdle = vi.fn(() => 7)
+    const cancelIdle = vi.fn()
+    vi.stubGlobal('requestIdleCallback', requestIdle)
+    vi.stubGlobal('cancelIdleCallback', cancelIdle)
+    const readyState = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+    try {
+      const { unmount } = render(<IdleProbe />)
+      expect(screen.getByText('busy')).toBeInTheDocument()
+      expect(requestIdle).not.toHaveBeenCalled()
+      window.dispatchEvent(new Event('load'))
+      await waitFor(() => expect(requestIdle).toHaveBeenCalledTimes(1))
+      unmount()
+      expect(cancelIdle).toHaveBeenCalledWith(7)
+    } finally {
+      readyState.mockRestore()
+    }
+  })
+
   it('falls back to a timer when requestIdleCallback is unavailable', async () => {
     vi.stubGlobal('requestIdleCallback', undefined)
     vi.stubGlobal('cancelIdleCallback', undefined)

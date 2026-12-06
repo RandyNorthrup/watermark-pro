@@ -172,21 +172,6 @@ export function AppShell({ session, organization, organizations, children }: App
   const isAdminArea = pathname.startsWith(ADMIN_NAV_ITEM.to) && isPlatformAdmin(session.user)
   const adminSection = currentAdminSection(search)
   const syncStatus = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
-  const isIdle = useIsIdle()
-  // Stagger guidance one macrotask after offline sync starts so they never share
-  // a single blocking task on a phone (production-readiness §1a).
-  const [isGuidanceIdle, setGuidanceIdle] = useState(false)
-  useEffect(() => {
-    if (!isIdle) return
-    const timer = setTimeout(() => {
-      startTransition(() => {
-        setGuidanceIdle(true)
-      })
-    }, 0)
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [isIdle])
   const [isSyncOpened, setSyncOpened] = useState(false)
   const syncMessage =
     syncStatus.pending > 0
@@ -301,9 +286,11 @@ export function AppShell({ session, organization, organizations, children }: App
                 </span>
               </summary>
               <div className="glass-popover absolute end-4 top-full mt-2 max-h-[70svh] w-72 overflow-y-auto rounded-xl border border-line p-3">
-                {isIdle || isSyncOpened ? (
-                  <WorkspaceSync userId={session.user.id} organizationId={organization?.id} />
-                ) : null}
+                <DeferredWorkspaceSync
+                  userId={session.user.id}
+                  organizationId={organization?.id}
+                  isOpened={isSyncOpened}
+                />
               </div>
             </details>
             <LanguageMenu />
@@ -323,19 +310,65 @@ export function AppShell({ session, organization, organizations, children }: App
           <div className="w-full">{children}</div>
         </main>
         <TabBar items={TAB_BAR_ITEMS} />
-        {isGuidanceIdle ? (
-          <Suspense fallback={null}>
-            <FirstUseGuidance
-              key={session.user.id}
-              userId={session.user.id}
-              pathname={pathname}
-              workspaceId={organization?.id ?? null}
-            />
-          </Suspense>
-        ) : null}
+        <DeferredFirstUseGuidance
+          userId={session.user.id}
+          pathname={pathname}
+          workspaceId={organization?.id ?? null}
+        />
       </div>
     </div>
   )
+}
+
+/** Isolates idle activation so mounting background sync never re-renders AppShell. */
+function DeferredWorkspaceSync({
+  userId,
+  organizationId,
+  isOpened,
+}: {
+  userId: string
+  organizationId: string | undefined
+  isOpened: boolean
+}) {
+  const isIdle = useIsIdle()
+  return isOpened || isIdle ? (
+    <WorkspaceSync userId={userId} organizationId={organizationId} />
+  ) : null
+}
+
+/** Staggers guidance one macrotask past idle sync without re-rendering AppShell. */
+function DeferredFirstUseGuidance({
+  userId,
+  pathname,
+  workspaceId,
+}: {
+  userId: string
+  pathname: string
+  workspaceId: string | null
+}) {
+  const isIdle = useIsIdle()
+  const [isGuidanceIdle, setGuidanceIdle] = useState(false)
+  useEffect(() => {
+    if (!isIdle) return
+    const timer = setTimeout(() => {
+      startTransition(() => {
+        setGuidanceIdle(true)
+      })
+    }, 0)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [isIdle])
+  return isGuidanceIdle ? (
+    <Suspense fallback={null}>
+      <FirstUseGuidance
+        key={userId}
+        userId={userId}
+        pathname={pathname}
+        workspaceId={workspaceId}
+      />
+    </Suspense>
+  ) : null
 }
 
 function WorkspaceSync({

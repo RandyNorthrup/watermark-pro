@@ -20,6 +20,7 @@ import { loadAuthClient } from '../lib/load-auth-client'
 import { captureOfflineOwner } from '../lib/offline-context'
 import { ORGANIZATION_QUERY_KEY } from '../lib/queries'
 import { UserFacingError } from '../lib/user-facing-error'
+import { AfterFirstCommit } from './ui/after-first-commit'
 import { Alert } from './ui/alert'
 import { Avatar } from './ui/avatar'
 import { Badge } from './ui/badge'
@@ -127,23 +128,30 @@ export function WorkspaceAccess({
           {access.data.isOwner ? (
             <LegacyInvitations organization={organization} userId={userId} />
           ) : null}
-          <section className="border-t border-line pt-4" aria-label={t('workspaceAccess.general')}>
-            <div className="flex items-start gap-3">
-              <LockKeyhole aria-hidden="true" className="mt-1 size-5 shrink-0 text-ink-muted" />
-              <div>
-                <h2 className="font-semibold">{t('workspaceAccess.restricted')}</h2>
-                <p className="mt-1 text-sm text-ink-muted">{t('workspaceAccess.restrictedHint')}</p>
+          <AfterFirstCommit>
+            <section
+              className="border-t border-line pt-4"
+              aria-label={t('workspaceAccess.general')}
+            >
+              <div className="flex items-start gap-3">
+                <LockKeyhole aria-hidden="true" className="mt-1 size-5 shrink-0 text-ink-muted" />
+                <div>
+                  <h2 className="font-semibold">{t('workspaceAccess.restricted')}</h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {t('workspaceAccess.restrictedHint')}
+                  </p>
+                </div>
               </div>
-            </div>
-            {access.data.isOwner ? (
-              <LinkControls
-                organizationId={organization.id}
-                userId={userId}
-                links={access.data.links}
-              />
-            ) : null}
-          </section>
-          <WorkspaceSignInPolicy organizationId={organization.id} userId={userId} />
+              {access.data.isOwner ? (
+                <LinkControls
+                  organizationId={organization.id}
+                  userId={userId}
+                  links={access.data.links}
+                />
+              ) : null}
+            </section>
+            <WorkspaceSignInPolicy organizationId={organization.id} userId={userId} />
+          </AfterFirstCommit>
         </>
       )}
     </div>
