@@ -20,13 +20,19 @@ export interface WatermarkRecord {
   folderVersionId?: string | null | undefined
 }
 
+export interface WatermarkCreateOptions {
+  readonly audit?: AuditEntry | undefined
+  /** Atomic workspace preset capacity cap enforced inside the insert statement. */
+  readonly maxPresets?: number | undefined
+}
+
 export interface WatermarkStore {
   listForOrganization(organizationId: string): Promise<WatermarkRecord[]>
   find(organizationId: string, id: string): Promise<WatermarkRecord | null>
   findMany(organizationId: string, ids: readonly string[]): Promise<WatermarkRecord[]>
   create(
     input: Omit<WatermarkRecord, 'createdAt' | 'updatedAt'>,
-    audit?: AuditEntry,
+    options?: WatermarkCreateOptions,
   ): Promise<WatermarkRecord>
   update(
     organizationId: string,
@@ -87,7 +93,10 @@ export interface StoredObject {
 
 /** Binary storage keyed by path; R2 in production. */
 export interface ObjectStore {
-  put(key: string, body: ArrayBuffer, contentType: string): Promise<void>
+  /** Claim a fresh per-lease key without replacing an existing payload. */
+  preparePut(key: string): Promise<string>
+  /** When `etag` is supplied, payload writes require that exact prior object ETag. */
+  put(key: string, body: ArrayBuffer, contentType: string, etag?: string): Promise<void>
   get(key: string): Promise<StoredObject | null>
   delete(key: string): Promise<void>
 }

@@ -9,11 +9,13 @@ import {
   MAX_LOGO_BYTES,
   MAX_LOGOS_PER_ORGANIZATION,
 } from '../shared/constants'
+import { PUBLIC_PLANS } from '../shared/plans'
 import { shellSessionSchema } from '../shared/shell-cache'
 import { SYNC_OPERATION_HEADER } from '../shared/sync'
 import { DEFAULT_STYLE, DEFAULT_TEXT_SPEC, type WatermarkSpec } from '../shared/watermark'
 import { API_BODY_LIMITS } from './middleware/body-limit'
 import { errorCodeOf, joinAsMember, signUpOwner, TestClient } from './test-support/client'
+import { GIF_IMAGE as GIF_BYTES, LOGO_PNG as PNG_BYTES } from './test-support/image-fixtures'
 import { createTestHarness, type TestHarness } from './test-support/test-app'
 
 const owner = {
@@ -32,9 +34,6 @@ const outsider = {
   password: 'outsiders long password',
 }
 
-/** Smallest valid PNG signature followed by padding; the route only sniffs the prefix. */
-const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
-const GIF_BYTES = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0])
 const TEXT_BYTES = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
 
 let harness: TestHarness
@@ -526,5 +525,23 @@ describe('library access control', () => {
       .filter((record) => record.organizationId === organizationId)
       .map((record) => record.action)
     expect(actions).toEqual(expect.arrayContaining(['watermark.locked', 'watermark.unlocked']))
+  })
+
+  it('enforces per-plan preset capacity without loading every specification', async () => {
+    const plan = await harness.services.plans.get(organizationId)
+    harness.plans.seed({ ...plan, basePlan: 'free', baseMemberLimit: 1 })
+    for (let index = 0; index < PUBLIC_PLANS.free.presets; index += 1) {
+      const response = await ownerClient.post(base('/watermarks'), {
+        name: `Preset ${String(index)}`,
+        spec: DEFAULT_TEXT_SPEC,
+      })
+      expect(response.status).toBe(HTTP_STATUS.created)
+    }
+    const overflow = await ownerClient.post(base('/watermarks'), {
+      name: 'Over quota',
+      spec: DEFAULT_TEXT_SPEC,
+    })
+    expect(overflow.status).toBe(HTTP_STATUS.badRequest)
+    expect(await errorCodeOf(overflow)).toBe(API_ERROR_CODE.quotaExceeded)
   })
 })

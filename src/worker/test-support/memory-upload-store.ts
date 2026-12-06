@@ -162,6 +162,22 @@ export function createMemoryUploadStore({
         return 'reserved'
       })
     },
+    isLeaseWritable(input) {
+      // Named Node fixture models reservation identity; actual D1 tests certify the live writer predicate.
+      return locked(() => {
+        const stored = records.get(input.id)
+        return Promise.resolve(
+          stored?.status === 'pending' &&
+            stored.expiresAt.getTime() > Date.now() &&
+            stored.organizationId === input.organizationId &&
+            stored.userId === input.userId &&
+            stored.uploadId === input.uploadId &&
+            stored.kind === input.kind &&
+            stored.fingerprint === input.fingerprint &&
+            JSON.stringify(stored.keys) === JSON.stringify(input.keys),
+        )
+      })
+    },
     commit(input, record, entry) {
       return locked(async () => {
         const reservation = records.get(input.id)

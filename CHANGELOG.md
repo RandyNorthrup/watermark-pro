@@ -7,6 +7,28 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Upload header validation, R2 write fence, and preset capacity — 2026-12-06
+
+- **Server-side encoded image header and EXIF orientation validation.**
+  `readImageUpload` (`src/worker/uploads.ts`, using `image-dimensions@2.6.0` and
+  `exifr@7.1.3`) now validates actual encoded PNG/JPEG/WebP dimensions and JPEG
+  EXIF display orientation before hashing, reserving quota, or writing R2
+  objects on `/api/orgs/:orgId/photos` (file and thumbnail) and
+  `/api/orgs/:orgId/assets`, refusing malformed headers, oversized sides, and
+  mismatched client-claimed dimensions.
+- **Conditional R2 write fence and live writer recheck.**
+  `persistUpload` (`src/worker/upload-lifecycle.ts`, `src/worker/db/library-stores.ts`,
+  `src/worker/db/upload-store.ts`) now claims each fresh R2 key with an
+  `If-None-Match: *` empty marker (`preparePut`), re-verifies the exact active
+  lease and live workspace writer authority (`isLeaseWritable`), and writes the
+  payload conditionally on `etagMatches`, preventing stale or revoked leases
+  from leaving orphaned payloads in R2.
+- **Per-plan preset capacity enforcement.**
+  `src/shared/plans.ts` defines per-plan `presets` limits (Free 20, Pro 1000,
+  Team 2000, private 1000) and `POST /api/orgs/:orgId/watermarks` enforces them
+  atomically inside the guarded D1 `INSERT ... SELECT` in
+  `src/worker/db/preset-writes.ts`.
+
 ### Per-account API mutation and per-link share rate limits — 2026-12-06
 
 - **Per-account signed-in mutation rate limiting (`src/worker/middleware/session.ts`):**

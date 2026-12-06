@@ -1,11 +1,11 @@
-import { sql, type SQL } from 'drizzle-orm'
+import { count, eq, sql, type SQL } from 'drizzle-orm'
 import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 import { z } from 'zod'
 
 import { watermarkSpecSchema } from '../../shared/watermark'
 import type { AuditEntry } from '../audit'
 import { apiErrors } from '../errors'
-import type { WatermarkRecord, WatermarkStore } from '../stores'
+import type { WatermarkCreateOptions, WatermarkRecord, WatermarkStore } from '../stores'
 import type { Database } from './client'
 import { folderDestination, workspaceBrandAdmin, workspaceWriter } from './folder-guards'
 import { watermark } from './schema'
@@ -70,18 +70,35 @@ export function createPresetWriter(db: Database) {
   return {
     async create(
       input: Omit<WatermarkRecord, 'createdAt' | 'updatedAt'>,
-      audit?: AuditEntry,
+      options?: WatermarkCreateOptions,
     ): Promise<WatermarkRecord> {
       const now = Date.now()
+      const audit = options?.audit
+      const maxPresets = options?.maxPresets
+      const capacity =
+        maxPresets === undefined
+          ? sql`1`
+          : sql`(SELECT count(*) FROM watermark WHERE organization_id = ${input.organizationId}) < ${maxPresets}`
       const row = await commit(
         sql`
           INSERT INTO watermark (id, organization_id, name, spec, created_by, created_at, updated_at, folder_id, folder_revision)
                   SELECT ${input.id}, ${input.organizationId}, ${input.name}, ${JSON.stringify(input.spec)}, ${input.createdBy}, ${now}, ${now}, ${input.folderId ?? null}, 0
-                  WHERE ${permission(input.organizationId, audit)} AND ${folderDestination(input.organizationId, 'preset', input.folderId ?? null)} RETURNING *
+                  WHERE ${permission(input.organizationId, audit)} AND ${folderDestination(input.organizationId, 'preset', input.folderId ?? null)} AND ${capacity} RETURNING *
         `,
         audit,
       )
-      if (row === null) throw apiErrors.conflict()
+      if (row === null) {
+        if (maxPresets !== undefined) {
+          const [existingCount] = await db
+            .select({ total: count() })
+            .from(watermark)
+            .where(eq(watermark.organizationId, input.organizationId))
+          if ((existingCount?.total ?? 0) >= maxPresets) {
+            throw apiErrors.quotaExceeded()
+          }
+        }
+        throw apiErrors.conflict()
+      }
       return row
     },
     async update(

@@ -203,6 +203,15 @@ export const MAX_THUMBNAIL_BYTES = 1 * BYTES_PER_MEGABYTE
 export const MAX_PHOTOS_PER_ORGANIZATION = 10_000
 export const MAX_STORAGE_BYTES_PER_ORGANIZATION = 2 * 1024 * BYTES_PER_MEGABYTE
 export const MAX_PHOTO_SIDE = 8192
+/** Logo limits remain independently tunable; 8,192 matches the approved stored-raster policy. */
+export const MAX_LOGO_SIDE = 8192
+export const THUMBNAIL_MAX_SIDE = 400
+/** Geometric header probes avoid copying an entire large pixel payload just to read dimensions. */
+export const IMAGE_HEADER_POLICY = { initialBytes: 64, growthFactor: 2 } as const
+/** EXIF orientations that exchange the displayed axes; orientation changes never alter the side cap. */
+export const EXIF_SWAPPED_ORIENTATIONS: readonly number[] = [5, 6, 7, 8]
+/** Largest defined EXIF orientation value; missing orientation is upright. */
+export const MAX_EXIF_ORIENTATION = 8
 export const PHOTO_CONTENT_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
 /** Preserve rendered pixels by default; lossy formats require an explicit export choice. */
 export const IMAGE_EXPORT_DEFAULTS = { format: 'image/png', quality: 1 } as const

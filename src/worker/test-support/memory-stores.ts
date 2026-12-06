@@ -7,6 +7,7 @@ import {
 } from '../../shared/constants'
 import { SITE_ROLE } from '../../shared/site-roles'
 import type { AuditStore } from '../audit'
+import { apiErrors } from '../errors'
 import type {
   AssetRecord,
   AssetStore,
@@ -52,10 +53,16 @@ export function createMemoryWatermarkStore(audit?: AuditStore): WatermarkStore {
       Promise.resolve(scoped(organizationId).filter((record) => ids.includes(record.id))),
     find: (organizationId, id) =>
       Promise.resolve(scoped(organizationId).find((record) => record.id === id) ?? null),
-    async create(input, entry) {
-      if (entry !== undefined) {
+    async create(input, options) {
+      if (
+        options?.maxPresets !== undefined &&
+        scoped(input.organizationId).length >= options.maxPresets
+      ) {
+        throw apiErrors.quotaExceeded()
+      }
+      if (options?.audit !== undefined) {
         if (audit === undefined) throw new Error('Preset audit fixture is not configured')
-        await audit.append(entry)
+        await audit.append(options.audit)
       }
       const now = new Date()
       const record: WatermarkRecord = {
@@ -157,11 +164,23 @@ export function createMemoryAssetStore(): AssetStore {
 
 /** In-memory object store for Node tests. */
 export function createMemoryObjectStore(): ObjectStore & { keys(): string[] } {
-  const objects = new Map<string, { bytes: ArrayBuffer; contentType: string }>()
+  const objects = new Map<string, { bytes: ArrayBuffer; contentType: string; etag: string }>()
   return {
     keys: () => objects.keys().toArray(),
-    put(key, body, contentType) {
-      objects.set(key, { bytes: body, contentType })
+    preparePut(key) {
+      if (objects.has(key)) return Promise.reject(apiErrors.retryLater())
+      const etag = crypto.randomUUID()
+      objects.set(key, {
+        bytes: new Uint8Array().buffer,
+        contentType: 'application/octet-stream',
+        etag,
+      })
+      return Promise.resolve(etag)
+    },
+    put(key, body, contentType, etag) {
+      if (etag !== undefined && objects.get(key)?.etag !== etag)
+        return Promise.reject(apiErrors.retryLater())
+      objects.set(key, { bytes: body, contentType, etag: crypto.randomUUID() })
       return Promise.resolve()
     },
     get(key) {
