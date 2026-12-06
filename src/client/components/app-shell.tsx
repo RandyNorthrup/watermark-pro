@@ -336,7 +336,6 @@ function DeferredWorkspaceSync({
   ) : null
 }
 
-const GUIDANCE_IDLE_FALLBACK_MS = 150
 const GUIDANCE_IDLE_TIMEOUT_MS = 4000
 
 /** Staggers guidance onto a separate idle window past offline sync without re-rendering AppShell. */
@@ -367,7 +366,10 @@ function DeferredFirstUseGuidance({
     if (typeof scheduler.requestIdleCallback === 'function') {
       idleHandle = scheduler.requestIdleCallback(activate, { timeout: GUIDANCE_IDLE_TIMEOUT_MS })
     } else {
-      timer = setTimeout(activate, GUIDANCE_IDLE_FALLBACK_MS)
+      // `useIsIdle` already waited its fallback delay on engines without
+      // `requestIdleCallback` (WebKit); yield one macrotask without stacking a
+      // second timer that can outlast page-settle windows.
+      timer = setTimeout(activate, 0)
     }
     return () => {
       if (idleHandle !== undefined && typeof scheduler.cancelIdleCallback === 'function') {

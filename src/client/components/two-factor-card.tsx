@@ -14,11 +14,15 @@ import { ApiRequestError } from '../lib/api'
 import { describeAuthError, describeError } from '../lib/errors'
 import { loadAuthClient } from '../lib/load-auth-client'
 import { PasswordField } from './auth-fields'
-import { BackupCodes } from './two-factor-backup-codes'
 import { Alert } from './ui/alert'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
+
+const BackupCodes = lazy(async () => {
+  const module = await import('./two-factor-backup-codes')
+  return { default: module.BackupCodes }
+})
 
 const TwoFactorSetup = lazy(async () => {
   const module = await import('./two-factor-setup')
@@ -92,7 +96,9 @@ export function TwoFactorCard({ userId, hasPassword }: { userId: string; hasPass
     body = (
       <div className="flex flex-col gap-3">
         <p className="text-sm">{t('accountAuth.twoFactor.newCodesReady')}</p>
-        <BackupCodes codes={step.backupCodes} />
+        <Suspense fallback={null}>
+          <BackupCodes codes={step.backupCodes} />
+        </Suspense>
         <div>
           <Button onClick={() => setStep(IDLE)}>{t('accountAuth.twoFactor.done')}</Button>
         </div>

@@ -221,33 +221,35 @@ function LibraryPage() {
         role={membership?.role}
         kind="preset"
       />
-      <FolderBrowser
-        key={organization.id}
-        organizationId={organization.id}
-        kind="preset"
-        folderId={folderId}
-        canManage={canManage}
-        onNavigate={async (next) => {
-          await navigate({ search: { folderId: next ?? undefined } })
-        }}
-      />
-      {exportPresets.isError ? (
-        <Alert tone="error" title={t('library.exportErrorTitle')}>
-          {describeError(exportPresets.error)}
-        </Alert>
-      ) : null}
       <AfterFirstCommit>
-        <section aria-label={t('library.heading')}>
-          <PresetList
-            folderId={folderId}
-            organizationId={organization.id}
-            canManage={canManage}
-            canLock={canLock}
-            onExport={(preset) => {
-              exportPresets.mutate([preset])
-            }}
-          />
-        </section>
+        <FolderBrowser
+          key={organization.id}
+          organizationId={organization.id}
+          kind="preset"
+          folderId={folderId}
+          canManage={canManage}
+          onNavigate={async (next) => {
+            await navigate({ search: { folderId: next ?? undefined } })
+          }}
+        />
+        {exportPresets.isError ? (
+          <Alert tone="error" title={t('library.exportErrorTitle')}>
+            {describeError(exportPresets.error)}
+          </Alert>
+        ) : null}
+        <AfterFirstCommit>
+          <section aria-label={t('library.heading')}>
+            <PresetList
+              folderId={folderId}
+              organizationId={organization.id}
+              canManage={canManage}
+              canLock={canLock}
+              onExport={(preset) => {
+                exportPresets.mutate([preset])
+              }}
+            />
+          </section>
+        </AfterFirstCommit>
       </AfterFirstCommit>
     </div>
   )
@@ -343,8 +345,23 @@ interface PresetListProps {
  */
 function PresetList({ folderId, organizationId, canManage, canLock, onExport }: PresetListProps) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
   const [qrOnly, setQrOnly] = useState(false)
   const query = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
+  // Shared list-level mutations avoid mounting two observer instances per card.
+  const remove = useMutation({
+    mutationFn: (presetId: string) => deleteWatermark(organizationId, presetId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: libraryQueryKey(organizationId) })
+    },
+  })
+  const toggleLock = useMutation({
+    mutationFn: (preset: WatermarkDto) =>
+      setWatermarkLocked(organizationId, preset.id, !preset.isLocked, queryClient),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: libraryQueryKey(organizationId) })
+    },
+  })
   const items = (query.data ?? []).filter((preset) => preset.folderId === folderId)
   if (query.isPending) {
     return <Spinner className="size-6" label={t('library.loadingPresets')} />
@@ -398,7 +415,21 @@ function PresetList({ folderId, organizationId, canManage, canLock, onExport }: 
               organizationId={organizationId}
               canManage={canManage}
               canLock={canLock}
+              isRemoving={remove.isPending && remove.variables === preset.id}
+              removeError={remove.isError && remove.variables === preset.id ? remove.error : null}
+              isTogglingLock={toggleLock.isPending && toggleLock.variables.id === preset.id}
+              toggleLockError={
+                toggleLock.isError && toggleLock.variables.id === preset.id
+                  ? toggleLock.error
+                  : null
+              }
               onExport={onExport}
+              onDelete={(presetId) => {
+                remove.mutate(presetId)
+              }}
+              onToggleLock={(target) => {
+                toggleLock.mutate(target)
+              }}
             />
           ))}
       </ul>
@@ -411,24 +442,30 @@ interface PresetCardProps {
   organizationId: string
   canManage: boolean
   canLock: boolean
+  isRemoving: boolean
+  removeError: unknown
+  isTogglingLock: boolean
+  toggleLockError: unknown
   onExport: (preset: WatermarkDto) => void
+  onDelete: (presetId: string) => void
+  onToggleLock: (preset: WatermarkDto) => void
 }
 
-function PresetCard({ preset, organizationId, canManage, canLock, onExport }: PresetCardProps) {
+function PresetCard({
+  preset,
+  organizationId,
+  canManage,
+  canLock,
+  isRemoving,
+  removeError,
+  isTogglingLock,
+  toggleLockError,
+  onExport,
+  onDelete,
+  onToggleLock,
+}: PresetCardProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const remove = useMutation({
-    mutationFn: () => deleteWatermark(organizationId, preset.id),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: libraryQueryKey(organizationId) })
-    },
-  })
-  const toggleLock = useMutation({
-    mutationFn: () => setWatermarkLocked(organizationId, preset.id, !preset.isLocked, queryClient),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: libraryQueryKey(organizationId) })
-    },
-  })
   const canModify = canManage && (!preset.isLocked || canLock)
   const lockLabel = t(preset.isLocked ? 'library.unlockPreset' : 'library.lockPreset', {
     name: preset.name,
@@ -487,9 +524,9 @@ function PresetCard({ preset, organizationId, canManage, canLock, onExport }: Pr
                 aria-label={lockLabel}
                 title={lockLabel}
                 aria-pressed={preset.isLocked}
-                disabled={toggleLock.isPending}
+                disabled={isTogglingLock}
                 onClick={() => {
-                  toggleLock.mutate()
+                  onToggleLock(preset)
                 }}
                 className={
                   preset.isLocked ? 'text-brand-700 dark:text-brand-200' : 'text-ink-muted'
@@ -525,9 +562,9 @@ function PresetCard({ preset, organizationId, canManage, canLock, onExport }: Pr
                 size="icon"
                 aria-label={t('library.deletePreset', { name: preset.name })}
                 title={t('library.deletePreset', { name: preset.name })}
-                disabled={remove.isPending}
+                disabled={isRemoving}
                 onClick={() => {
-                  remove.mutate()
+                  onDelete(preset.id)
                 }}
                 className="text-ink-muted hover:text-rose-600"
               >
@@ -558,8 +595,10 @@ function PresetCard({ preset, organizationId, canManage, canLock, onExport }: Pr
             {t('library.updated', { date: formatMediumDate(new Date(preset.updatedAt)) })}
           </time>
         </div>
-        {remove.isError ? <Alert tone="error">{describeError(remove.error)}</Alert> : null}
-        {toggleLock.isError ? <Alert tone="error">{describeError(toggleLock.error)}</Alert> : null}
+        {removeError === null ? null : <Alert tone="error">{describeError(removeError)}</Alert>}
+        {toggleLockError === null ? null : (
+          <Alert tone="error">{describeError(toggleLockError)}</Alert>
+        )}
       </Card>
     </li>
   )

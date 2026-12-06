@@ -7,6 +7,24 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Mobile Account LCP, Library recent-details TBT, and WebKit guidance settle — 2026-12-06
+
+- **Trim `/app/account` critical preload graph and secondary card burst (`src/client/routes/app/account.tsx`, `src/client/components/two-factor-card.tsx`, `src/client/components/account-secondary-cards.tsx`):**
+  Lazy-loads `SocialAuth` inside `<AfterFirstCommit>` and `BackupCodes` inside
+  `TwoFactorCard`, and stages lower below-the-fold account cards
+  (`CloudConnectionsCard`, `DataExportCard`, tour/licenses, and
+  `AccountDeletionCard`) behind a nested `<AfterFirstCommit>`.
+- **Stage Library secondary panels and hoist preset card mutations (`src/client/routes/app/library/index.tsx`):**
+  Stages `FolderBrowser` and `PresetList` across sequential `<AfterFirstCommit>`
+  passes so initial render stays focused on the header and fixed-height
+  `RecentWork` panel, and hoists delete and lock mutations from each
+  `PresetCard` up into `PresetList`.
+- **Avoid stacking a second 150 ms fallback timer for `FirstUseGuidance` on WebKit (`src/client/components/app-shell.tsx`):**
+  `DeferredFirstUseGuidance` now yields one macrotask (`setTimeout(..., 0)`) on
+  engines without `requestIdleCallback` (since `useIsIdle()` already waited the
+  fallback delay), preventing `POST /api/me/guidance/claim` from firing past
+  navigation-settle windows on WebKit tablet runs.
+
 ### Shared `/app/*` shell and Recents mobile TBT cuts — 2026-12-06
 
 - **Decouple `cachedRecordSchema` from the 12-branch offline outbox union (`src/client/lib/offline-model.ts`, `src/client/lib/offline-cache.ts`):**
