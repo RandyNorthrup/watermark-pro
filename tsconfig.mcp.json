@@ -1,0 +1,11 @@
+{
+  // Local @lumafoil/mcp stdio server and on-device watermarking engine (Node 24).
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2025"],
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.mcp.tsbuildinfo"
+  },
+  "include": ["packages/lumafoil-mcp/src", "packages/lumafoil-mcp/vitest.config.ts"]
+}

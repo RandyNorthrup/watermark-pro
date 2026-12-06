@@ -13,7 +13,8 @@
       "gallery": "워터마크 이미지",
       "members": "멤버",
       "audit": "감사 로그",
-      "admin": "관리자"
+      "admin": "관리자",
+      "apiAccess": "API 및 에이전트"
     },
     "skipToContent": "본문으로 건너뛰기",
     "menu": "메뉴",
@@ -1043,7 +1044,8 @@
       "httpStatus": "서버가 요청을 완료하지 못했습니다(오류 {{status}}). 다시 시도하세요.",
       "unexpectedResponse": "서버에서 예기치 않은 응답을 받았습니다. 다시 시도하세요.",
       "strongSignInRequired": "이 워크스페이스는 패스키나 인증 코드로 로그인해야 합니다. 로그아웃한 다음 패스키나 인증 코드로 다시 로그인하세요. 둘 다 없다면 먼저 계정 설정에서 하나를 설정하세요.",
-      "strongSignInSetupRequired": "이 설정을 필수로 지정하려면 먼저 패스키나 인증 코드로 로그인하세요. 둘 다 없다면 계정 설정에서 하나를 설정한 다음 로그아웃하고 그것으로 다시 로그인하세요."
+      "strongSignInSetupRequired": "이 설정을 필수로 지정하려면 먼저 패스키나 인증 코드로 로그인하세요. 둘 다 없다면 계정 설정에서 하나를 설정한 다음 로그아웃하고 그것으로 다시 로그인하세요.",
+      "planRequired": "이 기능을 사용하려면 활성 Pro 또는 Team 워크스페이스 플랜이 필요합니다."
     },
     "auth": {
       "invalidEmailOrPassword": "이메일 주소 또는 비밀번호가 올바르지 않습니다.",
@@ -2109,6 +2111,56 @@
     "workspace": {
       "title": "작업 공간 및 액세스",
       "body": "사용자 메뉴에서 작업 공간 전환, 초대 또는 액세스 관리를 할 수 있습니다. 소유자는 보기나 편집 권한을 부여합니다. 개인 초대 링크는 콘텐츠를 공유하지 않습니다. 동기화 상태는 사이드바 아래에 있습니다."
+    }
+  },
+  "apiAccess": {
+    "heading": "API 및 에이전트",
+    "description": "Pro 및 Team 자동화용 범위 제한 토큰을 생성하고 @lumafoil/mcp로 AI 에이전트를 연결하세요.",
+    "orgRequired": "API 토큰을 관리하기 전에 워크스페이스를 선택하세요.",
+    "loading": "API 액세스 불러오는 중…",
+    "closedNotice": "API 및 에이전트 액세스는 정식 출시 전 소유자 테스트용으로 제한되어 있습니다.",
+    "planRequired": "API 토큰과 @lumafoil/mcp에는 활성 Pro 또는 Team 플랜이 필요합니다.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "API 토큰 생성",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "토큰 생성",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "토큰 복사",
+    "copied": "복사됨",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "워크스페이스 토큰",
+    "emptyTokens": "생성된 API 토큰이 아직 없습니다.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "폐기",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "사진은 사용자 기기에서 워터마크 처리됩니다. 저장하거나 공유하기로 선택하지 않는 한 업로드되지 않으며 원본은 절대 업로드되지 않습니다.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "구성 복사",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

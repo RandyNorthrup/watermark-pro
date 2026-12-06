@@ -21,6 +21,7 @@ export const WORKSPACE_SURFACES = [
   { id: 'video', route: '/app/video', heading: 'video.heading' },
   { id: 'documents', route: '/app/documents', heading: 'documents.heading' },
   { id: 'verify', route: '/app/verify', heading: 'verify.tool.title' },
+  { id: 'api-access', route: '/app/api-access', heading: 'apiAccess.heading' },
 ]
 
 export const PREPARED_SURFACES = [

@@ -19,10 +19,12 @@
     "src/client/routes/**/*.tsx",
     // Build-only SSR entry named by vite.prerender.config.ts.
     "src/client/prerender.tsx",
+    // Local @lumafoil/mcp stdio CLI entrypoint (packages/lumafoil-mcp).
+    "packages/lumafoil-mcp/src/cli.ts",
   ],
 
   // CSS is included so `@import` inside stylesheets is followed.
-  "project": ["src/**/*.{ts,tsx,css}", "e2e/**/*.ts"],
+  "project": ["src/**/*.{ts,tsx,css}", "e2e/**/*.ts", "packages/lumafoil-mcp/src/**/*.ts"],
 
   // Packages no source file imports directly. Every entry is a hole in the
   // unused-dependency check, so each one says why it is here.

@@ -787,3 +787,35 @@ export const cloudAttempt = sqliteTable(
     index('cloud_attempt_owner_provider_idx').on(table.userId, table.provider),
   ],
 )
+
+/** Scoped workspace API tokens; plaintext secrets are returned once and never stored. */
+export const apiToken = sqliteTable(
+  'api_token',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    createdByUserId: text('created_by_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    keyId: text('key_id').notNull(),
+    keyPrefix: text('key_prefix').notNull(),
+    secretHash: text('secret_hash').notNull(),
+    scopes: text('scopes').notNull(),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+    lastUsedAt: integer('last_used_at', { mode: 'timestamp_ms' }),
+    revokedAt: integer('revoked_at', { mode: 'timestamp_ms' }),
+    revokedByUserId: text('revoked_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('api_token_key_id_unique').on(table.keyId),
+    index('api_token_org_created_idx').on(table.organizationId, table.createdAt),
+    index('api_token_org_creator_idx').on(table.organizationId, table.createdByUserId),
+    check('api_token_expiry_after_creation', sql`${table.expiresAt} > ${table.createdAt}`),
+  ],
+)

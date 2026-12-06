@@ -82,6 +82,7 @@ const SETTINGS_NAV_ITEMS = [
   { to: '/app/account', label: 'accountAuth.heading', icon: Users, exact: false },
   { to: '/app/invitations', label: 'siteInvites.heading', icon: UserPlus, exact: false },
   { to: '/app/members', label: 'shell.nav.members', icon: Users, exact: false },
+  { to: '/app/api-access', label: 'shell.nav.apiAccess', icon: ShieldCheck, exact: false },
   { to: '/app/audit', label: 'shell.nav.audit', icon: ScrollText, exact: false },
 ] as const
 
