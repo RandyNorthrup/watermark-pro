@@ -88,7 +88,7 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
   // Rendered from a deferred copy: query results reach React through an external
   // store that always renders synchronously (PLAN.md §5.5).
   const history = useDeferredValue(useQuery(historyOptions))
-  const preference = useDeferredValue(useQuery(viewOptions))
+  const preference = useQuery(viewOptions)
   const sync = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
   const syncSnapshot = useRef({ pending: sync.pending, syncing: sync.syncing })
   const [search, setSearch] = useState('')

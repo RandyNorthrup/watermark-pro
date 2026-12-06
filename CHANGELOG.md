@@ -7,6 +7,15 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Synchronous RecentWork view-mode switch — 2026-12-06
+
+- **Immediate view-mode switch in `RecentWork` (`src/client/components/recent-work/recent-work.tsx`):**
+  Removed `useDeferredValue` from the single-string `preference` query so
+  switching between `Thumbnails`, `List`, and `Details` commits synchronously
+  without leaving stale row buttons mounted for a deferred frame (which caused
+  intermittent detached-button failures in `recent-work.test.tsx`). The heavy
+  `history` query remains deferred.
+
 ### Scheduled expired-session purge and streaming per-account URL import — 2026-12-05
 
 - **Expired sessions are purged automatically on the five-minute cron.**
