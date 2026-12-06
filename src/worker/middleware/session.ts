@@ -2,6 +2,7 @@ import { createMiddleware } from 'hono/factory'
 
 import { ACCOUNT_ID_HEADER, accountIdSchema } from '../../shared/account-identity'
 import { MEMBERSHIP_COHORT, membershipCohortSchema } from '../../shared/api-accounts'
+import { API_RATE_LIMIT } from '../../shared/constants'
 import { SYNC_OPERATION_HEADER } from '../../shared/sync'
 import type { AppContext } from '../app-context'
 import {
@@ -53,6 +54,19 @@ export const requireSession = createMiddleware<AppContext>(async (c, next) => {
       .workspacePolicies.requiresStrongSignIn(organizationId, session.user.id))
   )
     throw apiErrors.strongSignInRequired()
+  // Bound mutating signed-in API traffic per account (not by IP, so offices
+  // and carrier-NAT users do not collide) without throttling gallery reads.
+  if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+    const result = await c
+      .get('services')
+      .rateLimit.consume(`user:${session.user.id}|/api/mutate`, {
+        window: API_RATE_LIMIT.windowSeconds,
+        max: API_RATE_LIMIT.max,
+      })
+    if (!result.allowed) {
+      throw apiErrors.rateLimited(result.retryAfter ?? API_RATE_LIMIT.windowSeconds)
+    }
+  }
   c.set('session', session)
   await next()
 })

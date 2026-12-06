@@ -34,6 +34,25 @@ async function statusOf(client: TestClient, path: string): Promise<number> {
   return response.status
 }
 
+async function createSharedLinkFor(client: TestClient, orgId: string, title: string) {
+  const form = new FormData()
+  form.append('file', new File([PNG_BYTES], 'p.png', { type: 'image/png' }))
+  form.append('thumbnail', new File([PNG_BYTES], 't.png', { type: 'image/png' }))
+  form.append('name', 'P')
+  form.append('width', '1')
+  form.append('height', '1')
+  const uploaded = await client.request(`/api/orgs/${orgId}/photos`, {
+    method: 'POST',
+    body: form,
+  })
+  const photoId = photoDtoSchema.parse(await uploaded.json()).id
+  const created = await client.post(`/api/orgs/${orgId}/shares`, {
+    title,
+    photoIds: [photoId],
+  })
+  return { photoId, share: shareDtoSchema.parse(await created.json()) }
+}
+
 let harness: TestHarness
 let ownerClient: TestClient
 let organizationId: string
@@ -194,22 +213,7 @@ describe('share links', () => {
       name: 'Limited',
       slug: 'limited',
     })
-    const form = new FormData()
-    form.append('file', new File([PNG_BYTES], 'p.png', { type: 'image/png' }))
-    form.append('thumbnail', new File([PNG_BYTES], 't.png', { type: 'image/png' }))
-    form.append('name', 'P')
-    form.append('width', '1')
-    form.append('height', '1')
-    const uploaded = await client.request(`/api/orgs/${orgId}/photos`, {
-      method: 'POST',
-      body: form,
-    })
-    const photoId = photoDtoSchema.parse(await uploaded.json()).id
-    const created = await client.post(`/api/orgs/${orgId}/shares`, {
-      title: 'T',
-      photoIds: [photoId],
-    })
-    const share = shareDtoSchema.parse(await created.json())
+    const { share } = await createSharedLinkFor(client, orgId, 'T')
 
     const anonymous = new TestClient(limited.app, limited.env)
     const blocked = await anonymous.request(publicPath(share.url), {
@@ -222,6 +226,55 @@ describe('share links', () => {
       headers: { 'cf-connecting-ip': '203.0.113.10' },
     })
     expect(allowed.status).toBe(HTTP_STATUS.ok)
+  })
+
+  it('enforces per-link rate limits across distinct client addresses and per-account mutation limits', async () => {
+    const keys: string[] = []
+    let blockedShareId = ''
+    let blockedUserId = ''
+    const limited = createTestHarness({
+      rateLimit: {
+        consume: (key) => {
+          keys.push(key)
+          if (blockedShareId !== '' && key === `share:${blockedShareId}|/api/share`) {
+            return Promise.resolve({ allowed: false, retryAfter: 45 })
+          }
+          if (blockedUserId !== '' && key === `user:${blockedUserId}|/api/mutate`) {
+            return Promise.resolve({ allowed: false, retryAfter: 20 })
+          }
+          return Promise.resolve({ allowed: true, retryAfter: null })
+        },
+      },
+    })
+    const { client, organizationId: orgId } = await signUpOwner(limited, owner, {
+      name: 'Per-Link Limited',
+      slug: 'per-link-limited',
+    })
+    const { photoId, share } = await createSharedLinkFor(client, orgId, 'Hotlinked')
+
+    // Per-link throttle blocks distributed requests from different IPs.
+    blockedShareId = share.id
+    const anonymous = new TestClient(limited.app, limited.env)
+    const linkBlocked = await anonymous.request(publicPath(share.url), {
+      headers: { 'cf-connecting-ip': '198.51.100.42' },
+    })
+    expect(linkBlocked.status).toBe(HTTP_STATUS.tooManyRequests)
+    expect(linkBlocked.headers.get('retry-after')).toBe('45')
+    expect(await errorCodeOf(linkBlocked)).toBe(API_ERROR_CODE.rateLimited)
+
+    // Per-account mutation limit throttles mutations for that account while leaving GET reads unblocked.
+    const mutateKey = keys.find((key) => key.endsWith('|/api/mutate'))
+    expect(mutateKey).toBeDefined()
+    blockedUserId = (mutateKey ?? '').slice('user:'.length, -'|/api/mutate'.length)
+    const readAllowed = await client.get(`/api/orgs/${orgId}/shares`)
+    expect(readAllowed.status).toBe(HTTP_STATUS.ok)
+    const mutateBlocked = await client.post(`/api/orgs/${orgId}/shares`, {
+      title: 'Blocked',
+      photoIds: [photoId],
+    })
+    expect(mutateBlocked.status).toBe(HTTP_STATUS.tooManyRequests)
+    expect(mutateBlocked.headers.get('retry-after')).toBe('20')
+    expect(await errorCodeOf(mutateBlocked)).toBe(API_ERROR_CODE.rateLimited)
   })
 })
 

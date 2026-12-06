@@ -7,6 +7,19 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Per-account API mutation and per-link share rate limits — 2026-12-06
+
+- **Per-account signed-in mutation rate limiting (`src/worker/middleware/session.ts`):**
+  every signed-in mutating API request (`POST`, `PUT`, `PATCH`, `DELETE`) now
+  consumes `API_RATE_LIMITER` keyed by `user:<id>|/api/mutate` so users behind
+  shared office or carrier-NAT addresses do not throttle each other, while
+  read-only `GET`/`HEAD` photo and thumbnail fetches remain unthrottled
+  (`production-readiness.md` §6a).
+- **Per-link public share rate limiting (`src/worker/routes/shares.ts`):**
+  after verifying a share token's signature, public share routes now consume a
+  `share:<id>|/api/share` bucket in addition to the per-address bucket so
+  distributed clients cannot abuse a single share link as free hosting.
+
 ### Locked brand presets — 2026-12-06
 
 - **Workspace owners and admins can lock saved watermark presets**
