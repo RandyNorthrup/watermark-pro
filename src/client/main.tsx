@@ -9,7 +9,6 @@ import { showBootFailure } from './lib/boot-failure'
 import { installChunkLoadRecovery } from './lib/chunk-recovery'
 import { receiveLaunchFiles } from './lib/launch-files'
 import { createQueryClient } from './lib/query-client'
-import { installErrorReporting } from './lib/report-error'
 import { applyTheme, readTheme, watchSystemTheme } from './lib/theme'
 import { yieldToMain } from './lib/yield-to-main'
 import { createAppRouter } from './router'
@@ -26,12 +25,6 @@ watchSystemTheme()
 // The /app error screen reloads once for a module that failed to download;
 // this tracks whether the document is being left (`lib/chunk-recovery.ts`).
 installChunkLoadRecovery()
-
-// Report uncaught errors to the admin console in production only (development
-// and the e2e run surface errors directly and would otherwise flood the table).
-if (import.meta.env.PROD) {
-  installErrorReporting()
-}
 
 // Desktop file handling (installed PWA): the OS opens the app with the files
 // the user chose. One photo goes to the editor, several to the bulk tool.
@@ -128,8 +121,17 @@ async function boot(rootElement: Element): Promise<void> {
     await yieldToMain()
     renderApp()
     await yieldToMain()
-    // Web Share Target (Android): register after first render so worker IPC
-    // stays off the initial paint path.
+    // Web Share Target (Android) and production error reporting stay off the
+    // critical boot bundle and initial paint path.
+    if (import.meta.env.PROD) {
+      void import('./lib/report-error')
+        .then(({ installErrorReporting }) => {
+          installErrorReporting()
+        })
+        .catch(() => {
+          // Best-effort reporting must not surface an unhandled rejection.
+        })
+    }
     if ('serviceWorker' in navigator) {
       void navigator.serviceWorker.register('/share-target-sw.js', { scope: '/share-target' })
     }

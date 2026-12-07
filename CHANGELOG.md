@@ -22,6 +22,10 @@ what was planned; superseded entries stay.
   `pagehide` and calls `event.preventDefault()` on `vite:preloadError` while
   `isLeaving` is true, preventing departing-document aborts from triggering
   reloads while keeping active-page module recovery unchanged.
+- **Keep production error reporting out of the `/app/*` boot closure (`src/client/main.tsx`):**
+  Dynamically imports `lib/report-error` (and its route/error redaction tables)
+  after first render in production builds, preserving gzip headroom under the
+  140.0 kB `/app/*` shell budget across platforms.
 
 ### Eliminate cold-renderer `Intl.PluralRules` and `Intl.Segmenter` ICU stalls — 2026-12-06
 
