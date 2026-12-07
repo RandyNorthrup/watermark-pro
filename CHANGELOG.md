@@ -7,6 +7,16 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Keep scene route script preloads in a single pre-FCP fragment — 2026-12-07
+
+- **Avoid post-FCP timer collision with skeleton scene insertion (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
+  Emits all script preloads in one pre-FCP `<head>` `DocumentFragment` on
+  `paintsScene` routes (`designer-new`, `editor-watermark`,
+  `private-editor-empty`, proven 74–139 ms in Deploy 47852160409) so deferred
+  `setTimeout(..., 0)` batches never collide with `readystatechange` scene
+  insertion, while keeping 10-link batching on non-scene routes (proven 33/33
+  passing in Deploy 47877996471).
+
 ### Batch script preloads into short head and timer fragments — 2026-12-07
 
 - **Keep pre-FCP `<head>` script-preload insertion short (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
