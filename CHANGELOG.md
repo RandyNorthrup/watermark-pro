@@ -7,6 +7,24 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Shared `/app/*` boot root-cause cuts (offline schema split, composited skeleton, boot yields) — 2026-12-06
+
+- **Decouple routine IndexedDB storage from the full Zod / watermark / API schema graph (`src/client/lib/offline-record.ts`, `src/client/lib/offline-operation-codec.ts`, `src/client/lib/offline-binary.ts`, `src/client/lib/offline-database.ts`, `src/client/lib/offline-model.ts`):**
+  Moves `cachedRecordSchema` into `offline-record.ts` on `zod/mini`, switches
+  `storedBinarySchema` to `zod/mini`, and loads `decodeOfflineOperation` lazily
+  only when outbox rows exist or a non-fresh database clears another account's
+  rows—removing ~58 kB of uncompressed full-Zod, watermark, and API schema
+  modules from every `/app/*` boot.
+- **Switch `#wm-skeleton` shimmer to GPU-composited opacity (`index.html`):**
+  Replaces the main-thread `background-position` gradient animation across the
+  11 first-paint skeleton blocks with an `opacity` pulse so Blink stops
+  repainting skeleton layers while JavaScript boots.
+- **Yield across i18n, bootstrap, and first render; defer share-target SW registration (`src/client/i18n/index.ts`, `src/client/lib/bootstrap-request.ts`, `src/client/lib/app-bootstrap.ts`, `src/client/main.tsx`):**
+  Inserts `yieldToMain()` boundaries between catalogue JSON decode, Zod
+  validation, `i18next.init`, bootstrap validation, offline account activation,
+  and initial React render (retaining all account-generation fences), and
+  registers `/share-target-sw.js` after first render.
+
 ### Mobile Account LCP, Library recent-details TBT, and WebKit guidance settle — 2026-12-06
 
 - **Trim `/app/account` critical preload graph and secondary card burst (`src/client/routes/app/account.tsx`, `src/client/components/two-factor-card.tsx`, `src/client/components/account-secondary-cards.tsx`):**

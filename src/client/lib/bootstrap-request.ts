@@ -8,6 +8,7 @@ import {
 import { toRequestError } from './api'
 import { captureOfflineGeneration, currentOfflineUser } from './offline-context'
 import { UserFacingError } from './user-facing-error'
+import { yieldToMain } from './yield-to-main'
 
 /** Read one verified shell snapshot; old successes and failures cannot cross an account transition. */
 export async function fetchBootstrapSnapshot(): Promise<BootstrapSnapshot> {
@@ -25,6 +26,7 @@ export async function fetchBootstrapSnapshot(): Promise<BootstrapSnapshot> {
     generation.assertCurrent()
     if (!response.ok) throw await toRequestError(BOOTSTRAP_PATH, response)
     const data: unknown = await response.json()
+    await yieldToMain()
     generation.assertCurrent()
     const snapshot = bootstrapSnapshotSchema.parse(data)
     if (expectedUserId !== null && snapshot.session.user.id !== expectedUserId)

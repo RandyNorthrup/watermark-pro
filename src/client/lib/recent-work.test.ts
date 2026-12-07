@@ -18,7 +18,8 @@ import {
 import { ACCOUNT_CHANGED_EVENT } from './offline-account'
 import { setOfflineUser } from './offline-context'
 import { offlineRecordKey, readOfflineRecord, updateOfflineRecord } from './offline-database'
-import type { CachedRecord, PendingOperation } from './offline-model'
+import type { PendingOperation } from './offline-model'
+import type { CachedRecord } from './offline-record'
 import {
   changeRecentView,
   mergeRecentItems,

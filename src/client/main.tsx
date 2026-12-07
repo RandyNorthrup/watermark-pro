@@ -99,13 +99,6 @@ async function boot(rootElement: Element): Promise<void> {
   // requests while the language catalogue loads, retaining the same route guards.
   const routeSettled = settleRouteLoad(router)
 
-  // Web Share Target (Android): a single-purpose service worker receives shared
-  // photos and hands them to /app/bulk. Registered under its own scope so it
-  // never intercepts anything else.
-  if ('serviceWorker' in navigator) {
-    void navigator.serviceWorker.register('/share-target-sw.js', { scope: '/share-target' })
-  }
-
   launchWindow.launchQueue?.setConsumer((params) => {
     void receiveLaunchFiles(params.files ?? [], (to) => router.navigate({ to }))
   })
@@ -132,8 +125,14 @@ async function boot(rootElement: Element): Promise<void> {
   // (PLAN.md §5.5). The static skeleton stays painted until then.
   const [canRender] = await Promise.all([canRenderInterface(), routeSettled])
   if (canRender) {
+    await yieldToMain()
     renderApp()
     await yieldToMain()
+    // Web Share Target (Android): register after first render so worker IPC
+    // stays off the initial paint path.
+    if ('serviceWorker' in navigator) {
+      void navigator.serviceWorker.register('/share-target-sw.js', { scope: '/share-target' })
+    }
     await adoptCookieLocale()
     return
   }

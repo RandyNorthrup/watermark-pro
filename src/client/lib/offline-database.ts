@@ -1,18 +1,14 @@
 /** Durable workspace cache and outbox. A local save is acknowledged only after transaction commit. */
-import {
-  decodeOfflineOperation,
-  decodeOfflineRecord,
-  encodeOfflineOperation,
-  encodeOfflineRecord,
-} from './offline-binary'
+import { decodeOfflineRecord, encodeOfflineOperation, encodeOfflineRecord } from './offline-binary'
 import { captureOfflineOwner, currentOfflineUser } from './offline-context'
-import {
-  cachedRecordSchema,
-  type CachedRecord,
-  type NewOperation,
-  type PendingOperation,
-} from './offline-model'
+import type { NewOperation, PendingOperation } from './offline-model'
+import { type CachedRecord, cachedRecordSchema } from './offline-record'
 import { UserFacingError } from './user-facing-error'
+
+async function loadOperationDecoder(): Promise<(value: unknown) => PendingOperation> {
+  const { decodeOfflineOperation } = await import('./offline-operation-codec')
+  return decodeOfflineOperation
+}
 
 const DATABASE_NAME = 'watermark-pro-offline'
 const DATABASE_VERSION = 1
@@ -206,8 +202,10 @@ export async function offlineOperations(userId: string): Promise<PendingOperatio
       database.transaction(OUTBOX).objectStore(OUTBOX).getAll(),
     )
     if (!Array.isArray(value)) throw new TypeError('Invalid offline operation list')
+    if (value.length === 0) return []
+    const decodeOperation = await loadOperationDecoder()
     return value
-      .map((item: unknown) => decodeOfflineOperation(item))
+      .map((item: unknown) => decodeOperation(item))
       .filter((item) => item.userId === userId)
   } finally {
     database.close()
@@ -326,7 +324,11 @@ function eraseAccountRows(transaction: IDBTransaction, userId: string): void {
   }
 }
 
-function clearOtherAccountsInTransaction(transaction: IDBTransaction, userId: string): void {
+function clearOtherAccountsInTransaction(
+  transaction: IDBTransaction,
+  userId: string,
+  decodeOperation: (value: unknown) => PendingOperation,
+): void {
   for (const storeName of [RECORDS, OUTBOX]) {
     const request = transaction.objectStore(storeName).openCursor()
     request.addEventListener('success', () => {
@@ -336,9 +338,7 @@ function clearOtherAccountsInTransaction(transaction: IDBTransaction, userId: st
       }
       try {
         const row =
-          storeName === OUTBOX
-            ? decodeOfflineOperation(cursor.value)
-            : decodeOfflineRecord(cursor.value)
+          storeName === OUTBOX ? decodeOperation(cursor.value) : decodeOfflineRecord(cursor.value)
         if (row.userId !== userId) {
           if ('state' in row && row.state !== 'synced') {
             transaction.abort()
@@ -356,8 +356,12 @@ function clearOtherAccountsInTransaction(transaction: IDBTransaction, userId: st
 
 /** Preserve this account's durable saves; refuse to erase another account's unresolved work. */
 export async function clearOtherOfflineAccounts(userId: string): Promise<void> {
-  await write((transaction, isFresh) => {
-    if (!isFresh) clearOtherAccountsInTransaction(transaction, userId)
+  const { database, isFresh } = await openDatabaseWithState()
+  database.close()
+  if (isFresh) return
+  const decodeOperation = await loadOperationDecoder()
+  await write((transaction, stillFresh) => {
+    if (!stillFresh) clearOtherAccountsInTransaction(transaction, userId, decodeOperation)
   })
 }
 
@@ -372,8 +376,18 @@ export async function activateOfflineAccountStorage(
     organizationId: '',
     value: null,
   })
+  const state = { shouldCleanOthers: false }
+  await write((transaction, isFresh) => {
+    if (shouldClearOthers && !isFresh) {
+      state.shouldCleanOthers = true
+      return
+    }
+    transaction.objectStore(RECORDS).put(encoded)
+  })
+  if (!state.shouldCleanOthers) return
+  const decodeOperation = await loadOperationDecoder()
   await write((transaction, isFresh) => {
     transaction.objectStore(RECORDS).put(encoded)
-    if (shouldClearOthers && !isFresh) clearOtherAccountsInTransaction(transaction, userId)
+    if (!isFresh) clearOtherAccountsInTransaction(transaction, userId, decodeOperation)
   })
 }

@@ -1,24 +1,22 @@
-import { z } from 'zod'
+import { z } from 'zod/mini'
 
-import {
-  cachedRecordSchema,
-  pendingOperationSchema,
-  type CachedRecord,
-  type NewOperation,
-  type PendingOperation,
-} from './offline-model'
+import type { NewOperation, PendingOperation } from './offline-model'
+import { type CachedRecord, cachedRecordSchema } from './offline-record'
 
 const BINARY_FORMAT = 'lumafoil-binary-v1'
-const storedBinarySchema = z
-  .object({ format: z.literal(BINARY_FORMAT), type: z.string(), bytes: z.instanceof(ArrayBuffer) })
-  .strict()
+const storedBinarySchema = z.strictObject({
+  format: z.literal(BINARY_FORMAT),
+  type: z.string(),
+  bytes: z.unknown(),
+})
 
 /** ArrayBuffer avoids WebKit's file-backed Blob storage failures without base64 expansion. */
 async function encodeBlob(blob: Blob) {
   return { format: BINARY_FORMAT, type: blob.type, bytes: await blob.arrayBuffer() }
 }
 
-function decodeBlob(value: unknown): unknown {
+/** Restores a stored binary envelope to a Blob, leaving plain values and legacy Blobs intact. */
+export function decodeBlob(value: unknown): unknown {
   if (
     typeof value !== 'object' ||
     value === null ||
@@ -27,6 +25,9 @@ function decodeBlob(value: unknown): unknown {
   )
     return value
   const stored = storedBinarySchema.parse(value)
+  if (!(stored.bytes instanceof ArrayBuffer)) {
+    throw new TypeError('Stored binary envelope is missing ArrayBuffer bytes.')
+  }
   return new Blob([stored.bytes], { type: stored.type })
 }
 
@@ -56,33 +57,4 @@ export async function encodeOfflineOperation(operation: NewOperation | PendingOp
   return change.kind === 'logo-upload'
     ? { ...operation, change: { ...change, blob: await encodeBlob(change.blob) } }
     : operation
-}
-
-export function decodeOfflineOperation(value: unknown): PendingOperation {
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'change' in value &&
-    typeof value.change === 'object' &&
-    value.change !== null &&
-    'kind' in value.change &&
-    'blob' in value.change
-  ) {
-    const change = value.change
-    if (change.kind === 'photo-upload' && 'thumbnail' in change)
-      return pendingOperationSchema.parse({
-        ...value,
-        change: {
-          ...change,
-          blob: decodeBlob(change.blob),
-          thumbnail: decodeBlob(change.thumbnail),
-        },
-      })
-    if (change.kind === 'logo-upload')
-      return pendingOperationSchema.parse({
-        ...value,
-        change: { ...change, blob: decodeBlob(change.blob) },
-      })
-  }
-  return pendingOperationSchema.parse(value)
 }

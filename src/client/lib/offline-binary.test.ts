@@ -8,13 +8,9 @@ import {
   offlinePhoto,
   offlinePreset,
 } from '../test-support/offline-fixtures'
-import {
-  decodeOfflineOperation,
-  decodeOfflineRecord,
-  encodeOfflineOperation,
-  encodeOfflineRecord,
-} from './offline-binary'
+import { decodeOfflineRecord, encodeOfflineOperation, encodeOfflineRecord } from './offline-binary'
 import { offlineRecordKey } from './offline-database'
+import { decodeOfflineOperation } from './offline-operation-codec'
 
 /** jsdom omits Blob.arrayBuffer; real browser byte round-trips cover the native implementation. */
 function blob(bytes: number[], type: string) {

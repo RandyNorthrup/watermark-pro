@@ -18,6 +18,7 @@ import {
   type Locale,
   LOCALE_STORAGE_KEY,
 } from '../../shared/locales'
+import { yieldToMain } from '../lib/yield-to-main'
 import { detectLocale, readLocaleCookieAsync, readStoredLocale, writeLocaleCookie } from './detect'
 
 const NAMESPACE = 'common'
@@ -58,11 +59,14 @@ async function readCatalogue(locale: Locale): Promise<Record<string, unknown>> {
   if (url === undefined) throw new Error(`Language files are unavailable for ${locale}.`)
   const response = await fetch(url)
   if (!response.ok) throw new Error('Language files could not load. Reconnect and reload.')
-  return catalogueSchema.parse(await response.json())
+  const raw: unknown = await response.json()
+  await yieldToMain()
+  return catalogueSchema.parse(raw)
 }
 
 async function runInit(locale: Locale, catalogues: Catalogues): Promise<void> {
   const english = catalogues.en ?? (await readCatalogue(DEFAULT_LOCALE))
+  if (catalogues.en === undefined) await yieldToMain()
   const resources = Object.fromEntries(
     Object.entries(catalogues).map(([code, catalogue]) => [code, { [NAMESPACE]: catalogue }]),
   )
