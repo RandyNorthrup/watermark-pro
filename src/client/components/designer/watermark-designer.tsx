@@ -397,7 +397,9 @@ function WatermarkDesignerSession({
                         setSpec({ ...spec, fontWeight })
                       }}
                     />
-                    <TextEffects spec={spec} onChange={setSpec} />
+                    <AfterFirstCommit>
+                      <TextEffects spec={spec} onChange={setSpec} />
+                    </AfterFirstCommit>
                   </>
                 ) : null}
               </Tabs.Content>

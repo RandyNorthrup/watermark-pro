@@ -85,6 +85,7 @@ import { UrlImportDialog } from '../import/url-import-dialog'
 import { PresetChecklist } from '../presets/preset-checklist'
 import { PresetGate } from '../presets/preset-gate'
 import { selectedSpecs } from '../presets/selected-specs'
+import { AfterFirstCommit } from '../ui/after-first-commit'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
@@ -876,278 +877,280 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
             )}
           </Card>
 
-          <Card className="flex min-w-0 flex-col gap-5">
-            <PresetChecklist
-              presets={list}
-              selectedIds={presetIds}
-              disabled={snapshot.isRunning}
-              onToggle={togglePreset}
-              hint={t('bulk.presetHint')}
-            />
-            <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">{t('bulk.format')}</span>
-              <Select
-                aria-label={t('bulk.format')}
-                value={format}
-                options={FORMAT_OPTIONS}
+          <AfterFirstCommit>
+            <Card className="flex min-w-0 flex-col gap-5">
+              <PresetChecklist
+                presets={list}
+                selectedIds={presetIds}
                 disabled={snapshot.isRunning}
-                onChange={(next) => {
-                  if (isOutputFormat(next)) {
-                    setFormat(next)
-                  }
-                }}
+                onToggle={togglePreset}
+                hint={t('bulk.presetHint')}
               />
-            </div>
-            <SliderField
-              label={t('bulk.quality')}
-              value={quality}
-              min={MIN_QUALITY}
-              max={1}
-              step={QUALITY_STEP}
-              format={(value) => `${String(Math.round(value * PERCENT))}%`}
-              disabled={format === 'image/png' || snapshot.isRunning}
-              onChange={setQuality}
-            />
-            <MetadataPolicyField policy={policy} format={format} onChange={setPolicy} />
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2 text-sm font-medium">
-                <span>{t('bulk.invisibleMark')}</span>
-                <Switch
-                  aria-label={t('bulk.invisibleMark')}
-                  isChecked={wantsInvisible}
-                  disabled={format !== 'image/png' || snapshot.isRunning}
-                  onCheckedChange={setWantsInvisible}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">{t('bulk.format')}</span>
+                <Select
+                  aria-label={t('bulk.format')}
+                  value={format}
+                  options={FORMAT_OPTIONS}
+                  disabled={snapshot.isRunning}
+                  onChange={(next) => {
+                    if (isOutputFormat(next)) {
+                      setFormat(next)
+                    }
+                  }}
                 />
               </div>
-              {format === 'image/png' ? (
-                wantsInvisible ? (
-                  <Input
-                    aria-label={t('bulk.invisibleMessage')}
-                    value={invisibleMessage}
-                    maxLength={MAX_INVISIBLE_MESSAGE_LENGTH}
-                    disabled={snapshot.isRunning}
-                    onChange={(event) => {
-                      setInvisibleMessage(event.currentTarget.value)
-                    }}
-                  />
-                ) : null
-              ) : (
-                <p className="text-xs text-ink-muted">{t('bulk.choosePng')}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">{t('bulk.size.label')}</span>
-              <Select
-                aria-label={t('bulk.size.label')}
-                value={size}
-                options={sizeOptions}
-                disabled={snapshot.isRunning}
-                onChange={(next) => {
-                  if (isSizeChoice(next)) {
-                    setSize(next)
-                  }
-                }}
+              <SliderField
+                label={t('bulk.quality')}
+                value={quality}
+                min={MIN_QUALITY}
+                max={1}
+                step={QUALITY_STEP}
+                format={(value) => `${String(Math.round(value * PERCENT))}%`}
+                disabled={format === 'image/png' || snapshot.isRunning}
+                onChange={setQuality}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={namePatternId} className="text-sm font-medium">
-                {t('bulk.fileNames')}
-              </label>
-              <Input
-                id={namePatternId}
-                aria-describedby={nameFeedbackId}
-                aria-invalid={namePreview.isInvalid}
-                value={namePattern}
-                disabled={snapshot.isRunning}
-                onChange={(event) => {
-                  setNamePattern(event.currentTarget.value)
-                }}
-              />
-              <p id={nameFeedbackId} className="text-xs text-ink-muted">
-                {t('bulk.tokensLabel', {
-                  tokens: '{name} {index} {count} {date} {preset} {width} {height}',
-                })}{' '}
-                {namePreview.text}
-              </p>
-            </div>
-
-            <details
-              className="rounded-lg border border-line"
-              data-testid="bulk-adjustments"
-              onToggle={(event) => {
-                setIsAdjustmentsOpen(event.currentTarget.open)
-              }}
-            >
-              <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
-                {t('bulk.photoAdjustments')}
-              </summary>
-              {isAdjustmentsOpen ? (
-                <div className="flex flex-col gap-4 border-t border-line p-3">
-                  <OrientationControls orientation={orientation} onChange={setOrientation} />
-                  <AdjustPanel
-                    adjust={adjust}
-                    onChange={setAdjust}
-                    photoFile={
-                      files.find((entry) => bulkMediaKind(entry.file) === 'image')?.file ?? null
-                    }
+              <MetadataPolicyField policy={policy} format={format} onChange={setPolicy} />
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 text-sm font-medium">
+                  <span>{t('bulk.invisibleMark')}</span>
+                  <Switch
+                    aria-label={t('bulk.invisibleMark')}
+                    isChecked={wantsInvisible}
+                    disabled={format !== 'image/png' || snapshot.isRunning}
+                    onCheckedChange={setWantsInvisible}
                   />
-                  <FrameControls border={border} onChange={setBorder} />
                 </div>
-              ) : null}
-            </details>
-
-            <p className="text-xs text-ink-muted">{t('bulk.media.imageSettingsHint')}</p>
-            {hasVideos ? (
-              <section
-                className="flex flex-col gap-3 border-t border-line pt-4"
-                aria-label={t('bulk.media.videoOutput')}
-              >
-                <h2 className="text-sm font-semibold">{t('bulk.media.videoOutput')}</h2>
-                <VideoOutputSettings
-                  value={videoOptions}
-                  onChange={setVideoOptions}
-                  disabled={snapshot.isRunning}
-                />
-              </section>
-            ) : null}
-            <div className="flex flex-wrap gap-2">
-              {snapshot.isRunning || snapshot.isPaused ? (
-                <>
-                  {snapshot.isPaused ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => {
-                        void resume()
+                {format === 'image/png' ? (
+                  wantsInvisible ? (
+                    <Input
+                      aria-label={t('bulk.invisibleMessage')}
+                      value={invisibleMessage}
+                      maxLength={MAX_INVISIBLE_MESSAGE_LENGTH}
+                      disabled={snapshot.isRunning}
+                      onChange={(event) => {
+                        setInvisibleMessage(event.currentTarget.value)
                       }}
-                    >
-                      {t('bulk.resume')}
-                    </Button>
-                  ) : (
-                    <Button type="button" variant="secondary" onClick={pause}>
-                      {t('bulk.pause')}
-                    </Button>
-                  )}
-                  <Button type="button" variant="danger" onClick={cancel}>
-                    {t('bulk.cancel')}
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  type="button"
-                  disabled={files.length === 0 || !hasPresets}
-                  onClick={() => {
-                    void run()
+                    />
+                  ) : null
+                ) : (
+                  <p className="text-xs text-ink-muted">{t('bulk.choosePng')}</p>
+                )}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">{t('bulk.size.label')}</span>
+                <Select
+                  aria-label={t('bulk.size.label')}
+                  value={size}
+                  options={sizeOptions}
+                  disabled={snapshot.isRunning}
+                  onChange={(next) => {
+                    if (isSizeChoice(next)) {
+                      setSize(next)
+                    }
                   }}
-                >
-                  {t('bulk.start')}
-                </Button>
-              )}
-              {!snapshot.isRunning && counts.failed + counts.cancelled > 0 ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    void runRetry()
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={namePatternId} className="text-sm font-medium">
+                  {t('bulk.fileNames')}
+                </label>
+                <Input
+                  id={namePatternId}
+                  aria-describedby={nameFeedbackId}
+                  aria-invalid={namePreview.isInvalid}
+                  value={namePattern}
+                  disabled={snapshot.isRunning}
+                  onChange={(event) => {
+                    setNamePattern(event.currentTarget.value)
                   }}
-                >
-                  <RotateCcw aria-hidden="true" className="size-4" />
-                  {t('bulk.retry', { count: counts.failed + counts.cancelled })}
-                </Button>
-              ) : null}
-            </div>
-            {results.length > 0 && !snapshot.isRunning ? (
-              <div className="flex flex-col gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  isPending={isZipping}
-                  onClick={() => {
-                    void downloadZip()
-                  }}
-                >
-                  {isZipping ? null : <FolderArchive aria-hidden="true" className="size-4" />}
-                  {t('bulk.downloadZip', { count: results.length })}
-                </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={downloadReport}>
-                  {t('bulk.downloadReport')}
-                </Button>
-                {canSave && photoResults.length > 0 ? (
-                  <FolderPicker
-                    organizationId={organizationId}
-                    kind="photo"
-                    value={galleryFolder}
-                    onChange={setGalleryFolder}
-                    canCreate
-                    disabled={saving !== null && saving.done < saving.total}
-                  />
+                />
+                <p id={nameFeedbackId} className="text-xs text-ink-muted">
+                  {t('bulk.tokensLabel', {
+                    tokens: '{name} {index} {count} {date} {preset} {width} {height}',
+                  })}{' '}
+                  {namePreview.text}
+                </p>
+              </div>
+
+              <details
+                className="rounded-lg border border-line"
+                data-testid="bulk-adjustments"
+                onToggle={(event) => {
+                  setIsAdjustmentsOpen(event.currentTarget.open)
+                }}
+              >
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
+                  {t('bulk.photoAdjustments')}
+                </summary>
+                {isAdjustmentsOpen ? (
+                  <div className="flex flex-col gap-4 border-t border-line p-3">
+                    <OrientationControls orientation={orientation} onChange={setOrientation} />
+                    <AdjustPanel
+                      adjust={adjust}
+                      onChange={setAdjust}
+                      photoFile={
+                        files.find((entry) => bulkMediaKind(entry.file) === 'image')?.file ?? null
+                      }
+                    />
+                    <FrameControls border={border} onChange={setBorder} />
+                  </div>
                 ) : null}
-                {canSave && photoResults.length > 0 ? (
+              </details>
+
+              <p className="text-xs text-ink-muted">{t('bulk.media.imageSettingsHint')}</p>
+              {hasVideos ? (
+                <section
+                  className="flex flex-col gap-3 border-t border-line pt-4"
+                  aria-label={t('bulk.media.videoOutput')}
+                >
+                  <h2 className="text-sm font-semibold">{t('bulk.media.videoOutput')}</h2>
+                  <VideoOutputSettings
+                    value={videoOptions}
+                    onChange={setVideoOptions}
+                    disabled={snapshot.isRunning}
+                  />
+                </section>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                {snapshot.isRunning || snapshot.isPaused ? (
+                  <>
+                    {snapshot.isPaused ? (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                          void resume()
+                        }}
+                      >
+                        {t('bulk.resume')}
+                      </Button>
+                    ) : (
+                      <Button type="button" variant="secondary" onClick={pause}>
+                        {t('bulk.pause')}
+                      </Button>
+                    )}
+                    <Button type="button" variant="danger" onClick={cancel}>
+                      {t('bulk.cancel')}
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    type="button"
+                    disabled={files.length === 0 || !hasPresets}
+                    onClick={() => {
+                      void run()
+                    }}
+                  >
+                    {t('bulk.start')}
+                  </Button>
+                )}
+                {!snapshot.isRunning && counts.failed + counts.cancelled > 0 ? (
                   <Button
                     type="button"
                     variant="secondary"
-                    isPending={saving !== null && saving.done < saving.total}
-                    disabled={saving !== null && saving.done === saving.total}
                     onClick={() => {
-                      void saveAll()
+                      void runRetry()
                     }}
                   >
-                    {saving === null ? <Images aria-hidden="true" className="size-4" /> : null}
-                    {saving === null
-                      ? t('bulk.saveToGallery', { count: photoResults.length })
-                      : t('bulk.savedProgress', {
-                          done: saving.done - saving.failed,
-                          total: saving.total,
-                        })}
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    {t('bulk.retry', { count: counts.failed + counts.cancelled })}
                   </Button>
                 ) : null}
-                {photoResults.length === results.length ? null : (
-                  <p className="text-xs text-ink-muted">{t('bulk.media.galleryHint')}</p>
-                )}
-                {saving !== null && saving.done === saving.total ? (
-                  <Alert tone={saving.failed === 0 ? 'success' : 'error'}>
-                    <Trans
-                      i18nKey={saving.failed === 0 ? 'bulk.allSaved' : 'bulk.someSaved'}
-                      values={{ failed: saving.failed }}
-                      components={{
-                        galleryLink: <Link to="/app/gallery" className="font-medium underline" />,
+              </div>
+              {results.length > 0 && !snapshot.isRunning ? (
+                <div className="flex flex-col gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    isPending={isZipping}
+                    onClick={() => {
+                      void downloadZip()
+                    }}
+                  >
+                    {isZipping ? null : <FolderArchive aria-hidden="true" className="size-4" />}
+                    {t('bulk.downloadZip', { count: results.length })}
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={downloadReport}>
+                    {t('bulk.downloadReport')}
+                  </Button>
+                  {canSave && photoResults.length > 0 ? (
+                    <FolderPicker
+                      organizationId={organizationId}
+                      kind="photo"
+                      value={galleryFolder}
+                      onChange={setGalleryFolder}
+                      canCreate
+                      disabled={saving !== null && saving.done < saving.total}
+                    />
+                  ) : null}
+                  {canSave && photoResults.length > 0 ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      isPending={saving !== null && saving.done < saving.total}
+                      disabled={saving !== null && saving.done === saving.total}
+                      onClick={() => {
+                        void saveAll()
+                      }}
+                    >
+                      {saving === null ? <Images aria-hidden="true" className="size-4" /> : null}
+                      {saving === null
+                        ? t('bulk.saveToGallery', { count: photoResults.length })
+                        : t('bulk.savedProgress', {
+                            done: saving.done - saving.failed,
+                            total: saving.total,
+                          })}
+                    </Button>
+                  ) : null}
+                  {photoResults.length === results.length ? null : (
+                    <p className="text-xs text-ink-muted">{t('bulk.media.galleryHint')}</p>
+                  )}
+                  {saving !== null && saving.done === saving.total ? (
+                    <Alert tone={saving.failed === 0 ? 'success' : 'error'}>
+                      <Trans
+                        i18nKey={saving.failed === 0 ? 'bulk.allSaved' : 'bulk.someSaved'}
+                        values={{ failed: saving.failed }}
+                        components={{
+                          galleryLink: <Link to="/app/gallery" className="font-medium underline" />,
+                        }}
+                      />
+                    </Alert>
+                  ) : null}
+                  {publicConfig.data === undefined ? null : (
+                    <CloudSaveButtons
+                      config={publicConfig.data}
+                      disabled={snapshot.isRunning}
+                      getUploads={() =>
+                        results.flatMap((job) =>
+                          job.output === null
+                            ? []
+                            : { name: job.output.fileName, blob: job.output.blob },
+                        )
+                      }
+                      onSaved={(provider, count) => {
+                        setCloudSave({
+                          ok: true,
+                          text: t('bulk.savedToCloud', {
+                            count,
+                            provider: PROVIDER_LABELS[provider],
+                          }),
+                        })
+                      }}
+                      onError={(message) => {
+                        setCloudSave({ ok: false, text: message })
                       }}
                     />
-                  </Alert>
-                ) : null}
-                {publicConfig.data === undefined ? null : (
-                  <CloudSaveButtons
-                    config={publicConfig.data}
-                    disabled={snapshot.isRunning}
-                    getUploads={() =>
-                      results.flatMap((job) =>
-                        job.output === null
-                          ? []
-                          : { name: job.output.fileName, blob: job.output.blob },
-                      )
-                    }
-                    onSaved={(provider, count) => {
-                      setCloudSave({
-                        ok: true,
-                        text: t('bulk.savedToCloud', {
-                          count,
-                          provider: PROVIDER_LABELS[provider],
-                        }),
-                      })
-                    }}
-                    onError={(message) => {
-                      setCloudSave({ ok: false, text: message })
-                    }}
-                  />
-                )}
-                {cloudSave === null ? null : (
-                  <Alert tone={cloudSave.ok ? 'success' : 'error'}>{cloudSave.text}</Alert>
-                )}
-                {zipError === null ? null : <Alert tone="error">{zipError}</Alert>}
-              </div>
-            ) : null}
-            <p className="text-xs text-ink-muted">{t('bulk.privacyNote')}</p>
-          </Card>
+                  )}
+                  {cloudSave === null ? null : (
+                    <Alert tone={cloudSave.ok ? 'success' : 'error'}>{cloudSave.text}</Alert>
+                  )}
+                  {zipError === null ? null : <Alert tone="error">{zipError}</Alert>}
+                </div>
+              ) : null}
+              <p className="text-xs text-ink-muted">{t('bulk.privacyNote')}</p>
+            </Card>
+          </AfterFirstCommit>
           {adjusting === null ? null : (
             <OverrideDialog
               organizationId={organizationId}
