@@ -17,9 +17,12 @@
  * the error, and without session storage the error is shown at once. A
  * document that is being left cancels its own pending loads (WebKit does so as
  * the next navigation starts) and never reloads: that would replace the
- * navigation the user asked for. `beforeunload` marks it as leaving; a
- * back/forward restore (`pageshow`) makes it current again. If a navigation is
- * abandoned after `beforeunload`, this document shows the error, as before.
+ * navigation the user asked for. `beforeunload` and `pagehide` mark it as
+ * leaving, and while leaving, `vite:preloadError` is cancelled so Vite does not
+ * rethrow the aborted module error into TanStack Router's `lazyRouteComponent`
+ * (which would otherwise call `window.location.reload()` unconditionally and
+ * hijack the outgoing navigation). A back/forward restore (`pageshow`) makes
+ * the document current again.
  */
 import { CHUNK_RELOAD_GUARD_MS } from '../../shared/constants'
 
@@ -86,11 +89,16 @@ export function installChunkLoadRecovery(
   environment: ChunkRecoveryEnvironment = browserEnvironment(),
 ): void {
   const recovery: ChunkRecovery = { environment, isLeaving: false }
-  environment.target.addEventListener('beforeunload', () => {
+  const markLeaving = () => {
     recovery.isLeaving = true
-  })
+  }
+  environment.target.addEventListener('beforeunload', markLeaving)
+  environment.target.addEventListener('pagehide', markLeaving)
   environment.target.addEventListener('pageshow', () => {
     recovery.isLeaving = false
+  })
+  environment.target.addEventListener('vite:preloadError', (event) => {
+    if (recovery.isLeaving) event.preventDefault()
   })
   installed.recovery = recovery
 }

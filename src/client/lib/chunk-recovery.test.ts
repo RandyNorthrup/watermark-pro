@@ -85,4 +85,26 @@ describe('chunk-load recovery', () => {
     recoverFromChunkLoadError(CHROMIUM_FAILURE)
     expect(reload).toHaveBeenCalledOnce()
   })
+
+  it('cancels vite:preloadError only while the document is leaving', () => {
+    const { target } = setup()
+    const whileActive = new Event('vite:preloadError', { cancelable: true })
+    target.dispatchEvent(whileActive)
+    expect(whileActive.defaultPrevented).toBe(false)
+
+    target.dispatchEvent(new Event('beforeunload'))
+    const whileLeaving = new Event('vite:preloadError', { cancelable: true })
+    target.dispatchEvent(whileLeaving)
+    expect(whileLeaving.defaultPrevented).toBe(true)
+
+    target.dispatchEvent(new Event('pageshow'))
+    const afterRestore = new Event('vite:preloadError', { cancelable: true })
+    target.dispatchEvent(afterRestore)
+    expect(afterRestore.defaultPrevented).toBe(false)
+
+    target.dispatchEvent(new Event('pagehide'))
+    const onPageHide = new Event('vite:preloadError', { cancelable: true })
+    target.dispatchEvent(onPageHide)
+    expect(onPageHide.defaultPrevented).toBe(true)
+  })
 })

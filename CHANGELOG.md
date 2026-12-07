@@ -7,6 +7,26 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Prevent WebKit outgoing-navigation hijack in chunk-load recovery — 2026-12-06
+
+- **Suppress `vite:preloadError` while a document is leaving (`src/client/lib/chunk-recovery.ts`, `src/client/lib/chunk-recovery.test.ts`):**
+  On WebKit, starting a new document navigation fires `beforeunload` and then
+  cancels in-flight dynamic module imports (throwing `TypeError: Importing a
+  module script failed.`). When that error reached `/app`'s code-split
+  `errorComponent` (`lazyRouteComponent`), TanStack Router's built-in
+  `tanstack_router_reload` handler saw the rethrown preload error, ignored
+  `beforeunload`, and called `window.location.reload()`, hijacking the user's
+  outgoing navigation (observed on `CI / Playwright + axe (iphone 2/2)` in
+  `e2e/two-factor.spec.ts` when navigating from `/app/editor` to
+  `/app/account`). `installChunkLoadRecovery` now also marks `isLeaving` on
+  `pagehide` and calls `event.preventDefault()` on `vite:preloadError` while
+  `isLeaving` is true, preventing departing-document aborts from triggering
+  reloads while keeping active-page module recovery unchanged.
+- **Keep production error reporting out of the `/app/*` boot closure (`src/client/main.tsx`):**
+  Dynamically imports `lib/report-error` (and its route/error redaction tables)
+  after first render in production builds, preserving gzip headroom under the
+  140.0 kB `/app/*` shell budget across platforms.
+
 ### Eliminate cold-renderer `Intl.PluralRules` and `Intl.Segmenter` ICU stalls — 2026-12-06
 
 - **Pre-seed `i18next` cardinal plural rules for simple-plural locales (`src/client/i18n/index.ts`, `src/client/i18n/plural-rules.test.ts`):**
