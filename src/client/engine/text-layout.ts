@@ -32,12 +32,22 @@ export interface TextLayout extends Size {
  * page that imports the render pipeline evaluates its modules.
  */
 const graphemes: { segmenter?: Intl.Segmenter } = {}
+/**
+ * Basic Latin, Latin-1 Supplement, Latin Extended-A/B, IPA, and Spacing
+ * Modifier Letters (`U+0020..U+02FF`): every code point has
+ * `Grapheme_Cluster_Break = Other` (verified against `Intl.Segmenter`), so
+ * lines composed solely of these characters split directly without loading ICU.
+ */
+const SIMPLE_GRAPHEME_LINE = /^[\u{20}-\u{2FF}]*$/u
 /** Binary search reaches well below a screen pixel even at maximum export dimensions. */
 const RADIUS_STEPS = 32
 const RADIUS_CLEARANCE = 0.001
 
 /** Keeps emoji sequences, flags and combining marks together. */
 export function clustersOf(line: string): string[] {
+  if (SIMPLE_GRAPHEME_LINE.test(line)) {
+    return Array.from({ length: line.length }, (_, index) => line.charAt(index))
+  }
   graphemes.segmenter ??= new Intl.Segmenter('und', { granularity: 'grapheme' })
   return [...graphemes.segmenter.segment(line)].map((entry) => entry.segment)
 }

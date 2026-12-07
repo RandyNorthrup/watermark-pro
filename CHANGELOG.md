@@ -7,6 +7,25 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Eliminate cold-renderer `Intl.PluralRules` and `Intl.Segmenter` ICU stalls — 2026-12-06
+
+- **Pre-seed `i18next` cardinal plural rules for simple-plural locales (`src/client/i18n/index.ts`, `src/client/i18n/plural-rules.test.ts`):**
+  Seeds `i18next`'s `pluralResolver.pluralRulesCache` for `en`, `de`, `nl`,
+  `ja`, `ko`, and `zh-Hans` with their exact CLDR cardinal rules (leaving
+  complex-plural locales like `ar` and `ru` on `Intl.PluralRules`), avoiding
+  cold-renderer ICU table loading (~13–35 ms unthrottled / 50–140 ms at mobile
+  throttling) on the first counted `t(..., { count })` call.
+- **Fast-path `clustersOf` for simple Latin lines (`src/client/engine/text-layout.ts`, `src/client/engine/text-layout.test.ts`):**
+  Splits lines composed solely of `U+0020..U+02FF` directly without
+  constructing `Intl.Segmenter` (verified exhaustively against native
+  `Intl.Segmenter`), while delegating combining marks, emoji, and non-Latin
+  scripts to `Intl.Segmenter`.
+- **Avoid double-mounting `WatermarkDesigner` and closed `PresetNameDialog` (`src/client/components/editor/watermark-panel.tsx`, `src/client/components/designer/watermark-designer.tsx`):**
+  Defers `WatermarkPanel`'s presets query and waits for initial preset metadata
+  before mounting `WatermarkDesigner` for preset-backed layers (preventing a
+  `new` -> `<presetId>` key remount burst), and mounts `PresetNameDialog` only
+  when open.
+
 ### Shared `/app/*` boot root-cause cuts (offline schema split, composited skeleton, boot yields) — 2026-12-06
 
 - **Decouple routine IndexedDB storage from the full Zod / watermark / API schema graph (`src/client/lib/offline-record.ts`, `src/client/lib/offline-operation-codec.ts`, `src/client/lib/offline-binary.ts`, `src/client/lib/offline-database.ts`, `src/client/lib/offline-model.ts`):**
