@@ -345,7 +345,7 @@ test('each tool module must sit in exactly one manifest chunk', () => {
   )
 })
 
-test('large routes emit all script preloads in one head fragment without duplicates', () => {
+test('large routes emit entry script preloads synchronously and queue the rest in small batches', async () => {
   const manifest = fixture()
   const extraCommon = Array.from({ length: 12 }, (_, index) => `dep-common-${String(index)}`)
   const extraRoute = Array.from({ length: 10 }, (_, index) => `dep-route-${String(index)}`)
@@ -356,16 +356,30 @@ test('large routes emit all script preloads in one head fragment without duplica
   manifest[PREFIX + 'library/new.tsx?tsr-split=component'].imports.push(...extraRoute)
   const plan = createPreloadPlan(manifest, SCENE, SCENE_ROUTES, TOOLS)
   const dom = documentFor(plan, '/app/library/new')
-  const links = [...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]')].map(
+  const immediate = [
+    ...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]'),
+  ].map((link) => new URL(link.href).pathname)
+  // Entry modules are prioritised into the first synchronous batch (6 common + 4 route).
+  assert.equal(immediate.length, 10)
+  assert.ok(immediate.includes('/assets/bootstrap.js'))
+  assert.ok(immediate.includes('/assets/new.js'))
+  assert.ok(immediate.includes('/assets/new-loader.js'))
+  // Queued timer batches deliver every remaining hint without duplicates.
+  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
+  const deadline = Date.now() + 1000
+  while (
+    dom.window.document.querySelectorAll('link[rel="preload"][as="script"]').length <
+      expected.length &&
+    Date.now() < deadline
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  const final = [...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]')].map(
     (link) => new URL(link.href).pathname,
   )
-  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
-  assert.equal(links.length, expected.length)
-  assert.ok(links.includes('/assets/bootstrap.js'))
-  assert.ok(links.includes('/assets/new.js'))
-  assert.ok(links.includes('/assets/new-loader.js'))
+  assert.equal(final.length, expected.length)
   assert.deepEqual(
-    links.toSorted((a, b) => a.localeCompare(b)),
+    final.toSorted((a, b) => a.localeCompare(b)),
     expected.toSorted((a, b) => a.localeCompare(b)),
   )
   dom.window.close()
