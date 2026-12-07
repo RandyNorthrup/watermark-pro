@@ -2,7 +2,8 @@
 import type { FolderKind } from '../../shared/folders'
 import { captureOfflineOwner } from './offline-context'
 import { offlineOperations, offlineRecordKey, retireOfflineOperations } from './offline-database'
-import type { CachedRecord, PendingOperation } from './offline-model'
+import type { PendingOperation } from './offline-model'
+import type { CachedRecord } from './offline-record'
 
 type CollectionKind = 'preset' | 'photo' | 'logo' | 'folder'
 

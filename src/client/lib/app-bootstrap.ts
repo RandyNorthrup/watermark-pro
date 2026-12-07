@@ -24,6 +24,7 @@ import {
   sessionQueryOptions,
 } from './queries'
 import { UserFacingError } from './user-facing-error'
+import { yieldToMain } from './yield-to-main'
 
 function reportRefreshError(error: unknown): void {
   updateOfflineStatus({
@@ -144,6 +145,8 @@ async function resolveAppContext(
   // Synchronous account observers may lock or switch even after storage commits.
   assertActivated()
   if (snapshot !== undefined) {
+    await yieldToMain()
+    assertActivated()
     seedBootstrapQueries(queryClient, snapshot)
     return {
       session: snapshot.session,
