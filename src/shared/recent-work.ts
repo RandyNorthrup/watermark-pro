@@ -25,23 +25,31 @@ export const recentActivitySchema = z.lazy(() =>
 )
 export type RecentActivity = z.infer<typeof recentActivitySchema>
 
-export const recentWorkItemSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('photo'), usedAt: z.iso.datetime(), photo: photoDtoSchema }),
-  z.object({ kind: z.literal('preset'), usedAt: z.iso.datetime(), preset: watermarkDtoSchema }),
-])
+export const recentWorkItemSchema = z.lazy(() =>
+  z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('photo'), usedAt: z.iso.datetime(), photo: photoDtoSchema }),
+    z.object({ kind: z.literal('preset'), usedAt: z.iso.datetime(), preset: watermarkDtoSchema }),
+  ]),
+)
 export type RecentWorkItem = z.infer<typeof recentWorkItemSchema>
 export type RecentResource =
   | Omit<Extract<RecentWorkItem, { kind: 'photo' }>, 'usedAt'>
   | Omit<Extract<RecentWorkItem, { kind: 'preset' }>, 'usedAt'>
-export const recentWorkResponseSchema = z.object({
-  items: z.array(recentWorkItemSchema).max(RECENT_WORK_LIMIT),
-})
-export const recentViewResponseSchema = z.object({ view: recentViewSchema })
-export const recentViewRequestSchema = recentViewResponseSchema.strict()
-export const localRecentActivitySchema = z.object({
-  items: z.array(recentWorkItemSchema).max(RECENT_HISTORY_LIMIT),
-})
-export const localRecentViewSchema = z.object({ view: recentViewSchema, pending: z.boolean() })
+export const recentWorkResponseSchema = z.lazy(() =>
+  z.object({
+    items: z.array(recentWorkItemSchema).max(RECENT_WORK_LIMIT),
+  }),
+)
+export const recentViewResponseSchema = z.lazy(() => z.object({ view: recentViewSchema }))
+export const recentViewRequestSchema = z.lazy(() => z.object({ view: recentViewSchema }).strict())
+export const localRecentActivitySchema = z.lazy(() =>
+  z.object({
+    items: z.array(recentWorkItemSchema).max(RECENT_HISTORY_LIMIT),
+  }),
+)
+export const localRecentViewSchema = z.lazy(() =>
+  z.object({ view: recentViewSchema, pending: z.boolean() }),
+)
 
 /** Stable resource key for mixed photo/preset lists and local replay. */
 export function recentResourceKey(activity: Pick<RecentActivity, 'kind' | 'resourceId'>): string {

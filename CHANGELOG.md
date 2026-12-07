@@ -7,6 +7,13 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Eliminate post-FCP modulepreload parse spikes and defer remaining eager Zod schemas — 2026-12-07
+
+- **Preload route and boot-stage scripts without post-FCP `modulepreload` parse spikes (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`, `scripts/verify-built.test.mjs`):**
+  Emits route and `boot-mount` script hints as `<link rel="preload" as="script" crossorigin>` in a single pre-FCP `<head>` `DocumentFragment` instead of `<link rel="modulepreload">` with post-FCP timer batches. Keeps parallel `t = 0` HTTP/2 downloads (preserving mobile LCP <= 2450 ms and Best Practices 100) while removing the 100–201 ms `document`-attributed module parse/compile tasks right after FCP.
+- **Defer remaining eager top-level Zod schemas (`src/shared/workspace-access.ts`, `src/shared/workspace-sign-in-policy.ts`, `src/shared/folders.ts`, `src/shared/recent-work.ts`, `src/shared/api.ts`, `src/shared/api-watermark.ts`, `src/shared/preset-file.ts`, `src/shared/shell-cache.ts`, `src/shared/bootstrap.ts`, `src/shared/watermark.ts`, `src/client/video/motion.ts`):**
+  Wraps remaining top-level `z.object` / `z.discriminatedUnion` schemas in `z.lazy(() => ...)` so Zod v4 `$constructor` work is deferred until first parse instead of executing during initial module evaluation and first commit across `/app/*` routes.
+
 ### Stage React DOM boot evaluation and tighten deferred route preloads — 2026-12-07
 
 - **Split React DOM mount into a staged boot chunk (`src/client/lib/boot-mount.tsx`, `src/client/lib/boot-mount.test.tsx`, `src/client/main.tsx`, `vite.config.ts`):**

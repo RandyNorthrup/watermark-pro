@@ -23,23 +23,27 @@ import { watermarkSpecSchema } from './watermark'
  * an upload needs. The name and dimensions mirror `assetUploadFieldsSchema`
  * so an embedded logo re-uploads without further coercion.
  */
-const embeddedLogoSchema = z.object({
-  name: z.string().trim().min(1).max(MAX_PRESET_NAME_LENGTH),
-  contentType: z.enum(LOGO_CONTENT_TYPES),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  /** The logo file's bytes, base64-encoded. Size is bounded by the client before decode. */
-  base64: z.string().min(1),
-})
+const embeddedLogoSchema = z.lazy(() =>
+  z.object({
+    name: z.string().trim().min(1).max(MAX_PRESET_NAME_LENGTH),
+    contentType: z.enum(LOGO_CONTENT_TYPES),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    /** The logo file's bytes, base64-encoded. Size is bounded by the client before decode. */
+    base64: z.string().min(1),
+  }),
+)
 
 export type EmbeddedLogo = z.infer<typeof embeddedLogoSchema>
 
 /** One preset in the bundle: its name, its spec, and (for image marks) its logo. */
-const presetFileEntrySchema = z.object({
-  name: presetNameSchema,
-  spec: watermarkSpecSchema,
-  logo: embeddedLogoSchema.optional(),
-})
+const presetFileEntrySchema = z.lazy(() =>
+  z.object({
+    name: presetNameSchema,
+    spec: watermarkSpecSchema,
+    logo: embeddedLogoSchema.optional(),
+  }),
+)
 
 export type PresetFileEntry = z.infer<typeof presetFileEntrySchema>
 

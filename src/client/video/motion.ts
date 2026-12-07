@@ -8,13 +8,13 @@ const FULL_TURN = MAX_ROTATION_DEGREES * 2
 const seconds = z.number().min(0).max(MAX_VIDEO_SECONDS)
 const unit = z.number().min(0).max(1)
 
-export const videoKeyframeSchema = styleSchema
-  .pick({ scale: true, rotation: true, opacity: true })
-  .extend({
+export const videoKeyframeSchema = z.lazy(() =>
+  styleSchema.unwrap().pick({ scale: true, rotation: true, opacity: true }).extend({
     time: seconds,
     x: unit,
     y: unit,
-  })
+  }),
+)
 export const videoMotionSchema = z
   .object({
     start: seconds,

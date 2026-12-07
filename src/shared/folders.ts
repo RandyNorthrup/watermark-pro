@@ -47,27 +47,35 @@ export const folderDtoSchema = z.lazy(() =>
 export type FolderDto = z.infer<typeof folderDtoSchema>
 export const folderListSchema = z.lazy(() => z.object({ folders: z.array(folderDtoSchema) }))
 export const folderListQuerySchema = z.lazy(() => z.object({ kind: folderKindSchema }))
-export const folderCreateSchema = z.object({
-  id: folderIdSchema,
-  kind: folderKindSchema,
-  name: folderNameSchema,
-  parentId: folderIdSchema.nullable(),
-})
-export const folderUpdateSchema = z.object({
-  name: folderNameSchema,
-  parentId: folderIdSchema.nullable(),
-  expectedRevision: folderRevisionSchema,
-  expectedVersionId: folderIdSchema,
-})
-export const folderDeleteSchema = z.object({
-  expectedRevision: folderRevisionSchema,
-  expectedVersionId: folderIdSchema,
-})
-const moveItemSchema = z.object({
-  id: accountIdSchema,
-  expectedFolderRevision: folderRevisionSchema,
-  expectedFolderVersionId: folderIdSchema.nullable().default(null),
-})
+export const folderCreateSchema = z.lazy(() =>
+  z.object({
+    id: folderIdSchema,
+    kind: folderKindSchema,
+    name: folderNameSchema,
+    parentId: folderIdSchema.nullable(),
+  }),
+)
+export const folderUpdateSchema = z.lazy(() =>
+  z.object({
+    name: folderNameSchema,
+    parentId: folderIdSchema.nullable(),
+    expectedRevision: folderRevisionSchema,
+    expectedVersionId: folderIdSchema,
+  }),
+)
+export const folderDeleteSchema = z.lazy(() =>
+  z.object({
+    expectedRevision: folderRevisionSchema,
+    expectedVersionId: folderIdSchema,
+  }),
+)
+const moveItemSchema = z.lazy(() =>
+  z.object({
+    id: accountIdSchema,
+    expectedFolderRevision: folderRevisionSchema,
+    expectedFolderVersionId: folderIdSchema.nullable().default(null),
+  }),
+)
 export const contentMoveSchema = z.lazy(() =>
   z
     .object({

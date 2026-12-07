@@ -137,7 +137,7 @@ test('built app route hints have a matching CSP hash and reference the real new-
   const hash = createHash('sha256').update(script).digest('base64')
   assert.ok(headers.includes(`'sha256-${hash}'`), 'Hash must cover the final controller bytes')
   dom.window.eval(script)
-  const hints = [...document.querySelectorAll('link[rel="modulepreload"]')].map(
+  const hints = [...document.querySelectorAll('link[rel="preload"][as="script"]')].map(
     (link) => new URL(link.href).pathname,
   )
   const manifest = JSON.parse(readFileSync(path.join(client, '.vite', 'manifest.json'), 'utf8'))

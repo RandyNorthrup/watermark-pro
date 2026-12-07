@@ -3,7 +3,7 @@ import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 
 import {
   WORKSPACE_ACCESS_POLICY,
-  workspaceAccessSchema,
+  workspaceAccessMemberSchema,
   workspaceInvitationAcceptedSchema,
 } from '../../shared/workspace-access'
 import type { WorkspaceAccessStore } from '../workspace-access-store'
@@ -105,7 +105,11 @@ export function createDrizzleWorkspaceAccessStore(db: Database): WorkspaceAccess
             .orderBy(desc(workspaceAccessLink.createdAt))
             .limit(WORKSPACE_ACCESS_POLICY.listLimit)
         : []
-      return { isOwner, members: workspaceAccessSchema.shape.members.parse(members), links }
+      return {
+        isOwner,
+        members: members.map((entry) => workspaceAccessMemberSchema.parse(entry)),
+        links,
+      }
     },
     async isOwner(organizationId, userId) {
       const rows = await db.all(sql`SELECT 1 WHERE ${owner(organizationId, userId)}`)

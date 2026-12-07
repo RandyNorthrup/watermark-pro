@@ -21,15 +21,19 @@ export const WORKSPACE_SIGN_IN_POLICY = {
 } as const
 
 /** What a member sees about the policy of a workspace they belong to. */
-export const workspaceSignInPolicySchema = z.object({
-  requiresStrongSignIn: z.boolean(),
-  /** The viewer's role may change the policy. */
-  canManage: z.boolean(),
-  /** The viewer's current session was signed in with a passkey or an authenticator or backup code. */
-  meetsRequirement: z.boolean(),
-})
+export const workspaceSignInPolicySchema = z.lazy(() =>
+  z.object({
+    requiresStrongSignIn: z.boolean(),
+    /** The viewer's role may change the policy. */
+    canManage: z.boolean(),
+    /** The viewer's current session was signed in with a passkey or an authenticator or backup code. */
+    meetsRequirement: z.boolean(),
+  }),
+)
 export type WorkspaceSignInPolicy = z.infer<typeof workspaceSignInPolicySchema>
 
-export const workspaceSignInPolicyRequestSchema = z.strictObject({
-  requiresStrongSignIn: z.boolean(),
-})
+export const workspaceSignInPolicyRequestSchema = z.lazy(() =>
+  z.strictObject({
+    requiresStrongSignIn: z.boolean(),
+  }),
+)

@@ -269,11 +269,9 @@ export const PRELOAD_CONTROLLER =
   'const i=new Image(w,h);i.alt="";i.className="' +
   SKELETON_SCENE_CLASS +
   '";i.decoding="async";i.fetchPriority="high";i.src=s;m.replaceChildren(...[...m.children].slice(0,1),i)})}' +
-  'const a=p.common.slice(0,5).concat(r[1].slice(0,3)),b=p.common.slice(5).concat(r[1].slice(3));' +
-  'const d=u=>{const g=document.createDocumentFragment();for(const h of u){' +
-  'const l=document.createElement("link");l.rel="modulepreload";l.href=h;l.crossOrigin="";g.append(l)}' +
-  'document.head.append(g)};d(a);' +
-  'if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=2));if(j<b.length)setTimeout(q,0)};setTimeout(q,0)}})()'
+  'const g=document.createDocumentFragment();for(const h of p.common.concat(r[1])){' +
+  'const l=document.createElement("link");l.rel="preload";l.setAttribute("as","script");l.href=h;l.crossOrigin="";g.append(l)}' +
+  'document.head.append(g)})()'
 
 /** Discover app dependencies before blocking CSS, while keeping encoding metadata first. */
 export function insertAppPreloads(
@@ -299,7 +297,7 @@ export function insertAppPreloads(
     )
   const stagePreloads = bootStageLinks
     .filter((href) => !source.includes(`href="${href}"`))
-    .map((href) => `<link rel="modulepreload" crossorigin href="${href}">`)
+    .map((href) => `<link rel="preload" as="script" crossorigin href="${href}">`)
     .join('')
   const resources =
     stagePreloads +
