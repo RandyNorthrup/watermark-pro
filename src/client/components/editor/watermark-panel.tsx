@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { WatermarkDto } from '../../../shared/api-watermark'
@@ -42,14 +43,21 @@ export function WatermarkPanel({
   onSpecChange,
 }: WatermarkPanelProps) {
   const { t } = useTranslation()
-  const presets = useQuery(watermarksQueryOptions(organizationId))
+  // Deferred so resolving workspace presets never triggers a synchronous
+  // re-render/remount of the full WatermarkDesigner tree on a phone.
+  const presets = useDeferredValue(useQuery(watermarksQueryOptions(organizationId)))
   const active = layers.find((layer) => layer.id === activeLayerId)
   const initial = presets.data?.find((preset) => preset.id === active?.presetId)
+  const isWaitingForInitial = active?.presetId !== undefined && presets.isPending
   const isModified =
     active !== undefined && initial !== undefined && !isSameSpec(initial.spec, active.spec)
 
   if (!canCreate && active === undefined) {
     return <p className="text-sm text-ink-muted">{t('editor.watermark.emptyReadOnly')}</p>
+  }
+
+  if (isWaitingForInitial) {
+    return null
   }
 
   return (

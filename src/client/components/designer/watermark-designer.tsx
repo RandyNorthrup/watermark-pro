@@ -529,19 +529,21 @@ function WatermarkDesignerSession({
           />
         </AfterFirstCommit>
       ) : null}
-      <PresetNameDialog
-        organizationId={organizationId}
-        folderId={folderId}
-        onFolderChange={setFolderId}
-        isOpen={isNameDialogOpen}
-        name={name}
-        error={nameError}
-        saveError={save.error === null ? null : describeError(save.error)}
-        isSaving={save.isPending}
-        onOpenChange={setIsNameDialogOpen}
-        onNameChange={setName}
-        onSave={saveNamedPreset}
-      />
+      {isNameDialogOpen ? (
+        <PresetNameDialog
+          organizationId={organizationId}
+          folderId={folderId}
+          onFolderChange={setFolderId}
+          isOpen={isNameDialogOpen}
+          name={name}
+          error={nameError}
+          saveError={save.error === null ? null : describeError(save.error)}
+          isSaving={save.isPending}
+          onOpenChange={setIsNameDialogOpen}
+          onNameChange={setName}
+          onSave={saveNamedPreset}
+        />
+      ) : null}
     </form>
   )
 }
