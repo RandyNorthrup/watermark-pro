@@ -372,7 +372,7 @@ describe('new organization', () => {
     expect(screen.getByLabelText('URL identifier')).toHaveValue('northrup-photo')
     await user.click(screen.getByRole('button', { name: 'Create workspace' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/editor'))
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Images')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Images' })).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Workspace: Northrup Photo. Switch workspace' }),
     ).toBeInTheDocument()
