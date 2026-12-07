@@ -345,7 +345,7 @@ test('each tool module must sit in exactly one manifest chunk', () => {
   )
 })
 
-test('large routes emit entry script preloads synchronously and queue the rest in small batches', async () => {
+test('scene routes preload synchronously before first paint; large non-scene routes batch remaining hints', async () => {
   const manifest = fixture()
   const extraCommon = Array.from({ length: 12 }, (_, index) => `dep-common-${String(index)}`)
   const extraRoute = Array.from({ length: 10 }, (_, index) => `dep-route-${String(index)}`)
@@ -354,18 +354,34 @@ test('large routes emit entry script preloads synchronously and queue the rest i
   }
   manifest[PREFIX + 'route.tsx?tsr-split=component'].imports.push(...extraCommon)
   manifest[PREFIX + 'library/new.tsx?tsr-split=component'].imports.push(...extraRoute)
+  manifest[PREFIX + 'library/$watermarkId.tsx?tsr-split=component'].imports.push(...extraRoute)
   const plan = createPreloadPlan(manifest, SCENE, SCENE_ROUTES, TOOLS)
-  const dom = documentFor(plan, '/app/library/new')
+
+  // Scene routes (paintsScene = 1) emit all script preloads in one pre-FCP <head>
+  // fragment so deferred timer batches never collide with scene insertion.
+  const sceneDom = documentFor(plan, '/app/library/new')
+  const sceneExpected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
+  const sceneImmediate = [
+    ...sceneDom.window.document.querySelectorAll('link[rel="preload"][as="script"]'),
+  ].map((link) => new URL(link.href).pathname)
+  assert.equal(sceneImmediate.length, sceneExpected.length)
+  assert.deepEqual(
+    sceneImmediate.toSorted((a, b) => a.localeCompare(b)),
+    sceneExpected.toSorted((a, b) => a.localeCompare(b)),
+  )
+  sceneDom.window.close()
+
+  // Non-scene routes (paintsScene = 0) emit the entry modules synchronously
+  // (6 common + 4 route) and queue remaining hints in small timer batches.
+  const dom = documentFor(plan, '/app/library/a-preset')
   const immediate = [
     ...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]'),
   ].map((link) => new URL(link.href).pathname)
-  // Entry modules are prioritised into the first synchronous batch (6 common + 4 route).
   assert.equal(immediate.length, 10)
   assert.ok(immediate.includes('/assets/bootstrap.js'))
-  assert.ok(immediate.includes('/assets/new.js'))
-  assert.ok(immediate.includes('/assets/new-loader.js'))
+  assert.ok(immediate.includes('/assets/edit.js'))
   // Queued timer batches deliver every remaining hint without duplicates.
-  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
+  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/[^/]+'))[1]]
   const deadline = Date.now() + 1000
   while (
     dom.window.document.querySelectorAll('link[rel="preload"][as="script"]').length <
