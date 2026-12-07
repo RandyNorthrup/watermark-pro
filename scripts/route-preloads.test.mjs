@@ -73,7 +73,8 @@ function linksFor(plan, pathname) {
   const dom = documentFor(plan, pathname)
   return [...dom.window.document.querySelectorAll('link:not([as="image"])')]
     .map((link) => {
-      assert.equal(link.rel, 'modulepreload')
+      assert.equal(link.rel, 'preload')
+      assert.equal(link.getAttribute('as'), 'script')
       assert.equal(link.crossOrigin, '')
       return new URL(link.href).pathname
     })
@@ -91,7 +92,7 @@ test('app hints follow charset metadata and execute before the first blocking st
   const { document } = dom.window
   const controller = document.querySelector('script[data-app-preload]')
   const stagePreload = document.querySelector(
-    'link[rel="modulepreload"][href="/assets/boot-mount.js"]',
+    'link[rel="preload"][as="script"][href="/assets/boot-mount.js"]',
   )
   const charset = document.querySelector('meta[charset]')
   const stylesheet = document.querySelector('link[rel="stylesheet"]')
@@ -344,7 +345,7 @@ test('each tool module must sit in exactly one manifest chunk', () => {
   )
 })
 
-test('large routes emit entry hints synchronously and queue the rest in small batches', async () => {
+test('large routes emit all script preloads in one head fragment without duplicates', () => {
   const manifest = fixture()
   const extraCommon = Array.from({ length: 12 }, (_, index) => `dep-common-${String(index)}`)
   const extraRoute = Array.from({ length: 10 }, (_, index) => `dep-route-${String(index)}`)
@@ -355,29 +356,16 @@ test('large routes emit entry hints synchronously and queue the rest in small ba
   manifest[PREFIX + 'library/new.tsx?tsr-split=component'].imports.push(...extraRoute)
   const plan = createPreloadPlan(manifest, SCENE, SCENE_ROUTES, TOOLS)
   const dom = documentFor(plan, '/app/library/new')
-  const immediate = [...dom.window.document.querySelectorAll('link[rel="modulepreload"]')].map(
+  const links = [...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]')].map(
     (link) => new URL(link.href).pathname,
   )
-  // Entry modules are prioritised into the first synchronous batch (5 common + 3 route).
-  assert.equal(immediate.length, 8)
-  assert.ok(immediate.includes('/assets/bootstrap.js'))
-  assert.ok(immediate.includes('/assets/new.js'))
-  assert.ok(immediate.includes('/assets/new-loader.js'))
-  // Queued timer batches deliver every remaining hint without duplicates.
   const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
-  const deadline = Date.now() + 1000
-  while (
-    dom.window.document.querySelectorAll('link[rel="modulepreload"]').length < expected.length &&
-    Date.now() < deadline
-  ) {
-    await new Promise((resolve) => setTimeout(resolve, 10))
-  }
-  const final = [...dom.window.document.querySelectorAll('link[rel="modulepreload"]')].map(
-    (link) => new URL(link.href).pathname,
-  )
-  assert.equal(final.length, expected.length)
+  assert.equal(links.length, expected.length)
+  assert.ok(links.includes('/assets/bootstrap.js'))
+  assert.ok(links.includes('/assets/new.js'))
+  assert.ok(links.includes('/assets/new-loader.js'))
   assert.deepEqual(
-    final.toSorted((a, b) => a.localeCompare(b)),
+    links.toSorted((a, b) => a.localeCompare(b)),
     expected.toSorted((a, b) => a.localeCompare(b)),
   )
   dom.window.close()

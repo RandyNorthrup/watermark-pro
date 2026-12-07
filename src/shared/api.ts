@@ -42,11 +42,13 @@ export const healthResponseSchema = z.lazy(() =>
 
 export type HealthResponse = z.infer<typeof healthResponseSchema>
 
-const devMailboxMessageSchema = z.object({
-  to: z.string(),
-  subject: z.string(),
-  text: z.string(),
-})
+const devMailboxMessageSchema = z.lazy(() =>
+  z.object({
+    to: z.string(),
+    subject: z.string(),
+    text: z.string(),
+  }),
+)
 
 export const devMailboxResponseSchema = z.lazy(() =>
   z.object({
@@ -112,22 +114,24 @@ export const assetUploadFieldsSchema = z.lazy(() =>
   }),
 )
 
-export const photoDtoSchema = z.object({
-  id: z.string(),
-  organizationId: z.string(),
-  name: z.string(),
-  contentType: z.string(),
-  size: z.number().int().nonnegative(),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  presetId: z.string().nullable(),
-  presetName: z.string().nullable(),
-  createdBy: z.string().nullable(),
-  createdAt: z.iso.datetime(),
-  folderId: folderIdSchema.nullable().default(null),
-  folderRevision: folderRevisionSchema.default(0),
-  folderVersionId: folderIdSchema.nullable().default(null),
-})
+export const photoDtoSchema = z.lazy(() =>
+  z.object({
+    id: z.string(),
+    organizationId: z.string(),
+    name: z.string(),
+    contentType: z.string(),
+    size: z.number().int().nonnegative(),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    presetId: z.string().nullable(),
+    presetName: z.string().nullable(),
+    createdBy: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+    folderId: folderIdSchema.nullable().default(null),
+    folderRevision: folderRevisionSchema.default(0),
+    folderVersionId: folderIdSchema.nullable().default(null),
+  }),
+)
 
 /** Decoding older records supplies root placement; every admitted DTO has explicit fields. */
 export type PhotoDto = z.infer<typeof photoDtoSchema>
@@ -209,13 +213,15 @@ export type ShareDto = z.infer<typeof shareDtoSchema>
 
 export const shareListResponseSchema = z.lazy(() => z.object({ shares: z.array(shareDtoSchema) }))
 
-const sharedPhotoSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  contentType: z.string(),
-})
+const sharedPhotoSchema = z.lazy(() =>
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    contentType: z.string(),
+  }),
+)
 
 /** What a visitor with a valid token can see. */
 export const publicShareSchema = z.lazy(() =>

@@ -78,30 +78,32 @@ export const MAX_MARGIN = 0.25
 export const MIN_TILE_SPACING = 0.5
 export const MAX_TILE_SPACING = 4
 
-export const styleSchema = z.object({
-  opacity: unitInterval,
-  /** Degrees, counter-clockwise positive, applied around the mark's centre. */
-  rotation: z.number().min(-MAX_ROTATION_DEGREES).max(MAX_ROTATION_DEGREES),
-  /** Width of the mark as a fraction of the image width. */
-  scale: z.number().min(MIN_SCALE).max(MAX_SCALE),
-  /** Distance from the edges as a fraction of the shorter image side. */
-  margin: unitInterval.max(MAX_MARGIN),
-  tiling: z.object({
-    enabled: z.boolean(),
-    /** Gap between tiles as a multiple of the mark's own size. */
-    spacing: z.number().min(MIN_TILE_SPACING).max(MAX_TILE_SPACING),
-  }),
-  /**
-   * A box behind text and symbol marks in the opposite tone of the ink.
-   * Optional on input so presets saved before it existed still parse.
-   */
-  backdrop: z
-    .object({
+export const styleSchema = z.lazy(() =>
+  z.object({
+    opacity: unitInterval,
+    /** Degrees, counter-clockwise positive, applied around the mark's centre. */
+    rotation: z.number().min(-MAX_ROTATION_DEGREES).max(MAX_ROTATION_DEGREES),
+    /** Width of the mark as a fraction of the image width. */
+    scale: z.number().min(MIN_SCALE).max(MAX_SCALE),
+    /** Distance from the edges as a fraction of the shorter image side. */
+    margin: unitInterval.max(MAX_MARGIN),
+    tiling: z.object({
       enabled: z.boolean(),
-      opacity: unitInterval,
-    })
-    .default({ enabled: false, opacity: 0.6 }),
-})
+      /** Gap between tiles as a multiple of the mark's own size. */
+      spacing: z.number().min(MIN_TILE_SPACING).max(MAX_TILE_SPACING),
+    }),
+    /**
+     * A box behind text and symbol marks in the opposite tone of the ink.
+     * Optional on input so presets saved before it existed still parse.
+     */
+    backdrop: z
+      .object({
+        enabled: z.boolean(),
+        opacity: unitInterval,
+      })
+      .default({ enabled: false, opacity: 0.6 }),
+  }),
+)
 
 export type WatermarkStyle = z.infer<typeof styleSchema>
 

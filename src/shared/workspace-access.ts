@@ -48,18 +48,22 @@ export const workspaceLinkDtoSchema = z.lazy(() =>
   }),
 )
 export type WorkspaceLinkDto = z.infer<typeof workspaceLinkDtoSchema>
-const workspaceAccessMemberSchema = z.object({
-  id: accountIdSchema,
-  userId: accountIdSchema,
-  name: z.string(),
-  email: z.email(),
-  role: z.enum(['owner', 'admin', 'viewer', 'editor']),
-})
-export const workspaceAccessSchema = z.object({
-  isOwner: z.boolean(),
-  members: z.array(workspaceAccessMemberSchema),
-  links: z.array(workspaceLinkDtoSchema),
-})
+export const workspaceAccessMemberSchema = z.lazy(() =>
+  z.object({
+    id: accountIdSchema,
+    userId: accountIdSchema,
+    name: z.string(),
+    email: z.email(),
+    role: z.enum(['owner', 'admin', 'viewer', 'editor']),
+  }),
+)
+export const workspaceAccessSchema = z.lazy(() =>
+  z.object({
+    isOwner: z.boolean(),
+    members: z.array(workspaceAccessMemberSchema),
+    links: z.array(workspaceLinkDtoSchema),
+  }),
+)
 export type WorkspaceAccessData = z.infer<typeof workspaceAccessSchema>
 export const workspaceLinkCreatedSchema = z.lazy(() =>
   z.object({ link: workspaceLinkDtoSchema, url: z.url() }),

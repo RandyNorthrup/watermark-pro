@@ -1,5 +1,5 @@
 import { workspaceCapacity } from '../../shared/plans'
-import { WORKSPACE_ACCESS_POLICY, workspaceAccessSchema } from '../../shared/workspace-access'
+import { WORKSPACE_ACCESS_POLICY, workspaceAccessMemberSchema } from '../../shared/workspace-access'
 import type { AuditRecord } from '../audit'
 import type { PlanStore } from '../plan-store'
 import type { WorkspaceAccessLink, WorkspaceAccessStore } from '../workspace-access-store'
@@ -89,7 +89,7 @@ export function createMemoryWorkspaceAccessStore(
         })
       return Promise.resolve({
         isOwner: hasOwnership,
-        members: workspaceAccessSchema.shape.members.parse(members),
+        members: members.map((member) => workspaceAccessMemberSchema.parse(member)),
         links: hasOwnership
           ? links
               .values()

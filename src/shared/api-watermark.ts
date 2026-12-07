@@ -24,23 +24,27 @@ export const saveWatermarkRequestSchema = z.lazy(() =>
 
 export type SaveWatermarkRequest = z.infer<typeof saveWatermarkRequestSchema>
 
-export const watermarkLockRequestSchema = z.object({
-  isLocked: z.boolean(),
-})
+export const watermarkLockRequestSchema = z.lazy(() =>
+  z.object({
+    isLocked: z.boolean(),
+  }),
+)
 
-export const watermarkDtoSchema = z.object({
-  id: z.string(),
-  organizationId: z.string(),
-  name: z.string(),
-  spec: watermarkSpecSchema,
-  isLocked: z.boolean().default(false),
-  createdBy: z.string().nullable(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  folderId: folderIdSchema.nullable().default(null),
-  folderRevision: folderRevisionSchema.default(0),
-  folderVersionId: folderIdSchema.nullable().default(null),
-})
+export const watermarkDtoSchema = z.lazy(() =>
+  z.object({
+    id: z.string(),
+    organizationId: z.string(),
+    name: z.string(),
+    spec: watermarkSpecSchema,
+    isLocked: z.boolean().default(false),
+    createdBy: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+    folderId: folderIdSchema.nullable().default(null),
+    folderRevision: folderRevisionSchema.default(0),
+    folderVersionId: folderIdSchema.nullable().default(null),
+  }),
+)
 
 /** Decoding older records supplies root placement; every admitted DTO has explicit fields. */
 export type WatermarkDto = z.infer<typeof watermarkDtoSchema>
