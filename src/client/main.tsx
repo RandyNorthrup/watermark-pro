@@ -3,7 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 
 import { adoptCookieLocale, hasInterfaceLanguage, initI18n } from './i18n'
-import { installChunkLoadRecovery } from './lib/chunk-recovery'
+import type { mountApp as MountApp } from './lib/boot-mount'
+import { installChunkLoadRecovery, recoverFromChunkLoadError } from './lib/chunk-recovery'
 import { receiveLaunchFiles } from './lib/launch-files'
 import { createQueryClient } from './lib/query-client'
 import { applyTheme, readTheme, watchSystemTheme } from './lib/theme'
@@ -60,6 +61,21 @@ async function settleRouteLoad(router: ReturnType<typeof createAppRouter>): Prom
 }
 
 /**
+ * Loads the React DOM boot stage, routing download failures through bounded
+ * chunk recovery and returning null so startup falls back to the non-React
+ * failure screen instead of stalling on the static skeleton.
+ */
+async function loadBootMount(): Promise<typeof MountApp | null> {
+  try {
+    const { mountApp } = await import('./lib/boot-mount')
+    return mountApp
+  } catch (error) {
+    recoverFromChunkLoadError(error)
+    return null
+  }
+}
+
+/**
  * Startup runs as short tasks rather than one: router and i18n evaluate first,
  * then `react-dom/client` evaluates in a separate task (`boot-mount.tsx`) while
  * the language catalogue and route session check are already in flight. Each
@@ -96,12 +112,12 @@ async function boot(rootElement: Element): Promise<void> {
   // Load the interface language and React DOM in parallel with the route load so
   // `react-dom/client` evaluates in its own short task instead of lengthening
   // initial module evaluation. The static skeleton stays painted until ready.
-  const [canRender, { mountApp }] = await Promise.all([
+  const [canRender, mountApp] = await Promise.all([
     canRenderInterface(),
-    import('./lib/boot-mount'),
+    loadBootMount(),
     routeSettled,
   ])
-  if (canRender) {
+  if (canRender && mountApp !== null) {
     await yieldToMain()
     mountApp(
       rootElement,
