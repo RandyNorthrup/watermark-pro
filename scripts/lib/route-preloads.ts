@@ -20,6 +20,8 @@ const ROUTE_SEGMENT = /^\$?[A-Za-z0-9-]+$/
 const ASSET_FILE = /^assets\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/
 const PUBLIC_IMAGE =
   /^\/[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*\.(?:avif|jpg|png|svg|webp)$/
+const BOOT_STAGE_ENTRIES = new Set(['src/client/lib/boot-mount.tsx'])
+const BOOT_STAGE_NAMES = new Set(['boot-mount'])
 const COMMON_ENTRIES = [
   'src/client/lib/app-bootstrap.ts',
   'src/client/routes/app/route.tsx?tsr-split=component',
@@ -33,12 +35,23 @@ const SKELETON_SCENE_CLASS = 'wm-sk-scene'
 const optionalImports = z.optional(z.array(z.string()))
 const chunkSchema = z.object({
   file: z.string(),
+  name: z.optional(z.string()),
   src: z.optional(z.string()),
   imports: optionalImports,
   isEntry: z.optional(z.boolean()),
 })
 const manifestSchema = z.record(z.string(), chunkSchema)
 type Manifest = z.infer<typeof manifestSchema>
+
+function bootStageKeys(manifest: Manifest): string[] {
+  return Object.entries(manifest)
+    .filter(
+      ([key, chunk]) =>
+        BOOT_STAGE_ENTRIES.has(key) ||
+        (chunk.name !== undefined && BOOT_STAGE_NAMES.has(chunk.name)),
+    )
+    .map(([key]) => key)
+}
 
 interface RouteResources {
   pattern: string
@@ -146,7 +159,8 @@ export function createPreloadPlan(
   const entries = Object.entries(manifest).filter(([, chunk]) => chunk.isEntry === true)
   if (entries.length !== 1 || entries[0] === undefined)
     throw new Error('Preload inventory requires exactly one application entry.')
-  const bootFiles = staticFiles(manifest, [entries[0][0]])
+  const bootEntries = [entries[0][0], ...bootStageKeys(manifest)]
+  const bootFiles = staticFiles(manifest, bootEntries)
   const common = staticFiles(manifest, COMMON_ENTRIES).difference(bootFiles)
   const routes = new Map<string, RouteResources>()
   const sceneSources = new Set(sceneRoutes)
@@ -254,15 +268,19 @@ export const PRELOAD_CONTROLLER =
   '");if(!m)throw Error("Skeleton missing.");' +
   'const i=new Image(w,h);i.alt="";i.className="' +
   SKELETON_SCENE_CLASS +
-  '";i.fetchPriority="high";i.src=s;m.replaceChildren(...[...m.children].slice(0,1),i)})}' +
+  '";i.decoding="async";i.fetchPriority="high";i.src=s;m.replaceChildren(...[...m.children].slice(0,1),i)})}' +
   'const a=p.common.slice(0,5).concat(r[1].slice(0,3)),b=p.common.slice(5).concat(r[1].slice(3));' +
   'const d=u=>{const g=document.createDocumentFragment();for(const h of u){' +
   'const l=document.createElement("link");l.rel="modulepreload";l.href=h;l.crossOrigin="";g.append(l)}' +
   'document.head.append(g)};d(a);' +
-  'if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=8));if(j<b.length)setTimeout(q,0)};setTimeout(q,0)}})()'
+  'if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=2));if(j<b.length)setTimeout(q,0)};setTimeout(q,0)}})()'
 
 /** Discover app dependencies before blocking CSS, while keeping encoding metadata first. */
-export function insertAppPreloads(source: string, plan: PreloadPlan): string {
+export function insertAppPreloads(
+  source: string,
+  plan: PreloadPlan,
+  bootStageLinks: readonly string[] = [],
+): string {
   const headStart = source.indexOf('<head>')
   const headEnd = source.indexOf('</head>')
   const stylesheet = /<link\b[^>]*\brel=["']stylesheet["'][^>]*>/i.exec(source)
@@ -279,7 +297,12 @@ export function insertAppPreloads(source: string, plan: PreloadPlan): string {
     throw new Error(
       'Application preloads require charset metadata before a stylesheet in the head.',
     )
+  const stagePreloads = bootStageLinks
+    .filter((href) => !source.includes(`href="${href}"`))
+    .map((href) => `<link rel="modulepreload" crossorigin href="${href}">`)
+    .join('')
   const resources =
+    stagePreloads +
     '<template id="' +
     ROUTE_PRELOAD_MAP_ID +
     '" data-app-preload>' +
@@ -315,9 +338,13 @@ export function routePreloadPlugin(): Plugin {
         SAMPLE_SCENE_ROUTES,
         toolChunkKeys(TOOL_MODULE_SOURCES, chunks, manifest, project.root),
       )
+      const entry = Object.entries(manifest).find(([, chunk]) => chunk.isEntry === true)?.[0]
+      const entryFiles = entry === undefined ? new Set<string>() : staticFiles(manifest, [entry])
+      const stageKeys = bootStageKeys(manifest)
+      const stageLinks = sortedFiles(staticFiles(manifest, stageKeys).difference(entryFiles))
       const source =
         typeof html.source === 'string' ? html.source : Buffer.from(html.source).toString('utf8')
-      html.source = insertAppPreloads(source, plan)
+      html.source = insertAppPreloads(source, plan, stageLinks)
       writeFileSync(path.join(directory, 'index.html'), html.source)
     },
   }

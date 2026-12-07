@@ -202,6 +202,18 @@ export default defineConfig({
                   },
                 },
                 {
+                  name: 'boot-mount',
+                  includeDependenciesRecursively: false,
+                  test: (id) => {
+                    const normalized = id.replaceAll('\\', '/')
+                    return (
+                      normalized.endsWith('/src/client/lib/boot-mount.tsx') ||
+                      normalized.includes('/node_modules/react-dom/') ||
+                      normalized.includes('/node_modules/scheduler/')
+                    )
+                  },
+                },
+                {
                   name: 'icons',
                   includeDependenciesRecursively: false,
                   test: /node_modules[\\/]lucide-react[\\/]/,

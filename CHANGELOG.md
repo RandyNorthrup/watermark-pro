@@ -7,6 +7,26 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Stage React DOM boot evaluation and tighten deferred route preloads — 2026-12-07
+
+- **Split React DOM mount into a staged boot chunk (`src/client/lib/boot-mount.tsx`, `src/client/lib/boot-mount.test.tsx`, `src/client/main.tsx`, `vite.config.ts`):**
+  Dynamically imports `mountApp` (`react-dom/client` + `scheduler`, grouped into
+  one `boot-mount` chunk) in parallel with the language catalogue and route
+  load, and lazy-loads `showBootFailure` only on the fatal boot-error branch.
+  Splitting the ~182 kB React DOM runtime out of initial module evaluation
+  eliminates the single 110–142 ms `v8.evaluateModule` long task on cold mobile
+  loads across every `/app/*` route.
+- **Honest boot-stage budget and static modulepreload (`scripts/lib/bundle-sizes.mjs`, `scripts/bundle-budget.test.mjs`, `scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
+  Includes the `boot-mount` stage chunk inside `applicationBootSizes` so the
+  unconditional `/app/*` shell budget remains honest (139.5 kB / 140.0 kB gzip)
+  and emits a static `<link rel="modulepreload">` before the blocking stylesheet
+  so `boot-mount` downloads in parallel from `t = 0`.
+- **Prevent post-FCP `document` long tasks in `PRELOAD_CONTROLLER` (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
+  Reduces the deferred `modulepreload` timer batch size from 8 to 2 links per
+  task (keeping the 8-hint initial `<head>` batch intact) and adds
+  `decoding="async"` on the first-paint skeleton scene image, eliminating the
+  100–158 ms post-FCP `document` tasks on heavy `/app/*` routes.
+
 ### Batch app route preloads, offload video WebCodecs probe to a worker, and stage Bulk/Designer commits — 2026-12-07
 
 - **Batch inline `modulepreload` hints (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
