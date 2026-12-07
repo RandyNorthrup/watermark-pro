@@ -8,16 +8,9 @@
 // `use` is aliased so it neither shadows React's `use` hook (the hooks lint rule
 // keys on any `use*` name) nor reads as a default-member access.
 import i18next, { changeLanguage, use as registerPlugin } from 'i18next'
-import { initReactI18next, useTranslation } from 'react-i18next'
-import { z } from 'zod/mini'
+import { initReactI18next } from 'react-i18next'
 
-import {
-  DEFAULT_LOCALE,
-  isRtl,
-  isSupportedLocale,
-  type Locale,
-  LOCALE_STORAGE_KEY,
-} from '../../shared/locales'
+import { DEFAULT_LOCALE, isRtl, type Locale, LOCALE_STORAGE_KEY } from '../../shared/locales'
 import { yieldToMain } from '../lib/yield-to-main'
 import { detectLocale, readLocaleCookieAsync, readStoredLocale, writeLocaleCookie } from './detect'
 
@@ -76,8 +69,14 @@ const catalogueUrls = import.meta.glob<string>('../locales/*/common.json', {
   query: '?url',
   import: 'default',
 })
-const catalogueSchema = z.record(z.string(), z.unknown())
 type Catalogues = Partial<Record<Locale, Record<string, unknown>>>
+
+function parseCatalogue(raw: unknown): Record<string, unknown> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new TypeError('Language files must be a JSON object.')
+  }
+  return Object.fromEntries(Object.entries(raw))
+}
 
 function loaderKey(locale: Locale): string {
   return `../locales/${locale}/common.json`
@@ -105,7 +104,7 @@ async function readCatalogue(locale: Locale): Promise<Record<string, unknown>> {
   if (!response.ok) throw new Error('Language files could not load. Reconnect and reload.')
   const raw: unknown = await response.json()
   await yieldToMain()
-  return catalogueSchema.parse(raw)
+  return parseCatalogue(raw)
 }
 
 async function runInit(locale: Locale, catalogues: Catalogues): Promise<void> {
@@ -183,10 +182,4 @@ export async function setLocale(locale: Locale): Promise<void> {
 /** A failed optional locale may use English; a missing base catalogue must not render untranslated keys. */
 export function hasInterfaceLanguage(): boolean {
   return i18next.isInitialized && i18next.hasResourceBundle(DEFAULT_LOCALE, NAMESPACE)
-}
-
-/** The active locale, narrowed to a supported one (defaults to English). */
-export function useLocale(): Locale {
-  const { i18n } = useTranslation()
-  return isSupportedLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE
 }

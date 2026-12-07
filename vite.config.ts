@@ -202,6 +202,47 @@ export default defineConfig({
                   },
                 },
                 {
+                  name: 'boot-router',
+                  includeDependenciesRecursively: false,
+                  test: (id) => {
+                    const normalized = id.replaceAll('\\', '/')
+                    const isExcludedQueryHook =
+                      normalized.includes('Observer') ||
+                      normalized.includes('useMutation') ||
+                      normalized.includes('useInfinite') ||
+                      normalized.includes('useQueries') ||
+                      normalized.includes('useSuspense') ||
+                      normalized.includes('useQuery.') ||
+                      normalized.includes('useBaseQuery') ||
+                      normalized.includes('HydrationBoundary')
+                    return (
+                      !isExcludedQueryHook &&
+                      (normalized.endsWith('/src/client/lib/boot-router.tsx') ||
+                        normalized.endsWith('/src/client/lib/zod-config.ts') ||
+                        normalized.endsWith('/src/client/router.ts') ||
+                        normalized.endsWith('/src/client/routeTree.gen.ts') ||
+                        normalized.endsWith('/src/client/lib/query-client.ts') ||
+                        normalized.endsWith('/src/client/lib/offline-context.ts') ||
+                        normalized.endsWith('/src/client/lib/user-facing-error.ts') ||
+                        (normalized.includes('/src/client/routes/') &&
+                          !normalized.includes('?tsr-split=')) ||
+                        normalized.endsWith('/src/shared/client-search.ts') ||
+                        normalized.endsWith('/src/shared/invitation.ts') ||
+                        normalized.endsWith('/src/shared/admin-sections.ts') ||
+                        normalized.endsWith('/src/shared/site-role-values.ts') ||
+                        normalized.includes('/node_modules/@tanstack/router-core/') ||
+                        normalized.includes('/node_modules/@tanstack/react-router/') ||
+                        normalized.includes('/node_modules/@tanstack/history/') ||
+                        normalized.includes('/node_modules/@tanstack/store/') ||
+                        normalized.includes('/node_modules/@tanstack/react-store/') ||
+                        normalized.includes('/node_modules/@tanstack/query-core/') ||
+                        normalized.includes('/node_modules/@tanstack/react-query/') ||
+                        normalized.includes('/node_modules/use-sync-external-store/') ||
+                        normalized.includes('/node_modules/react/'))
+                    )
+                  },
+                },
+                {
                   name: 'boot-mount',
                   includeDependenciesRecursively: false,
                   test: (id) => {

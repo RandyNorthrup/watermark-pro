@@ -20,8 +20,11 @@ const ROUTE_SEGMENT = /^\$?[A-Za-z0-9-]+$/
 const ASSET_FILE = /^assets\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/
 const PUBLIC_IMAGE =
   /^\/[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*\.(?:avif|jpg|png|svg|webp)$/
-const BOOT_STAGE_ENTRIES = new Set(['src/client/lib/boot-mount.tsx'])
-const BOOT_STAGE_NAMES = new Set(['boot-mount'])
+const BOOT_STAGE_ENTRIES = new Set([
+  'src/client/lib/boot-router.tsx',
+  'src/client/lib/boot-mount.tsx',
+])
+const BOOT_STAGE_NAMES = new Set(['boot-router', 'boot-mount'])
 const COMMON_ENTRIES = [
   'src/client/lib/app-bootstrap.ts',
   'src/client/routes/app/route.tsx?tsr-split=component',

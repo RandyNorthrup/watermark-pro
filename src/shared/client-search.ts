@@ -9,26 +9,35 @@ import {
 } from './constants'
 import { invitationIdSchema } from './invitation'
 
-const authCallbackErrorSchema = z.optional(z.string().check(z.maxLength(MAX_AUTH_ERROR_LENGTH)))
 /** URL parsers strip these bytes anywhere in a URL; reject them before origin checks. */
 const REDIRECT_STRIPPED_CHARACTERS = ['\r', '\n', '\t'] as const
-export const accountSearchSchema = z.lazy(() => z.object({ error: authCallbackErrorSchema }))
+const MAX_TEMPLATE_KEY_LENGTH = 64
+
+function authCallbackError() {
+  return z.optional(z.string().check(z.maxLength(MAX_AUTH_ERROR_LENGTH)))
+}
+
+function redirectPath() {
+  return z.string().check(
+    z.maxLength(MAX_AUTH_REDIRECT_LENGTH),
+    z.startsWith('/'),
+    z.refine((path) => !path.startsWith('//') && !path.includes('\\')),
+    z.refine((path) =>
+      REDIRECT_STRIPPED_CHARACTERS.every((character) => !path.includes(character)),
+    ),
+  )
+}
+
+export const accountSearchSchema = z.lazy(() => z.object({ error: authCallbackError() }))
 /** Set only by the account deletion flow, to confirm the deletion on arrival. */
 export const landingSearchSchema = z.lazy(() =>
   z.object({ [ACCOUNT_DELETED_SEARCH_PARAM]: z.optional(z.boolean()) }),
 )
-const redirectSchema = z.string().check(
-  z.maxLength(MAX_AUTH_REDIRECT_LENGTH),
-  z.startsWith('/'),
-  z.refine((path) => !path.startsWith('//') && !path.includes('\\')),
-  z.refine((path) => REDIRECT_STRIPPED_CHARACTERS.every((character) => !path.includes(character))),
-)
-const presetIdSchema = z.string().check(z.minLength(1))
 export const loginSearchSchema = z.lazy(() =>
   z.object({
-    redirect: z.optional(redirectSchema),
+    redirect: z.optional(redirectPath()),
     invitation: z.optional(invitationIdSchema),
-    error: authCallbackErrorSchema,
+    error: authCallbackError(),
   }),
 )
 export const checkEmailSearchSchema = z.lazy(() =>
@@ -43,14 +52,20 @@ export const resetPasswordSearchSchema = z.lazy(() =>
     error: z.optional(z.string()),
   }),
 )
-export const editorSearchSchema = z.lazy(() => z.object({ preset: z.optional(presetIdSchema) }))
+function presetId() {
+  return z.string().check(z.minLength(1))
+}
+
+function templateKey() {
+  return z.string().check(z.minLength(1), z.maxLength(MAX_TEMPLATE_KEY_LENGTH))
+}
+
+export const editorSearchSchema = z.lazy(() => z.object({ preset: z.optional(presetId()) }))
 export const folderSearchSchema = z.lazy(() => z.object({ folderId: z.optional(z.uuid()) }))
-const MAX_TEMPLATE_KEY_LENGTH = 64
-const templateKeySchema = z.string().check(z.minLength(1), z.maxLength(MAX_TEMPLATE_KEY_LENGTH))
 export const newPresetSearchSchema = z.lazy(() =>
   z.object({
     kind: z.optional(z.literal('qr')),
-    template: z.optional(templateKeySchema),
+    template: z.optional(templateKey()),
     folderId: z.optional(z.uuid()),
   }),
 )

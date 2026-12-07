@@ -26,7 +26,8 @@ test('real budget gate rejects oversized public, app, and shared route imports, 
     await mkdir(path.join(directory, 'landing'))
     const manifest = {
       entry: { isEntry: true, file: 'entry.js' },
-      _bootMount: { name: 'boot-mount', file: 'boot-mount.js', imports: ['entry'] },
+      _bootRouter: { name: 'boot-router', file: 'boot-router.js', imports: ['entry'] },
+      _bootMount: { name: 'boot-mount', file: 'boot-mount.js', imports: ['_bootRouter'] },
       route: {
         isDynamicEntry: true,
         src: 'src/client/routes/app/editor.tsx',
@@ -42,13 +43,21 @@ test('real budget gate rejects oversized public, app, and shared route imports, 
       path.join(directory, 'landing', 'en.html'),
       '<script src="/public.js"></script>',
     )
-    for (const filename of ['entry.js', 'boot-mount.js', 'route.js', 'shared.js', 'public.js'])
+    for (const filename of [
+      'entry.js',
+      'boot-router.js',
+      'boot-mount.js',
+      'route.js',
+      'shared.js',
+      'public.js',
+    ])
       await writeFile(path.join(directory, filename), 'export {};')
     const green = gate(directory)
     assert.equal(green.status, 0, green.stderr)
     for (const [filename, diagnostic] of [
       ['public.js', 'public landing JS'],
       ['entry.js', 'initial JS for /app/* shell'],
+      ['boot-router.js', 'initial JS for /app/* shell'],
       ['boot-mount.js', 'initial JS for /app/* shell'],
       ['shared.js', 'route chunk editor-shared'],
     ]) {
