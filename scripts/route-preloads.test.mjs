@@ -21,6 +21,7 @@ const TOOLS = { video: 'video' }
 function fixture() {
   const manifest = {
     entry: { file: 'assets/entry.js', isEntry: true, imports: ['runtime'] },
+    _bootMount: { file: 'assets/boot-mount.js', name: 'boot-mount', imports: ['runtime'] },
     runtime: { file: 'assets/runtime.js' },
     auth: { file: 'assets/auth.js', imports: ['runtime'] },
     common: { file: 'assets/common.js' },
@@ -85,16 +86,29 @@ test('app hints follow charset metadata and execute before the first blocking st
     '<link rel="stylesheet" href="/assets/first.css">' +
     '<link rel="stylesheet" href="/assets/second.css"></head><body></body></html>'
   const plan = createPreloadPlan(fixture(), SCENE, SCENE_ROUTES, TOOLS)
-  const output = insertAppPreloads(source, plan)
+  const output = insertAppPreloads(source, plan, ['/assets/boot-mount.js'])
   const dom = new JSDOM(output)
   const { document } = dom.window
   const controller = document.querySelector('script[data-app-preload]')
+  const stagePreload = document.querySelector(
+    'link[rel="modulepreload"][href="/assets/boot-mount.js"]',
+  )
   const charset = document.querySelector('meta[charset]')
   const stylesheet = document.querySelector('link[rel="stylesheet"]')
   assert.ok(controller)
+  assert.ok(stagePreload)
+  assert.equal(stagePreload.crossOrigin, '')
   assert.ok(charset)
   assert.ok(stylesheet)
   assert.equal(controller.textContent, PRELOAD_CONTROLLER)
+  assert.equal(
+    charset.compareDocumentPosition(stagePreload),
+    dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+  assert.equal(
+    stagePreload.compareDocumentPosition(stylesheet),
+    dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+  )
   assert.equal(
     charset.compareDocumentPosition(controller),
     dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
@@ -150,6 +164,7 @@ test('preloads static bootstrap/layout and exact component/loader without execut
   assert.doesNotMatch(PRELOAD_CONTROLLER, /\b(?:eval|import)\s*\(/)
   assert.equal(linksFor(plan, '/app').includes('/assets/video.js'), false)
   assert.equal(linksFor(plan, '/app').includes('/assets/entry.js'), false)
+  assert.equal(linksFor(plan, '/app').includes('/assets/boot-mount.js'), false)
 })
 
 test('public, auth, unknown and nonmatching paths get no app resource requests', () => {
@@ -231,6 +246,7 @@ test('a scene route requests its scene before its code and paints it in the skel
   assert.ok(scene)
   assert.equal(scene.getAttribute('src'), '/sample-scene.jpg')
   assert.equal(scene.className, 'wm-sk-scene')
+  assert.equal(scene.decoding, 'async')
   assert.equal(scene.alt, '')
   assert.deepEqual([scene.width, scene.height], [960, 640])
   dom.window.close()
@@ -348,11 +364,17 @@ test('large routes emit entry hints synchronously and queue the rest in small ba
   assert.ok(immediate.includes('/assets/new.js'))
   assert.ok(immediate.includes('/assets/new-loader.js'))
   // Queued timer batches deliver every remaining hint without duplicates.
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
+  const deadline = Date.now() + 1000
+  while (
+    dom.window.document.querySelectorAll('link[rel="modulepreload"]').length < expected.length &&
+    Date.now() < deadline
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
   const final = [...dom.window.document.querySelectorAll('link[rel="modulepreload"]')].map(
     (link) => new URL(link.href).pathname,
   )
-  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
   assert.equal(final.length, expected.length)
   assert.deepEqual(
     final.toSorted((a, b) => a.localeCompare(b)),

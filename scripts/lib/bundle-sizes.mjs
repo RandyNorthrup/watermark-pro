@@ -95,9 +95,27 @@ export function entryKey(manifest) {
   return found
 }
 
-/** Summed gzip/brotli JS and CSS for the static closure of a manifest key. */
-function closureSizes(manifest, startKey) {
-  const keys = staticClosure(manifest, startKey)
+/**
+ * Boot stages dynamically imported by `src/client/main.tsx` so V8 evaluates
+ * them across short main-thread tasks instead of one ~130 ms task. Every stage
+ * is still part of the unconditional `/app/*` boot path and is measured inside
+ * the 140.0 kB shell budget. Matched by manifest key or grouped chunk `name`.
+ */
+const BOOT_STAGE_KEYS = new Set(['src/client/lib/boot-mount.tsx'])
+const BOOT_STAGE_NAMES = new Set(['boot-mount'])
+
+function bootStageKeys(manifest) {
+  return Object.entries(manifest)
+    .filter(([key, chunk]) => BOOT_STAGE_KEYS.has(key) || BOOT_STAGE_NAMES.has(chunk.name))
+    .map(([key]) => key)
+}
+
+/** Summed gzip/brotli JS and CSS for the static closure of one or more manifest keys. */
+function closureSizes(manifest, startKeys) {
+  const keys = new Set()
+  for (const startKey of startKeys) {
+    for (const key of staticClosure(manifest, startKey)) keys.add(key)
+  }
   const js = { gzip: 0, brotli: 0, raw: 0 }
   const cssFiles = new Set()
   for (const key of keys) {
@@ -142,9 +160,10 @@ function documentScriptSizes(document, excludedFiles = new Set()) {
   return { ...sizes, scripts: scripts.size, inlineScripts }
 }
 
-/** Count the actual document controller code as well as its statically imported application graph. */
+/** Count the actual document controller code as well as its unconditional application boot graph. */
 export function applicationBootSizes(manifest, startKey) {
-  const initial = closureSizes(manifest, startKey)
+  const bootKeys = [startKey, ...bootStageKeys(manifest)]
+  const initial = closureSizes(manifest, bootKeys)
   const html = readFileSync(path.join(CLIENT_DIR, 'index.html'), 'utf8')
   const document = new JSDOM(html).window.document
   const initialFiles = new Set([...initial.keys].map((key) => manifest[key].file))

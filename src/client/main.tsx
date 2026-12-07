@@ -1,12 +1,10 @@
 import './lib/zod-config'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
-import { StrictMode, startTransition } from 'react'
-import { createRoot } from 'react-dom/client'
 
 import { adoptCookieLocale, hasInterfaceLanguage, initI18n } from './i18n'
-import { showBootFailure } from './lib/boot-failure'
-import { installChunkLoadRecovery } from './lib/chunk-recovery'
+import type { mountApp as MountApp } from './lib/boot-mount'
+import { installChunkLoadRecovery, recoverFromChunkLoadError } from './lib/chunk-recovery'
 import { receiveLaunchFiles } from './lib/launch-files'
 import { createQueryClient } from './lib/query-client'
 import { applyTheme, readTheme, watchSystemTheme } from './lib/theme'
@@ -63,11 +61,26 @@ async function settleRouteLoad(router: ReturnType<typeof createAppRouter>): Prom
 }
 
 /**
- * Startup runs as short tasks rather than one: module evaluation, router
- * construction, the route code and image requests, then the session check and
- * the first render. Each yield lets a phone paint and respond in between
- * (PLAN.md §5.5 mobile blocking-time budget). Every request still starts
- * before the language catalogue arrives.
+ * Loads the React DOM boot stage, routing download failures through bounded
+ * chunk recovery and returning null so startup falls back to the non-React
+ * failure screen instead of stalling on the static skeleton.
+ */
+async function loadBootMount(): Promise<typeof MountApp | null> {
+  try {
+    const { mountApp } = await import('./lib/boot-mount')
+    return mountApp
+  } catch (error) {
+    recoverFromChunkLoadError(error)
+    return null
+  }
+}
+
+/**
+ * Startup runs as short tasks rather than one: router and i18n evaluate first,
+ * then `react-dom/client` evaluates in a separate task (`boot-mount.tsx`) while
+ * the language catalogue and route session check are already in flight. Each
+ * yield lets a phone paint and respond in between (PLAN.md §5.5 mobile
+ * blocking-time budget).
  */
 async function boot(rootElement: Element): Promise<void> {
   await yieldToMain()
@@ -96,30 +109,22 @@ async function boot(rootElement: Element): Promise<void> {
     void receiveLaunchFiles(params.files ?? [], (to) => router.navigate({ to }))
   })
 
-  const root = createRoot(rootElement)
-  function renderApp(): void {
-    const app = (
+  // Load the interface language and React DOM in parallel with the route load so
+  // `react-dom/client` evaluates in its own short task instead of lengthening
+  // initial module evaluation. The static skeleton stays painted until ready.
+  const [canRender, mountApp] = await Promise.all([
+    canRenderInterface(),
+    loadBootMount(),
+    routeSettled,
+  ])
+  if (canRender && mountApp !== null) {
+    await yieldToMain()
+    mountApp(
+      rootElement,
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     )
-    // A transition lets React yield between units of the first render instead
-    // of blocking the main thread for the whole tree (PLAN.md §5.5).
-    startTransition(() => {
-      root.render(import.meta.env.DEV ? <StrictMode>{app}</StrictMode> : app)
-    })
-  }
-
-  // Load the interface language before the first paint so it never flashes
-  // English. The first render also waits for the route load. Matches the router
-  // has already committed mount inside the one time-sliced transition above; a load
-  // that finished after mount would reach React through the router's store,
-  // which always renders synchronously and blocked a phone for the whole page
-  // (PLAN.md §5.5). The static skeleton stays painted until then.
-  const [canRender] = await Promise.all([canRenderInterface(), routeSettled])
-  if (canRender) {
-    await yieldToMain()
-    renderApp()
     await yieldToMain()
     // Web Share Target (Android) and production error reporting stay off the
     // critical boot bundle and initial paint path.
@@ -138,7 +143,12 @@ async function boot(rootElement: Element): Promise<void> {
     await adoptCookieLocale()
     return
   }
-  showBootFailure(rootElement)
+  try {
+    const { showBootFailure } = await import('./lib/boot-failure')
+    showBootFailure(rootElement)
+  } catch {
+    rootElement.textContent = 'Lumafoil could not load. Reconnect, then reload.'
+  }
 }
 
 // A startup failure reaches the production error reporter as an unhandled rejection.
