@@ -7,6 +7,17 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Batch script preloads into short head and timer fragments — 2026-12-07
+
+- **Keep pre-FCP `<head>` script-preload insertion short (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
+  Emits the top 10 prioritized entry script preloads (`6` common + `4` route) in
+  the synchronous `<head>` `DocumentFragment` and queues the remaining
+  `<link rel="preload" as="script" crossorigin>` hints in batches of 10 via
+  `setTimeout(..., 0)`. Eliminates the 100–169 ms synchronous `<head>` task
+  that spilled across FCP on 43–78 chunk routes (`bulk` 157 ms,
+  `library-recent-thumbnails` 154 ms) while avoiding `modulepreload` parse
+  spikes.
+
 ### Eliminate post-FCP modulepreload parse spikes and defer remaining eager Zod schemas — 2026-12-07
 
 - **Preload route and boot-stage scripts without post-FCP `modulepreload` parse spikes (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`, `scripts/verify-built.test.mjs`):**
