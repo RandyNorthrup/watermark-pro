@@ -222,6 +222,8 @@ export default defineConfig({
                         normalized.endsWith('/src/client/router.ts') ||
                         normalized.endsWith('/src/client/routeTree.gen.ts') ||
                         normalized.endsWith('/src/client/lib/query-client.ts') ||
+                        normalized.endsWith('/src/client/lib/launch-files.ts') ||
+                        normalized.endsWith('/src/client/lib/launch-state.ts') ||
                         normalized.endsWith('/src/client/lib/offline-context.ts') ||
                         normalized.endsWith('/src/client/lib/user-facing-error.ts') ||
                         (normalized.includes('/src/client/routes/') &&

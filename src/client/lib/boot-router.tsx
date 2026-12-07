@@ -7,6 +7,8 @@ import type { ReactNode } from 'react'
 import { createAppRouter } from '../router'
 import { createQueryClient } from './query-client'
 
+export { receiveLaunchFiles } from './launch-files'
+
 /** Application query cache and router pair constructed during staged boot. */
 export interface BootSession {
   queryClient: ReturnType<typeof createQueryClient>

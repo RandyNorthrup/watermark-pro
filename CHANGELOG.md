@@ -12,11 +12,11 @@ what was planned; superseded entries stay.
 - **Stage QueryClient + TanStack Router evaluation (`src/client/main.tsx`, `src/client/lib/boot-router.tsx`, `src/client/i18n/index.ts`, `src/client/i18n/use-locale.ts`, `src/shared/client-search.ts`, `vite.config.ts`, `scripts/lib/bundle-sizes.mjs`, `scripts/lib/route-preloads.ts`):**
   Splits QueryClient + TanStack Router + Zod JITless config into a preloaded
   `boot-router` stage (evaluated after `yieldToMain()`, honestly measured
-  inside the 140.0 kB `/app/*` shell gzip budget at 138.9 kB), moves `useLocale`
+  inside the 140.0 kB `/app/*` shell gzip budget at 139.1 kB), moves `useLocale`
   into `i18n/use-locale.ts` and removes `zod/mini` from `i18n/index.ts` so the
   entry chunk drops from 199 kB to 59 kB raw (zero Zod, zero Router, zero
-  `useTranslation`), lazy-loads `launch-files` on OS `launchQueue` events, and
-  moves remaining eager `client-search.ts` sub-schemas inside `z.lazy()`.
+  `useTranslation`), keeps synchronous OS launch lease capture via `boot-router`,
+  and moves remaining eager `client-search.ts` sub-schemas inside `z.lazy()`.
 - **Avoid Blink eager ES-module parse spikes in tool preloading (`src/client/lib/module-hints.ts`, `src/client/lib/module-hints.test.ts`):**
   Switches `hintToolModules` from `<link rel="modulepreload">` to
   `<link rel="preload" as="script" crossorigin>` (still deduplicated by Vite

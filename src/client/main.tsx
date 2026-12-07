@@ -118,9 +118,7 @@ async function boot(rootElement: Element): Promise<void> {
   const routeSettled = settleRouteLoad(router)
 
   launchWindow.launchQueue?.setConsumer((params) => {
-    void import('./lib/launch-files').then(({ receiveLaunchFiles }) =>
-      receiveLaunchFiles(params.files ?? [], (to) => router.navigate({ to })),
-    )
+    void bootRouter.receiveLaunchFiles(params.files ?? [], (to) => router.navigate({ to }))
   })
 
   const [canRender, bootMount] = await Promise.all([
