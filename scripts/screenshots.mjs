@@ -719,14 +719,14 @@ async function captureProfile(profileName) {
 
       // A saved preset so the library has content, then the designer with a live preview.
       await gotoPage(page, `${BASE_URL}/app/library/new`)
+      await page.getByLabel('Watermark name').fill('Studio signature')
       await page.getByRole('textbox', { name: 'Text' }).fill(`© ${organizationName}`)
       const fontPicker = page.getByRole('combobox', { name: 'Font', exact: true })
       await fontPicker.click()
-      await page
-        .getByRole('searchbox', { name: 'Search fonts', exact: true })
-        .fill('Playfair Display Variable')
+      const fontSearch = page.getByRole('searchbox', { name: 'Search fonts', exact: true })
+      await fontSearch.fill('Playfair Display Variable')
       await page.getByRole('option', { name: 'Playfair Display Variable', exact: true }).click()
-      await page.getByLabel('Watermark name').fill('Studio signature')
+      await fontSearch.waitFor({ state: 'hidden' })
       await page.getByRole('img', { name: 'Watermark preview on the subject photo' }).waitFor()
       await page.waitForLoadState('networkidle')
       for (const locale of LOCALES) {

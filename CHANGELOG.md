@@ -7,6 +7,30 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Batch app route preloads, offload video WebCodecs probe to a worker, and stage Bulk/Designer commits — 2026-12-07
+
+- **Batch inline `modulepreload` hints (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
+  Prioritises direct `app-bootstrap`, layout, and route component/loader chunks
+  into an initial 8-hint `DocumentFragment` batch and schedules the remaining
+  transitive dependency hints in 8-hint batches via `setTimeout(..., 0)`,
+  eliminating the 101–155 ms synchronous `<head>` parser-blocking loop across
+  heavy `/app/*` routes (`library`, `gallery`, `designer`, `editor`, `bulk`,
+  `video`).
+- **Off-main-thread WebCodecs capability probe (`src/client/video/capability-probe.ts`, `src/client/video/capability-worker.ts`, `src/client/video/capabilities.ts`, `src/client/video/capabilities.test.tsx`):**
+  Runs `VideoEncoder.isConfigSupported` / `AudioEncoder.isConfigSupported` in a
+  lightweight dedicated module worker when `Worker` is available, removing the
+  ~125 ms cold-renderer WebCodecs initialization stall from the `/app/video`
+  main thread while keeping the direct fallback and Firefox `mediabunny` path.
+- **Stage below-the-fold `BulkTool` settings card and `WatermarkDesigner` `TextEffects` (`src/client/components/bulk/bulk-tool.tsx`, `src/client/components/designer/watermark-designer.tsx`):**
+  Splits the initial mount commit of the Bulk settings card and the Designer's
+  below-the-fold text effects controls across `<AfterFirstCommit>` so each
+  commit stays within mobile TBT budgets.
+- **Avoid font-popover focus race in `scripts/screenshots.mjs`:**
+  Fills `Watermark name` before opening the font picker and waits for the font
+  searchbox popover to close after selecting `Playfair Display Variable`,
+  preventing Radix Popover's `onCloseAutoFocus` from racing with the name input
+  on WebKit (`phone` screenshot profile).
+
 ### Prevent WebKit outgoing-navigation hijack in chunk-load recovery — 2026-12-06
 
 - **Suppress `vite:preloadError` while a document is leaving (`src/client/lib/chunk-recovery.ts`, `src/client/lib/chunk-recovery.test.ts`):**

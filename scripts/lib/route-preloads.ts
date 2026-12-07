@@ -106,6 +106,22 @@ function sortedFiles(files: Set<string>): string[] {
     .toSorted((first, second) => first.localeCompare(second))
 }
 
+/** Places direct entry chunks before transitive dependencies so the initial synchronous batch always covers them. */
+function prioritisedFiles(
+  manifest: Manifest,
+  starts: readonly string[],
+  files: Set<string>,
+): string[] {
+  const primary = new Set<string>()
+  for (const start of starts) {
+    const file = manifest[start]?.file
+    if (file?.endsWith('.js') !== true) continue
+    const href = '/' + file
+    if (files.has(href)) primary.add(href)
+  }
+  return [...sortedFiles(primary), ...sortedFiles(files.difference(primary))]
+}
+
 /** Public images only: same-origin, no traversal, nothing that could close the map's template. */
 function checkedScene(scene: FirstPaintScene): [string, number, number] {
   if (!PUBLIC_IMAGE.test(scene.src) || scene.src.split('/').includes('..'))
@@ -156,7 +172,7 @@ export function createPreloadPlan(
   if (unknown.size > 0)
     throw new Error('First-paint scene routes name no app route: ' + [...unknown].join(', '))
   return {
-    common: sortedFiles(common),
+    common: prioritisedFiles(manifest, COMMON_ENTRIES, common),
     scene: checkedScene(scene),
     routes: routes
       .values()
@@ -164,7 +180,11 @@ export function createPreloadPlan(
       .toSorted((first, second) => second.rank.localeCompare(first.rank))
       .map((route): [string, string[], 0 | 1] => [
         route.pattern,
-        sortedFiles(staticFiles(manifest, route.sources).difference(bootFiles).difference(common)),
+        prioritisedFiles(
+          manifest,
+          route.sources,
+          staticFiles(manifest, route.sources).difference(bootFiles).difference(common),
+        ),
         route.paintsScene ? 1 : 0,
       ]),
     tools: Object.fromEntries(
@@ -235,9 +255,11 @@ export const PRELOAD_CONTROLLER =
   'const i=new Image(w,h);i.alt="";i.className="' +
   SKELETON_SCENE_CLASS +
   '";i.fetchPriority="high";i.src=s;m.replaceChildren(...[...m.children].slice(0,1),i)})}' +
-  'for(const h of p.common.concat(r[1])){' +
-  'const l=document.createElement("link");l.rel="modulepreload";l.href=h;l.crossOrigin="";' +
-  'document.head.append(l)}})()'
+  'const a=p.common.slice(0,5).concat(r[1].slice(0,3)),b=p.common.slice(5).concat(r[1].slice(3));' +
+  'const d=u=>{const g=document.createDocumentFragment();for(const h of u){' +
+  'const l=document.createElement("link");l.rel="modulepreload";l.href=h;l.crossOrigin="";g.append(l)}' +
+  'document.head.append(g)};d(a);' +
+  'if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=8));if(j<b.length)setTimeout(q,0)};setTimeout(q,0)}})()'
 
 /** Discover app dependencies before blocking CSS, while keeping encoding metadata first. */
 export function insertAppPreloads(source: string, plan: PreloadPlan): string {

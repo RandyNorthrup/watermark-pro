@@ -327,3 +327,36 @@ test('each tool module must sit in exactly one manifest chunk', () => {
     /Tool module src\/e.tsx must be in exactly one manifest chunk/,
   )
 })
+
+test('large routes emit entry hints synchronously and queue the rest in small batches', async () => {
+  const manifest = fixture()
+  const extraCommon = Array.from({ length: 12 }, (_, index) => `dep-common-${String(index)}`)
+  const extraRoute = Array.from({ length: 10 }, (_, index) => `dep-route-${String(index)}`)
+  for (const key of [...extraCommon, ...extraRoute]) {
+    manifest[key] = { file: `assets/${key}.js` }
+  }
+  manifest[PREFIX + 'route.tsx?tsr-split=component'].imports.push(...extraCommon)
+  manifest[PREFIX + 'library/new.tsx?tsr-split=component'].imports.push(...extraRoute)
+  const plan = createPreloadPlan(manifest, SCENE, SCENE_ROUTES, TOOLS)
+  const dom = documentFor(plan, '/app/library/new')
+  const immediate = [...dom.window.document.querySelectorAll('link[rel="modulepreload"]')].map(
+    (link) => new URL(link.href).pathname,
+  )
+  // Entry modules are prioritised into the first synchronous batch (5 common + 3 route).
+  assert.equal(immediate.length, 8)
+  assert.ok(immediate.includes('/assets/bootstrap.js'))
+  assert.ok(immediate.includes('/assets/new.js'))
+  assert.ok(immediate.includes('/assets/new-loader.js'))
+  // Queued timer batches deliver every remaining hint without duplicates.
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const final = [...dom.window.document.querySelectorAll('link[rel="modulepreload"]')].map(
+    (link) => new URL(link.href).pathname,
+  )
+  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
+  assert.equal(final.length, expected.length)
+  assert.deepEqual(
+    final.toSorted((a, b) => a.localeCompare(b)),
+    expected.toSorted((a, b) => a.localeCompare(b)),
+  )
+  dom.window.close()
+})

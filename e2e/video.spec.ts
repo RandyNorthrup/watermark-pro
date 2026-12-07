@@ -20,9 +20,14 @@ const TRANSCODE_TIMEOUT_MS = 60_000
 const UNSUPPORTED = 'Video is not supported in this browser'
 const CODECS = { 'H.264': 'avc', HEVC: 'hevc', VP9: 'vp9', AV1: 'av1' } as const
 
-/** Observe real native probes without substituting their results or changing the codec detector. */
+/**
+ * Observe real native probes without substituting their results or changing
+ * the codec detector. Non-Firefox browsers run direct WebCodecs probing in a
+ * dedicated module worker; record both main-thread calls and worker probe
+ * creation so the journey verifies real capability agreement either way.
+ */
 const OBSERVE_ENCODER = `(() => {
-  const state = { hasEncoder: typeof VideoEncoder !== 'undefined', calls: [] };
+  const state = { hasEncoder: typeof VideoEncoder !== 'undefined', calls: [], workerProbed: false };
   Object.defineProperty(globalThis, '__lumafoilCodecProbe', { value: state });
   if (!state.hasEncoder) return;
   const nativeProbe = VideoEncoder.isConfigSupported.bind(VideoEncoder);
@@ -36,6 +41,40 @@ const OBSERVE_ENCODER = `(() => {
       throw error;
     }
   };
+  if (typeof Worker !== 'undefined') {
+    const NativeWorker = Worker;
+    globalThis.Worker = class ObservedWorker extends NativeWorker {
+      constructor(url, options) {
+        super(url, options);
+        if (String(url).includes('capability-worker')) state.workerProbed = true;
+      }
+    };
+  }
+})()`
+
+/** Independent browser-side WebCodecs probe matching the app's codec list for cross-checking worker probes. */
+const DIRECT_BROWSER_PROBE = `(async () => {
+  const configs = [
+    { codec: 'avc1.64001f', width: 1280, height: 720, bitrateMode: 'quantizer', alpha: 'discard', avc: { format: 'avc' } },
+    { codec: 'avc1.64001f', width: 1280, height: 720, bitrate: 1494000, bitrateMode: 'variable', alpha: 'discard', avc: { format: 'avc' } },
+    { codec: 'hev1.1.6.L93.B0', width: 1280, height: 720, bitrateMode: 'quantizer', alpha: 'discard' },
+    { codec: 'hev1.1.6.L93.B0', width: 1280, height: 720, bitrate: 897000, bitrateMode: 'variable', alpha: 'discard' },
+    { codec: 'vp09.00.31.08', width: 1280, height: 720, bitrateMode: 'quantizer', alpha: 'discard' },
+    { codec: 'vp09.00.31.08', width: 1280, height: 720, bitrate: 897000, bitrateMode: 'variable', alpha: 'discard' },
+    { codec: 'av01.0.05M.08', width: 1280, height: 720, bitrateMode: 'quantizer', alpha: 'discard' },
+    { codec: 'av01.0.05M.08', width: 1280, height: 720, bitrate: 598000, bitrateMode: 'variable', alpha: 'discard' },
+  ];
+  const calls = [];
+  for (const config of configs) {
+    try {
+      const result = await VideoEncoder.isConfigSupported(config);
+      calls.push({ codec: config.codec, supported: result.supported === true });
+      if (result.supported === true) break;
+    } catch {
+      calls.push({ codec: config.codec, supported: false });
+    }
+  }
+  return calls;
 })()`
 
 interface PhoneTransportObservation {
@@ -85,6 +124,7 @@ const PHONE_TRANSPORT_OBSERVATION = `(() => {
 interface CodecObservation {
   hasEncoder: boolean
   calls: { codec: string; supported: boolean }[]
+  workerProbed: boolean
 }
 
 async function openVideo(page: Page, request: APIRequestContext) {
@@ -146,12 +186,18 @@ async function supportedEncoding(page: Page, testInfo: TestInfo) {
   const supported = page.getByText(/^Saves as (MP4|WebM) \(/)
   await expect(supported.or(page.getByText(UNSUPPORTED, { exact: true }))).toBeVisible()
   const observed = await page.evaluate<CodecObservation>('globalThis.__lumafoilCodecProbe')
-  if (observed.hasEncoder) expect(observed.calls.length).toBeGreaterThan(0)
+  if (observed.hasEncoder) {
+    expect(observed.workerProbed || observed.calls.length > 0).toBe(true)
+  }
+  const calls =
+    observed.hasEncoder && observed.calls.length === 0
+      ? await page.evaluate<{ codec: string; supported: boolean }[]>(DIRECT_BROWSER_PROBE)
+      : observed.calls
   await testInfo.attach('native-codec-capability', {
-    body: JSON.stringify(observed),
+    body: JSON.stringify({ ...observed, calls }),
     contentType: 'application/json',
   })
-  const canEncode = observed.calls.some((call) => call.supported)
+  const canEncode = calls.some((call) => call.supported)
   if (!canEncode) {
     await expectUnsupported(page)
     return null

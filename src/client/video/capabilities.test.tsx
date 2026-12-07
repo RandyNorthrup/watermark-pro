@@ -231,4 +231,65 @@ describe('video capability detection boundaries', () => {
       expect(screen.queryByText('mp4 avc')).not.toBeInTheDocument()
     },
   )
+
+  it('probes WebCodecs in a dedicated worker when Worker is available and terminates it', async () => {
+    const terminate = vi.fn()
+    class FakeWorker extends EventTarget {
+      terminate = terminate
+      postMessage(): void {
+        this.dispatchEvent(
+          new MessageEvent('message', {
+            data: {
+              ok: true,
+              capability: {
+                supported: true,
+                videoCodec: 'avc',
+                container: 'mp4',
+                audioCodec: 'aac',
+                canEncodeAudio: true,
+              },
+            },
+          }),
+        )
+      }
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    await expect(detectVideoCapability()).resolves.toEqual({
+      supported: true,
+      videoCodec: 'avc',
+      container: 'mp4',
+      audioCodec: 'aac',
+      canEncodeAudio: true,
+    })
+    expect(terminate).toHaveBeenCalledOnce()
+    expect(videoIsConfigSupported).not.toHaveBeenCalled()
+  })
+
+  it('surfaces worker probe failures and errors and still terminates the worker', async () => {
+    const terminate = vi.fn()
+    class FailingResponseWorker extends EventTarget {
+      terminate = terminate
+      postMessage(): void {
+        this.dispatchEvent(
+          new MessageEvent('message', {
+            data: { ok: false, message: 'Codec registry unavailable' },
+          }),
+        )
+      }
+    }
+    vi.stubGlobal('Worker', FailingResponseWorker)
+    await expect(detectVideoCapability()).rejects.toThrow('Codec registry unavailable')
+    expect(terminate).toHaveBeenCalledOnce()
+
+    terminate.mockClear()
+    class CrashingWorker extends EventTarget {
+      terminate = terminate
+      postMessage(): void {
+        this.dispatchEvent(new ErrorEvent('error', { message: 'Worker script crashed' }))
+      }
+    }
+    vi.stubGlobal('Worker', CrashingWorker)
+    await expect(detectVideoCapability()).rejects.toThrow('Worker script crashed')
+    expect(terminate).toHaveBeenCalledOnce()
+  })
 })
