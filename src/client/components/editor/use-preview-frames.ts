@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 
-import { useLocale } from '../../i18n'
+import { useLocale } from '../../i18n/use-locale'
 import { describeError } from '../../lib/errors'
 import type { PreviewRenderer, PreviewResult, RenderOptions, SpecInput } from '../../lib/preview'
 import { PreviewFrames } from '../../lib/preview-frames'

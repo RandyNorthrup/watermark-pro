@@ -101,8 +101,8 @@ export function entryKey(manifest) {
  * is still part of the unconditional `/app/*` boot path and is measured inside
  * the 140.0 kB shell budget. Matched by manifest key or grouped chunk `name`.
  */
-const BOOT_STAGE_KEYS = new Set(['src/client/lib/boot-mount.tsx'])
-const BOOT_STAGE_NAMES = new Set(['boot-mount'])
+const BOOT_STAGE_KEYS = new Set(['src/client/lib/boot-router.tsx', 'src/client/lib/boot-mount.tsx'])
+const BOOT_STAGE_NAMES = new Set(['boot-router', 'boot-mount'])
 
 function bootStageKeys(manifest) {
   return Object.entries(manifest)

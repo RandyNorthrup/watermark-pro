@@ -39,11 +39,13 @@ function filesFor(tool: ToolModule): readonly string[] {
 
 /**
  * Requests every module file `tool` needs that the page has not linked yet,
- * {@link MODULE_HINTS_PER_TASK} `modulepreload` hints per main-thread task.
+ * {@link MODULE_HINTS_PER_TASK} script preload hints per main-thread task.
  * A lazy import's own hints (Vite's preload helper) append the whole set in
- * one task, which a phone spent 30–40 ms on; once these are linked, the
- * import finds them and appends nothing (production-readiness §1a). The hints
- * only start downloads; nothing runs until the tool is imported.
+ * one task, which a phone spent 30–40 ms on; Vite's helper checks every
+ * `<link>` element by `href`, so `<link rel="preload" as="script">` both keeps
+ * the import from appending duplicates and fetches the bytes without triggering
+ * Blink's eager ES-module parse/compile on the main thread (production-readiness
+ * §1a).
  */
 export async function hintToolModules(tool: ToolModule): Promise<void> {
   const linked = new Set(Array.from(document.querySelectorAll('link'), (link) => link.href))
@@ -53,12 +55,15 @@ export async function hintToolModules(tool: ToolModule): Promise<void> {
   for (let start = 0; start < missing.length; start += MODULE_HINTS_PER_TASK) {
     if (start > 0) await yieldToMain()
     const batch = missing.slice(start, start + MODULE_HINTS_PER_TASK)
+    const fragment = document.createDocumentFragment()
     for (const href of batch) {
       const link = document.createElement('link')
-      link.rel = 'modulepreload'
+      link.rel = 'preload'
+      link.setAttribute('as', 'script')
       link.crossOrigin = ''
       link.href = href
-      document.head.append(link)
+      fragment.append(link)
     }
+    document.head.append(fragment)
   }
 }

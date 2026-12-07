@@ -7,6 +7,26 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Stage router boot, switch tool hints to script preload, and trim idle hydration — 2026-12-07
+
+- **Stage QueryClient + TanStack Router evaluation (`src/client/main.tsx`, `src/client/lib/boot-router.tsx`, `src/client/i18n/index.ts`, `src/client/i18n/use-locale.ts`, `src/shared/client-search.ts`, `vite.config.ts`, `scripts/lib/bundle-sizes.mjs`, `scripts/lib/route-preloads.ts`):**
+  Splits QueryClient + TanStack Router + Zod JITless config into a preloaded
+  `boot-router` stage (evaluated after `yieldToMain()`, honestly measured
+  inside the 140.0 kB `/app/*` shell gzip budget at 139.1 kB), moves `useLocale`
+  into `i18n/use-locale.ts` and removes `zod/mini` from `i18n/index.ts` so the
+  entry chunk drops from 199 kB to 59 kB raw (zero Zod, zero Router, zero
+  `useTranslation`), keeps synchronous OS launch lease capture via `boot-router`,
+  and moves remaining eager `client-search.ts` sub-schemas inside `z.lazy()`.
+- **Avoid Blink eager ES-module parse spikes in tool preloading (`src/client/lib/module-hints.ts`, `src/client/lib/module-hints.test.ts`):**
+  Switches `hintToolModules` from `<link rel="modulepreload">` to
+  `<link rel="preload" as="script" crossorigin>` (still deduplicated by Vite
+  8's `__vite__preload`, eliminating main-thread parse/compile spikes across
+  45–75 tool chunks on `editor`, `bulk`, `documents`, `video`, and `designer`).
+- **Trim idle authenticated hydration (`src/client/components/offline-panel.tsx`, `src/client/components/offline-operations-list.tsx`, `src/client/routes/app/account.tsx`):**
+  Lazy-loads the pending-operation review list (and its Radix `AlertDialog`
+  dependency) only when pending items exist in an open offline popover, and
+  lazy-loads `TwoFactorCard` inside `<AfterFirstCommit>` on `/app/account`.
+
 ### Keep scene route script preloads in a single pre-FCP fragment — 2026-12-07
 
 - **Avoid post-FCP timer collision with skeleton scene insertion (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**

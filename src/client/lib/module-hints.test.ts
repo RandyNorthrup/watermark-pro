@@ -21,7 +21,7 @@ function byName(first: string, second: string): number {
 }
 
 function linkedModules(): string[] {
-  return Array.from(document.head.querySelectorAll('link[rel="modulepreload"]'), (link) => {
+  return Array.from(document.head.querySelectorAll('link[rel="preload"][as="script"]'), (link) => {
     expect(link).toHaveProperty('crossOrigin', '')
     return new URL(link.getAttribute('href') ?? '', document.baseURI).pathname
   })
@@ -60,7 +60,8 @@ describe('hintToolModules', () => {
   it('skips files the page has already linked', async () => {
     installRouteMap({ bulk: toolFiles.slice(0, 3) })
     const existing = document.createElement('link')
-    existing.rel = 'modulepreload'
+    existing.rel = 'preload'
+    existing.setAttribute('as', 'script')
     existing.crossOrigin = ''
     existing.href = '/assets/tool-1.js'
     document.head.append(existing)

@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next'
 import { accountSearchSchema } from '../../../shared/client-search'
 import { SITE_ROLE } from '../../../shared/site-roles'
 import { ProviderLogo } from '../../components/provider-logo'
-import { TwoFactorCard } from '../../components/two-factor-card'
 import { AfterFirstCommit } from '../../components/ui/after-first-commit'
 import { Alert } from '../../components/ui/alert'
 import { Avatar } from '../../components/ui/avatar'
@@ -22,6 +21,11 @@ import { loadAuthClient } from '../../lib/load-auth-client'
 const SocialAuth = lazy(async () => {
   const module = await import('../../components/social-auth')
   return { default: module.SocialAuth }
+})
+
+const TwoFactorCard = lazy(async () => {
+  const module = await import('../../components/two-factor-card')
+  return { default: module.TwoFactorCard }
 })
 
 const AccountSecondaryCards = lazy(async () => {
@@ -156,12 +160,18 @@ function AccountPage() {
           </AfterFirstCommit>
         </Card>
       </div>
-      <TwoFactorCard
-        key={`two-factor-${session.user.id}`}
-        userId={session.user.id}
-        // Until the sign-in methods load, assume a password; the server checks it anyway.
-        hasPassword={accounts.data?.some((account) => account.providerId === 'credential') ?? true}
-      />
+      <AfterFirstCommit>
+        <Suspense fallback={null}>
+          <TwoFactorCard
+            key={`two-factor-${session.user.id}`}
+            userId={session.user.id}
+            // Until the sign-in methods load, assume a password; the server checks it anyway.
+            hasPassword={
+              accounts.data?.some((account) => account.providerId === 'credential') ?? true
+            }
+          />
+        </Suspense>
+      </AfterFirstCommit>
       <AfterFirstCommit>
         <Suspense fallback={null}>
           <AccountSecondaryCards
