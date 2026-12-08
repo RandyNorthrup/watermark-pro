@@ -75,7 +75,7 @@ async function openSquareCrop(user: ReturnType<typeof userEvent.setup>) {
   renderApp('/app/editor?preset=wm-1')
   await screen.findByRole('textbox', { name: 'Text' })
   await user.click(screen.getByRole('tab', { name: 'Crop' }))
-  await user.click(screen.getByRole('button', { name: '1:1' }))
+  await user.click(await screen.findByRole('button', { name: '1:1' }))
   expect(screen.getByLabelText('Width (px)')).toHaveValue(640)
 }
 
@@ -111,11 +111,11 @@ it('exports the visible unsaved watermark losslessly without creating a preset',
   renderApp('/app/editor')
   await user.clear(await screen.findByRole('textbox', { name: 'Text' }))
   await user.click(screen.getByRole('button', { name: 'Save Image' }))
-  expect(screen.getByRole('button', { name: 'Download' })).toBeDisabled()
+  expect(await screen.findByRole('button', { name: 'Download' })).toBeDisabled()
   await user.click(screen.getByRole('tab', { name: 'Watermark' }))
   await user.type(screen.getByRole('textbox', { name: 'Text' }), 'Unsaved Signature')
   await user.click(screen.getByRole('button', { name: 'Save Image' }))
-  await user.click(screen.getByRole('button', { name: 'Download' }))
+  await user.click(await screen.findByRole('button', { name: 'Download' }))
   expect(exports.at(-1)).toMatchObject({
     specs: [{ kind: 'text', text: 'Unsaved Signature' }],
     output: { format: 'image/png', quality: 1 },
@@ -131,7 +131,7 @@ it('disables every export destination during photo metadata and its first frame,
   installLibraryApi({ watermarks: [makeWatermark()] })
   renderApp('/app/editor?preset=wm-1')
   await user.click(await screen.findByRole('button', { name: 'Save Image' }))
-  const download = screen.getByRole('button', { name: 'Download' })
+  const download = await screen.findByRole('button', { name: 'Download' })
   await waitFor(() => expect(download).toBeEnabled())
   const size = Promise.withResolvers<{ width: number; height: number }>()
   vi.spyOn(imageSize, 'readImageSize').mockImplementationOnce(() => size.promise)
@@ -320,7 +320,7 @@ describe('editor page', () => {
         crop: { x: 170, y: 0, width: 640, height: 640 },
       }),
     )
-    expect(screen.getByLabelText('Width (px)')).toHaveValue(640)
+    expect(await screen.findByLabelText('Width (px)')).toHaveValue(640)
     await user.click(screen.getByRole('button', { name: '50%' }))
     expect(screen.getByLabelText('Height (px)')).toHaveValue(320)
     await waitFor(() =>
@@ -332,7 +332,7 @@ describe('editor page', () => {
     expect(screen.getByText('Output 320 × 320 px.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save Image' }))
-    await user.click(screen.getByRole('combobox', { name: 'Format' }))
+    await user.click(await screen.findByRole('combobox', { name: 'Format' }))
     await user.click(await screen.findByRole('option', { name: 'PNG' }))
     await user.click(screen.getByRole('button', { name: 'Download' }))
     await waitFor(() => expect(downloads).toHaveBeenCalledTimes(1))
@@ -377,7 +377,7 @@ describe('editor page', () => {
     await user.click(screen.getByRole('tab', { name: 'Text' }))
 
     await user.click(screen.getByRole('tab', { name: 'Adjust' }))
-    await user.click(screen.getByRole('radio', { name: 'Vivid' }))
+    await user.click(await screen.findByRole('radio', { name: 'Vivid' }))
     await waitFor(() =>
       expect(renderedTransforms.at(-1)?.adjust).toEqual(FILTER_BY_ID.vivid.adjust),
     )
@@ -397,7 +397,7 @@ describe('editor page', () => {
 
     // Orientation lives on the Crop tab; rotating turns the output.
     await user.click(screen.getByRole('tab', { name: 'Crop' }))
-    await user.click(screen.getByRole('button', { name: 'Rotate right' }))
+    await user.click(await screen.findByRole('button', { name: 'Rotate right' }))
     await waitFor(() => expect(renderedTransforms.at(-1)?.orientation?.turns).toBe(1))
 
     await user.click(screen.getByRole('button', { name: 'Undo' }))

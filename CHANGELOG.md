@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Lazy-load inactive editor tabs and stagger scene-route preloads — 2026-12-07
+
+- **Lazy-load inactive image editor panels (`src/client/components/editor/editor.tsx`, `src/client/components/editor/editor-export-section.tsx`):**
+  Moves `PresetTemplates`, `PresetPanel`, `OrientationControls`, `CropPanel`,
+  `CropOverlay`, `AdjustPanel`, `FrameControls`, `ResizePanel`, and the Export
+  section (`ExportPanel` + `Trans`) behind `React.lazy()` + `<Suspense>` so
+  `/app/editor` only downloads and evaluates the active Watermark tab on
+  initial load.
+- **Keep scene-route preloads off the first-paint image and FCP window (`scripts/lib/route-preloads.ts`, `scripts/route-preloads.test.mjs`):**
+  Emits only the 10 entry script preloads (`6` common + `4` route) synchronously
+  in `<head>` on `paintsScene` routes (`designer-new`, `editor-watermark`,
+  `private-editor-empty`) and queues remaining 10-link batches after a 50 ms
+  head start so `/sample-scene-v2.jpg` wins HTTP/2 bandwidth for LCP while
+  avoiding both `<head>` FCP stalls and `readystatechange` scene-insertion
+  collisions.
+
 ### Stage router boot, switch tool hints to script preload, and trim idle hydration — 2026-12-07
 
 - **Stage QueryClient + TanStack Router evaluation (`src/client/main.tsx`, `src/client/lib/boot-router.tsx`, `src/client/i18n/index.ts`, `src/client/i18n/use-locale.ts`, `src/shared/client-search.ts`, `vite.config.ts`, `scripts/lib/bundle-sizes.mjs`, `scripts/lib/route-preloads.ts`):**

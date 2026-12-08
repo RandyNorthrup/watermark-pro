@@ -274,9 +274,9 @@ export const PRELOAD_CONTROLLER =
   '";i.decoding="async";i.fetchPriority="high";i.src=s;m.replaceChildren(...[...m.children].slice(0,1),i)})}' +
   'const d=u=>{const g=document.createDocumentFragment();for(const h of u){' +
   'const l=document.createElement("link");l.rel="preload";l.setAttribute("as","script");l.href=h;l.crossOrigin="";g.append(l)}' +
-  'document.head.append(g)};if(r[2]===1){d(p.common.concat(r[1]));return}' +
+  'document.head.append(g)};' +
   'const a=p.common.slice(0,6).concat(r[1].slice(0,4)),b=p.common.slice(6).concat(r[1].slice(4));d(a);' +
-  'if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=10));if(j<b.length)setTimeout(q,0)};setTimeout(q,0)}})()'
+  'if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=10));if(j<b.length)setTimeout(q,0)};setTimeout(q,r[2]===1?50:0)}})()'
 
 /** Discover app dependencies before blocking CSS, while keeping encoding metadata first. */
 export function insertAppPreloads(

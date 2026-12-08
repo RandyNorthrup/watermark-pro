@@ -345,7 +345,7 @@ test('each tool module must sit in exactly one manifest chunk', () => {
   )
 })
 
-test('scene routes preload synchronously before first paint; large non-scene routes batch remaining hints', async () => {
+test('large routes emit entry script preloads synchronously and queue the rest in small batches', async () => {
   const manifest = fixture()
   const extraCommon = Array.from({ length: 12 }, (_, index) => `dep-common-${String(index)}`)
   const extraRoute = Array.from({ length: 10 }, (_, index) => `dep-route-${String(index)}`)
@@ -357,46 +357,37 @@ test('scene routes preload synchronously before first paint; large non-scene rou
   manifest[PREFIX + 'library/$watermarkId.tsx?tsr-split=component'].imports.push(...extraRoute)
   const plan = createPreloadPlan(manifest, SCENE, SCENE_ROUTES, TOOLS)
 
-  // Scene routes (paintsScene = 1) emit all script preloads in one pre-FCP <head>
-  // fragment so deferred timer batches never collide with scene insertion.
-  const sceneDom = documentFor(plan, '/app/library/new')
-  const sceneExpected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/new'))[1]]
-  const sceneImmediate = [
-    ...sceneDom.window.document.querySelectorAll('link[rel="preload"][as="script"]'),
-  ].map((link) => new URL(link.href).pathname)
-  assert.equal(sceneImmediate.length, sceneExpected.length)
-  assert.deepEqual(
-    sceneImmediate.toSorted((a, b) => a.localeCompare(b)),
-    sceneExpected.toSorted((a, b) => a.localeCompare(b)),
-  )
-  sceneDom.window.close()
-
-  // Non-scene routes (paintsScene = 0) emit the entry modules synchronously
-  // (6 common + 4 route) and queue remaining hints in small timer batches.
-  const dom = documentFor(plan, '/app/library/a-preset')
-  const immediate = [
-    ...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]'),
-  ].map((link) => new URL(link.href).pathname)
-  assert.equal(immediate.length, 10)
-  assert.ok(immediate.includes('/assets/bootstrap.js'))
-  assert.ok(immediate.includes('/assets/edit.js'))
-  // Queued timer batches deliver every remaining hint without duplicates.
-  const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes('library/[^/]+'))[1]]
-  const deadline = Date.now() + 1000
-  while (
-    dom.window.document.querySelectorAll('link[rel="preload"][as="script"]').length <
-      expected.length &&
-    Date.now() < deadline
-  ) {
-    await new Promise((resolve) => setTimeout(resolve, 10))
+  for (const [pathname, pattern, entryAsset] of [
+    ['/app/library/new', 'library/new', '/assets/new.js'],
+    ['/app/library/a-preset', 'library/[^/]+', '/assets/edit.js'],
+  ]) {
+    const dom = documentFor(plan, pathname)
+    const immediate = [
+      ...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]'),
+    ].map((link) => new URL(link.href).pathname)
+    // Both scene and non-scene routes emit the 10 entry modules synchronously
+    // (6 common + 4 route) so <head> stays short and scene image fetches first.
+    assert.equal(immediate.length, 10)
+    assert.ok(immediate.includes('/assets/bootstrap.js'))
+    assert.ok(immediate.includes(entryAsset))
+    // Queued timer batches deliver every remaining hint without duplicates.
+    const expected = [...plan.common, ...plan.routes.find(([p]) => p.includes(pattern))[1]]
+    const deadline = Date.now() + 1000
+    while (
+      dom.window.document.querySelectorAll('link[rel="preload"][as="script"]').length <
+        expected.length &&
+      Date.now() < deadline
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    const final = [...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]')].map(
+      (link) => new URL(link.href).pathname,
+    )
+    assert.equal(final.length, expected.length)
+    assert.deepEqual(
+      final.toSorted((a, b) => a.localeCompare(b)),
+      expected.toSorted((a, b) => a.localeCompare(b)),
+    )
+    dom.window.close()
   }
-  const final = [...dom.window.document.querySelectorAll('link[rel="preload"][as="script"]')].map(
-    (link) => new URL(link.href).pathname,
-  )
-  assert.equal(final.length, expected.length)
-  assert.deepEqual(
-    final.toSorted((a, b) => a.localeCompare(b)),
-    expected.toSorted((a, b) => a.localeCompare(b)),
-  )
-  dom.window.close()
 })
