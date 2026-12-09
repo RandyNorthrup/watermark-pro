@@ -140,17 +140,26 @@ test('chromium: abandoned and normally closed workers never excuse a later load 
   const { page, ledger } = await openPage()
   const script = `${WORKER_PATH}?case=repeat`
   try {
+    const loadedWorker = page.waitForEvent('worker')
     await startWorker(page, script, 'loaded')
+    assert.equal(await openCount(ledger, 1), 1)
     release(script)
     assert.equal(await openCount(ledger, 0), 0)
+    const worker = await loadedWorker
+    const closed = new Promise((resolve) => {
+      worker.once('close', resolve)
+    })
     await terminateWorker(page, 'loaded')
+    await closed
     await startWorker(page, script, 'abandoned')
+    assert.equal(await openCount(ledger, 1), 1)
     await terminateWorker(page, 'abandoned')
     // Chromium destroys the worker's target once the script response arrives.
     release(script)
     assert.equal(await openCount(ledger, 0), 0)
     assert.equal(ledger.snapshot().abandoned.length, 1)
     await startWorker(page, script, 'later')
+    assert.equal(await openCount(ledger, 1), 1)
     await page.waitForTimeout(POLL_MS * 10)
     assert.equal(ledger.snapshot().open.length, 1, 'the later load is still open')
     release(script)
