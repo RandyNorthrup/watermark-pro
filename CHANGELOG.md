@@ -7,8 +7,19 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
-### Pin GitHub Actions workflows to `ubuntu-24.04` — 2026-12-09
+### Fix production Turnstile Siteverify in `workerd` and pin CI to `ubuntu-24.04` — 2026-12-09
 
+- **Use `redirect: 'manual'` for Turnstile Siteverify in Cloudflare Workers (`src/worker/auth/human-verification.ts`, `src/worker/auth/human-verification.test.ts`, `src/worker/human-verification.workers.test.ts`):**
+  Cloudflare's `workerd` runtime rejects `redirect: 'error'` before sending the
+  request, causing every production auth request (`/sign-in/email`,
+  `/sign-up/email`, `/sign-in/social`, `/request-password-reset`,
+  `/send-verification-email`) to return `500 HUMAN_VERIFICATION_UNAVAILABLE`.
+  Switching to `redirect: 'manual'` matches `provider-tokens.ts` and
+  `connections.ts` while `!result.ok` still rejects any 3xx redirect without
+  following it or leaking `TURNSTILE_SECRET_KEY`. `human-verification.workers.test.ts`
+  now constructs a real `workerd` `new Request(input, init)` inside its `fetch`
+  stub and asserts redirect refusal so incompatible `RequestInit` options fail
+  in tests before shipping.
 - **Pin workflow runners off floating `ubuntu-latest` (`.github/workflows/*.yml`):**
   GitHub Actions began rolling out runner image `ubuntu26/20261207.23` on
   `ubuntu-latest` without Ubuntu archive apt sources (leaving only

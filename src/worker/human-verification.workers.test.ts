@@ -29,13 +29,16 @@ describe('human verification binding wiring', () => {
   it('requires a fresh admission challenge before D1 account creation and still requires verified email', async () => {
     const consumed = new Set<string>()
     const provider = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
-      Promise.try(() => {
-        expect(input).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify')
-        if (typeof init?.body !== 'string') throw new TypeError('Expected bounded JSON request')
-        const body = providerRequestSchema.parse(JSON.parse(init.body))
+      Promise.try(async () => {
+        // Construct a real workerd Request so incompatible RequestInit options
+        // such as `redirect: 'error'` fail here exactly as they do in production.
+        const request = new Request(input, init)
+        expect(request.url).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify')
+        expect(request.method).toBe('POST')
+        expect(request.headers.get('content-type')).toBe('application/json')
+        expect(request.redirect).toBe('manual')
+        const body = providerRequestSchema.parse(JSON.parse(await request.text()))
         expect(body.secret).toBe(protectedEnvironment.TURNSTILE_SECRET_KEY)
-        expect(init.headers).toEqual({ 'content-type': 'application/json' })
-        expect(init.redirect).toBe('error')
         const isSuccess =
           body.response === 'valid-workerd-admission' && !consumed.has(body.response)
         consumed.add(body.response)
@@ -77,5 +80,35 @@ describe('human verification binding wiring', () => {
     expect(await responseStatus(submit('valid-workerd-admission'))).toBe(HTTP_STATUS.forbidden)
     expect(await services.db.query.user.findMany()).toHaveLength(1)
     expect(mailbox.messages()).toHaveLength(1)
+  })
+
+  it('rejects a redirect response from Siteverify without following it', async () => {
+    const provider = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      Promise.try(() => {
+        const request = new Request(input, init)
+        expect(request.redirect).toBe('manual')
+        return new Response(null, {
+          status: 307,
+          headers: { location: 'https://attacker.test/collect' },
+        })
+      }),
+    )
+    vi.stubGlobal('fetch', provider)
+    const client = new TestClient(createApp(), protectedEnvironment)
+    const response = await client.request('/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'cf-connecting-ip': '203.0.113.172',
+        'x-captcha-response': 'redirect-test-token',
+      },
+      body: JSON.stringify(signup),
+    })
+    expect(response.status).toBe(HTTP_STATUS.internalServerError)
+    expect(await response.json()).toEqual({
+      code: 'HUMAN_VERIFICATION_UNAVAILABLE',
+      message: 'Human verification is unavailable.',
+    })
+    expect(provider).toHaveBeenCalledOnce()
   })
 })

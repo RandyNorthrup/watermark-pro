@@ -31,7 +31,7 @@ function verifyFixture(input: RequestInfo | URL, init?: RequestInit): Response {
   if (url !== verificationUrl) throw new Error('Unexpected network request in human fixture')
   if (typeof init?.body !== 'string') throw new TypeError('Expected a JSON provider request')
   const body = providerRequestSchema.parse(JSON.parse(init.body))
-  expect(init.redirect).toBe('error')
+  expect(init.redirect).toBe('manual')
   expect(init.method).toBe('POST')
   expect(init.headers).toEqual({ 'content-type': 'application/json' })
   expect(init.signal).toBeInstanceOf(AbortSignal)
@@ -47,6 +47,11 @@ function verifyFixture(input: RequestInfo | URL, init?: RequestInit): Response {
     })
   if (body.response === 'provider-refusal')
     return Response.json({ error: 'fixture' }, { status: 503 })
+  if (body.response === 'provider-redirect')
+    return new Response(null, {
+      status: 307,
+      headers: { location: 'https://attacker.test/siteverify' },
+    })
   if (body.response === 'malformed-json') return new Response('not json')
   if (body.response === 'oversized-response')
     return Response.json(
@@ -189,14 +194,17 @@ describe('server human verification', () => {
     expect(harness.mailbox.messages()).toHaveLength(messagesBeforeReplay)
   })
 
-  it.each(['provider-failure', 'provider-refusal', 'malformed-json', 'oversized-response'])(
-    'fails closed when verification returns %s',
-    async (token) => {
-      const { client, harness } = protectedClient()
-      expect(await responseStatus(submit(client, token))).toBe(HTTP_STATUS.internalServerError)
-      expect(harness.mailbox.messages()).toHaveLength(0)
-    },
-  )
+  it.each([
+    'provider-failure',
+    'provider-refusal',
+    'provider-redirect',
+    'malformed-json',
+    'oversized-response',
+  ])('fails closed when verification returns %s', async (token) => {
+    const { client, harness } = protectedClient()
+    expect(await responseStatus(submit(client, token))).toBe(HTTP_STATUS.internalServerError)
+    expect(harness.mailbox.messages()).toHaveLength(0)
+  })
 
   it('allows password sign-in only after both a fresh bound challenge and verified email', async () => {
     const { client, harness } = protectedClient()
