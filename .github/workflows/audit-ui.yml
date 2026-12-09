@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   matrix:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       entries: ${{ steps.matrix.outputs.entries }}
@@ -64,7 +64,7 @@ jobs:
   audit:
     name: Audit (${{ matrix.label }})
     needs: matrix
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -131,7 +131,7 @@ jobs:
     name: UI release audits complete
     if: always()
     needs: [matrix, audit]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       audits_ran: ${{ steps.ran.outputs.audits_ran }}

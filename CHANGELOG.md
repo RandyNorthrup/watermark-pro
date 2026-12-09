@@ -7,7 +7,7 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
-### Fix production Turnstile Siteverify in `workerd` and pin CI to `ubuntu-24.04` — 2026-12-09
+### Fix production Turnstile Siteverify in `workerd` and harden CI apt/browser setup — 2026-12-09
 
 - **Use `redirect: 'manual'` for Turnstile Siteverify in Cloudflare Workers (`src/worker/auth/human-verification.ts`, `src/worker/auth/human-verification.test.ts`, `src/worker/human-verification.workers.test.ts`):**
   Cloudflare's `workerd` runtime rejects `redirect: 'error'` before sending the
@@ -20,13 +20,16 @@ what was planned; superseded entries stay.
   now constructs a real `workerd` `new Request(input, init)` inside its `fetch`
   stub and asserts redirect refusal so incompatible `RequestInit` options fail
   in tests before shipping.
-- **Pin workflow runners off floating `ubuntu-latest` (`.github/workflows/*.yml`):**
-  GitHub Actions began rolling out runner image `ubuntu26/20261207.23` on
-  `ubuntu-latest` without Ubuntu archive apt sources (leaving only
-  `packages.microsoft.com`), causing `npx playwright install --with-deps` to
-  fail with `Unable to locate package` in Deploy `48310290016`. Pinning all
-  workflows to `ubuntu-24.04` keeps Playwright system-package installation and
-  the pinned Chromium sandbox deterministic on Ubuntu 24.04 LTS.
+- **Restore missing Ubuntu archive apt sources and scope browser cache by `ImageOS` (`.github/actions/setup-node-gitleaks/action.yml`):**
+  Some GitHub-hosted Ubuntu runners (observed on both `ubuntu26/20261207.23` in
+  Deploy `48310290016` and `ubuntu24/20261129.29`) boot without Ubuntu archive
+  apt sources configured, leaving only `packages.microsoft.com` and breaking
+  `npx playwright install --with-deps`. `setup-node-gitleaks` now verifies
+  Ubuntu archive availability after `apt-get update` and adds official
+  GPG-signed `archive.ubuntu.com` / `security.ubuntu.com` DEB822 sources if
+  missing, and scopes browser cache fallback keys (`browsers-v2-`) to the same
+  `ImageOS` major release so cross-OS WebKit binaries cannot poison another
+  release's cache.
 
 ### Lazy-load inactive designer panels, deferred Select portals, and secondary library/members panels — 2026-12-08
 

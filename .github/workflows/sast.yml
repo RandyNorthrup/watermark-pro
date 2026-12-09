@@ -15,7 +15,7 @@ permissions:
 jobs:
   scan:
     name: Static analysis (semgrep)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     container:
       # Pinned by manifest digest so a moved tag cannot change the scanner.
