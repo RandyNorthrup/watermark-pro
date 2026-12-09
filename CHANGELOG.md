@@ -7,6 +7,18 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Fix race in `request-ledger.browser.test.mjs` — 2026-12-09
+
+- **Synchronize worker request registration and normal worker lifecycle before termination (`scripts/request-ledger.browser.test.mjs`):**
+  In `chromium: abandoned and normally closed workers never excuse a later load of the same script`,
+  `startWorker` only waited for the local HTTP server to receive the request,
+  so under CI load `openCount(ledger, 0)` could return before Playwright
+  delivered `page.on('request')`, causing `terminateWorker('loaded')` to kill
+  the worker before Playwright surfaced it and leaving two abandoned loads
+  instead of one (observed twice in Deploy `48368509626`). The test now waits
+  for each worker load to appear in `openCount(ledger, 1)` and for the loaded
+  worker's `worker` and `close` events before starting the abandoned worker.
+
 ### Fix production Turnstile Siteverify in `workerd` and harden CI apt/browser setup — 2026-12-09
 
 - **Use `redirect: 'manual'` for Turnstile Siteverify in Cloudflare Workers (`src/worker/auth/human-verification.ts`, `src/worker/auth/human-verification.test.ts`, `src/worker/human-verification.workers.test.ts`):**
