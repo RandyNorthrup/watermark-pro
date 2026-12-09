@@ -1206,15 +1206,26 @@ Randy's direction on 2026-09-06: implement every feature the market research fou
 
 - **Scope:** paint before JavaScript (static skeleton with an inline hashed theme script; pre-rendered public pages); render signed-in pages from a persisted query cache and a single bootstrap request; JavaScript diet with a bundle-budget gate in `quality`; an offline-capable service worker with an update flow and account-scoped sign-out cleanup (the original global wipe policy was superseded on 2026-09-09); dependency refresh; request ids, client error reporting and a cron health check on the admin console (no dashboard); a11y/security re-audit; competitor re-check with a "Lumafoil" column in the matrix. Budgets in §5.5 rise to mobile ≥ 90 / desktop ≥ 95 with numeric FCP/LCP/CLS/TBT limits.
 - **Certification checklist:**
-  - [ ] every raised §5.5 budget met on every page (`docs/lighthouse/m19/`); bundle report under `docs/bundle/m19.md`
-  - [ ] offline journey green; update flow checked across two deploys (§8)
+  - [x] every raised §5.5 budget met on every page (`Deploy 48403962167` on
+        `100db10`, 2026-12-09: 36/36 desktop and 36/36 calibrated mobile
+        Lighthouse audits passed under TBT <= 150 ms, LCP <= 2500 ms,
+        CLS <= 0.02, Acc 100, BP 100); bundle report refreshed under
+        `docs/bundle/m19.md` (`/app/*` shell 139.2 kB / 140.0 kB gzip)
+  - [ ] offline journey green; update flow checked across two deploys (§8) —
+        automated offline tests pass; manual two-deploy update check still open
   - [x] competitor review and documentation reconciled: vendor review dated
         2026-09-08; side-by-side matrix with a Lumafoil column, §4.1 gap list and
         README capability statement dated 2026-09-10. Complete, partial, missing
         and unknown cells retain their evidence limits; no overall parity,
         superiority or release-certification claim is assigned.
-  - [ ] full gates, drills, device matrix, screenshots in `en` and `ar`
-  - [ ] 2.0.0 tagged, deployed, released
+  - [ ] full gates, drills, device matrix, screenshots in `en` and `ar` —
+        automated CI gates (9/9) and `en`/`ar` screenshots (4/4 profiles) passed
+        on `Deploy 48403962167` (2026-12-09); physical-device matrix, red drills,
+        and manual screen-reader pass remain open
+  - [ ] 2.0.0 tagged, deployed, released — `100db10` deployed live to
+        `https://lumafoil.com` (`48403962167`), `UI_AUDIT_EXCEPTION_UNTIL`
+        deleted; `v2.0.0` tag/release follows the clean no-exception Deploy of
+        this certification docs update
 - **Owner launch decision (2026-09-10):** deploy the verified functional and
   security candidate immediately and move the remaining mobile Lighthouse
   timing work after launch. Local quality/SAST, the full 104-device Playwright/
