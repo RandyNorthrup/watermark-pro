@@ -70,7 +70,9 @@ runs:
       id: runner-image
       if: inputs.install-browsers == 'true'
       shell: bash
-      run: printf 'id=%s-%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+      run: |
+        printf 'os=%s\n' "${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+        printf 'id=%s-%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
 
     - name: Restore cached browsers and their system packages
       id: browser-cache
@@ -80,10 +82,10 @@ runs:
         path: |
           ~/.cache/ms-playwright
           ~/.cache/lumafoil-apt
-        key: browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-${{ hashFiles('package-lock.json') }}
+        key: browsers-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-${{ hashFiles('package-lock.json') }}
         restore-keys: |
-          browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-
-          browsers-${{ runner.os }}-${{ runner.arch }}-
+          browsers-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-
+          browsers-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-
 
     - name: Install browsers and their system packages
       if: inputs.install-browsers == 'true'
@@ -93,6 +95,27 @@ runs:
         cached="$HOME/.cache/lumafoil-apt"
         if compgen -G "$cached/*.deb" > /dev/null; then
           sudo cp -- "$cached"/*.deb /var/cache/apt/archives/
+        fi
+        # Some GitHub-hosted Ubuntu images occasionally boot without Ubuntu archive
+        # apt sources (leaving only packages.microsoft.com). Restore official
+        # GPG-verified Ubuntu archive sources before Playwright runs install-deps.
+        sudo apt-get update
+        if ! apt-cache show fonts-unifont > /dev/null 2>&1; then
+          codename="$(. /etc/os-release && printf '%s' "$VERSION_CODENAME")"
+          printf 'Ubuntu archive packages unavailable on this runner; adding official signed sources for %s.\n' "$codename"
+          sudo tee /etc/apt/sources.list.d/ubuntu-fallback.sources > /dev/null <<EOF
+        Types: deb
+        URIs: http://archive.ubuntu.com/ubuntu/
+        Suites: ${codename} ${codename}-updates ${codename}-backports
+        Components: main restricted universe multiverse
+        Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+        Types: deb
+        URIs: http://security.ubuntu.com/ubuntu/
+        Suites: ${codename}-security
+        Components: main restricted universe multiverse
+        Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+        EOF
         fi
         npx playwright install --with-deps chromium webkit
         mkdir -p -- "$cached"

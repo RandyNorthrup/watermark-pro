@@ -7,6 +7,30 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Fix production Turnstile Siteverify in `workerd` and harden CI apt/browser setup — 2026-12-09
+
+- **Use `redirect: 'manual'` for Turnstile Siteverify in Cloudflare Workers (`src/worker/auth/human-verification.ts`, `src/worker/auth/human-verification.test.ts`, `src/worker/human-verification.workers.test.ts`):**
+  Cloudflare's `workerd` runtime rejects `redirect: 'error'` before sending the
+  request, causing every production auth request (`/sign-in/email`,
+  `/sign-up/email`, `/sign-in/social`, `/request-password-reset`,
+  `/send-verification-email`) to return `500 HUMAN_VERIFICATION_UNAVAILABLE`.
+  Switching to `redirect: 'manual'` matches `provider-tokens.ts` and
+  `connections.ts` while `!result.ok` still rejects any 3xx redirect without
+  following it or leaking `TURNSTILE_SECRET_KEY`. `human-verification.workers.test.ts`
+  now constructs a real `workerd` `new Request(input, init)` inside its `fetch`
+  stub and asserts redirect refusal so incompatible `RequestInit` options fail
+  in tests before shipping.
+- **Restore missing Ubuntu archive apt sources and scope browser cache by `ImageOS` (`.github/actions/setup-node-gitleaks/action.yml`):**
+  Some GitHub-hosted Ubuntu runners (observed on both `ubuntu26/20261207.23` in
+  Deploy `48310290016` and `ubuntu24/20261129.29`) boot without Ubuntu archive
+  apt sources configured, leaving only `packages.microsoft.com` and breaking
+  `npx playwright install --with-deps`. `setup-node-gitleaks` now verifies
+  Ubuntu archive availability after `apt-get update` and adds official
+  GPG-signed `archive.ubuntu.com` / `security.ubuntu.com` DEB822 sources if
+  missing, and scopes browser cache fallback keys (`browsers-v2-`) to the same
+  `ImageOS` major release so cross-OS WebKit binaries cannot poison another
+  release's cache.
+
 ### Lazy-load inactive designer panels, deferred Select portals, and secondary library/members panels — 2026-12-08
 
 - **Lazy-load conditional and inactive `WatermarkDesigner` sub-panels (`src/client/components/designer/watermark-designer.tsx`):**

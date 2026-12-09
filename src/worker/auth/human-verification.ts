@@ -69,7 +69,10 @@ export function humanVerificationPlugins(
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ secret: configuration.secretKey, response: token.data }),
-            redirect: 'error',
+            // Native workerd rejects `redirect: 'error'` before sending the
+            // request; `manual` prevents following redirects and `!result.ok`
+            // below rejects any 3xx response without leaking the Turnstile secret.
+            redirect: 'manual',
             signal: AbortSignal.any([
               request.signal,
               AbortSignal.timeout(providerConfiguration.timeoutMs),
