@@ -70,7 +70,9 @@ runs:
       id: runner-image
       if: inputs.install-browsers == 'true'
       shell: bash
-      run: printf 'id=%s-%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+      run: |
+        printf 'os=%s\n' "${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+        printf 'id=%s-%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
 
     - name: Restore cached browsers and their system packages
       id: browser-cache
@@ -83,7 +85,7 @@ runs:
         key: browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-${{ hashFiles('package-lock.json') }}
         restore-keys: |
           browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-
-          browsers-${{ runner.os }}-${{ runner.arch }}-
+          browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-
 
     - name: Install browsers and their system packages
       if: inputs.install-browsers == 'true'
