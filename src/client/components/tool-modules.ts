@@ -19,10 +19,7 @@ import { importInStages } from '../lib/staged-import'
 /** The modules under every tool's watermark designer, roughly in dependency order. */
 const DESIGNER_STAGES = [
   async () => await import('../engine/pipeline'),
-  async () => await import('../symbols/catalogue'),
   async () => await import('../fonts/catalogue'),
-  async () => await import('../stickers/catalogue'),
-  async () => await import('./folders/folder-picker'),
 ] as const
 
 /** Everything up to and including the designer itself, for the tools that embed it. */
@@ -74,7 +71,11 @@ export const videoTool = deferredComponent(async () => {
 export const bulkTool = deferredComponent(async () => {
   const { BulkTool } = await loadTool(
     'bulk',
-    [...EMBEDDED_DESIGNER_STAGES, async () => await import('./editor/editor')],
+    [
+      ...EMBEDDED_DESIGNER_STAGES,
+      async () => await import('./folders/folder-picker'),
+      async () => await import('./editor/editor'),
+    ],
     async () => await import('./bulk/bulk-tool'),
   )
   return BulkTool
@@ -83,7 +84,7 @@ export const bulkTool = deferredComponent(async () => {
 export const watermarkDesigner = deferredComponent(async () => {
   const { WatermarkDesigner } = await loadTool(
     'designer',
-    DESIGNER_STAGES,
+    [...DESIGNER_STAGES, async () => await import('./folders/folder-picker')],
     async () => await import('./designer/watermark-designer'),
   )
   return WatermarkDesigner

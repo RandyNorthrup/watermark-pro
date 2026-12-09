@@ -7,6 +7,25 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Eliminate PR #132 layout shifts and drop unused staged imports from tool loaders — 2026-12-09
+
+- **Keep library folder browser and preset list inside one `<Suspense>` boundary (`src/client/routes/app/library/index.tsx`):**
+  Wrapping only `<FolderBrowser>` in `<Suspense fallback={null}>` allowed
+  `<PresetList>` to mount first and then shift downward (`CLS 0.035–0.041`)
+  when the lazy `folder-browser` chunk arrived. Wrapping both inside the same
+  `<Suspense>` prevents `<PresetList>` from painting before `<FolderBrowser>`.
+- **Eliminate designer and documents layout shifts (`src/client/components/designer/watermark-designer.tsx`):**
+  Renders `FontPicker` and `TextEffects` synchronously in the active text tab
+  (avoiding post-paint shifts above the Save/Reset footer on `/app/documents`
+  and `/app/library/*`) and gives the lazy standalone `FolderPicker` an
+  exact-height placeholder matching its label + `h-10` control.
+- **Stop staging unused lazy catalogues in `tool-modules.ts` (`src/client/components/tool-modules.ts`):**
+  Removes `symbols/catalogue`, `stickers/catalogue`, and `folders/folder-picker`
+  from shared `DESIGNER_STAGES` (keeping `folders/folder-picker` staged only on
+  `bulkTool` and `watermarkDesigner` where it mounts immediately), keeping
+  three unused chunks off the initial load of `/app/editor`, `/app/documents`,
+  and `/app/video`.
+
 ### Fix race in `request-ledger.browser.test.mjs` — 2026-12-09
 
 - **Synchronize worker request registration and normal worker lifecycle before termination (`scripts/request-ledger.browser.test.mjs`):**
