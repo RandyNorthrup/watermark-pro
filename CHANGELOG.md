@@ -7,6 +7,16 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Pin GitHub Actions workflows to `ubuntu-24.04` — 2026-12-09
+
+- **Pin workflow runners off floating `ubuntu-latest` (`.github/workflows/*.yml`):**
+  GitHub Actions began rolling out runner image `ubuntu26/20261207.23` on
+  `ubuntu-latest` without Ubuntu archive apt sources (leaving only
+  `packages.microsoft.com`), causing `npx playwright install --with-deps` to
+  fail with `Unable to locate package` in Deploy `48310290016`. Pinning all
+  workflows to `ubuntu-24.04` keeps Playwright system-package installation and
+  the pinned Chromium sandbox deterministic on Ubuntu 24.04 LTS.
+
 ### Lazy-load inactive designer panels, deferred Select portals, and secondary library/members panels — 2026-12-08
 
 - **Lazy-load conditional and inactive `WatermarkDesigner` sub-panels (`src/client/components/designer/watermark-designer.tsx`):**

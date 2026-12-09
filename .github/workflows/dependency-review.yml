@@ -19,7 +19,7 @@ concurrency:
 jobs:
   review:
     name: Dependency review
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       # Development tooling runs in CI and on contributors' machines, so a
