@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ImageIcon, QrCode, Redo2, Shapes, Sparkles, Type, Undo2 } from 'lucide-react'
-import { type SubmitEvent, useRef, useState } from 'react'
+import { lazy, type SubmitEvent, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { presetNameSchema } from '../../../shared/api'
@@ -22,7 +22,6 @@ import {
   type MarkKind,
   withPlacement,
 } from '../../lib/spec-edit'
-import { FolderPicker } from '../folders/folder-picker'
 import { AfterFirstCommit } from '../ui/after-first-commit'
 import { Alert } from '../ui/alert'
 import { Button } from '../ui/button'
@@ -32,16 +31,48 @@ import { Input } from '../ui/input'
 import { Tabs } from '../ui/tabs'
 import { Textarea } from '../ui/textarea'
 import { FontPicker } from './font-picker'
-import { LogoPicker } from './logo-picker'
-import { PlacementPanel } from './placement-panel'
-import { PresetNameDialog } from './preset-name-dialog'
-import { PreviewPanel } from './preview-panel'
-import { ShapePanel } from './shape-panel'
-import { StylePanel } from './style-panel'
-import { SymbolPicker } from './symbol-picker'
-import { TextEffects } from './text-effects'
 import { TextSymbolBar } from './text-symbol-bar'
 import { useDesignHistory } from './use-design-history'
+
+// Lazy-load conditional, standalone-only, and inactive-tab designer panels so
+// `/app/editor` and `/app/library/new` only download and evaluate the active
+// mark controls on initial load.
+const FolderPicker = lazy(async () => {
+  const module = await import('../folders/folder-picker')
+  return { default: module.FolderPicker }
+})
+const LogoPicker = lazy(async () => {
+  const module = await import('./logo-picker')
+  return { default: module.LogoPicker }
+})
+const PlacementPanel = lazy(async () => {
+  const module = await import('./placement-panel')
+  return { default: module.PlacementPanel }
+})
+const PresetNameDialog = lazy(async () => {
+  const module = await import('./preset-name-dialog')
+  return { default: module.PresetNameDialog }
+})
+const PreviewPanel = lazy(async () => {
+  const module = await import('./preview-panel')
+  return { default: module.PreviewPanel }
+})
+const ShapePanel = lazy(async () => {
+  const module = await import('./shape-panel')
+  return { default: module.ShapePanel }
+})
+const StylePanel = lazy(async () => {
+  const module = await import('./style-panel')
+  return { default: module.StylePanel }
+})
+const SymbolPicker = lazy(async () => {
+  const module = await import('./symbol-picker')
+  return { default: module.SymbolPicker }
+})
+const TextEffects = lazy(async () => {
+  const module = await import('./text-effects')
+  return { default: module.TextEffects }
+})
 
 interface WatermarkDesignerProps {
   organizationId: string
@@ -83,6 +114,12 @@ const SECTION_TABS = [
   { value: 'placement', label: 'designer.sections.placement' },
   { value: 'style', label: 'designer.sections.style' },
 ] as const
+
+type SectionTab = (typeof SECTION_TABS)[number]['value']
+
+function isSectionTab(value: string): value is SectionTab {
+  return SECTION_TABS.some((tab) => tab.value === value)
+}
 
 const MARK_KIND_ICONS = {
   text: Type,
@@ -162,6 +199,7 @@ function WatermarkDesignerSession({
   const [nameError, setNameError] = useState<string | null>(null)
   const [isNameDialogOpen, setIsNameDialogOpen] = useState(false)
   const [hasTextInsertionError, setHasTextInsertionError] = useState(false)
+  const [section, setSection] = useState<SectionTab>('mark')
   const textRef = useRef<HTMLTextAreaElement>(null)
 
   /** Symbols and metadata tokens share cursor insertion and document history. */
@@ -302,18 +340,28 @@ function WatermarkDesignerSession({
           </Field>
         ) : null}
         {inline === undefined && canSave ? (
-          <FolderPicker
-            key={organizationId}
-            organizationId={organizationId}
-            kind="preset"
-            value={folderId}
-            onChange={setFolderId}
-            label={t('folders.saveLocation')}
-            canCreate
-          />
+          <Suspense fallback={null}>
+            <FolderPicker
+              key={organizationId}
+              organizationId={organizationId}
+              kind="preset"
+              value={folderId}
+              onChange={setFolderId}
+              label={t('folders.saveLocation')}
+              canCreate
+            />
+          </Suspense>
         ) : null}
 
-        <Tabs.Root defaultValue="mark" className="flex flex-col gap-4">
+        <Tabs.Root
+          value={section}
+          onValueChange={(value) => {
+            if (isSectionTab(value)) {
+              setSection(value)
+            }
+          }}
+          className="flex flex-col gap-4"
+        >
           <Tabs.List
             aria-label={t('designer.sections.label')}
             className="inline-flex self-center rounded-lg border border-line bg-surface-raised p-1"
@@ -387,45 +435,61 @@ function WatermarkDesignerSession({
                         {t('designer.text.insertLimit')}
                       </p>
                     ) : null}
-                    <FontPicker
-                      family={spec.fontFamily}
-                      weight={spec.fontWeight}
-                      onFamilyChange={(fontFamily, fontWeight) => {
-                        setSpec({ ...spec, fontFamily, fontWeight: fontWeight ?? spec.fontWeight })
-                      }}
-                      onWeightChange={(fontWeight) => {
-                        setSpec({ ...spec, fontWeight })
-                      }}
-                    />
                     <AfterFirstCommit>
-                      <TextEffects spec={spec} onChange={setSpec} />
+                      <FontPicker
+                        family={spec.fontFamily}
+                        weight={spec.fontWeight}
+                        onFamilyChange={(fontFamily, fontWeight) => {
+                          setSpec({
+                            ...spec,
+                            fontFamily,
+                            fontWeight: fontWeight ?? spec.fontWeight,
+                          })
+                        }}
+                        onWeightChange={(fontWeight) => {
+                          setSpec({ ...spec, fontWeight })
+                        }}
+                      />
+                      <AfterFirstCommit>
+                        <Suspense fallback={null}>
+                          <TextEffects spec={spec} onChange={setSpec} />
+                        </Suspense>
+                      </AfterFirstCommit>
                     </AfterFirstCommit>
                   </>
                 ) : null}
               </Tabs.Content>
               <Tabs.Content value="shape" className="outline-none">
-                {spec.kind === 'shape' ? <ShapePanel spec={spec} onChange={setSpec} /> : null}
+                {spec.kind === 'shape' ? (
+                  <Suspense fallback={null}>
+                    <ShapePanel spec={spec} onChange={setSpec} />
+                  </Suspense>
+                ) : null}
               </Tabs.Content>
               <Tabs.Content value="symbol" className="outline-none">
                 {spec.kind === 'symbol' ? (
-                  <SymbolPicker
-                    symbol={spec.symbol}
-                    onChange={(symbol) => {
-                      setSpec({ ...spec, symbol })
-                    }}
-                  />
+                  <Suspense fallback={null}>
+                    <SymbolPicker
+                      symbol={spec.symbol}
+                      onChange={(symbol) => {
+                        setSpec({ ...spec, symbol })
+                      }}
+                    />
+                  </Suspense>
                 ) : null}
               </Tabs.Content>
               <Tabs.Content value="image" className="outline-none">
                 {spec.kind === 'image' ? (
-                  <LogoPicker
-                    organizationId={organizationId}
-                    assetId={spec.assetId}
-                    canManage={canManageLogos}
-                    onChange={(assetId) => {
-                      setSpec({ ...spec, assetId })
-                    }}
-                  />
+                  <Suspense fallback={null}>
+                    <LogoPicker
+                      organizationId={organizationId}
+                      assetId={spec.assetId}
+                      canManage={canManageLogos}
+                      onChange={(assetId) => {
+                        setSpec({ ...spec, assetId })
+                      }}
+                    />
+                  </Suspense>
                 ) : null}
               </Tabs.Content>
               <Tabs.Content value="qr" className="flex flex-col gap-4 outline-none">
@@ -453,16 +517,24 @@ function WatermarkDesignerSession({
           </Tabs.Content>
 
           <Tabs.Content value="placement" className="outline-none">
-            <PlacementPanel
-              placement={spec.placement}
-              onChange={(placement) => {
-                setSpec(withPlacement(spec, placement))
-              }}
-            />
+            {section === 'placement' ? (
+              <Suspense fallback={null}>
+                <PlacementPanel
+                  placement={spec.placement}
+                  onChange={(placement) => {
+                    setSpec(withPlacement(spec, placement))
+                  }}
+                />
+              </Suspense>
+            ) : null}
           </Tabs.Content>
 
           <Tabs.Content value="style" className="outline-none">
-            <StylePanel spec={spec} onChange={setSpec} />
+            {section === 'style' ? (
+              <Suspense fallback={null}>
+                <StylePanel spec={spec} onChange={setSpec} />
+              </Suspense>
+            ) : null}
           </Tabs.Content>
         </Tabs.Root>
 
@@ -519,32 +591,36 @@ function WatermarkDesignerSession({
       </Card>
       {inline === undefined ? (
         <AfterFirstCommit>
-          <PreviewPanel
-            organizationId={organizationId}
-            spec={spec}
-            initialPhoto={previewPhoto}
-            onSpecChange={canManage ? setSpec : undefined}
-            onGesturePhase={(phase) => {
-              if (phase === 'start') history.begin()
-              else if (phase === 'end') history.end()
-            }}
-          />
+          <Suspense fallback={null}>
+            <PreviewPanel
+              organizationId={organizationId}
+              spec={spec}
+              initialPhoto={previewPhoto}
+              onSpecChange={canManage ? setSpec : undefined}
+              onGesturePhase={(phase) => {
+                if (phase === 'start') history.begin()
+                else if (phase === 'end') history.end()
+              }}
+            />
+          </Suspense>
         </AfterFirstCommit>
       ) : null}
       {isNameDialogOpen ? (
-        <PresetNameDialog
-          organizationId={organizationId}
-          folderId={folderId}
-          onFolderChange={setFolderId}
-          isOpen={isNameDialogOpen}
-          name={name}
-          error={nameError}
-          saveError={save.error === null ? null : describeError(save.error)}
-          isSaving={save.isPending}
-          onOpenChange={setIsNameDialogOpen}
-          onNameChange={setName}
-          onSave={saveNamedPreset}
-        />
+        <Suspense fallback={null}>
+          <PresetNameDialog
+            organizationId={organizationId}
+            folderId={folderId}
+            onFolderChange={setFolderId}
+            isOpen={isNameDialogOpen}
+            name={name}
+            error={nameError}
+            saveError={save.error === null ? null : describeError(save.error)}
+            isSaving={save.isPending}
+            onOpenChange={setIsNameDialogOpen}
+            onNameChange={setName}
+            onSave={saveNamedPreset}
+          />
+        </Suspense>
       ) : null}
     </form>
   )

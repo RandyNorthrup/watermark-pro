@@ -380,10 +380,10 @@ describe('preset designer', () => {
     })
 
     await user.click(screen.getByRole('tab', { name: 'Placement' }))
-    await user.click(screen.getByRole('radio', { name: 'Corner' }))
+    await user.click(await screen.findByRole('radio', { name: 'Corner' }))
     await user.click(screen.getByRole('button', { name: 'Top left' }))
     await user.click(screen.getByRole('tab', { name: 'Style' }))
-    await user.click(screen.getByRole('radio', { name: 'Manual' }))
+    await user.click(await screen.findByRole('radio', { name: 'Manual' }))
     await user.click(screen.getByRole('radio', { name: 'Dark ink' }))
     await user.click(screen.getByRole('switch', { name: 'Repeat across the photo' }))
 
@@ -423,7 +423,7 @@ describe('preset designer', () => {
     await user.type(screen.getByRole('textbox', { name: 'Text' }), 'Draft text')
 
     await user.click(screen.getByRole('tab', { name: 'Symbol' }))
-    await user.click(screen.getByRole('button', { name: 'Glyph ★' }))
+    await user.click(await screen.findByRole('button', { name: 'Glyph ★' }))
     await waitFor(() => {
       const latest = renderedSpecs.at(-1)
       expect(latest?.kind === 'symbol' && latest.symbol).toEqual({

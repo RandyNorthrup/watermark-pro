@@ -7,6 +7,21 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Lazy-load inactive designer panels, deferred Select portals, and secondary library/members panels — 2026-12-08
+
+- **Lazy-load conditional and inactive `WatermarkDesigner` sub-panels (`src/client/components/designer/watermark-designer.tsx`):**
+  Moves `FolderPicker`, `PreviewPanel`, `ShapePanel`, `SymbolPicker`,
+  `LogoPicker`, `PlacementPanel`, `StylePanel`, `PresetNameDialog`, and
+  `TextEffects` behind `React.lazy()` + `<Suspense>`, gates `PlacementPanel`
+  and `StylePanel` on the active section tab, and stages `FontPicker` inside
+  `<AfterFirstCommit>` so `/app/editor` and `/app/library/new` only download
+  and commit the active mark controls on initial load.
+- **Defer closed `Select` portals and secondary route panels (`src/client/components/ui/select.tsx`, `src/client/components/workspace-access.tsx`, `src/client/routes/app/library/index.tsx`):**
+  Mounts `Radix.Select`'s `<Portal>` + `<Content>` only while the menu is open,
+  lazy-loads `WorkspaceSignInPolicy` inside `<AfterFirstCommit>` on
+  `/app/members`, and lazy-loads `FolderBrowser` and `MoveItemsDialog` inside
+  `<AfterFirstCommit>` on `/app/library`.
+
 ### Lazy-load inactive editor tabs and stagger scene-route preloads — 2026-12-07
 
 - **Lazy-load inactive image editor panels (`src/client/components/editor/editor.tsx`, `src/client/components/editor/editor-export-section.tsx`):**

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, Link2, LockKeyhole, Mail, UserPlus, X } from 'lucide-react'
-import { type SubmitEvent, useDeferredValue, useId, useMemo, useState } from 'react'
+import { lazy, type SubmitEvent, Suspense, useDeferredValue, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { ShellOrganization } from '../../shared/shell-cache'
@@ -29,7 +29,11 @@ import { Field } from './ui/field'
 import { Input } from './ui/input'
 import { Select } from './ui/select'
 import { Switch } from './ui/switch'
-import { WorkspaceSignInPolicy } from './workspace-sign-in-policy'
+
+const WorkspaceSignInPolicy = lazy(async () => {
+  const module = await import('./workspace-sign-in-policy')
+  return { default: module.WorkspaceSignInPolicy }
+})
 
 const ROLE_LABEL_KEYS = {
   owner: 'workspaceAccess.owner',
@@ -152,7 +156,9 @@ export function WorkspaceAccess({
                 ) : null}
               </section>
               <AfterFirstCommit>
-                <WorkspaceSignInPolicy organizationId={organization.id} userId={userId} />
+                <Suspense fallback={null}>
+                  <WorkspaceSignInPolicy organizationId={organization.id} userId={userId} />
+                </Suspense>
               </AfterFirstCommit>
             </AfterFirstCommit>
           </AfterFirstCommit>
