@@ -309,7 +309,7 @@ describe('inline Video page', () => {
       })
       await user.click(screen.getByRole('button', { name: 'Transform Test Mark' }))
       await user.click(screen.getByRole('tab', { name: 'Style' }))
-      expect(screen.getByRole('slider', { name: 'Rotation' })).toHaveValue('25')
+      expect(await screen.findByRole('slider', { name: 'Rotation' })).toHaveValue('25')
       await user.click(screen.getByRole('button', { name: 'Undo' }))
       expect(screen.getByRole('slider', { name: 'Rotation' })).toHaveValue('0')
       await user.click(screen.getByRole('button', { name: 'Redo' }))
@@ -339,7 +339,9 @@ describe('inline Video page', () => {
     await user.click(screen.getByRole('button', { name: 'Add Keyframe Here' }))
     await user.click(screen.getByRole('button', { name: 'Toggle Test Preview' }))
     await user.click(screen.getByRole('tab', { name: 'Style' }))
-    fireEvent.change(screen.getByRole('slider', { name: 'Rotation' }), { target: { value: '40' } })
+    fireEvent.change(await screen.findByRole('slider', { name: 'Rotation' }), {
+      target: { value: '40' },
+    })
     expect(await screen.findByRole('alert')).toHaveTextContent(/Wait for the watermark preview/i)
     expect(screen.getByRole('slider', { name: 'Rotation' })).toHaveValue('0')
     await user.click(screen.getByRole('button', { name: 'Transform Test Mark' }))
@@ -410,7 +412,7 @@ describe('inline Video page', () => {
     })
     await user.click(screen.getByRole('button', { name: 'Add Keyframe Here' }))
     await user.click(screen.getByRole('tab', { name: 'Style' }))
-    fireEvent.change(screen.getByRole('slider', { name: 'Rotation' }), {
+    fireEvent.change(await screen.findByRole('slider', { name: 'Rotation' }), {
       target: { value: '25' },
     })
     fireEvent.change(screen.getByRole('slider', { name: 'Fade In' }), { target: { value: '1' } })

@@ -161,6 +161,7 @@ describe('error paths in the workspace', () => {
     const api = installLibraryApi()
     renderApp('/app/members')
     await screen.findByRole('heading', { name: 'People With Access' })
+    await screen.findByRole('switch', { name: 'Require Two-Step Sign-In Or A Passkey' })
 
     api.failWith = 'quotaExceeded'
     await user.type(screen.getByLabelText('Add People'), 'new@example.test')
