@@ -82,10 +82,10 @@ runs:
         path: |
           ~/.cache/ms-playwright
           ~/.cache/lumafoil-apt
-        key: browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-${{ hashFiles('package-lock.json') }}
+        key: browsers-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-${{ hashFiles('package-lock.json') }}
         restore-keys: |
-          browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-
-          browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-
+          browsers-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.id }}-
+          browsers-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-
 
     - name: Install browsers and their system packages
       if: inputs.install-browsers == 'true'
