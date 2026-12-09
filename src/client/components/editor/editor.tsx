@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import {
   Crop,
   Download,
@@ -19,6 +19,8 @@ import {
 import {
   type CSSProperties,
   type DragEvent,
+  lazy,
+  Suspense,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -26,7 +28,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 
 import {
   type Adjustments,
@@ -100,7 +102,6 @@ import { useDesignHistory } from '../designer/use-design-history'
 import { CloudImportButtons } from '../import/cloud-import-buttons'
 import { TakePhotoButton } from '../import/take-photo-button'
 import { UrlImportDialog } from '../import/url-import-dialog'
-import { PresetTemplates } from '../presets/preset-templates'
 import { SampleScene } from '../sample-scene'
 import { AfterFirstCommit } from '../ui/after-first-commit'
 import { Alert } from '../ui/alert'
@@ -108,21 +109,51 @@ import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Spinner } from '../ui/spinner'
 import { Tabs } from '../ui/tabs'
-import { AdjustPanel } from './adjust-panel'
 import { CanvasViewControls } from './canvas-view-controls'
-import { CropOverlay, type CropGesture } from './crop-overlay'
-import { CropPanel } from './crop-panel'
-import { ExportPanel } from './export-panel'
+import type { CropGesture } from './crop-overlay'
 import { FORMAT_EXTENSIONS } from './formats'
-import { FrameControls } from './frame-controls'
 import { MarkOverlay, type MarkGesture, type MarkPatch } from './mark-overlay'
-import { OrientationControls } from './orientation-controls'
-import { PresetPanel } from './preset-panel'
 import { PREVIEW_GRID_CLASS, PREVIEW_REGION_CLASS, SAMPLE_PREVIEW_CLASS } from './preview-layout'
-import { ResizePanel } from './resize-panel'
 import { useCanvasGestures } from './use-canvas-gestures'
 import { useRenderer } from './use-renderer'
 import { WatermarkPanel } from './watermark-panel'
+
+const PresetTemplates = lazy(async () => {
+  const module = await import('../presets/preset-templates')
+  return { default: module.PresetTemplates }
+})
+const PresetPanel = lazy(async () => {
+  const module = await import('./preset-panel')
+  return { default: module.PresetPanel }
+})
+const OrientationControls = lazy(async () => {
+  const module = await import('./orientation-controls')
+  return { default: module.OrientationControls }
+})
+const CropPanel = lazy(async () => {
+  const module = await import('./crop-panel')
+  return { default: module.CropPanel }
+})
+const CropOverlay = lazy(async () => {
+  const module = await import('./crop-overlay')
+  return { default: module.CropOverlay }
+})
+const AdjustPanel = lazy(async () => {
+  const module = await import('./adjust-panel')
+  return { default: module.AdjustPanel }
+})
+const FrameControls = lazy(async () => {
+  const module = await import('./frame-controls')
+  return { default: module.FrameControls }
+})
+const ResizePanel = lazy(async () => {
+  const module = await import('./resize-panel')
+  return { default: module.ResizePanel }
+})
+const EditorExportSection = lazy(async () => {
+  const module = await import('./editor-export-section')
+  return { default: module.EditorExportSection }
+})
 
 /** Editing one photo of a bulk batch inside a dialog: no export, a footer instead. */
 export interface EmbeddedEditing {
@@ -1071,14 +1102,16 @@ function EditorSession({
                     })
                   : null}
                 {isCropping ? (
-                  <CropOverlay
-                    key={`${organizationId}:${String(subjectIdentity)}`}
-                    crop={crop}
-                    source={cropBaseSize}
-                    displaySize={displaySize}
-                    ratio={cropRatio}
-                    onGesture={cropGesture}
-                  />
+                  <Suspense fallback={null}>
+                    <CropOverlay
+                      key={`${organizationId}:${String(subjectIdentity)}`}
+                      crop={crop}
+                      source={cropBaseSize}
+                      displaySize={displaySize}
+                      ratio={cropRatio}
+                      onGesture={cropGesture}
+                    />
+                  </Suspense>
                 ) : null}
               </div>
             )}
@@ -1163,31 +1196,35 @@ function EditorSession({
             {/* The tool panels render after the canvas and tabs have committed. */}
             <AfterFirstCommit>
               <Tabs.Content value="presets" className="outline-none">
-                <PresetTemplates
-                  onChoose={(template) => {
-                    draft.change(template.spec)
-                    setActiveLayerId('draft')
-                    setTool('watermark')
-                  }}
-                />
+                <Suspense fallback={null}>
+                  <PresetTemplates
+                    onChoose={(template) => {
+                      draft.change(template.spec)
+                      setActiveLayerId('draft')
+                      setTool('watermark')
+                    }}
+                  />
+                </Suspense>
               </Tabs.Content>
               <Tabs.Content value="saved" className="outline-none">
-                <PresetPanel
-                  organizationId={organizationId}
-                  canCreate={canCreatePresets}
-                  layers={document.layers}
-                  activeLayerId={activeLayer?.id ?? null}
-                  onAddPreset={addPreset}
-                  onNewPreset={() => {
-                    setActiveLayerId('draft')
-                    setTool('watermark')
-                  }}
-                  onSelectLayer={(layerId) => {
-                    setActiveLayerId(layerId)
-                    setTool('watermark')
-                  }}
-                  onRemoveLayer={removeLayer}
-                />
+                <Suspense fallback={null}>
+                  <PresetPanel
+                    organizationId={organizationId}
+                    canCreate={canCreatePresets}
+                    layers={document.layers}
+                    activeLayerId={activeLayer?.id ?? null}
+                    onAddPreset={addPreset}
+                    onNewPreset={() => {
+                      setActiveLayerId('draft')
+                      setTool('watermark')
+                    }}
+                    onSelectLayer={(layerId) => {
+                      setActiveLayerId(layerId)
+                      setTool('watermark')
+                    }}
+                    onRemoveLayer={removeLayer}
+                  />
+                </Suspense>
               </Tabs.Content>
               <Tabs.Content value="watermark" className="outline-none">
                 <WatermarkPanel
@@ -1206,42 +1243,48 @@ function EditorSession({
                 />
               </Tabs.Content>
               <Tabs.Content value="crop" className="flex flex-col gap-4 outline-none">
-                <OrientationControls
-                  orientation={document.orientation}
-                  onChange={changeOrientation}
-                  showStraighten
-                />
-                <CropPanel
-                  source={cropBaseSize}
-                  crop={document.crop}
-                  aspectId={aspectId}
-                  onAspectChange={setAspectId}
-                  onCropChange={(next) => {
-                    commit({ crop: next })
-                  }}
-                />
+                <Suspense fallback={null}>
+                  <OrientationControls
+                    orientation={document.orientation}
+                    onChange={changeOrientation}
+                    showStraighten
+                  />
+                  <CropPanel
+                    source={cropBaseSize}
+                    crop={document.crop}
+                    aspectId={aspectId}
+                    onAspectChange={setAspectId}
+                    onCropChange={(next) => {
+                      commit({ crop: next })
+                    }}
+                  />
+                </Suspense>
               </Tabs.Content>
               <Tabs.Content value="adjust" className="flex flex-col gap-4 outline-none">
-                <AdjustPanel
-                  adjust={document.adjust}
-                  onChange={changeAdjust}
-                  photoFile={photo?.file ?? null}
-                />
-                <FrameControls border={document.border} onChange={changeBorder} />
+                <Suspense fallback={null}>
+                  <AdjustPanel
+                    adjust={document.adjust}
+                    onChange={changeAdjust}
+                    photoFile={photo?.file ?? null}
+                  />
+                  <FrameControls border={document.border} onChange={changeBorder} />
+                </Suspense>
               </Tabs.Content>
               <Tabs.Content value="resize" className="outline-none">
-                <ResizePanel
-                  base={cropBase}
-                  resize={document.resize}
-                  onResizeChange={(next) => {
-                    commit({ resize: next })
-                  }}
-                />
+                <Suspense fallback={null}>
+                  <ResizePanel
+                    base={cropBase}
+                    resize={document.resize}
+                    onResizeChange={(next) => {
+                      commit({ resize: next })
+                    }}
+                  />
+                </Suspense>
               </Tabs.Content>
             </AfterFirstCommit>
             {embedded === undefined && tool === 'export' ? (
-              <section aria-label={t('editor.exportImage')} className="outline-none">
-                <ExportPanel
+              <Suspense fallback={null}>
+                <EditorExportSection
                   organizationId={organizationId}
                   organizationName={organizationName}
                   outputSize={outputSize}
@@ -1272,29 +1315,11 @@ function EditorSession({
                     setCloudSaved(null)
                     setExportError(message)
                   }}
+                  exportError={exportError}
+                  saved={saved}
+                  cloudSaved={cloudSaved}
                 />
-                {exportError === null ? null : (
-                  <Alert tone="error" title={t('editor.exportFailed')} className="mt-3">
-                    {exportError}
-                  </Alert>
-                )}
-                {saved === null ? null : (
-                  <Alert tone="success" className="mt-3">
-                    <Trans
-                      i18nKey="editor.savedToGallery"
-                      values={{ name: saved }}
-                      components={{
-                        galleryLink: <Link to="/app/gallery" className="font-medium underline" />,
-                      }}
-                    />
-                  </Alert>
-                )}
-                {cloudSaved === null ? null : (
-                  <Alert tone="success" className="mt-3">
-                    {cloudSaved}
-                  </Alert>
-                )}
-              </section>
+              </Suspense>
             ) : null}
           </Tabs.Root>
           {embedded === undefined ? null : (

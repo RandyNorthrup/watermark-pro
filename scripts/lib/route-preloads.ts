@@ -35,6 +35,25 @@ const SKELETON_ID = 'wm-skeleton'
 const SKELETON_MAIN_CLASS = 'wm-sk-main'
 const SKELETON_SCENE_CLASS = 'wm-sk-scene'
 
+/**
+ * Resource-hint scheduling tunables interpolated into the inline preload
+ * controller. Keeping them in a build-only config object avoids adding bytes
+ * to the application shell while making every batch size and delay explicit:
+ * - `initialCommonCount` / `initialRouteCount`: entry script preloads emitted
+ *   synchronously in `<head>` so shell and active route chunks start fetching
+ *   immediately.
+ * - `deferredBatchSize`: remaining links appended per macrotask to avoid long
+ *   main-thread `<head>` mutations.
+ * - `sceneHeadStartMs`: head start on `paintsScene` routes so the LCP scene
+ *   image wins HTTP/2 bandwidth before remaining script preload batches queue.
+ */
+const PRELOAD_SCHEDULE = {
+  initialCommonCount: 6,
+  initialRouteCount: 4,
+  deferredBatchSize: 10,
+  sceneHeadStartMs: 50,
+} as const
+
 const optionalImports = z.optional(z.array(z.string()))
 const chunkSchema = z.object({
   file: z.string(),
@@ -274,9 +293,11 @@ export const PRELOAD_CONTROLLER =
   '";i.decoding="async";i.fetchPriority="high";i.src=s;m.replaceChildren(...[...m.children].slice(0,1),i)})}' +
   'const d=u=>{const g=document.createDocumentFragment();for(const h of u){' +
   'const l=document.createElement("link");l.rel="preload";l.setAttribute("as","script");l.href=h;l.crossOrigin="";g.append(l)}' +
-  'document.head.append(g)};if(r[2]===1){d(p.common.concat(r[1]));return}' +
-  'const a=p.common.slice(0,6).concat(r[1].slice(0,4)),b=p.common.slice(6).concat(r[1].slice(4));d(a);' +
-  'if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=10));if(j<b.length)setTimeout(q,0)};setTimeout(q,0)}})()'
+  'document.head.append(g)};' +
+  `const a=p.common.slice(0,${String(PRELOAD_SCHEDULE.initialCommonCount)}).concat(r[1].slice(0,${String(PRELOAD_SCHEDULE.initialRouteCount)})),` +
+  `b=p.common.slice(${String(PRELOAD_SCHEDULE.initialCommonCount)}).concat(r[1].slice(${String(PRELOAD_SCHEDULE.initialRouteCount)}));d(a);` +
+  `if(b.length){let j=0;const q=()=>{d(b.slice(j,j+=${String(PRELOAD_SCHEDULE.deferredBatchSize)}));if(j<b.length)setTimeout(q,0)};` +
+  `setTimeout(q,r[2]===1?${String(PRELOAD_SCHEDULE.sceneHeadStartMs)}:0)}})()`
 
 /** Discover app dependencies before blocking CSS, while keeping encoding metadata first. */
 export function insertAppPreloads(
