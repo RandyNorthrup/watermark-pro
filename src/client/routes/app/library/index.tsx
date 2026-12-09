@@ -240,25 +240,25 @@ function LibraryPage() {
               await navigate({ search: { folderId: next ?? undefined } })
             }}
           />
+          {exportPresets.isError ? (
+            <Alert tone="error" title={t('library.exportErrorTitle')}>
+              {describeError(exportPresets.error)}
+            </Alert>
+          ) : null}
+          <AfterFirstCommit>
+            <section aria-label={t('library.heading')}>
+              <PresetList
+                folderId={folderId}
+                organizationId={organization.id}
+                canManage={canManage}
+                canLock={canLock}
+                onExport={(preset) => {
+                  exportPresets.mutate([preset])
+                }}
+              />
+            </section>
+          </AfterFirstCommit>
         </Suspense>
-        {exportPresets.isError ? (
-          <Alert tone="error" title={t('library.exportErrorTitle')}>
-            {describeError(exportPresets.error)}
-          </Alert>
-        ) : null}
-        <AfterFirstCommit>
-          <section aria-label={t('library.heading')}>
-            <PresetList
-              folderId={folderId}
-              organizationId={organization.id}
-              canManage={canManage}
-              canLock={canLock}
-              onExport={(preset) => {
-                exportPresets.mutate([preset])
-              }}
-            />
-          </section>
-        </AfterFirstCommit>
       </AfterFirstCommit>
     </div>
   )

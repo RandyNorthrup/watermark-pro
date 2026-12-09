@@ -31,6 +31,7 @@ import { Input } from '../ui/input'
 import { Tabs } from '../ui/tabs'
 import { Textarea } from '../ui/textarea'
 import { FontPicker } from './font-picker'
+import { TextEffects } from './text-effects'
 import { TextSymbolBar } from './text-symbol-bar'
 import { useDesignHistory } from './use-design-history'
 
@@ -68,10 +69,6 @@ const StylePanel = lazy(async () => {
 const SymbolPicker = lazy(async () => {
   const module = await import('./symbol-picker')
   return { default: module.SymbolPicker }
-})
-const TextEffects = lazy(async () => {
-  const module = await import('./text-effects')
-  return { default: module.TextEffects }
 })
 
 interface WatermarkDesignerProps {
@@ -340,7 +337,14 @@ function WatermarkDesignerSession({
           </Field>
         ) : null}
         {inline === undefined && canSave ? (
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <div aria-hidden="true" className="flex min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium">{t('folders.saveLocation')}</span>
+                <div className="h-10 w-full rounded-xl border border-control-line bg-surface-raised" />
+              </div>
+            }
+          >
             <FolderPicker
               key={organizationId}
               organizationId={organizationId}
@@ -435,27 +439,21 @@ function WatermarkDesignerSession({
                         {t('designer.text.insertLimit')}
                       </p>
                     ) : null}
-                    <AfterFirstCommit>
-                      <FontPicker
-                        family={spec.fontFamily}
-                        weight={spec.fontWeight}
-                        onFamilyChange={(fontFamily, fontWeight) => {
-                          setSpec({
-                            ...spec,
-                            fontFamily,
-                            fontWeight: fontWeight ?? spec.fontWeight,
-                          })
-                        }}
-                        onWeightChange={(fontWeight) => {
-                          setSpec({ ...spec, fontWeight })
-                        }}
-                      />
-                      <AfterFirstCommit>
-                        <Suspense fallback={null}>
-                          <TextEffects spec={spec} onChange={setSpec} />
-                        </Suspense>
-                      </AfterFirstCommit>
-                    </AfterFirstCommit>
+                    <FontPicker
+                      family={spec.fontFamily}
+                      weight={spec.fontWeight}
+                      onFamilyChange={(fontFamily, fontWeight) => {
+                        setSpec({
+                          ...spec,
+                          fontFamily,
+                          fontWeight: fontWeight ?? spec.fontWeight,
+                        })
+                      }}
+                      onWeightChange={(fontWeight) => {
+                        setSpec({ ...spec, fontWeight })
+                      }}
+                    />
+                    <TextEffects spec={spec} onChange={setSpec} />
                   </>
                 ) : null}
               </Tabs.Content>
