@@ -7,6 +7,22 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Record 89/89 green M19 Deploy (`48403962167`), clear UI-audit exception, and refresh certification docs — 2026-12-09
+
+- **Clear `UI_AUDIT_EXCEPTION_UNTIL` and record 89/89 green production Deploy (`STATUS.md`, `PLAN.md`, `docs/bundle/m19.md`):**
+  Deploy `48403962167` on `100db10` passed all 9/9 CI gates, 36/36 desktop
+  Lighthouse audits, 36/36 calibrated mobile Lighthouse audits, 4/4 screenshot
+  profiles (`en`/`ar`, light/dark), and `Migrate and deploy` live to
+  `https://lumafoil.com`. Deleted the temporary `UI_AUDIT_EXCEPTION_UNTIL`
+  repository variable, regenerated `docs/bundle/m19.md` (`/app/*` shell
+  `139.2 kB` gzip / `121.8 kB` brotli), and ticked only the M19 checklist item
+  backed by full evidence while leaving physical-device, two-deploy offline,
+  red-drill, and release-tag items open until executed.
+- **Reconcile privacy inventory with shipped production code (`docs/legal/privacy-inventory.md`):**
+  Updated the inventory header for production deployment (`100db10`) and
+  recorded that `cleanupExpiredSessions` is now wired into the scheduled cron
+  in `src/worker/index.ts`.
+
 ### Eliminate PR #132 layout shifts and drop unused staged imports from tool loaders — 2026-12-09
 
 - **Keep library folder browser and preset list inside one `<Suspense>` boundary (`src/client/routes/app/library/index.tsx`):**
