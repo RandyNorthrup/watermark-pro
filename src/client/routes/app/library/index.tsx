@@ -15,7 +15,7 @@ import {
   Type,
   Upload,
 } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AssetDto } from '../../../../shared/api'
@@ -23,7 +23,6 @@ import type { WatermarkDto } from '../../../../shared/api-watermark'
 import { folderSearchSchema } from '../../../../shared/client-search'
 import { LOGO_CONTENT_TYPES } from '../../../../shared/constants'
 import type { WatermarkSpec } from '../../../../shared/watermark'
-import { FolderBrowser, MoveItemsDialog } from '../../../components/folders/folder-browser'
 import { RecentWork } from '../../../components/recent-work/recent-work'
 import { AfterFirstCommit } from '../../../components/ui/after-first-commit'
 import { Alert } from '../../../components/ui/alert'
@@ -53,6 +52,14 @@ import { readActiveMemberRole } from '../../../lib/queries'
 import { canRole } from '../../../lib/roles'
 import { SHAPE_CATALOGUE } from '../../../shapes/catalogue'
 
+const FolderBrowser = lazy(async () => {
+  const module = await import('../../../components/folders/folder-browser')
+  return { default: module.FolderBrowser }
+})
+const MoveItemsDialog = lazy(async () => {
+  const module = await import('../../../components/folders/folder-browser')
+  return { default: module.MoveItemsDialog }
+})
 const importDialog = deferredComponent(async () => {
   const { ImportDialog } = await import('../../../components/presets/import-dialog')
   return ImportDialog
@@ -222,16 +229,18 @@ function LibraryPage() {
         kind="preset"
       />
       <AfterFirstCommit>
-        <FolderBrowser
-          key={organization.id}
-          organizationId={organization.id}
-          kind="preset"
-          folderId={folderId}
-          canManage={canManage}
-          onNavigate={async (next) => {
-            await navigate({ search: { folderId: next ?? undefined } })
-          }}
-        />
+        <Suspense fallback={null}>
+          <FolderBrowser
+            key={organization.id}
+            organizationId={organization.id}
+            kind="preset"
+            folderId={folderId}
+            canManage={canManage}
+            onNavigate={async (next) => {
+              await navigate({ search: { folderId: next ?? undefined } })
+            }}
+          />
+        </Suspense>
         {exportPresets.isError ? (
           <Alert tone="error" title={t('library.exportErrorTitle')}>
             {describeError(exportPresets.error)}
@@ -598,20 +607,22 @@ function PresetCard({
               </Button>
             ) : null}
             {canModify ? (
-              <MoveItemsDialog
-                organizationId={organizationId}
-                kind="preset"
-                count={1}
-                initialFolderId={preset.folderId}
-                isIconOnly
-                label={t('folders.moveNamed', { name: preset.name })}
-                onMove={async (destination) => {
-                  await movePresets(organizationId, [preset], destination)
-                  await queryClient.invalidateQueries({
-                    queryKey: ['organization', organizationId],
-                  })
-                }}
-              />
+              <Suspense fallback={null}>
+                <MoveItemsDialog
+                  organizationId={organizationId}
+                  kind="preset"
+                  count={1}
+                  initialFolderId={preset.folderId}
+                  isIconOnly
+                  label={t('folders.moveNamed', { name: preset.name })}
+                  onMove={async (destination) => {
+                    await movePresets(organizationId, [preset], destination)
+                    await queryClient.invalidateQueries({
+                      queryKey: ['organization', organizationId],
+                    })
+                  }}
+                />
+              </Suspense>
             ) : null}
             {canModify ? (
               <Button

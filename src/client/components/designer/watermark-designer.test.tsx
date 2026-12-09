@@ -137,14 +137,14 @@ it('returns changed placement and appearance sliders to their defaults in one ac
   await screen.findByRole('textbox', { name: 'Text' })
 
   await user.click(screen.getByRole('tab', { name: 'Style' }))
-  const rotation = screen.getByRole('slider', { name: 'Rotation' })
+  const rotation = await screen.findByRole('slider', { name: 'Rotation' })
   fireEvent.change(rotation, { target: { value: '27' } })
   expect(rotation).toHaveValue('27')
   await user.click(screen.getByRole('button', { name: 'Reset Rotation' }))
   expect(rotation).toHaveValue('0')
 
   await user.click(screen.getByRole('tab', { name: 'Placement' }))
-  await user.click(screen.getByRole('radio', { name: 'Custom' }))
+  await user.click(await screen.findByRole('radio', { name: 'Custom' }))
   const horizontal = screen.getByRole('slider', { name: 'Horizontal' })
   fireEvent.change(horizontal, { target: { value: '0.2' } })
   await user.click(screen.getByRole('button', { name: 'Reset Horizontal' }))
