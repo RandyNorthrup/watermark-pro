@@ -48,13 +48,28 @@ jobs:
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
           import { AUDIT_SURFACES } from './scripts/lib/audit-surfaces.mjs'
+          const LIGHTHOUSE_SHARDS_PER_FACTOR = 6
           const kinds = process.env.AUDIT_KINDS
           if (!['all', 'lighthouse', 'screenshots'].includes(kinds)) throw new Error('Unknown audit kinds')
           const include = []
-          if (kinds !== 'screenshots')
-            include.push(...['desktop', 'mobile'].flatMap(factor => AUDIT_SURFACES.map(surface => ({
-              kind: 'lighthouse', label: `${factor}-${surface.id}`, factor, surface: surface.id, profile: '',
-            }))))
+          if (kinds !== 'screenshots') {
+            const groups = Array.from({ length: LIGHTHOUSE_SHARDS_PER_FACTOR }, () => [])
+            AUDIT_SURFACES.forEach((surface, index) => {
+              groups[index % LIGHTHOUSE_SHARDS_PER_FACTOR].push(surface.id)
+            })
+            for (const factor of ['desktop', 'mobile']) {
+              groups.forEach((surfaces, index) => {
+                if (surfaces.length === 0) return
+                include.push({
+                  kind: 'lighthouse',
+                  label: `${factor}-${index + 1}`,
+                  factor,
+                  surface: surfaces.join(','),
+                  profile: '',
+                })
+              })
+            }
+          }
           if (kinds !== 'lighthouse')
             for (const profile of ['desktop', 'phone', 'tablet', 'android'])
               include.push({ kind: 'screenshots', label: profile, profile, factor: '', surface: '' })
@@ -73,7 +88,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-node-gitleaks
       - name: Run the complete assigned audit on its own machine

@@ -7,6 +7,16 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Shard Lighthouse UI release audits into 6 balanced runners per form factor — 2026-12-10
+
+- **Faster, lower-overhead UI release audit matrix (`.github/workflows/audit-ui.yml`, `scripts/ci-policy.test.mjs`):**
+  Distributes all 37 `AUDIT_SURFACES` round-robin across 6 desktop and 6 mobile
+  Lighthouse shards (16 total audit jobs including the 4 screenshot profiles
+  instead of 78 separate VMs) and uses shallow checkout on audit runners.
+  Preserves 100% of surfaces, 5 cold-Chrome traces per surface, mobile CPU
+  calibration, all 4 screenshot/axe/reflow profiles, and every budget while
+  eliminating 62 redundant VM boot/setup/fixture cycles per Deploy.
+
 ### Reserve desktop row height on Recent Work to eliminate Gallery CLS without reintroducing inner scrollbars — 2026-12-10
 
 - **Zero-CLS non-scrolling Recent Work container (`src/client/components/recent-work/recent-work.tsx`):**
