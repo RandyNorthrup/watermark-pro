@@ -13,7 +13,8 @@
       "gallery": "Afbeeldingen met watermerk",
       "members": "Leden",
       "audit": "Auditlogboek",
-      "admin": "Beheer"
+      "admin": "Beheer",
+      "apiAccess": "API en agents"
     },
     "skipToContent": "Naar inhoud gaan",
     "menu": "Menu",
@@ -1057,7 +1058,8 @@
       "httpStatus": "De server kon het verzoek niet voltooien (fout {{status}}). Probeer het opnieuw.",
       "unexpectedResponse": "Onverwacht antwoord van de server. Probeer het opnieuw.",
       "strongSignInRequired": "Deze werkruimte vereist inloggen met een toegangssleutel of een verificatiecode. Log uit en log opnieuw in met je toegangssleutel of verificatiecode. Heb je geen van beide, stel er dan eerst een in via Accountinstellingen.",
-      "strongSignInSetupRequired": "Log eerst in met een toegangssleutel of je verificatiecode om dit te vereisen. Heb je geen van beide, stel er dan een in via Accountinstellingen, log uit en log er opnieuw mee in."
+      "strongSignInSetupRequired": "Log eerst in met een toegangssleutel of je verificatiecode om dit te vereisen. Heb je geen van beide, stel er dan een in via Accountinstellingen, log uit en log er opnieuw mee in.",
+      "planRequired": "Voor deze functie is een actief Pro- of Team-werkruimteplan vereist."
     },
     "auth": {
       "invalidEmailOrPassword": "Het e-mailadres of wachtwoord is onjuist.",
@@ -2126,6 +2128,56 @@
     "workspace": {
       "title": "Werkruimten en toegang",
       "body": "Wissel van werkruimte, nodig mensen uit of beheer toegang via het gebruikersmenu. Eigenaren verlenen Kijk- of Bewerkrechten. Persoonlijke uitnodigingen delen geen inhoud. Synchronisatiestatus staat onderaan de zijbalk."
+    }
+  },
+  "apiAccess": {
+    "heading": "API en agents",
+    "description": "Maak tokens met beperkte rechten voor Pro- en Team-automatisering en verbind AI-agents via @lumafoil/mcp.",
+    "orgRequired": "Kies eerst een werkruimte voordat je API-tokens beheert.",
+    "loading": "API-toegang laden…",
+    "closedNotice": "API- en agenttoegang is tot de lancering beperkt tot tests door de eigenaar.",
+    "planRequired": "API-tokens en @lumafoil/mcp vereisen een actief Pro- of Team-plan.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "API-token aanmaken",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "Token aanmaken",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "Token kopiëren",
+    "copied": "Gekopieerd",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "Werkruimtetokens",
+    "emptyTokens": "Nog geen API-tokens aangemaakt.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "Intrekken",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "Je foto’s krijgen een watermerk op je eigen apparaat. Niets wordt geüpload tenzij je kiest om op te slaan of te delen, en originelen nooit.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "Configuratie kopiëren",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

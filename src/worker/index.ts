@@ -25,6 +25,7 @@ import { requireSameOrigin } from './middleware/same-origin'
 import { accountExportRoutes } from './routes/account-export'
 import { accountRoutes } from './routes/accounts'
 import { adminRoutes } from './routes/admin'
+import { apiTokenRoutes } from './routes/api-tokens'
 import { auditRoutes } from './routes/audit'
 import { clientErrorRoutes } from './routes/client-errors'
 import { cloudConnectionRoutes } from './routes/cloud-connections'
@@ -39,6 +40,7 @@ import { photoRoutes } from './routes/photos'
 import { recentWorkRoutes } from './routes/recent-work'
 import { referralRoutes } from './routes/referrals'
 import { shareRoutes } from './routes/shares'
+import { v1Routes } from './routes/v1'
 import { workspaceAccessRoutes } from './routes/workspace-access'
 import { workspaceCapacityRoutes } from './routes/workspace-capacity'
 import { workspaceSignInPolicyRoutes } from './routes/workspace-sign-in-policy'
@@ -103,11 +105,19 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppContext> {
     }),
   )
 
-  // Rejects state-changing requests whose Origin header does not match the
-  // request host. Combined with SameSite cookies this is the CSRF baseline
-  // that every later route inherits. Better Auth performs its own origin
-  // check on top of this for its endpoints.
-  app.use(csrf())
+  // Rejects state-changing cookie requests whose Origin header does not match
+  // the request host. `/api/v1/*` is strictly Bearer-authenticated (cookies are
+  // never read) so non-browser multipart/form-data API uploads are allowed
+  // there while `requireSameOrigin` and `requireApiToken` still reject foreign
+  // `Origin` and `Sec-Fetch-Site: cross-site`.
+  const cookieCsrf = csrf()
+  app.use(async (c, next) => {
+    if (c.req.path.startsWith('/api/v1/')) {
+      await next()
+      return
+    }
+    await cookieCsrf(c, next)
+  })
 
   app.use(async (c, next) => {
     c.set('services', resolveServices(c.env))
@@ -147,7 +157,9 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppContext> {
   app.route('/api', guidanceRoutes)
   app.route('/api', recentWorkRoutes)
   app.route('/api', accountRoutes)
+  app.route('/api', apiTokenRoutes)
   app.route('/api', auditRoutes)
+  app.route('/api', v1Routes)
   app.route('/api', clientErrorRoutes)
   app.route('/api', libraryRoutes)
   app.route('/api', importRoutes)

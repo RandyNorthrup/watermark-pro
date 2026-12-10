@@ -13,7 +13,8 @@
       "gallery": "Изображения с водяными знаками",
       "members": "Участники",
       "audit": "Журнал аудита",
-      "admin": "Админ"
+      "admin": "Админ",
+      "apiAccess": "API и агенты"
     },
     "skipToContent": "Перейти к содержимому",
     "menu": "Меню",
@@ -1085,7 +1086,8 @@
       "httpStatus": "Серверу не удалось выполнить запрос (ошибка {{status}}). Повторите попытку.",
       "unexpectedResponse": "Неожиданный ответ сервера. Повторите попытку.",
       "strongSignInRequired": "Это рабочее пространство требует входа с ключом доступа или кодом аутентификации. Выйдите и снова войдите с ключом доступа или кодом аутентификации. Если у вас нет ни того, ни другого, сначала настройте одно из них в настройках аккаунта.",
-      "strongSignInSetupRequired": "Чтобы требовать это, сначала войдите с ключом доступа или кодом аутентификации. Если у вас нет ни того, ни другого, настройте одно из них в настройках аккаунта, затем выйдите и снова войдите с ним."
+      "strongSignInSetupRequired": "Чтобы требовать это, сначала войдите с ключом доступа или кодом аутентификации. Если у вас нет ни того, ни другого, настройте одно из них в настройках аккаунта, затем выйдите и снова войдите с ним.",
+      "planRequired": "Для этой функции требуется активный тарифный план рабочего пространства Pro или Team."
     },
     "auth": {
       "invalidEmailOrPassword": "Неверный адрес электронной почты или пароль.",
@@ -2162,6 +2164,56 @@
     "workspace": {
       "title": "Пространства и доступ",
       "body": "В меню пользователя можно сменить пространство, пригласить людей и управлять доступом. Владельцы дают права просмотра или изменения. Личные приглашения не открывают содержимое. Статус синхронизации находится внизу боковой панели."
+    }
+  },
+  "apiAccess": {
+    "heading": "API и агенты",
+    "description": "Создавайте токены с ограниченными правами для автоматизации Pro и Team и подключайте ИИ-агентов через @lumafoil/mcp.",
+    "orgRequired": "Выберите рабочее пространство перед управлением токенами API.",
+    "loading": "Загрузка доступа к API…",
+    "closedNotice": "Доступ к API и агентам ограничен тестированием владельца до публичного запуска.",
+    "planRequired": "Токены API и @lumafoil/mcp требуют активный план Pro или Team.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "Создать токен API",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "Создать токен",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "Копировать токен",
+    "copied": "Скопировано",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "Токены рабочего пространства",
+    "emptyTokens": "Токены API ещё не созданы.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "Отозвать",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "Водяные знаки наносятся на фотографии на вашем устройстве. Ничего не загружается без вашего выбора сохранения или публикации, а оригиналы не загружаются никогда.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "Копировать конфигурацию",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

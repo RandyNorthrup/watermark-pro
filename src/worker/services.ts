@@ -7,6 +7,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 
 import type { AccountDeletionStore } from './account-deletion-store'
 import type { AccountStore } from './account-store'
+import type { ApiTokenStore } from './api-token-store'
 import type { AuditStore } from './audit'
 import { type Auth, createAuth } from './auth/auth'
 import { createBindingRateLimitStorage, type RateLimitStorage } from './auth/rate-limit'
@@ -14,6 +15,7 @@ import { revokeAccountCloudConnections } from './cloud/connections'
 import type { CloudStore } from './cloud-store'
 import { createDrizzleAccountDeletionStore } from './db/account-deletion-store'
 import { createDrizzleAccountStore } from './db/account-store'
+import { createDrizzleApiTokenStore } from './db/api-token-store'
 import { createDrizzleAuditStore } from './db/audit-store'
 import { createDatabase, type Database } from './db/client'
 import { createDrizzleCloudStore } from './db/cloud-store'
@@ -67,6 +69,7 @@ export interface Services {
   db: Database
   auth: Auth
   accounts: AccountStore
+  apiTokens: ApiTokenStore
   deletions: AccountDeletionStore
   workspaceAccess: WorkspaceAccessStore
   /** Workspace security policy (strong sign-in), enforced by `requireSession`. */
@@ -184,6 +187,7 @@ export function buildServices(config: ValidatedEnv): Services {
     auth,
     email,
     accounts,
+    apiTokens: createDrizzleApiTokenStore(db),
     deletions,
     workspaceAccess,
     workspacePolicies: createDrizzleWorkspacePolicyStore(db),

@@ -26,6 +26,7 @@ export const apiErrorSchema = z.lazy(() =>
       API_ERROR_CODE.unsupportedUrl,
       API_ERROR_CODE.strongSignInRequired,
       API_ERROR_CODE.strongSignInSetupRequired,
+      API_ERROR_CODE.planRequired,
     ]),
     details: z.unknown().optional(),
   }),

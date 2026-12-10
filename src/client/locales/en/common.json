@@ -13,7 +13,8 @@
       "gallery": "Watermarked Images",
       "members": "Members",
       "audit": "Audit log",
-      "admin": "Admin"
+      "admin": "Admin",
+      "apiAccess": "API & Agents"
     },
     "skipToContent": "Skip to content",
     "menu": "Menu",
@@ -1057,7 +1058,8 @@
       "httpStatus": "The server could not complete the request (error {{status}}). Please try again.",
       "unexpectedResponse": "Unexpected response from the server. Please try again.",
       "strongSignInRequired": "This workspace requires signing in with a passkey or an authenticator code. Sign out, then sign in again with your passkey or authenticator code. If you have neither, set one up in Account settings first.",
-      "strongSignInSetupRequired": "To require this, sign in with a passkey or your authenticator code first. If you have neither, set one up in Account settings, then sign out and sign in again with it."
+      "strongSignInSetupRequired": "To require this, sign in with a passkey or your authenticator code first. If you have neither, set one up in Account settings, then sign out and sign in again with it.",
+      "planRequired": "This feature requires an active Pro or Team workspace plan."
     },
     "auth": {
       "invalidEmailOrPassword": "The email address or password is incorrect.",
@@ -2126,6 +2128,56 @@
     "workspace": {
       "title": "Workspaces And Access",
       "body": "Use the user menu to switch workspaces, invite people or Manage Access. Workspace owners grant View or Edit access. Personal invitation links admit new users without sharing your content. Sync status lives at the bottom of the sidebar."
+    }
+  },
+  "apiAccess": {
+    "heading": "API & Agents",
+    "description": "Create scoped tokens for Pro and Team automations and connect AI agents with @lumafoil/mcp.",
+    "orgRequired": "Choose a workspace before managing API tokens.",
+    "loading": "Loading workspace API access…",
+    "closedNotice": "API and agent access is currently restricted to owner testing until public launch.",
+    "planRequired": "Workspace API tokens and @lumafoil/mcp require an active Pro or Team workspace plan.",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "Create API token",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "Create token",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "Copy token",
+    "copied": "Copied",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "Workspace tokens",
+    "emptyTokens": "No API tokens created yet.",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "Revoke",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "Your photos are watermarked on your device. Nothing is uploaded unless you choose to save or share it, and originals never are.",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "Copy configuration",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

@@ -22,6 +22,7 @@ import { Route as AcceptInvitationInvitationIdRouteImport } from './routes/accep
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppAccountRouteImport } from './routes/app/account'
 import { Route as AppAdminRouteImport } from './routes/app/admin'
+import { Route as AppApiAccessRouteImport } from './routes/app/api-access'
 import { Route as AppAuditRouteImport } from './routes/app/audit'
 import { Route as AppBulkRouteImport } from './routes/app/bulk'
 import { Route as AppDocumentsRouteImport } from './routes/app/documents'
@@ -102,6 +103,11 @@ const AppAccountRoute = AppAccountRouteImport.update({
 const AppAdminRoute = AppAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppApiAccessRoute = AppApiAccessRouteImport.update({
+  id: '/api-access',
+  path: '/api-access',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppAuditRoute = AppAuditRouteImport.update({
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/accept-invitation/$invitationId': typeof AcceptInvitationInvitationIdRoute
   '/app/account': typeof AppAccountRoute
   '/app/admin': typeof AppAdminRoute
+  '/app/api-access': typeof AppApiAccessRoute
   '/app/audit': typeof AppAuditRoute
   '/app/bulk': typeof AppBulkRoute
   '/app/documents': typeof AppDocumentsRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/accept-invitation/$invitationId': typeof AcceptInvitationInvitationIdRoute
   '/app/account': typeof AppAccountRoute
   '/app/admin': typeof AppAdminRoute
+  '/app/api-access': typeof AppApiAccessRoute
   '/app/audit': typeof AppAuditRoute
   '/app/bulk': typeof AppBulkRoute
   '/app/documents': typeof AppDocumentsRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/accept-invitation/$invitationId': typeof AcceptInvitationInvitationIdRoute
   '/app/account': typeof AppAccountRoute
   '/app/admin': typeof AppAdminRoute
+  '/app/api-access': typeof AppApiAccessRoute
   '/app/audit': typeof AppAuditRoute
   '/app/bulk': typeof AppBulkRoute
   '/app/documents': typeof AppDocumentsRoute
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/accept-invitation/$invitationId'
     | '/app/account'
     | '/app/admin'
+    | '/app/api-access'
     | '/app/audit'
     | '/app/bulk'
     | '/app/documents'
@@ -315,6 +325,7 @@ export interface FileRouteTypes {
     | '/accept-invitation/$invitationId'
     | '/app/account'
     | '/app/admin'
+    | '/app/api-access'
     | '/app/audit'
     | '/app/bulk'
     | '/app/documents'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/accept-invitation/$invitationId'
     | '/app/account'
     | '/app/admin'
+    | '/app/api-access'
     | '/app/audit'
     | '/app/bulk'
     | '/app/documents'
@@ -471,6 +483,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/api-access': {
+      id: '/app/api-access'
+      path: '/api-access'
+      fullPath: '/app/api-access'
+      preLoaderRoute: typeof AppApiAccessRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/audit': {
       id: '/app/audit'
       path: '/audit'
@@ -582,6 +601,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppAdminRoute: typeof AppAdminRoute
+  AppApiAccessRoute: typeof AppApiAccessRoute
   AppAuditRoute: typeof AppAuditRoute
   AppBulkRoute: typeof AppBulkRoute
   AppDocumentsRoute: typeof AppDocumentsRoute
@@ -601,6 +621,7 @@ interface AppRouteRouteChildren {
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppAdminRoute: AppAdminRoute,
+  AppApiAccessRoute: AppApiAccessRoute,
   AppAuditRoute: AppAuditRoute,
   AppBulkRoute: AppBulkRoute,
   AppDocumentsRoute: AppDocumentsRoute,

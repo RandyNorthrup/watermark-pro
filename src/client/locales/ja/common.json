@@ -13,7 +13,8 @@
       "gallery": "透かし入り画像",
       "members": "メンバー",
       "audit": "監査ログ",
-      "admin": "管理"
+      "admin": "管理",
+      "apiAccess": "API とエージェント"
     },
     "skipToContent": "コンテンツにスキップ",
     "menu": "メニュー",
@@ -1043,7 +1044,8 @@
       "httpStatus": "サーバーがリクエストを完了できませんでした（エラー {{status}}）。もう一度お試しください。",
       "unexpectedResponse": "サーバーから予期しない応答がありました。もう一度お試しください。",
       "strongSignInRequired": "このワークスペースでは、パスキーまたは認証コードでのサインインが必要です。サインアウトして、パスキーまたは認証コードでもう一度サインインしてください。どちらもない場合は、まずアカウント設定でどちらかを設定してください。",
-      "strongSignInSetupRequired": "これを必須にするには、まずパスキーまたは認証コードでサインインしてください。どちらもない場合は、アカウント設定でどちらかを設定してから、サインアウトしてそれを使ってもう一度サインインしてください。"
+      "strongSignInSetupRequired": "これを必須にするには、まずパスキーまたは認証コードでサインインしてください。どちらもない場合は、アカウント設定でどちらかを設定してから、サインアウトしてそれを使ってもう一度サインインしてください。",
+      "planRequired": "この機能を利用するには、有効な Pro または Team ワークスペースプランが必要です。"
     },
     "auth": {
       "invalidEmailOrPassword": "メールアドレスまたはパスワードが正しくありません。",
@@ -2109,6 +2111,56 @@
     "workspace": {
       "title": "ワークスペースとアクセス",
       "body": "ユーザーメニューからワークスペースの切り替え、招待、アクセス管理を行います。所有者は閲覧・編集権限を設定できます。個人招待リンクはコンテンツを共有しません。同期状況はサイドバー下部にあります。"
+    }
+  },
+  "apiAccess": {
+    "heading": "API とエージェント",
+    "description": "Pro・Team 自動化用のスコープ付きトークンを作成し、@lumafoil/mcp で AI エージェントを接続します。",
+    "orgRequired": "API トークンを管理する前にワークスペースを選択してください。",
+    "loading": "API アクセス設定を読み込み中…",
+    "closedNotice": "API およびエージェントアクセスは公開前のオーナーテスト専用です。",
+    "planRequired": "API トークンと @lumafoil/mcp には有効な Pro または Team プランが必要です。",
+    "planBadge": "{{plan}} plan",
+    "quotaSummary": "{{active}} of {{max}} active tokens used",
+    "openApiLink": "OpenAPI 3.1 schema",
+    "createHeading": "API トークンを作成",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Studio MCP Agent",
+    "nameError": "Enter a token name between 1 and 60 characters.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{{days}} days",
+    "scopesLegend": "Permissions (scopes)",
+    "scopesError": "Select at least one permission scope.",
+    "createAction": "トークンを作成",
+    "revealTitle": "Copy your API token now",
+    "revealWarning": "This secret is shown only once and cannot be retrieved later. Store it in your environment or MCP client configuration.",
+    "copyToken": "トークンをコピー",
+    "copied": "コピーしました",
+    "dismissReveal": "I have saved this token",
+    "tokensHeading": "ワークスペーストークン",
+    "emptyTokens": "作成された API トークンはまだありません。",
+    "createdBy": "Created by {{name}}",
+    "expiresAt": "Expires {{date}}",
+    "lastUsedAt": "Last used {{date}}",
+    "neverUsed": "Never used",
+    "revokeAction": "失効",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "mcpHeading": "Connect AI Agents (@lumafoil/mcp)",
+    "mcpDescription": "Run Lumafoil locally as an MCP server so agents can manage presets, folders, and share links while watermarking local photos and PDFs on your device.",
+    "mcpPrivacyNote": "写真は端末上で透かし加工されます。保存または共有を選ばない限りアップロードされず、原本が送信されることはありません。",
+    "allowedDirLabel": "Allowed local folder (--allowed-dir)",
+    "allowedDirHint": "The MCP server can only read or write inside this folder and refuses symlinks outside it.",
+    "copySnippet": "設定をコピー",
+    "hosts": {
+      "claude-desktop": "Claude Desktop",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "claude-code": "Claude Code",
+      "codex": "Codex CLI"
     }
   }
 }

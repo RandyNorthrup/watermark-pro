@@ -58,6 +58,14 @@ const envSchema = z
     /** Cloud import pickers (M16): each provider is offered only when its keys are set; all optional. */
     CLOUD_TOKEN_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
     CLOUD_TOKEN_PREVIOUS_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
+    /** Dedicated secret ring for Pro/Team API token HKDF digests (optional; falls back to BETTER_AUTH_SECRET). */
+    API_TOKEN_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
+    API_TOKEN_PREVIOUS_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH).optional(),
+    /** Owner-only release switch: API access stays closed to non-owners until explicitly set to 'true'. */
+    API_ACCESS_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
     GOOGLE_CLOUD_CLIENT_SECRET: z.string().min(1).optional(),
     MICROSOFT_CLOUD_CLIENT_SECRET: z.string().min(1).optional(),
     DROPBOX_APP_SECRET: z.string().min(1).optional(),

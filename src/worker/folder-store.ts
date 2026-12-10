@@ -13,6 +13,8 @@ export interface FolderWriteContext {
   actorName: string
   operationId: string
   fingerprint: string
+  /** Extra fields merged into the transactional `audit_log` metadata (e.g. API token provenance). */
+  auditMetadata?: Record<string, unknown>
 }
 
 export type FolderWriteOutcome =
