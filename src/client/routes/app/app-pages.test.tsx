@@ -130,7 +130,6 @@ describe('authenticated layout', () => {
       expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Overview')
       expect(screen.queryByRole('region', { name: 'Recent work' })).not.toBeInTheDocument()
       expect(screen.queryByRole('heading', { name: 'Tools' })).not.toBeInTheDocument()
-      await userEvent.setup().click(screen.getByRole('button', { name: 'Open navigation' }))
       const tools = within(await screen.findByRole('navigation', { name: 'Primary' })).getAllByRole(
         'link',
       )
@@ -139,8 +138,8 @@ describe('authenticated layout', () => {
         'Documents',
         'Videos',
         'Bulk',
-        'Saved Watermarks',
-        'Watermarked Images',
+        'Watermark Library',
+        'Gallery',
       ])
       const homeLinks = screen.getAllByRole('link', { name: 'Lumafoil' })
       for (const home of homeLinks) expect(home).toHaveAttribute('href', '/app')

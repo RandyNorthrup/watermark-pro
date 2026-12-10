@@ -16,9 +16,9 @@ afterEach(() => {
 
 describe('page titles', () => {
   it('names the page after its heading, then the app', () => {
-    document.body.innerHTML = '<main><h1>  Saved\n Watermarks </h1></main>'
+    document.body.innerHTML = '<main><h1>  Watermark\n Library </h1></main>'
     syncPageTitle(APP_NAME)
-    expect(document.title).toBe('Saved Watermarks · Lumafoil')
+    expect(document.title).toBe('Watermark Library · Lumafoil')
   })
 
   it('keeps the app name for a page without a heading', () => {

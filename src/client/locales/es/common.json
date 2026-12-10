@@ -5,12 +5,12 @@
   "shell": {
     "loadingTools": "Cargando herramientas",
     "nav": {
-      "library": "Marcas de agua guardadas",
+      "library": "Biblioteca de marcas",
       "editor": "Imágenes",
       "bulk": "Lote",
       "video": "Videos",
       "documents": "Documentos",
-      "gallery": "Imágenes con marca de agua",
+      "gallery": "Galería",
       "members": "Miembros",
       "audit": "Auditoría",
       "admin": "Admin",
@@ -39,8 +39,8 @@
     "supportPrompt": "Si Lumafoil te ayuda, considera hacer una donación.",
     "donate": "Donar",
     "supportPayPal": "Donar con PayPal (abre otra pestaña)",
-    "openNavigation": "Abrir navegación",
-    "closeNavigation": "Cerrar navegación"
+    "collapseSidebar": "Contraer barra lateral",
+    "expandSidebar": "Expandir barra lateral"
   },
   "auth": {
     "backToSignIn": "Volver a iniciar sesión",
@@ -131,8 +131,8 @@
   },
   "library": {
     "orgRequired": "Crea un espacio de trabajo o únete a uno para crear una biblioteca de marcas de agua.",
-    "heading": "Marcas de agua guardadas",
-    "description": "Marcas de agua guardadas en {{name}}. Aplícalas a un archivo o a un lote.",
+    "heading": "Biblioteca de marcas",
+    "description": "Biblioteca de marcas en {{name}}. Aplícalas a un archivo o a un lote.",
     "export": "Exportar",
     "exportPreset": "Exportar {{name}}",
     "importPresets": "Importar preajustes",
@@ -680,7 +680,7 @@
   },
   "gallery": {
     "orgRequired": "Crea un espacio de trabajo o únete a uno para tener una galería.",
-    "heading": "Imágenes con marca de agua",
+    "heading": "Galería",
     "description": "Fotos con marca de agua guardadas en {{name}}. Busca, filtra, descarga o elimina.",
     "usage_one": "{{count}} foto · {{used}} de {{max}}",
     "usage_other": "{{count}} fotos · {{used}} de {{max}}",
@@ -735,7 +735,7 @@
     "link": "Enlace",
     "noExpiry": "Este enlace no caduca.",
     "expires": "Caduca {{when}}.",
-    "manageLinks": "Gestionar enlaces: Imágenes con marca de agua.",
+    "manageLinks": "Gestionar enlaces: Galería.",
     "linkCopied": "Enlace copiado al portapapeles.",
     "linkShared": "Enlace compartido.",
     "copyLink": "Copiar enlace",
@@ -1482,7 +1482,7 @@
         "rows": {
           "access": {
             "item": "Ver y exportar tus datos",
-            "detail": "Ajustes de cuenta, «Descargar tus datos»: un archivo JSON con todo lo que Lumafoil guarda sobre tu cuenta. Las fotos, marcas de agua y logotipos se descargan desde «Imágenes con marca de agua» y «Marcas de agua guardadas»."
+            "detail": "Ajustes de cuenta, «Descargar tus datos»: un archivo JSON con todo lo que Lumafoil guarda sobre tu cuenta. Las fotos, marcas de agua y logotipos se descargan desde «Galería» y «Biblioteca de marcas»."
           },
           "erase": {
             "item": "Suprimir tus datos",
@@ -1866,7 +1866,7 @@
     "dataExport": {
       "title": "Tus datos",
       "description": "Descarga una copia de todo lo que Lumafoil guarda sobre tu cuenta: perfil, métodos de inicio de sesión, dispositivos, espacios de trabajo a los que perteneces, invitaciones, almacenamiento en la nube conectado e historial de actividad. Nunca se incluyen contraseñas, claves ni tokens.",
-      "content": "Las fotos, marcas de agua y logotipos se quedan en tus espacios de trabajo: descárgalos desde «Imágenes con marca de agua» y «Marcas de agua guardadas» (Exportar).",
+      "content": "Las fotos, marcas de agua y logotipos se quedan en tus espacios de trabajo: descárgalos desde «Galería» y «Biblioteca de marcas» (Exportar).",
       "download": "Descargar tus datos",
       "done": "Tus datos se han descargado."
     }
@@ -2008,7 +2008,7 @@
   "folders": {
     "heading": "Carpetas",
     "rootPhoto": "Galería",
-    "rootPreset": "Marcas de agua guardadas",
+    "rootPreset": "Biblioteca de marcas",
     "path": "Ruta de carpeta",
     "new": "Nueva carpeta",
     "name": "Nombre de carpeta",
@@ -2132,11 +2132,11 @@
       "body": "Procesa imágenes, PDF y videos juntos. Elige una marca, revisa cada resultado y descarga los archivos terminados en un ZIP. El fallo de un archivo no descarta los demás."
     },
     "library": {
-      "title": "Marcas de agua guardadas",
+      "title": "Biblioteca de marcas",
       "body": "Organiza diseños reutilizables en carpetas. Busca, filtra, cambia de vista y encuentra trabajos recientes. Los diseños pertenecen al espacio actual y se sincronizan cuando vuelve la conexión."
     },
     "gallery": {
-      "title": "Imágenes con marca de agua",
+      "title": "Galería",
       "body": "Encuentra imágenes recientes, organiza carpetas y cambia de vista. Crea y administra enlaces para compartir imágenes seleccionadas. Comprobar Foto busca la marca invisible de Lumafoil."
     },
     "account": {

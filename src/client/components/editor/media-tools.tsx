@@ -39,11 +39,7 @@ export function MediaTools({
     >
       <div
         data-toolbox-scroll=""
-        className={
-          embedded
-            ? 'flex min-w-0 flex-col gap-4'
-            : 'app-scroll-region flex max-h-[75svh] flex-col gap-4 overflow-y-auto overscroll-y-auto p-4 lg:max-h-[calc(100svh-8rem)]'
-        }
+        className={embedded ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-col gap-4 p-4'}
       >
         <Tabs.Root value={tab} onValueChange={setTab} className="flex min-w-0 flex-col gap-4">
           <Tabs.List

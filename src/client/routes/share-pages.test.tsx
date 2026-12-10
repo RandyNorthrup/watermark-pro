@@ -36,7 +36,7 @@ async function openOwnerGallery() {
     gallery: { photos: photos(), maxBytes: 1024, uploadFailsWith: null },
   })
   renderApp('/app/gallery')
-  const gallery = await screen.findByRole('region', { name: 'Watermarked Images' })
+  const gallery = await screen.findByRole('region', { name: 'Gallery' })
   await within(gallery).findByRole('list')
   return api
 }
@@ -108,14 +108,14 @@ describe('sharing from the gallery', () => {
       gallery: { photos: photos(), maxBytes: 1024, uploadFailsWith: null },
     })
     renderApp('/app/gallery')
-    const gallery = await screen.findByRole('region', { name: 'Watermarked Images' })
+    const gallery = await screen.findByRole('region', { name: 'Gallery' })
     await within(gallery).findByRole('list')
     expect(screen.queryByRole('button', { name: /^Share/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })
 
-describe('Manage Links from Watermarked Images', () => {
+describe('Manage Links from Gallery', () => {
   it('lists links with their status, copies and revokes them', async () => {
     const user = setupUser()
     seedOwnerWorkspace(client())
@@ -170,7 +170,7 @@ describe('Manage Links from Watermarked Images', () => {
 
     seedViewerWorkspace(client())
     renderApp('/app/gallery')
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Watermarked Images')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Gallery')
     expect(screen.queryByRole('button', { name: 'Manage Links' })).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Manage Links' })).not.toBeInTheDocument()
   })

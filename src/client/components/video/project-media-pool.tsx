@@ -22,7 +22,7 @@ export function ProjectMediaPool({
         {t('video.studio.mediaPool')}
         <span className="ms-auto text-ink-muted tabular-nums">{assets.length}</span>
       </h2>
-      <div className="app-scroll-region flex flex-col gap-3 overflow-y-auto p-3">
+      <div className="app-scroll-region flex flex-col gap-3 p-3">
         {assets.length === 0 ? (
           <p className="py-6 text-center text-sm text-ink-muted">{t('video.studio.emptyMedia')}</p>
         ) : (
@@ -34,7 +34,7 @@ export function ProjectMediaPool({
                 ) : (
                   <Music2 className="size-8" aria-hidden="true" />
                 )}
-                <span className="absolute end-1 bottom-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-xs">
+                <span className="absolute end-1 bottom-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-xs text-white">
                   {videoTimeLabel(asset.probe.durationSeconds)}
                 </span>
               </div>

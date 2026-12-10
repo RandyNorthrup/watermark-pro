@@ -5,12 +5,12 @@
   "shell": {
     "loadingTools": "正在加载工具",
     "nav": {
-      "library": "已保存的水印",
+      "library": "水印库",
       "editor": "图像",
       "bulk": "批量处理",
       "video": "视频",
       "documents": "文档",
-      "gallery": "带水印的图像",
+      "gallery": "图库",
       "members": "成员",
       "audit": "审计日志",
       "admin": "管理",
@@ -39,8 +39,8 @@
     "supportPrompt": "如果 Lumafoil 对您有帮助，请考虑捐赠支持。",
     "donate": "捐赠",
     "supportPayPal": "通过 PayPal 捐赠（新标签页）",
-    "openNavigation": "打开导航",
-    "closeNavigation": "关闭导航"
+    "collapseSidebar": "折叠侧边栏",
+    "expandSidebar": "展开侧边栏"
   },
   "auth": {
     "backToSignIn": "返回登录",
@@ -129,7 +129,7 @@
   },
   "library": {
     "orgRequired": "创建或加入一个工作区，以构建水印库。",
-    "heading": "已保存的水印",
+    "heading": "水印库",
     "description": "{{name}} 中保存的水印。可应用于单个文件或整个批次。",
     "export": "导出",
     "exportPreset": "导出 {{name}}",
@@ -670,7 +670,7 @@
   },
   "gallery": {
     "orgRequired": "创建或加入一个工作区，以保存图库。",
-    "heading": "带水印的图像",
+    "heading": "图库",
     "description": "保存在 {{name}} 中的水印照片。可搜索、筛选、下载或删除。",
     "usage_other": "{{count}} 张照片 · {{used}}/{{max}}",
     "maxCount": "每个工作区最多 {{count}} 张照片",
@@ -719,7 +719,7 @@
     "link": "链接",
     "noExpiry": "此链接永不过期。",
     "expires": "将于 {{when}} 过期。",
-    "manageLinks": "管理链接: 带水印的图像.",
+    "manageLinks": "管理链接: 图库.",
     "linkCopied": "链接已复制到剪贴板。",
     "linkShared": "链接已分享。",
     "copyLink": "复制链接",
@@ -1219,7 +1219,7 @@
       },
       "batch": {
         "title": "照片、PDF 和视频混合批处理",
-        "body": "将已保存的水印应用于照片、PDF 和受支持视频组成的混合批次。检查每个结果，单独调整照片，再分别下载文件或打包为 ZIP。处理失败的文件会继续显示，便于检查。"
+        "body": "将水印库应用于照片、PDF 和受支持视频组成的混合批次。检查每个结果，单独调整照片，再分别下载文件或打包为 ZIP。处理失败的文件会继续显示，便于检查。"
       },
       "fonts": {
         "title": "551 个不同的字体家族",
@@ -1450,7 +1450,7 @@
         "rows": {
           "access": {
             "item": "查看和导出你的数据",
-            "detail": "账号设置中的“下载你的数据”：一个 JSON 文件，包含 Lumafoil 保存的关于你账号的所有信息。照片、水印和标志可从“带水印的图像”和“已保存的水印”下载。"
+            "detail": "账号设置中的“下载你的数据”：一个 JSON 文件，包含 Lumafoil 保存的关于你账号的所有信息。照片、水印和标志可从“图库”和“水印库”下载。"
           },
           "erase": {
             "item": "删除你的数据",
@@ -1832,7 +1832,7 @@
     "dataExport": {
       "title": "你的数据",
       "description": "下载 Lumafoil 保存的关于你账号的全部信息副本：个人资料、登录方式、设备、你所属的工作区、邀请、已连接的云存储以及活动记录。绝不包含密码、密钥和令牌。",
-      "content": "照片、水印和徽标仍保留在你的工作区中：请在“带水印的图像”和“已保存的水印”（导出）中下载。",
+      "content": "照片、水印和徽标仍保留在你的工作区中：请在“图库”和“水印库”（导出）中下载。",
       "download": "下载你的数据",
       "done": "你的数据已下载。"
     }
@@ -1875,7 +1875,7 @@
     "pending": "活动等待同步",
     "saved": "已保存",
     "gallery": "图库",
-    "library": "水印素材库",
+    "library": "水印库",
     "needsAttention": "需要处理",
     "workPending": "工作等待同步",
     "views": {
@@ -1973,7 +1973,7 @@
   "folders": {
     "heading": "文件夹",
     "rootPhoto": "图库",
-    "rootPreset": "已保存的水印",
+    "rootPreset": "水印库",
     "path": "文件夹路径",
     "new": "新建文件夹",
     "name": "文件夹名称",
@@ -2097,7 +2097,7 @@
       "body": "一起处理图像、PDF和视频。选择水印，检查各项结果，并以ZIP下载已完成文件。单个文件失败不会丢弃其他结果。"
     },
     "library": {
-      "title": "已保存的水印",
+      "title": "水印库",
       "body": "通过文件夹整理可重复使用的设计。搜索、筛选、切换视图并查找最近工作。设计属于当前工作区，重新联网时会同步。"
     },
     "gallery": {

@@ -94,8 +94,8 @@ Cookies, all first-party. Better Auth names them `lumafoil.*`
 | `lumafoil.better-auth-passkey` | 5 minutes                                      | passkey plugin `MAX_AGE_IN_SECONDS`                         |
 | `watermark-pro-locale`         | 1 year, readable by scripts                    | `src/client/i18n/detect.ts`, `src/worker/routes/landing.ts` |
 
-Local storage: `watermark-pro.theme`, `watermark-pro:locale`,
-`watermark-pro:account-locale-session`, `watermark-pro:query-cache` (session
+Local storage: `watermark-pro.theme`, `lumafoil.sidebar-collapsed`,
+`watermark-pro:locale`, `watermark-pro:account-locale-session`, `watermark-pro:query-cache` (session
 user, workspace list and role, cleared at sign-out;
 `src/client/lib/query-persister.ts`), `lumafoil:active-account`, and
 `lumafoil.recent-fonts.<userId>` (not cleared at sign-out). Session storage:

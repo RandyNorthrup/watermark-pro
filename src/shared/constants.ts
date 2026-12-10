@@ -411,16 +411,6 @@ export const EMAIL_MAX_LENGTH = 254
 export const MAX_AUTH_ERROR_LENGTH = 200
 export const MAX_ACCOUNT_ID_LENGTH = 128
 
-/** Bounded SVG goo and radial geometry adapted from Lucas Bebber's MIT-licensed menu. */
-export const GOOEY_NAVIGATION = {
-  radiusPixels: 148,
-  arcRadians: (Math.PI * 5) / 6,
-  initialMilliseconds: 240,
-  staggerMilliseconds: 55,
-  sideOffsetPixels: -24,
-  collisionPaddingPixels: 16,
-} as const
-
 /** Longest name a person can give a passkey in Account settings. */
 export const PASSKEY_NAME_MAX_LENGTH = 64
 

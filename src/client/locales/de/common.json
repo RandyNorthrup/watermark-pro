@@ -5,12 +5,12 @@
   "shell": {
     "loadingTools": "Werkzeuge werden geladen",
     "nav": {
-      "library": "Gespeicherte Wasserzeichen",
+      "library": "Wasserzeichen-Bibliothek",
       "editor": "Bilder",
       "bulk": "Stapel",
       "video": "Videos",
       "documents": "Dokumente",
-      "gallery": "Bilder Mit Wasserzeichen",
+      "gallery": "Galerie",
       "members": "Mitglieder",
       "audit": "Audit-Log",
       "admin": "Admin",
@@ -39,8 +39,8 @@
     "supportPrompt": "Wenn Lumafoil hilft, freuen wir uns über eine Spende.",
     "donate": "Spenden",
     "supportPayPal": "Mit PayPal spenden (neuer Tab)",
-    "openNavigation": "Navigation öffnen",
-    "closeNavigation": "Navigation schließen"
+    "collapseSidebar": "Seitenleiste einklappen",
+    "expandSidebar": "Seitenleiste ausklappen"
   },
   "auth": {
     "backToSignIn": "Zurück zur Anmeldung",
@@ -130,8 +130,8 @@
   },
   "library": {
     "orgRequired": "Erstellen Sie einen Arbeitsbereich oder treten Sie einem bei, um eine Wasserzeichen-Bibliothek aufzubauen.",
-    "heading": "Gespeicherte Wasserzeichen",
-    "description": "Gespeicherte Wasserzeichen in {{name}}. Auf eine Datei oder einen ganzen Stapel anwenden.",
+    "heading": "Wasserzeichen-Bibliothek",
+    "description": "Wasserzeichen-Bibliothek in {{name}}. Auf eine Datei oder einen ganzen Stapel anwenden.",
     "export": "Exportieren",
     "exportPreset": "{{name}} exportieren",
     "importPresets": "Presets importieren",
@@ -675,7 +675,7 @@
   },
   "gallery": {
     "orgRequired": "Erstellen Sie einen Arbeitsbereich oder treten Sie einem bei, um eine Galerie zu führen.",
-    "heading": "Bilder Mit Wasserzeichen",
+    "heading": "Galerie",
     "description": "Mit Wasserzeichen versehene Fotos in {{name}}. Suchen, filtern, herunterladen oder löschen.",
     "usage_one": "{{count}} Foto · {{used}} von {{max}}",
     "usage_other": "{{count}} Fotos · {{used}} von {{max}}",
@@ -729,7 +729,7 @@
     "link": "Link",
     "noExpiry": "Dieser Link läuft nicht ab.",
     "expires": "Läuft {{when}} ab.",
-    "manageLinks": "Links Verwalten: Bilder Mit Wasserzeichen.",
+    "manageLinks": "Links Verwalten: Galerie.",
     "linkCopied": "Link in die Zwischenablage kopiert.",
     "linkShared": "Link geteilt.",
     "copyLink": "Link kopieren",
@@ -1466,7 +1466,7 @@
         "rows": {
           "access": {
             "item": "Ihre Daten einsehen und exportieren",
-            "detail": "Kontoeinstellungen, „Deine Daten herunterladen“: eine JSON-Datei mit allem, was Lumafoil über Ihr Konto speichert. Fotos, Wasserzeichen und Logos laden Sie unter „Bilder Mit Wasserzeichen“ und „Gespeicherte Wasserzeichen“ herunter."
+            "detail": "Kontoeinstellungen, „Deine Daten herunterladen“: eine JSON-Datei mit allem, was Lumafoil über Ihr Konto speichert. Fotos, Wasserzeichen und Logos laden Sie unter „Galerie“ und „Wasserzeichen-Bibliothek“ herunter."
           },
           "erase": {
             "item": "Ihre Daten löschen",
@@ -1849,7 +1849,7 @@
     "dataExport": {
       "title": "Deine Daten",
       "description": "Lade eine Kopie von allem herunter, was Lumafoil über dein Konto speichert: Profil, Anmeldemethoden, Geräte, Arbeitsbereiche, denen du angehörst, Einladungen, verbundene Cloud-Speicher und deinen Aktivitätsverlauf. Passwörter, Schlüssel und Tokens sind nie enthalten.",
-      "content": "Fotos, Wasserzeichen und Logos bleiben in deinen Arbeitsbereichen: Lade sie unter „Bilder Mit Wasserzeichen“ und unter „Gespeicherte Wasserzeichen“ (Exportieren) herunter.",
+      "content": "Fotos, Wasserzeichen und Logos bleiben in deinen Arbeitsbereichen: Lade sie unter „Galerie“ und unter „Wasserzeichen-Bibliothek“ (Exportieren) herunter.",
       "download": "Deine Daten herunterladen",
       "done": "Deine Daten wurden heruntergeladen."
     }
@@ -1892,7 +1892,7 @@
     "pending": "Aktivität wartet auf Synchronisierung",
     "saved": "Gespeichert",
     "gallery": "Galerie",
-    "library": "Wasserzeichenbibliothek",
+    "library": "Wasserzeichen-Bibliothek",
     "needsAttention": "Aktion erforderlich",
     "workPending": "Arbeit wartet auf Synchronisierung",
     "views": {
@@ -1990,7 +1990,7 @@
   "folders": {
     "heading": "Ordner",
     "rootPhoto": "Galerie",
-    "rootPreset": "Gespeicherte Wasserzeichen",
+    "rootPreset": "Wasserzeichen-Bibliothek",
     "path": "Ordnerpfad",
     "new": "Neuer Ordner",
     "name": "Ordnername",
@@ -2099,7 +2099,7 @@
     },
     "export": {
       "title": "Bild Exportieren",
-      "body": "Bild Speichern öffnet die Ausgabeoptionen. Lade herunter, teile, speichere unter Bilder Mit Wasserzeichen oder wähle einen Cloudordner. PNG ist der verlustfreie Standard; andere Formate und Qualität bestimmst du."
+      "body": "Bild Speichern öffnet die Ausgabeoptionen. Lade herunter, teile, speichere unter Galerie oder wähle einen Cloudordner. PNG ist der verlustfreie Standard; andere Formate und Qualität bestimmst du."
     },
     "documents": {
       "title": "Dokumente",
@@ -2114,11 +2114,11 @@
       "body": "Verarbeite Bilder, PDFs und Videos gemeinsam. Wähle ein Wasserzeichen, prüfe einzelne Ergebnisse und lade fertige Dateien als ZIP herunter. Eine fehlerhafte Datei verwirft die übrigen Ergebnisse nicht."
     },
     "library": {
-      "title": "Gespeicherte Wasserzeichen",
+      "title": "Wasserzeichen-Bibliothek",
       "body": "Ordne wiederverwendbare Designs in Ordnern. Suche, filtere, wechsle Ansichten und finde letzte Arbeiten. Designs gehören zum aktuellen Arbeitsbereich und werden nach Wiederverbindung synchronisiert."
     },
     "gallery": {
-      "title": "Bilder Mit Wasserzeichen",
+      "title": "Galerie",
       "body": "Finde zuletzt gespeicherte Bilder, ordne Ordner und wechsle Ansichten. Erstelle und verwalte Freigabelinks für ausgewählte Bilder. Foto Prüfen sucht nach unsichtbaren Lumafoil-Markierungen."
     },
     "account": {

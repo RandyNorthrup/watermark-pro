@@ -93,7 +93,13 @@ export function WorkspaceAccess({
   // (production-readiness §1a).
   const isListShown = useDeferredValue(access.data !== undefined)
   return (
-    <div className="flex min-w-0 flex-col gap-5">
+    <div
+      className={
+        isCompact
+          ? 'flex min-w-0 flex-col gap-5'
+          : 'mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6'
+      }
+    >
       {isCompact ? null : (
         <header>
           <h1 className="text-3xl font-semibold tracking-tight">{t('shell.manageAccess')}</h1>

@@ -127,16 +127,22 @@ test('inline editor creates on its one live canvas and saves the exact edited dr
     password: 'correct horse battery',
   })
   await navigateTo(page, 'Images')
-  const radial = page.getByRole('button', { name: 'Open navigation', exact: true })
-  const isRadial = await radial.isVisible()
-  const menuTrigger = isRadial ? radial : page.getByRole('button', { name: 'Menu', exact: true })
-  await menuTrigger.click()
+  const primaryNav = page.getByRole('navigation', { name: 'Primary', exact: true })
+  const isSidebarVisible = await primaryNav.isVisible()
+  if (!isSidebarVisible) {
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  }
   await expect(
     page
-      .getByRole('navigation', { name: isRadial ? 'Primary' : 'Primary (menu)', exact: true })
+      .getByRole('navigation', {
+        name: isSidebarVisible ? 'Primary' : 'Primary (menu)',
+        exact: true,
+      })
       .getByRole('link'),
-  ).toHaveText(['Images', 'Documents', 'Videos', 'Bulk', 'Saved Watermarks', 'Watermarked Images'])
-  await page.keyboard.press('Escape')
+  ).toHaveText(['Images', 'Documents', 'Videos', 'Bulk', 'Watermark Library', 'Gallery'])
+  if (!isSidebarVisible) {
+    await page.keyboard.press('Escape')
+  }
   const tools = page.getByRole('tablist', { name: 'Editor tools', exact: true })
   await expect(tools.getByRole('tab')).toHaveText([
     'Presets',
@@ -241,7 +247,7 @@ test('preset designer moves smoothly and keeps one gesture per undo step', async
     email: `designer-${id}@example.test`,
     password: 'correct horse battery',
   })
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByLabel('Watermark name').fill('Designer signature')
   await page.getByRole('textbox', { name: 'Text', exact: true }).fill('Designer live')
@@ -266,7 +272,7 @@ test('preset designer moves smoothly and keeps one gesture per undo step', async
   await page.getByRole('button', { name: 'Save watermark' }).click()
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Designer signature', exact: true }),
   ).toBeVisible()
 })

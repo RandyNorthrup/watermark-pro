@@ -75,7 +75,7 @@ afterEach(() => {
 })
 
 describe('application shell', () => {
-  it('places one persistent sync owner in the header and shared controls at the bottom of the phone menu', async () => {
+  it('places one persistent sync owner in the desktop sidebar and shared controls at the bottom of the phone menu', async () => {
     seedOwnerWorkspace(client())
     const { data: session } = await client().getSession()
     if (session === null) throw new Error('Expected signed-in session')
@@ -98,16 +98,18 @@ describe('application shell', () => {
         <RouterProvider router={router} />
       </QueryClientProvider>,
     )
-    const header = await screen.findByRole('banner')
-    const headerSync = await within(header).findByRole('region', { name: 'Offline work' })
-    expect(headerSync).toHaveAttribute('data-sync-owner', 'true')
-    expect(headerSync).toHaveAttribute('data-visible', 'false')
-    const syncSummary = header.querySelector(':scope details.workspace-sync > summary')
-    if (syncSummary === null) throw new Error('Expected header sync trigger')
-    await userEvent.setup().click(syncSummary)
-    expect(headerSync).toHaveAttribute('data-visible', 'true')
-    await userEvent.setup().click(syncSummary)
-    expect(headerSync).toHaveAttribute('data-visible', 'false')
+    const sidebar = await screen.findByRole('complementary')
+    const sidebarSync = await within(sidebar).findByRole('region', { name: 'Offline work' })
+    expect(sidebarSync).toHaveAttribute('data-sync-owner', 'true')
+    expect(sidebarSync).toHaveAttribute('data-visible', 'true')
+    expect(sidebarSync.parentElement).toBe(sidebar.lastElementChild)
+    expect(sidebar).toHaveAttribute('data-collapsed', 'false')
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+    expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+    expect(window.localStorage.getItem('lumafoil.sidebar-collapsed')).toBe('true')
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Expand sidebar' }))
+    expect(sidebar).toHaveAttribute('data-collapsed', 'false')
+    expect(window.localStorage.getItem('lumafoil.sidebar-collapsed')).toBe('false')
     expect(
       within(screen.getByRole('main')).queryByRole('button', { name: 'Sync now' }),
     ).not.toBeInTheDocument()
@@ -266,7 +268,7 @@ describe('application shell', () => {
       within(tabBar)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Images', 'Bulk', 'Saved Watermarks', 'Watermarked Images'])
+    ).toEqual(['Images', 'Bulk', 'Watermark Library', 'Gallery'])
     expect(screen.queryByRole('dialog')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Menu' }))
@@ -280,10 +282,10 @@ describe('application shell', () => {
       within(menuNav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Images', 'Documents', 'Videos', 'Bulk', 'Saved Watermarks', 'Watermarked Images'])
+    ).toEqual(['Images', 'Documents', 'Videos', 'Bulk', 'Watermark Library', 'Gallery'])
     expect(within(menuNav).queryByRole('link', { name: 'Account settings' })).toBeNull()
     expect(within(menuNav).queryByRole('link', { name: 'Members' })).toBeNull()
-    await user.click(within(menuNav).getByRole('link', { name: 'Saved Watermarks' }))
+    await user.click(within(menuNav).getByRole('link', { name: 'Watermark Library' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/library'))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull())
     await user.click(within(tabBar).getByRole('link', { name: 'Images' }))
@@ -296,13 +298,11 @@ describe('application shell', () => {
     await user.click(screen.getByRole('button', { name: `Account menu for ${OWNER.name}` }))
     await user.click(await screen.findByRole('menuitem', { name: 'Account settings' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/account'))
-    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
     const settingsNav = await screen.findByRole('navigation', { name: 'Primary' })
     expect(within(settingsNav).getByRole('link', { name: 'Account settings' })).toBeInTheDocument()
     expect(within(settingsNav).getByRole('link', { name: 'Invite people' })).toBeInTheDocument()
-    expect(within(settingsNav).queryByRole('link', { name: 'Saved Watermarks' })).toBeNull()
+    expect(within(settingsNav).queryByRole('link', { name: 'Watermark Library' })).toBeNull()
 
-    await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Menu' }))
     await screen.findByRole('dialog', { name: 'Menu' })
     await user.click(screen.getByRole('button', { name: 'Close menu' }))
@@ -316,7 +316,6 @@ describe('application shell', () => {
     const { router } = renderApp('/app/admin')
     await screen.findByRole('heading', { level: 1, name: 'Administration' })
 
-    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
     const adminNav = await screen.findByRole('navigation', { name: 'Administration sections' })
     expect(within(adminNav).getByRole('link', { name: 'Users' })).toHaveAttribute(
       'aria-current',
@@ -326,18 +325,15 @@ describe('application shell', () => {
     expect(within(adminNav).getByRole('link', { name: 'Audit trail' })).toBeInTheDocument()
     expect(within(adminNav).getByRole('link', { name: 'Health' })).toBeInTheDocument()
     expect(within(adminNav).getByRole('link', { name: 'Client errors' })).toBeInTheDocument()
-    expect(within(adminNav).queryByRole('link', { name: 'Saved Watermarks' })).toBeNull()
+    expect(within(adminNav).queryByRole('link', { name: 'Watermark Library' })).toBeNull()
     expect(screen.queryByRole('tab')).toBeNull()
 
     await user.click(within(adminNav).getByRole('link', { name: 'Health' }))
     await waitFor(() => expect(router.state.location.search).toEqual({ section: 'health' }))
-    await user.click(screen.getByRole('button', { name: 'Open navigation' }))
-    expect(
-      within(await screen.findByRole('navigation', { name: 'Administration sections' })).getByRole(
-        'link',
-        { name: 'Health' },
-      ),
-    ).toHaveAttribute('aria-current', 'page')
+    expect(within(adminNav).getByRole('link', { name: 'Health' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 
   it('shows the layout error boundary when the organization cannot be loaded', async () => {

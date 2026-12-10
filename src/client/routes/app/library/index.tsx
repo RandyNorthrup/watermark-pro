@@ -204,7 +204,7 @@ function LibraryPage() {
   const canLock = canRole(membership?.role, { watermark: ['lock'] })
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{t('library.heading')}</h1>
@@ -476,7 +476,7 @@ function PresetList({ folderId, organizationId, canManage, canLock, onExport }: 
       {qrOnly && items.every((preset) => preset.spec.kind !== 'qr') ? (
         <p className="text-sm text-ink-muted">{t('library.noQr')}</p>
       ) : null}
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items
           .filter((preset) => !qrOnly || preset.spec.kind === 'qr')
           .map((preset) => (

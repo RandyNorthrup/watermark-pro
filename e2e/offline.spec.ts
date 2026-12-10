@@ -10,7 +10,7 @@ import { createWorkspace, expect, expectAccessible, navigateTo, saveSampleImage 
 
 function libraryPreset(page: Page, name: string): Locator {
   return page
-    .getByRole('region', { name: 'Saved Watermarks', exact: true })
+    .getByRole('region', { name: 'Watermark Library', exact: true })
     .getByRole('link', { name, exact: true })
 }
 
@@ -44,9 +44,9 @@ test('keeps offline presets and photo saves across reload and reconnect', async 
   }
   const apiRoot = `/api/orgs/${organizationId}`
 
-  await navigateTo(page, 'Watermarked Images')
+  await navigateTo(page, 'Gallery')
   await expect(page.getByText(/No photos yet/)).toBeVisible()
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('Offline watermark')
   await page.getByLabel('Watermark name').fill('Offline base')
@@ -83,7 +83,7 @@ test('keeps offline presets and photo saves across reload and reconnect', async 
     )
     .toBeGreaterThan(0)
   await saveSampleImage(page)
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('Made without a network')
   await page.getByLabel('Watermark name').fill('Created offline')
@@ -92,7 +92,7 @@ test('keeps offline presets and photo saves across reload and reconnect', async 
   await page.reload()
   await expect(libraryPreset(page, 'Created offline')).toBeVisible()
   await expectAccessible(page)
-  await navigateTo(page, 'Watermarked Images')
+  await navigateTo(page, 'Gallery')
   const photo = page.getByRole('button', { name: 'Open sample-photo-watermarked.png' })
   await expect(photo).toBeVisible()
   // WebKit defers a lazy thumbnail below Recents and the folder toolbar until it is on screen.
@@ -160,7 +160,7 @@ test('preserves both versions of a conflicting offline preset edit', async ({
     throw new Error('Expected a workspace')
   }
   const path = `/api/orgs/${organizationId}/watermarks`
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('Original text')
   await page.getByLabel('Watermark name').fill('Original preset')

@@ -75,7 +75,7 @@ function AccountPage() {
   })
   const accounts = useDeferredValue(liveAccounts)
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header className="flex items-center gap-4">
         <Avatar
           name={session.user.name}
@@ -83,11 +83,11 @@ function AccountPage() {
           className="size-16 text-lg shadow-card"
         />
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold">{t('accountAuth.heading')}</h1>
-          <p className="mt-1 truncate text-ink-muted">{session.user.name}</p>
+          <h1 className="text-3xl font-semibold tracking-tight">{t('accountAuth.heading')}</h1>
+          <p className="mt-1 truncate text-sm text-ink-muted">{session.user.name}</p>
         </div>
       </header>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
         <Card className="flex flex-col gap-5 p-6">
           <div className="flex items-center gap-4">
             <Avatar

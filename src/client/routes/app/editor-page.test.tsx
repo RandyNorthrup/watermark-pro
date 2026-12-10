@@ -147,7 +147,7 @@ it('disables every export destination during photo metadata and its first frame,
     screen.getByLabelText('Open a photo'),
     new File(['image'], 'loading.png', { type: 'image/png' }),
   )
-  for (const name of ['Download', 'Share', 'Save To Watermarked Images'])
+  for (const name of ['Download', 'Share', 'Save to Gallery'])
     expect(screen.getByRole('button', { name })).toBeDisabled()
   await act(async () => {
     size.resolve({ width: 100, height: 200 })
@@ -261,7 +261,7 @@ describe('editor page', () => {
     renderApp('/app/editor?preset=wm-1')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Images')
     expect(
-      screen.getByText(/Export the result or save it to Watermarked Images or cloud storage/),
+      screen.getByText(/Export the result or save it to Gallery or cloud storage/),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Nothing leaves your browser/)).not.toBeInTheDocument()
     // The preset from the URL is the first (and active) layer.
@@ -501,9 +501,9 @@ describe('editor page', () => {
     renderApp('/app/editor?preset=wm-1')
     await screen.findByRole('textbox', { name: 'Text' })
     await user.click(screen.getByRole('button', { name: 'Save Image' }))
-    await user.click(screen.getByRole('button', { name: 'Save To Watermarked Images' }))
+    await user.click(screen.getByRole('button', { name: 'Save to Gallery' }))
     expect(await screen.findByText(/^Saved sample-photo-watermarked\.png to/)).toHaveTextContent(
-      'Saved sample-photo-watermarked.png to Watermarked Images.',
+      'Saved sample-photo-watermarked.png to Gallery.',
     )
     expect(api.gallery.photos).toHaveLength(1)
     expect(api.gallery.photos[0]).toMatchObject({
@@ -514,7 +514,7 @@ describe('editor page', () => {
     })
 
     api.gallery.uploadFailsWith = 'quotaExceeded'
-    await user.click(screen.getByRole('button', { name: 'Save To Watermarked Images' }))
+    await user.click(screen.getByRole('button', { name: 'Save to Gallery' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The limit for this workspace has been reached.',
     )
@@ -544,9 +544,7 @@ describe('editor page', () => {
     await screen.findByRole('textbox', { name: 'Text' })
     await user.click(screen.getByRole('button', { name: 'Save Image' }))
     expect(screen.getByRole('button', { name: 'Download' })).toBeEnabled()
-    expect(
-      screen.queryByRole('button', { name: 'Save To Watermarked Images' }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save to Gallery' })).not.toBeInTheDocument()
   })
 
   it('creates and applies a first watermark without leaving the uploaded photo', async () => {
