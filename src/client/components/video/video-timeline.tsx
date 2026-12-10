@@ -91,10 +91,7 @@ export function VideoTimeline({
       </Button>
       <p className="text-xs text-ink-muted">{t('video.timeline.hint')}</p>
       {motion.keyframes.length === 0 ? null : (
-        <ul
-          className="app-scroll-region max-h-40 overflow-y-auto rounded-xl border border-line"
-          aria-label={t('video.timeline.keyframes')}
-        >
+        <ul className="rounded-xl border border-line" aria-label={t('video.timeline.keyframes')}>
           {motion.keyframes.map((frame) => (
             <li
               key={frame.time}

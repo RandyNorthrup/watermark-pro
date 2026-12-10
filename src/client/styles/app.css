@@ -602,52 +602,13 @@
   --sheet-offset: 100%;
 }
 
-/* Neutral editing surfaces keep attention on picture; rose indicates actions and selection. */
-.studio-page-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-}
-
+/* Video Studio inherits Lumafoil's warm-rose and charcoal theme tokens. */
 .video-studio {
-  --surface: #f7f8fa;
-  --surface-raised: #fff;
-  --surface-muted: #eef1f5;
-  --ink: #222a34;
-  --ink-muted: #535f6f;
-  --line: #d5dbe4;
-  --control-line: #788392;
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-surface-muted: var(--surface-muted);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-line: var(--line);
-  --color-control-line: var(--control-line);
-  --glass-card: var(--surface-raised);
-
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 0.5rem;
   color: var(--ink);
-}
-
-[data-theme='dark'] .video-studio {
-  --surface: #1b1f25;
-  --surface-raised: #242a32;
-  --surface-muted: #14181e;
-  --ink: #edf0f5;
-  --ink-muted: #b7c1ce;
-  --line: #3b4451;
-  --control-line: #7a8799;
-}
-
-.video-studio .glass-control {
-  border-radius: 0.375rem;
-  background-image: none;
-  box-shadow: none;
 }
 
 .studio-toolbar {
@@ -693,10 +654,6 @@
   order: 3;
   display: flex;
   flex-direction: column;
-}
-
-.studio-media > .app-scroll-region {
-  max-height: 24rem;
 }
 
 .studio-media-card {
@@ -784,9 +741,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #0e1117;
+  background: var(--surface-muted);
   padding: 1.5rem;
-  color: #dce2eb;
+  color: var(--ink-muted);
   text-align: center;
   font-size: 0.875rem;
 }
@@ -800,7 +757,7 @@
   min-height: 14rem;
   border: 0;
   border-radius: 0;
-  background: #0e1117;
+  background: var(--surface-muted);
 }
 
 .studio-transport {
@@ -861,13 +818,16 @@
 
 .studio-inspector-tabs > button[data-state='active'] {
   background: var(--color-brand-600);
-  color: #fff;
+  color: var(--color-white);
+}
+
+:root[data-theme='dark'] .studio-inspector-tabs > button[data-state='active'] {
+  background: var(--color-brand-400);
+  color: var(--color-brand-950);
 }
 
 .studio-inspector-scroll {
   min-height: 0;
-  max-height: 40rem;
-  overflow-y: auto;
 }
 
 .studio-clip-inspector {
@@ -938,6 +898,11 @@
   background: var(--color-brand-100);
 }
 
+:root[data-theme='dark'] .studio-track-switch[aria-pressed='true'] {
+  color: var(--color-brand-200);
+  background: var(--color-brand-900);
+}
+
 .studio-ruler {
   container-type: inline-size;
   position: relative;
@@ -974,15 +939,15 @@
   display: flex;
   min-width: 1.25rem;
   overflow: hidden;
-  border: 1px solid #b37a8e;
+  border: 1px solid var(--color-brand-400);
   border-radius: 0.25rem;
-  background: #643345;
-  color: #fff;
+  background: var(--color-brand-700);
+  color: var(--color-white);
 }
 
 .studio-clip[data-kind='audio'] {
-  border-color: #74aaa4;
-  background: #234b48;
+  border-color: var(--color-accent-400);
+  background: var(--color-brand-900);
 }
 
 .studio-clip[data-selected='true'] {
@@ -1076,25 +1041,13 @@
 }
 
 /*
- * Video phones keep navigation in flow and reuse the desktop gutter so media
- * stays uncovered. The gutter and the navigation are keyed to the Video page,
- * which paints first: keyed to the studio, which renders after it, the gutter
- * moved the whole page sideways (a layout shift). The tab bar leaves the
- * bottom of the screen only once the studio's timeline (its last section to
- * render) is in place: in flow below a shorter page it lands on screen and is
- * then pushed down as the studio grows (measurement run 47491740224).
+ * Video phones move the tab bar into flow once the studio's timeline (its last
+ * section to render) is in place so playback controls stay uncovered without
+ * causing a layout shift on initial load (measurement run 47491740224).
  */
 @media (width < 48rem) {
   .workspace-scene:has(.video-studio .studio-timeline) [data-mobile-tools] {
     position: static;
-  }
-
-  .workspace-scene:has(.video-studio-page) [data-workspace-navigation] {
-    display: block;
-  }
-
-  .workspace-scene:has(.video-studio-page) #main {
-    padding-inline-start: 2rem;
   }
 
   .studio-transport {
@@ -1109,7 +1062,7 @@
     border: 1px solid var(--line);
     border-radius: 0.625rem;
     background: var(--surface-muted);
-    box-shadow: 0 12px 36px -24px #0006;
+    box-shadow: 0 12px 36px -24px var(--glass-shadow);
   }
 
   .studio-toolbar {
@@ -1184,11 +1137,13 @@
     min-height: 0;
     max-height: none;
     flex: 1;
+    overflow-y: auto;
   }
 
   .studio-inspector-scroll {
     max-height: none;
     flex: 1;
+    overflow-y: auto;
   }
 
   .studio-clip-inspector input,
@@ -1202,226 +1157,5 @@
     height: auto;
     min-height: 12rem;
     flex: 1;
-  }
-}
-
-/* Separate pill surfaces retain the soft menu motion without connecting destinations. */
-.gooey-navigation {
-  position: fixed;
-  z-index: 35;
-  inset-inline-start: 0;
-  top: calc(50svh - 1.5rem);
-}
-
-.gooey-trigger {
-  position: relative;
-  z-index: 50;
-  display: grid;
-  width: 1.5rem;
-  height: 3rem;
-  place-items: center;
-  border: 1px solid var(--color-brand-400);
-  border-radius: 0 1.5rem 1.5rem 0;
-  background: var(--color-brand-700);
-  color: white;
-  transition: background-color 180ms;
-}
-
-.gooey-trigger svg {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
-.gooey-trigger[data-state='open'] {
-  visibility: hidden;
-}
-
-.gooey-trigger:hover {
-  background: var(--color-brand-800);
-}
-
-.gooey-trigger:focus-visible {
-  outline: 3px solid var(--color-brand-400);
-  outline-offset: 4px;
-}
-
-.gooey-menu-close svg,
-.gooey-icon svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.gooey-panel {
-  --gooey-pill-width: 10.5rem;
-  --gooey-pill-gap: 1rem;
-  --gooey-enter-x: -2rem;
-
-  pointer-events: none;
-  z-index: 34;
-  width: 21rem;
-  height: min(25rem, calc(100svh - 2rem));
-  outline: none;
-}
-
-.gooey-menu-close {
-  pointer-events: auto;
-  position: absolute;
-  z-index: 2;
-  top: calc(50% - 1.5rem);
-  inset-inline-start: 0;
-  display: grid;
-  width: 3rem;
-  height: 3rem;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-brand-700);
-  color: white;
-}
-
-.gooey-menu-close:focus-visible {
-  outline: 3px solid var(--color-brand-400);
-  outline-offset: 4px;
-}
-
-.gooey-panel nav {
-  position: absolute;
-  top: 50%;
-  inset-inline-start: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--gooey-pill-gap);
-  transform: translateY(-50%);
-}
-
-.gooey-item {
-  width: var(--gooey-pill-width);
-  transform: translateX(var(--gooey-x));
-  animation: gooey-spread var(--gooey-duration) cubic-bezier(0.2, 0.9, 0.35, 1.18);
-}
-
-.gooey-panel[data-state='closed'] .gooey-item {
-  animation: gooey-gather 180ms ease-in both;
-}
-
-.gooey-link {
-  pointer-events: auto;
-  display: flex;
-  width: 100%;
-  min-height: 3rem;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--color-brand-700);
-  color: white;
-  border-radius: 1.5rem;
-  transition: background-color 180ms;
-}
-
-.gooey-icon {
-  display: grid;
-  width: 1.25rem;
-  height: 1.5rem;
-  flex-shrink: 0;
-  place-items: center;
-}
-
-.gooey-label {
-  min-width: 0;
-  color: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.gooey-link[aria-current='page'],
-.gooey-link:hover {
-  background: var(--color-brand-800);
-}
-
-.gooey-link:focus-visible {
-  outline: 3px solid var(--color-brand-400);
-  outline-offset: 4px;
-}
-
-@keyframes gooey-spread {
-  from {
-    opacity: 0;
-    transform: translateX(var(--gooey-enter-x)) scale(0.85);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(var(--gooey-x));
-  }
-}
-
-@keyframes gooey-gather {
-  from {
-    opacity: 1;
-    transform: translateX(var(--gooey-x));
-  }
-
-  to {
-    opacity: 0;
-    transform: translateX(var(--gooey-enter-x)) scale(0.85);
-  }
-}
-
-[dir='rtl'] .gooey-trigger {
-  border-radius: 1.5rem 0 0 1.5rem;
-}
-
-.gooey-panel[dir='rtl'] {
-  --gooey-enter-x: 2rem;
-}
-
-.workspace-sync > summary {
-  list-style: none;
-}
-
-.workspace-sync > summary::-webkit-details-marker {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gooey-trigger,
-  .gooey-link {
-    transition: none;
-  }
-
-  .gooey-item,
-  .gooey-panel[data-state='closed'] .gooey-item {
-    animation: none;
-  }
-}
-
-/* Short windows keep the same uniform gaps in a scrollable list. */
-@media (height <= 22rem) {
-  .gooey-panel {
-    pointer-events: auto;
-    overflow-y: auto;
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-line);
-    border-radius: 1rem;
-  }
-
-  .gooey-panel nav {
-    position: static;
-    padding: 3.5rem 0.75rem 0.75rem;
-    transform: none;
-  }
-
-  .gooey-panel .gooey-item {
-    position: static;
-    width: auto;
-    height: auto;
-    transform: none;
-    animation: none;
-  }
-
-  .gooey-menu-close {
-    top: 0.25rem;
-    inset-inline-start: 0.25rem;
-    background: var(--color-brand-700);
   }
 }

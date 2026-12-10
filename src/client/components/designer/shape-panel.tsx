@@ -39,7 +39,7 @@ export function ShapePanel({ spec, onChange }: ShapePanelProps) {
           label={t('designer.shape.label')}
           value={spec.shape}
           presentation="tiles"
-          className="app-scroll-region max-h-72 overflow-y-auto p-1"
+          className="p-1"
           choices={SHAPES.map((shape) => ({
             value: shape,
             label: t(SHAPE_CATALOGUE[shape].label),

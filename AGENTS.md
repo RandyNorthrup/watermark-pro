@@ -60,10 +60,13 @@ machine-wide instructions from this repository.
   region below the header; translucent chrome does not satisfy this requirement.
 - Canvas editing toolboxes stay on the right in Images, Documents and Video.
   Preserve this placement during layout and navigation changes.
-- Expanded navigation keeps separate themed pills with an icon and visible
-  label, a rounded arrangement and uniform gaps. Do not stack or merge the pills.
-- The collapsed navigation handle is a half circle outside the canvas. It must
-  not cover the editing surface.
+- Desktop (`>= 1024px`) shows the full persistent glass sidebar expanded by
+  default with an explicit collapse/expand toggle; mobile and tablet (`< 1024px`)
+  keep navigation collapsed behind the themed slide-out drawer (plus bottom tab
+  bar on phones) to conserve canvas space.
+- Every workspace surface, sidebar, menu, and editor panel inherits Lumafoil's
+  theme tokens (`--surface`, `--ink`, `--line`, `--color-brand-*`, glass chrome);
+  do not override palette variables per feature.
 
 ## Failed CI and implementation reassessment
 

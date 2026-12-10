@@ -31,12 +31,12 @@ test('saves from the editor, browses, searches, downloads and deletes', async ({
   test.slow()
   await createWorkspace(page, request, owner, organizationName)
 
-  await navigateTo(page, 'Watermarked Images')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Watermarked Images')
+  await navigateTo(page, 'Gallery')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gallery')
   await expect(page.getByText(/No photos yet/)).toBeVisible()
   await expectAccessible(page)
 
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('© Gil')
   await page.getByLabel('Watermark name').fill('Gallery preset')
@@ -50,9 +50,9 @@ test('saves from the editor, browses, searches, downloads and deletes', async ({
       .getByRole('button', { pressed: true }),
   ).toHaveText(/Gallery preset/)
   await saveSampleImage(page)
-  await page.getByRole('status').getByRole('link', { name: 'Watermarked Images' }).click()
+  await page.getByRole('status').getByRole('link', { name: 'Gallery' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Watermarked Images')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gallery')
   const card = page.getByRole('button', { name: 'Open sample-photo-watermarked.png' })
   await expect(card).toBeVisible()
   await expect(card).toContainText('960 × 640 · Gallery preset')

@@ -5,12 +5,12 @@
   "shell": {
     "loadingTools": "Loading tools",
     "nav": {
-      "library": "Saved Watermarks",
+      "library": "Watermark Library",
       "editor": "Images",
       "bulk": "Bulk",
       "video": "Videos",
       "documents": "Documents",
-      "gallery": "Watermarked Images",
+      "gallery": "Gallery",
       "members": "Members",
       "audit": "Audit log",
       "admin": "Admin",
@@ -39,8 +39,8 @@
     "supportPrompt": "If Lumafoil helps, please consider donating.",
     "donate": "Donate",
     "supportPayPal": "Donate with PayPal (opens a new tab)",
-    "openNavigation": "Open navigation",
-    "closeNavigation": "Close navigation"
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "auth": {
     "backToSignIn": "Back to sign in",
@@ -130,7 +130,7 @@
   },
   "library": {
     "orgRequired": "Create or join a workspace to build a watermark library.",
-    "heading": "Saved Watermarks",
+    "heading": "Watermark Library",
     "description": "Saved watermarks in {{name}}. Apply them to one file or a whole batch.",
     "export": "Export",
     "exportPreset": "Export {{name}}",
@@ -138,7 +138,7 @@
     "newPreset": "New watermark",
     "exportErrorTitle": "Could not export the watermarks",
     "loadingPresets": "Loading watermarks",
-    "loadErrorTitle": "Could not load Saved Watermarks",
+    "loadErrorTitle": "Could not load Watermark Library",
     "empty": "No watermarks yet. A watermark combines a mark (text, symbol or logo) with placement, contrast and style settings.",
     "createFirst": "Create the first watermark",
     "orgRequiredShort": "Create or join a workspace first.",
@@ -148,7 +148,7 @@
     "editSubtitleManage": "Your changes update this saved watermark for future use.",
     "editSubtitleReadOnly": "Read-only view.",
     "cannotCreate": "Your role does not allow creating watermarks.",
-    "newPresetSubtitle": "Design the mark, decide where it goes, then save it to Saved Watermarks.",
+    "newPresetSubtitle": "Design the mark, decide where it goes, then save it to Watermark Library.",
     "openInEditor": "Open {{name}} in the editor",
     "deletePreset": "Delete {{name}}",
     "logoBadge": "logo",
@@ -156,7 +156,7 @@
     "manualContrast": "Manual contrast",
     "updated": "Updated {{date}}",
     "exportLogoTypeError": "A logo has an image type that cannot be exported.",
-    "exportMissingLogoError": "A watermark refers to a logo that is no longer in Saved Watermarks.",
+    "exportMissingLogoError": "A watermark refers to a logo that is no longer in Watermark Library.",
     "describe": {
       "text": "“{{text}}” in {{fontFamily}}",
       "glyph": "Glyph {{glyph}}",
@@ -204,7 +204,7 @@
     "qr": {
       "content": "QR code content",
       "hint": "A link, usually. Up to {{max}} characters; the code is always dark on a light field so it scans.",
-      "savedHint": "Name and save each QR code separately. Reuse it from Saved Watermarks, or keep several for different links. Test a finished export at its intended size before sharing.",
+      "savedHint": "Name and save each QR code separately. Reuse it from Watermark Library, or keep several for different links. Test a finished export at its intended size before sharing.",
       "shortLabel": "QR"
     },
     "tokens": {
@@ -393,7 +393,7 @@
       },
       "signature": {
         "draw": "Draw a signature",
-        "description": "Sign with a finger, a pen or the mouse. It is saved as a transparent logo in Saved Watermarks, cropped to the ink.",
+        "description": "Sign with a finger, a pen or the mouse. It is saved as a transparent logo in Watermark Library, cropped to the ink.",
         "pad": "Signature pad; draw here",
         "pen": "Pen",
         "penWidthGroup": "Pen width",
@@ -421,7 +421,7 @@
   "editor": {
     "orgRequired": "Create or join a workspace to edit images.",
     "heading": "Images",
-    "description": "Choose a preset or saved watermark, adjust its placement, crop and resize on your device. Export the result or save it to Watermarked Images or cloud storage.",
+    "description": "Choose a preset or saved watermark, adjust its placement, crop and resize on your device. Export the result or save it to Gallery or cloud storage.",
     "tabs": {
       "presets": "Presets",
       "watermark": "Watermark",
@@ -464,7 +464,7 @@
     "heicFailed": "This HEIC photo couldn't be read. It may be damaged, or too large for this device.",
     "previewFailed": "Preview failed",
     "exportFailed": "Export failed",
-    "savedToGallery": "Saved {{name}} to <galleryLink>Watermarked Images</galleryLink>.",
+    "savedToGallery": "Saved {{name}} to <galleryLink>Gallery</galleryLink>.",
     "applyToPhoto": "Apply to this photo",
     "applyToAll": "Apply to all photos",
     "removeOverride": "Remove override",
@@ -486,9 +486,9 @@
       "layersLabel": "Layers, bottom to top",
       "removedPreset": "Removed watermark",
       "removeLayer": "Remove {{name}} from this photo",
-      "adjusted": "Adjusted for this photo; Saved Watermarks watermark is unchanged.",
+      "adjusted": "Adjusted for this photo; Watermark Library watermark is unchanged.",
       "revert": "Revert",
-      "createHint": "Design your watermark here. Save it once to use on this photo and keep it in Saved Watermarks.",
+      "createHint": "Design your watermark here. Save it once to use on this photo and keep it in Watermark Library.",
       "save": "Save",
       "emptyReadOnly": "No watermarks are available in this library yet.",
       "firstUseHint": "Add a watermark, then open Export to download your photo."
@@ -574,7 +574,7 @@
       "shareClause": "; Share sends it to Photos, Messages or any app on this device",
       "download": "Download",
       "share": "Share",
-      "saveToGallery": "Save To Watermarked Images",
+      "saveToGallery": "Save to Gallery",
       "savedToFolder": "Saved to {{provider}}."
     },
     "mark": {
@@ -652,7 +652,7 @@
     "retry": "Retry {{count}}",
     "downloadZip": "Download {{count}} as ZIP",
     "downloadReport": "Download report (CSV)",
-    "saveToGallery": "Save {{count}} to gallery",
+    "saveToGallery": "Save {{count}} to Gallery",
     "savedProgress": "Saved {{done}} of {{total}}",
     "allSaved": "All saved to the <galleryLink>gallery</galleryLink>.",
     "someSaved": "{{failed}} could not be saved (storage quota or limits). The rest are in the <galleryLink>gallery</galleryLink>.",
@@ -670,12 +670,12 @@
     "media": {
       "imageSettingsHint": "Image format, size, adjustments and invisible marks apply only to photos. PDFs retain their original pages.",
       "videoOutput": "Video Output",
-      "galleryHint": "Watermarked Images saves include images only. Download documents and videos or save them to cloud storage."
+      "galleryHint": "Gallery saves include images only. Download documents and videos or save them to cloud storage."
     }
   },
   "gallery": {
     "orgRequired": "Create or join a workspace to keep a gallery.",
-    "heading": "Watermarked Images",
+    "heading": "Gallery",
     "description": "Watermarked photos saved in {{name}}. Search, filter, download or delete.",
     "usage_one": "{{count}} photo · {{used}} of {{max}}",
     "usage_other": "{{count}} photos · {{used}} of {{max}}",
@@ -686,7 +686,7 @@
     "search": "Search",
     "searchPlaceholder": "Photo name",
     "preset": "Saved Watermark",
-    "allPresets": "All Saved Watermarks",
+    "allPresets": "All Watermark Library",
     "selectAll": "Select all",
     "clearSelection": "Clear selection",
     "photoCount_one": "{{count}} photo",
@@ -695,7 +695,7 @@
     "shareEllipsis": "Share…",
     "deleteErrorTitle": "Could not delete",
     "loadingPhotos": "Loading photos",
-    "loadErrorTitle": "Could not load Watermarked Images",
+    "loadErrorTitle": "Could not load Gallery",
     "empty": "No photos yet. Save one from the editor or a whole batch from the bulk tool.",
     "emptyFiltered": "No photos match these filters.",
     "openEditor": "Open the editor",
@@ -729,7 +729,7 @@
     "link": "Link",
     "noExpiry": "This link does not expire.",
     "expires": "Expires {{when}}.",
-    "manageLinks": "Manage links in Watermarked Images.",
+    "manageLinks": "Manage links in Gallery.",
     "linkCopied": "Link copied to the clipboard.",
     "linkShared": "Link shared.",
     "copyLink": "Copy link",
@@ -741,7 +741,7 @@
     "description": "Copy, share, or revoke links from {{name}}.",
     "loading": "Loading shares",
     "loadErrorTitle": "Could not load shares",
-    "empty": "No links yet. Select photos in Watermarked Images and choose Share.",
+    "empty": "No links yet. Select photos in Gallery and choose Share.",
     "rowCreated_one": "{{count}} photo · created {{created}}",
     "rowCreated_other": "{{count}} photos · created {{created}}",
     "neverExpires": " · never expires",
@@ -1188,8 +1188,8 @@
     "loading": "Loading watermarks",
     "loadErrorTitle": "Could not load watermarks",
     "emptyTitle": "No watermarks yet",
-    "createInLibrary": "Create a watermark in Saved Watermarks",
-    "legend": "Saved Watermarks",
+    "createInLibrary": "Create a watermark in Watermark Library",
+    "legend": "Watermark Library",
     "importTitle": "Import watermarks",
     "importDescription": "Choose a Lumafoil watermark file. Its watermarks, and any logos they use, are added to this library.",
     "presetFileLabel": "Watermark file",
@@ -1216,14 +1216,14 @@
     "privacyNote": "Editing runs on your device. You choose what to save or share.",
     "formatsLabel": "Photos · PDFs · Video",
     "workflowHeading": "Open. Adjust. Export.",
-    "workflowNote": "Keep reusable watermarks in Saved Watermarks and saved photos in Watermarked Images. Organize both into folders within your workspace.",
+    "workflowNote": "Keep reusable watermarks in Watermark Library and saved photos in Gallery. Organize both into folders within your workspace.",
     "steps": {
       "openTitle": "Open Your Files",
       "openBody": "Choose a photo, PDF, or supported video from your device or connected storage. Use Bulk for multiple files. Your source files remain unchanged.",
       "markTitle": "Choose And Adjust",
       "markBody": "Start with a preset or saved watermark, then edit its text, artwork, size, position, and appearance beside the preview.",
       "exportTitle": "Save Or Share",
-      "exportBody": "Download the result or choose a cloud folder. Save finished photos to Watermarked Images and create links for the photos you want to share."
+      "exportBody": "Download the result or choose a cloud folder. Save finished photos to Gallery and create links for the photos you want to share."
     },
     "github": "GitHub",
     "featuresIntro": "Design a watermark, apply it across your files, and choose how to save or share the results.",
@@ -1250,8 +1250,8 @@
         "body": "Turn a website address or text into a QR code. Keep separate saved codes for your portfolio, contact page, or different projects, then reuse them on your files."
       },
       "templates": {
-        "title": "18 Presets And Your Own Saved Watermarks",
-        "body": "Start with included presets such as Draft, Confidential, Do Not Copy, Proof, review stamps, or photo credits. Customize a preset and keep your version in Saved Watermarks. Organize saved watermarks into folders and reuse them in Images, Documents, Videos, or Bulk."
+        "title": "18 Presets And Your Own Watermark Library",
+        "body": "Start with included presets such as Draft, Confidential, Do Not Copy, Proof, review stamps, or photo credits. Customize a preset and keep your version in Watermark Library. Organize saved watermarks into folders and reuse them in Images, Documents, Videos, or Bulk."
       },
       "editing": {
         "title": "Crop, Resize, And Adjust",
@@ -1275,15 +1275,15 @@
       },
       "gallery": {
         "title": "Folders And Recent Work",
-        "body": "Organize watermarks in Saved Watermarks and finished photos in Watermarked Images with folders. Browse Recent Work in thumbnail, list, or details views. Share selected photos through a link, or grant access to a workspace."
+        "body": "Organize watermarks in Watermark Library and finished photos in Gallery with folders. Browse Recent Work in thumbnail, list, or details views. Share selected photos through a link, or grant access to a workspace."
       },
       "sharing": {
         "title": "Share Photos Or A Workspace",
-        "body": "Create expiring, revocable links for selected photos and manage them in Watermarked Images. Workspace owners can grant View or Edit access through a link, email invitation, or direct addition of an existing user. Workspace access is separate from an invitation to join Lumafoil."
+        "body": "Create expiring, revocable links for selected photos and manage them in Gallery. Workspace owners can grant View or Edit access through a link, email invitation, or direct addition of an existing user. Workspace access is separate from an invitation to join Lumafoil."
       },
       "offline": {
         "title": "Work Offline, Sync Later",
-        "body": "Prepare the app for offline use while signed in. Edit photos and watermarks and queue Watermarked Images saves without a connection. Reconnect with the same account to sync. Cloud transfers, invitations, and sharing changes require a connection."
+        "body": "Prepare the app for offline use while signed in. Edit photos and watermarks and queue Gallery saves without a connection. Reconnect with the same account to sync. Cloud transfers, invitations, and sharing changes require a connection."
       },
       "privacy": {
         "title": "Your Account, Your Workspace",
@@ -1323,7 +1323,7 @@
       "photos": {
         "heading": "Photos are processed on your device",
         "p1": "Your photos are watermarked on your device. Nothing is uploaded unless you choose to save or share it, and originals never are.",
-        "p2": "You choose whether to download the output, save it to Watermarked Images, transfer it to connected cloud storage, or create a sharing link."
+        "p2": "You choose whether to download the output, save it to Gallery, transfer it to connected cloud storage, or create a sharing link."
       },
       "storage": {
         "heading": "Accounts, saved work and offline copies",
@@ -1466,7 +1466,7 @@
         "rows": {
           "access": {
             "item": "See and export your data",
-            "detail": "Account settings, “Download your data”: one JSON file with everything Lumafoil keeps about your account. Photos, watermarks and logos download from Watermarked Images and Saved Watermarks."
+            "detail": "Account settings, “Download your data”: one JSON file with everything Lumafoil keeps about your account. Photos, watermarks and logos download from Gallery and Watermark Library."
           },
           "erase": {
             "item": "Delete your data",
@@ -1637,7 +1637,7 @@
       "content": {
         "heading": "Your content",
         "p1": "You keep every right you already hold in the photos and watermarks you upload or create. You are responsible for having the right to use the images you bring to the service.",
-        "p2": "Content is processed for the features you choose. Watermarked Images saves use Cloudflare; selected cloud transfers and sharing send content to providers or recipients. Lumafoil does not use it to train models. Bundled artwork has separate license-notice requirements."
+        "p2": "Content is processed for the features you choose. Gallery saves use Cloudflare; selected cloud transfers and sharing send content to providers or recipients. Lumafoil does not use it to train models. Bundled artwork has separate license-notice requirements."
       },
       "acceptableUse": {
         "heading": "Acceptable use",
@@ -1849,7 +1849,7 @@
     "dataExport": {
       "title": "Your data",
       "description": "Download a copy of everything Lumafoil keeps about your account: profile, sign-in methods, devices, workspaces you belong to, invitations, connected cloud storage and your activity history. Passwords, keys and tokens are never included.",
-      "content": "Photos, watermarks and logos stay in your workspaces: download them from Watermarked Images and from Saved Watermarks (Export).",
+      "content": "Photos, watermarks and logos stay in your workspaces: download them from Gallery and from Watermark Library (Export).",
       "download": "Download your data",
       "done": "Your data was downloaded."
     }
@@ -1877,7 +1877,7 @@
     "retry": "Try again",
     "preferenceError": "Couldn't save your view preference.",
     "activityPending": "Recent work could not be updated. Reopen the item to try again.",
-    "empty": "Your recent work appears here. Save photos to Watermarked Images and open watermarks to keep them close.",
+    "empty": "Your recent work appears here. Save photos to Gallery and open watermarks to keep them close.",
     "noMatches": "No recent work matches your search.",
     "start": "Open editor",
     "detailsLabel": "Recent work details",
@@ -1891,8 +1891,8 @@
     "preset": "Watermark",
     "pending": "Activity waiting to sync",
     "saved": "Saved",
-    "gallery": "Watermarked Images",
-    "library": "Watermark library",
+    "gallery": "Gallery",
+    "library": "Watermark Library",
     "needsAttention": "Needs attention",
     "workPending": "Work waiting to sync",
     "views": {
@@ -1957,8 +1957,8 @@
   },
   "folders": {
     "heading": "Folders",
-    "rootPhoto": "Watermarked Images",
-    "rootPreset": "Saved Watermarks",
+    "rootPhoto": "Gallery",
+    "rootPreset": "Watermark Library",
     "path": "Folder Path",
     "new": "New Folder",
     "name": "Folder Name",
@@ -1995,7 +1995,7 @@
     "category": "Preset Category",
     "use": "Use {{name}}",
     "empty": "No matching presets.",
-    "unavailable": "This preset is unavailable. Choose a preset from the Saved Watermarks.",
+    "unavailable": "This preset is unavailable. Choose a preset from the Watermark Library.",
     "categories": {
       "all": "All",
       "documents": "Documents",
@@ -2099,7 +2099,7 @@
     },
     "export": {
       "title": "Save Your Image",
-      "body": "Save Image opens the output controls. Download, share, save to Watermarked Images, or choose a cloud folder. PNG is the lossless default; other formats and quality settings are your choice."
+      "body": "Save Image opens the output controls. Download, share, save to Gallery, or choose a cloud folder. PNG is the lossless default; other formats and quality settings are your choice."
     },
     "documents": {
       "title": "Documents",
@@ -2114,11 +2114,11 @@
       "body": "Process images, PDFs and videos together. Choose a watermark, review individual results, and download completed files in a ZIP. A failed file does not discard the other results."
     },
     "library": {
-      "title": "Saved Watermarks",
+      "title": "Watermark Library",
       "body": "Organize your reusable designs into folders. Search, filter, switch views and find recent work here. Designs belong to the current workspace and sync when you reconnect."
     },
     "gallery": {
-      "title": "Watermarked Images",
+      "title": "Gallery",
       "body": "Find recent saved images, organize folders and change views. Create and manage sharing links for selected images. Check A Photo looks for Lumafoil’s invisible mark."
     },
     "account": {

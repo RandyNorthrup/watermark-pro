@@ -370,7 +370,7 @@ async function followVisibleDestination(scope, destinationLabel, expectedHref) {
   return false
 }
 
-/** Reaches a destination the way a user of this layout would: radial menu, tab bar, or the menu sheet. */
+/** Reaches a destination the way a user of this layout would: persistent sidebar, tab bar, or the menu sheet. */
 async function navigateTo(page, destinationLabel, expectedHref) {
   const locale = await page.locator('html').getAttribute('lang')
   if (!LOCALES.includes(locale)) throw new Error('Unsupported navigation locale')
@@ -382,23 +382,9 @@ async function navigateTo(page, destinationLabel, expectedHref) {
     await access.getByRole('button', { name: label(locale, 'gallery.close'), exact: true }).click()
   if (await followVisibleDestination(page.getByRole('navigation'), destinationLabel, expectedHref))
     return
-  const radial = page.getByRole('button', {
-    name: label(locale, 'shell.openNavigation'),
-    exact: true,
-  })
-  // Overlays load on first use; each branch waits for what it opened before reading it.
-  const menuLabel = label(locale, 'shell.menu')
-  if (await radial.isVisible()) {
-    await radial.click()
-    await page.getByRole('dialog', { name: menuLabel, exact: true }).waitFor()
-    if (
-      await followVisibleDestination(page.getByRole('navigation'), destinationLabel, expectedHref)
-    )
-      return
-    await page.keyboard.press('Escape')
-  }
   // The active navigation is authoritative: translated Admin and workspace
   // labels can coincide, while the account menu targets a different section.
+  const menuLabel = label(locale, 'shell.menu')
   const menu = page.getByRole('button', { name: menuLabel, exact: true })
   if (await menu.isVisible()) {
     await menu.click()
@@ -752,8 +738,8 @@ async function captureProfile(profileName) {
       await page.getByRole('button', { name: 'Save Image' }).click()
       await page.getByRole('combobox', { name: 'Format', exact: true }).click()
       await page.getByRole('option', { name: 'PNG', exact: true }).click()
-      await page.getByRole('button', { name: 'Save To Watermarked Images' }).click()
-      await page.getByText(/Saved .* to Watermarked Images\./).waitFor()
+      await page.getByRole('button', { name: 'Save to Gallery' }).click()
+      await page.getByText(/Saved .* to Gallery\./).waitFor()
       await page.getByRole('tab', { name: 'Crop' }).click()
       const preview = page.getByRole('img', { name: /^Photo with/ })
       const beforeCrop = await preview.getAttribute('src')

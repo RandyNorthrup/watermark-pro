@@ -102,7 +102,7 @@ test('stamps camera tokens and independently proves keep, GPS removal, and strip
     email: `metadata-${crypto.randomUUID()}@example.test`,
     password: 'synthetic metadata passphrase',
   })
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   const text = page.getByRole('textbox', { name: 'Text', exact: true })
   await text.fill('')

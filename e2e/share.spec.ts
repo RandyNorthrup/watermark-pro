@@ -26,7 +26,7 @@ test('publishes a link, serves a visitor, and revokes', async ({ browser, page, 
   test.slow()
   await createWorkspace(page, request, owner, organizationName)
 
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('© Sal')
   await page.getByLabel('Watermark name').fill('Share preset')
@@ -36,8 +36,8 @@ test('publishes a link, serves a visitor, and revokes', async ({ browser, page, 
   await page.getByRole('button', { name: 'Save Image' }).click()
   await page.getByRole('combobox', { name: 'Format' }).click()
   await page.getByRole('option', { name: 'PNG' }).click()
-  await page.getByRole('button', { name: 'Save To Watermarked Images' }).click()
-  await page.getByRole('status').getByRole('link', { name: 'Watermarked Images' }).click()
+  await page.getByRole('button', { name: 'Save to Gallery' }).click()
+  await page.getByRole('status').getByRole('link', { name: 'Gallery' }).click()
 
   await page.getByRole('checkbox', { name: 'Select sample-photo-watermarked.png' }).check()
   await page.getByRole('button', { name: 'Share 1' }).click()
@@ -74,7 +74,7 @@ test('publishes a link, serves a visitor, and revokes', async ({ browser, page, 
   )
   expect(tampered.status()).toBe(404)
 
-  await navigateTo(page, 'Watermarked Images')
+  await navigateTo(page, 'Gallery')
   await expect(page.getByRole('link', { name: 'Shares', exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Manage Links', exact: true }).click()
   const links = page.getByRole('dialog', { name: 'Manage Links', exact: true })

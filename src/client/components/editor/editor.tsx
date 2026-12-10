@@ -1164,10 +1164,7 @@ function EditorSession({
       </Card>
 
       <Card className="min-w-0 overflow-hidden p-0">
-        <div
-          data-toolbox-scroll=""
-          className="app-scroll-region flex max-h-[75svh] min-w-0 flex-col gap-4 overflow-y-auto overscroll-y-auto p-4 lg:max-h-[calc(100svh-8rem)]"
-        >
+        <div data-toolbox-scroll="" className="flex min-w-0 flex-col gap-4 p-4">
           <Tabs.Root
             value={tool}
             onValueChange={(value) => {

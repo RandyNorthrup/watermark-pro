@@ -78,7 +78,7 @@ test('exports a recoverable invisible PNG mark and distinguishes absent and unre
   expect(pngSize(marked)).toEqual(PHOTO_SIZE)
   expect(await decodedMessage(marked)).toBe(MESSAGE)
 
-  await navigateTo(page, 'Watermarked Images')
+  await navigateTo(page, 'Gallery')
   await page.getByRole('link', { name: 'Check a photo', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Verify a photo')
   const input = page.getByLabel('Photo to check', { exact: true })

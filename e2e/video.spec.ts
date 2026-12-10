@@ -85,9 +85,6 @@ interface PhoneTransportObservation {
   dockTop: number
   dockPosition: string
   viewerBottom: number
-  viewerLeft: number
-  railRight: number
-  railWidth: number
   canvasHitSelf: boolean
   hitSelf: boolean
 }
@@ -97,9 +94,8 @@ const PHONE_TRANSPORT_OBSERVATION = `(() => {
   const button = document.querySelector('.studio-transport button');
   const dock = document.querySelector('[data-mobile-tools]');
   const viewer = document.querySelector('.studio-viewer');
-  const rail = document.querySelector('[data-workspace-navigation]');
   const video = document.querySelector('.studio-player video');
-  if (button === null || dock === null || viewer === null || rail === null || video === null)
+  if (button === null || dock === null || viewer === null || video === null)
     throw new Error('Phone playback controls are missing.');
   const bounds = button.getBoundingClientRect();
   const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
@@ -113,9 +109,6 @@ const PHONE_TRANSPORT_OBSERVATION = `(() => {
     dockTop: dock.getBoundingClientRect().top,
     dockPosition: getComputedStyle(dock).position,
     viewerBottom: viewer.getBoundingClientRect().bottom,
-    viewerLeft: viewer.getBoundingClientRect().left,
-    railRight: rail.getBoundingClientRect().right,
-    railWidth: rail.getBoundingClientRect().width,
     canvasHitSelf: canvasHit === video || (canvasHit !== null && video.contains(canvasHit)),
     hitSelf: hit === button || (hit !== null && button.contains(hit)),
   };
@@ -133,12 +126,12 @@ async function openVideo(page: Page, request: APIRequestContext) {
     email: `video-${crypto.randomUUID()}@example.test`,
     password: 'synthetic video passphrase',
   })
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('© Reel')
   await page.getByLabel('Watermark name').fill('Video preset')
   await page.getByRole('button', { name: 'Save watermark' }).click()
-  const library = page.getByRole('region', { name: 'Saved Watermarks', exact: true })
+  const library = page.getByRole('region', { name: 'Watermark Library', exact: true })
   await expect(library.getByRole('link', { name: 'Video preset', exact: true })).toBeVisible()
   await navigateTo(page, 'Videos')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Videos')
@@ -155,10 +148,10 @@ async function expectUnsupported(page: Page) {
   await expect(page.getByRole('button', { name: 'Export Video', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Download / })).toHaveCount(0)
   await expectAccessible(page)
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Video preset', exact: true }),
   ).toBeVisible()
 }
@@ -265,9 +258,6 @@ test.describe('native video editing', () => {
       expect(viewport.canvasHitSelf).toBe(true)
       expect(viewport.dockPosition).toBe('static')
       expect(viewport.viewerBottom).toBeLessThanOrEqual(viewport.dockTop)
-      expect(viewport.railWidth).toBeGreaterThan(0)
-      expect(viewport.railRight).toBeLessThanOrEqual(viewport.viewerLeft)
-      await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible()
       await page.screenshot({ path: testInfo.outputPath('initial-phone-transport.png') })
     }

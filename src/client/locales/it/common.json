@@ -5,12 +5,12 @@
   "shell": {
     "loadingTools": "Caricamento degli strumenti",
     "nav": {
-      "library": "Filigrane salvate",
+      "library": "Libreria filigrane",
       "editor": "Immagini",
       "bulk": "Lotto",
       "video": "Video",
       "documents": "Documenti",
-      "gallery": "Immagini con filigrana",
+      "gallery": "Galleria",
       "members": "Membri",
       "audit": "Registro",
       "admin": "Admin",
@@ -39,8 +39,8 @@
     "supportPrompt": "Se Lumafoil ti è utile, considera una donazione.",
     "donate": "Dona",
     "supportPayPal": "Dona con PayPal (nuova scheda)",
-    "openNavigation": "Apri navigazione",
-    "closeNavigation": "Chiudi navigazione"
+    "collapseSidebar": "Comprimi barra laterale",
+    "expandSidebar": "Espandi barra laterale"
   },
   "auth": {
     "backToSignIn": "Torna all'accesso",
@@ -131,8 +131,8 @@
   },
   "library": {
     "orgRequired": "Crea uno spazio di lavoro o unisciti a uno per creare una libreria di filigrane.",
-    "heading": "Filigrane salvate",
-    "description": "Filigrane salvate in {{name}}. Applicale a un file o a un intero gruppo.",
+    "heading": "Libreria filigrane",
+    "description": "Libreria filigrane in {{name}}. Applicale a un file o a un intero gruppo.",
     "export": "Esporta",
     "exportPreset": "Esporta {{name}}",
     "importPresets": "Importa preset",
@@ -680,7 +680,7 @@
   },
   "gallery": {
     "orgRequired": "Crea uno spazio di lavoro o unisciti a uno per avere una galleria.",
-    "heading": "Immagini con filigrana",
+    "heading": "Galleria",
     "description": "Foto con filigrana salvate in {{name}}. Cerca, filtra, scarica o elimina.",
     "usage_one": "{{count}} foto · {{used}} di {{max}}",
     "usage_many": "{{count}} foto · {{used}} di {{max}}",
@@ -739,7 +739,7 @@
     "link": "Link",
     "noExpiry": "Questo link non scade.",
     "expires": "Scade {{when}}.",
-    "manageLinks": "Gestisci link: Immagini con filigrana.",
+    "manageLinks": "Gestisci link: Galleria.",
     "linkCopied": "Link copiato negli appunti.",
     "linkShared": "Link condiviso.",
     "copyLink": "Copia link",
@@ -1482,7 +1482,7 @@
         "rows": {
           "access": {
             "item": "Vedere ed esportare i tuoi dati",
-            "detail": "Impostazioni account, “Scarica i tuoi dati”: un unico file JSON con tutto ciò che Lumafoil conserva sul tuo account. Foto, filigrane e loghi si scaricano da “Immagini con filigrana” e da “Filigrane salvate”."
+            "detail": "Impostazioni account, “Scarica i tuoi dati”: un unico file JSON con tutto ciò che Lumafoil conserva sul tuo account. Foto, filigrane e loghi si scaricano da “Galleria” e da “Libreria filigrane”."
           },
           "erase": {
             "item": "Eliminare i tuoi dati",
@@ -1866,7 +1866,7 @@
     "dataExport": {
       "title": "I tuoi dati",
       "description": "Scarica una copia di tutto ciò che Lumafoil conserva sul tuo account: profilo, metodi di accesso, dispositivi, spazi di lavoro di cui fai parte, inviti, archiviazione cloud collegata e cronologia delle attività. Password, chiavi e token non sono mai inclusi.",
-      "content": "Foto, filigrane e loghi restano nei tuoi spazi di lavoro: scaricali da “Immagini con filigrana” e da “Filigrane salvate” (Esporta).",
+      "content": "Foto, filigrane e loghi restano nei tuoi spazi di lavoro: scaricali da “Galleria” e da “Libreria filigrane” (Esporta).",
       "download": "Scarica i tuoi dati",
       "done": "I tuoi dati sono stati scaricati."
     }
@@ -1909,7 +1909,7 @@
     "pending": "Attività da sincronizzare",
     "saved": "Salvato",
     "gallery": "Galleria",
-    "library": "Libreria delle filigrane",
+    "library": "Libreria filigrane",
     "needsAttention": "Richiede attenzione",
     "workPending": "Lavoro da sincronizzare",
     "views": {
@@ -2008,7 +2008,7 @@
   "folders": {
     "heading": "Cartelle",
     "rootPhoto": "Galleria",
-    "rootPreset": "Filigrane salvate",
+    "rootPreset": "Libreria filigrane",
     "path": "Percorso cartella",
     "new": "Nuova cartella",
     "name": "Nome cartella",
@@ -2132,11 +2132,11 @@
       "body": "Elabora immagini, PDF e video insieme. Scegli una filigrana, controlla i risultati e scarica i file completati in uno ZIP. Un errore non elimina gli altri risultati."
     },
     "library": {
-      "title": "Filigrane salvate",
+      "title": "Libreria filigrane",
       "body": "Organizza i modelli riutilizzabili in cartelle. Cerca, filtra, cambia vista e trova il lavoro recente. I modelli appartengono allo spazio corrente e si sincronizzano alla riconnessione."
     },
     "gallery": {
-      "title": "Immagini con filigrana",
+      "title": "Galleria",
       "body": "Trova le immagini recenti, organizza cartelle e cambia vista. Crea e gestisci collegamenti per le immagini selezionate. Controlla Una Foto cerca la filigrana invisibile di Lumafoil."
     },
     "account": {

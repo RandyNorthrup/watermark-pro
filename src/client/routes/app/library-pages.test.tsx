@@ -61,7 +61,7 @@ describe('library page', () => {
       requestUrl(input).endsWith('/watermarks') ? pending.promise : fetcher(input, init),
     )
     renderApp('/app/library')
-    await screen.findByRole('heading', { name: 'Saved Watermarks' })
+    await screen.findByRole('heading', { name: 'Watermark Library' })
     const exportButton = screen.getByRole('button', { name: 'Export' })
     expect(exportButton).toBeDisabled()
     expect(screen.queryByText('Studio signature')).not.toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('library page', () => {
       ],
     })
     renderApp('/app/library')
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Saved Watermarks')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Watermark Library')
     expect(await screen.findByText('“© Acme Studio” in Inter Variable')).toBeInTheDocument()
     expect(screen.getByText('bottom right')).toBeInTheDocument()
     expect(screen.getByText('Manual contrast')).toBeInTheDocument()
@@ -183,7 +183,7 @@ describe('library page', () => {
     installLibraryApi({ failWith: 'forbidden' })
     renderApp('/app/library')
     expect(
-      await within(await screen.findByRole('region', { name: 'Saved Watermarks' })).findByRole(
+      await within(await screen.findByRole('region', { name: 'Watermark Library' })).findByRole(
         'alert',
       ),
     ).toHaveTextContent('Your role does not allow this.')
@@ -332,12 +332,12 @@ describe('preset designer', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/library'))
     await user.click(await screen.findByRole('button', { name: 'QR codes only' }))
     expect(
-      within(screen.getByRole('region', { name: 'Saved Watermarks' })).getByRole('link', {
+      within(screen.getByRole('region', { name: 'Watermark Library' })).getByRole('link', {
         name: /^Portfolio QR/,
       }),
     ).toBeInTheDocument()
     expect(
-      within(screen.getByRole('region', { name: 'Saved Watermarks' })).getByRole('link', {
+      within(screen.getByRole('region', { name: 'Watermark Library' })).getByRole('link', {
         name: /^Contact QR/,
       }),
     ).toBeInTheDocument()
@@ -348,7 +348,7 @@ describe('preset designer', () => {
         .map((preset) => (preset.spec.kind === 'qr' ? preset.spec.content : '')),
     ).toEqual(['https://example.com/portfolio', 'https://example.com/contact'])
     await user.click(
-      within(screen.getByRole('region', { name: 'Saved Watermarks' })).getByRole('link', {
+      within(screen.getByRole('region', { name: 'Watermark Library' })).getByRole('link', {
         name: /^Portfolio QR/,
       }),
     )
@@ -405,7 +405,7 @@ describe('preset designer', () => {
       style: { tiling: { enabled: true } },
     })
     expect(
-      await within(await screen.findByRole('region', { name: 'Saved Watermarks' })).findByText(
+      await within(await screen.findByRole('region', { name: 'Watermark Library' })).findByText(
         'Tiled signature',
       ),
     ).toBeInTheDocument()

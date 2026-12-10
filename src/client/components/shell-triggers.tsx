@@ -3,8 +3,8 @@
  * own until someone reaches for one; the deferred overlay modules then render
  * the same trigger inside the real menu or sheet (`ui/deferred-overlay.ts`).
  */
-import { Building2, ChevronsUpDown, type LucideIcon, Menu, X } from 'lucide-react'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { Building2, ChevronsUpDown, Menu } from 'lucide-react'
+import type { ButtonHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Avatar } from './ui/avatar'
@@ -69,30 +69,5 @@ export function NavigationMenuTrigger(props: TriggerProps) {
     <Button type="button" variant="ghost" size="icon" aria-label={t('shell.menu')} {...props}>
       <Menu aria-hidden="true" className="size-5" />
     </Button>
-  )
-}
-
-/** A destination in the floating desktop navigation. */
-export interface GooeyDestination {
-  id: string
-  label: string
-  icon: LucideIcon
-  isCurrent: boolean
-  renderLink: (props: { className: string; children: ReactNode }) => ReactNode
-}
-
-/** The half-circle handle; while its panel is open the panel's own close button takes over. */
-export function GooeyTrigger({ isOpen, ...props }: TriggerProps & { isOpen: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <button
-      type="button"
-      className="gooey-trigger"
-      aria-hidden={isOpen}
-      aria-label={t(isOpen ? 'shell.closeNavigation' : 'shell.openNavigation')}
-      {...props}
-    >
-      {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-    </button>
   )
 }

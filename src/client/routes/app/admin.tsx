@@ -69,7 +69,7 @@ function AdminPage() {
   const { section } = Route.useSearch()
   const isAdmin = isPlatformAdmin(session.user)
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">{t('admin.heading')}</h1>
         <p className="mt-1 text-sm text-ink-muted">{t('admin.description')}</p>

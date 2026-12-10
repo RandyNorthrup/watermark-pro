@@ -189,7 +189,7 @@ async function templateAndFolder(page, actor, profile) {
   await expect(page).toHaveURL((url) => url.searchParams.get('folderId') === folderId)
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks' })
+      .getByRole('region', { name: 'Watermark Library' })
       .getByRole('link', { name: 'Client Draft', exact: true }),
   ).toBeVisible()
   await inspect(page, `${profile}-folder-template`)

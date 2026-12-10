@@ -74,7 +74,7 @@ test('site invitations create separate private workspaces and protect account to
   expect(recipientWorkspace).not.toBe(ownerWorkspace)
   const foreignLibrary = await page.request.get(`/api/orgs/${ownerWorkspace}/watermarks`)
   expect(foreignLibrary.status()).toBe(403)
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await expect(page.getByText('Owner-only preset canary')).toHaveCount(0)
   await navigateTo(page, 'Members')
   const personalAccess = page.getByRole('dialog', { name: 'Manage Access' })

@@ -55,7 +55,7 @@ test('saves multiple QR codes and a licensed sticker for reuse', async ({ page, 
     { ...owner, email: `creative-${runId}@example.test` },
     `Creative ${runId}`,
   )
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   for (const [name, content] of [
     ['Portfolio QR', 'https://example.com/portfolio'],
     ['Contact QR', 'https://example.com/contact'],
@@ -68,7 +68,7 @@ test('saves multiple QR codes and a licensed sticker for reuse', async ({ page, 
     await page.getByRole('button', { name: 'Save watermark' }).click()
     await expect(
       page
-        .getByRole('region', { name: 'Saved Watermarks', exact: true })
+        .getByRole('region', { name: 'Watermark Library', exact: true })
         .getByRole('link', { name: name, exact: true }),
     ).toBeVisible()
   }
@@ -83,21 +83,21 @@ test('saves multiple QR codes and a licensed sticker for reuse', async ({ page, 
   await page.getByRole('button', { name: 'QR codes only' }).click()
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Portfolio QR', exact: true }),
   ).toBeVisible()
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Contact QR', exact: true }),
   ).toBeVisible()
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Camera sticker', exact: true }),
   ).toHaveCount(0)
   await page
-    .getByRole('region', { name: 'Saved Watermarks', exact: true })
+    .getByRole('region', { name: 'Watermark Library', exact: true })
     .getByRole('link', { name: 'Portfolio QR', exact: true })
     .click()
   await expect(page.getByLabel('QR code content')).toHaveValue('https://example.com/portfolio')
@@ -110,8 +110,8 @@ test('owner designs, saves, edits and deletes presets', async ({ page, request }
   test.slow()
   await createWorkspace(page, request, owner, organizationName)
 
-  await navigateTo(page, 'Saved Watermarks')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Watermark Library')
   await expect(page.getByText(/No watermarks yet/)).toBeVisible()
   await expectAccessible(page)
 
@@ -136,9 +136,9 @@ test('owner designs, saves, edits and deletes presets', async ({ page, request }
   await page.getByLabel('Watermark name').fill('Script signature')
   await page.getByRole('button', { name: 'Save watermark' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Saved Watermarks')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Watermark Library')
   const savedPreset = page
-    .getByRole('region', { name: 'Saved Watermarks', exact: true })
+    .getByRole('region', { name: 'Watermark Library', exact: true })
     .getByRole('link', { name: 'Script signature', exact: true })
   await expect(savedPreset).toBeVisible()
   // A link's icon can remain visible while its text is squeezed to zero width.
@@ -169,12 +169,12 @@ test('owner designs, saves, edits and deletes presets', async ({ page, request }
   await page.getByRole('button', { name: 'Save watermark' }).click()
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Corner logo', exact: true }),
   ).toBeVisible()
 
   await page
-    .getByRole('region', { name: 'Saved Watermarks', exact: true })
+    .getByRole('region', { name: 'Watermark Library', exact: true })
     .getByRole('link', { name: 'Script signature', exact: true })
     .click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Script signature')
@@ -184,19 +184,19 @@ test('owner designs, saves, edits and deletes presets', async ({ page, request }
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Script signature v2', exact: true }),
   ).toBeVisible()
 
   await page.getByRole('button', { name: 'Delete Script signature v2' }).click()
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Script signature v2', exact: true }),
   ).toHaveCount(0)
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: 'Corner logo', exact: true }),
   ).toBeVisible()
 
@@ -223,9 +223,9 @@ test('a viewer can browse presets but cannot change them', async ({ browser, pag
   await expect(viewerPage.getByRole('heading', { level: 1 })).toHaveText('Images')
   const joined = await expectActiveWorkspace(viewerPage, viewer, organizationName)
   expect(joined.member.role).toBe('viewer')
-  await navigateTo(viewerPage, 'Saved Watermarks')
-  await expect(viewerPage.getByRole('heading', { level: 1 })).toHaveText('Saved Watermarks')
-  const library = viewerPage.getByRole('region', { name: 'Saved Watermarks', exact: true })
+  await navigateTo(viewerPage, 'Watermark Library')
+  await expect(viewerPage.getByRole('heading', { level: 1 })).toHaveText('Watermark Library')
+  const library = viewerPage.getByRole('region', { name: 'Watermark Library', exact: true })
   await expect(library.getByRole('link', { name: 'Corner logo', exact: true })).toBeVisible()
   await expect(viewerPage.getByRole('link', { name: 'New watermark' })).toHaveCount(0)
   await expect(viewerPage.getByRole('button', { name: /^Delete / })).toHaveCount(0)

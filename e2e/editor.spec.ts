@@ -78,10 +78,10 @@ test('first photo goes from an empty library to a real watermarked export in the
     )
       changed += 1
   expect(changed).toBeGreaterThan(100)
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await expect(
     page
-      .getByRole('region', { name: 'Saved Watermarks', exact: true })
+      .getByRole('region', { name: 'Watermark Library', exact: true })
       .getByRole('link', { name: '© My first photo', exact: true }),
   ).toBeVisible()
 })
@@ -161,12 +161,12 @@ test('edits a photo end to end and downloads the result', async ({ page, request
   test.slow()
   await createWorkspace(page, request, owner, organizationName)
 
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('© Edie')
   await page.getByLabel('Watermark name').fill('Editor preset')
   await page.getByRole('button', { name: 'Save watermark' }).click()
-  const library = page.getByRole('region', { name: 'Saved Watermarks', exact: true })
+  const library = page.getByRole('region', { name: 'Watermark Library', exact: true })
   await expect(library.getByRole('link', { name: 'Editor preset', exact: true })).toBeVisible()
 
   // A QR code preset for the second layer.
@@ -268,12 +268,12 @@ test('filters and rotates a photo, and exports the turned result', async ({ page
   }
   await createWorkspace(page, request, adjuster, `Adjust ${runId}`)
 
-  await navigateTo(page, 'Saved Watermarks')
+  await navigateTo(page, 'Watermark Library')
   await page.getByRole('link', { name: 'New watermark' }).click()
   await page.getByRole('textbox', { name: 'Text' }).fill('© Ada')
   await page.getByLabel('Watermark name').fill('Ada preset')
   await page.getByRole('button', { name: 'Save watermark' }).click()
-  const library = page.getByRole('region', { name: 'Saved Watermarks', exact: true })
+  const library = page.getByRole('region', { name: 'Watermark Library', exact: true })
   await expect(library.getByRole('link', { name: 'Ada preset', exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'Open Ada preset in the editor' }).click()

@@ -274,12 +274,9 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
         onChange={(event) => setSearch(event.currentTarget.value)}
         className="max-w-sm"
       />
-      <div
-        data-testid="recent-results"
-        className="flex h-80 min-h-0 flex-col gap-4 overflow-y-auto sm:h-[22rem]"
-      >
+      <div data-testid="recent-results" className="flex flex-col gap-4">
         {isLoading ? (
-          <div className="flex min-h-full items-center justify-center">
+          <div className="flex min-h-40 items-center justify-center">
             <Spinner label={t('recent.loading')} />
           </div>
         ) : null}
@@ -307,7 +304,7 @@ export function RecentWork({ organizationId, organizationName, role, kind }: Rec
           <Alert tone="info">{t('recent.activityPending')}</Alert>
         )}
         {!isLoading && history.isSuccess && items.length === 0 ? (
-          <Card className="flex min-h-full flex-col items-start justify-center gap-3">
+          <Card className="flex min-h-40 flex-col items-start justify-center gap-3">
             <p className="text-sm text-ink-muted">
               {t(search === '' ? 'recent.empty' : 'recent.noMatches')}
             </p>

@@ -137,8 +137,8 @@ describe('bulk page', () => {
         (run) => run.settings.video?.quality === 'low' && run.settings.video.resolution === '720p',
       ),
     ).toBe(true)
-    expect(screen.getByText(/Watermarked Images saves include images only/)).toBeInTheDocument()
-    const saveActions = screen.getByRole('button', { name: 'Save 1 to gallery' }).parentElement
+    expect(screen.getByText(/Gallery saves include images only/)).toBeInTheDocument()
+    const saveActions = screen.getByRole('button', { name: 'Save 1 to Gallery' }).parentElement
     if (saveActions === null) throw new Error('Gallery save actions missing')
     await user.click(within(saveActions).getByRole('button', { name: 'Destination Folder' }))
     await user.click(screen.getByRole('button', { name: 'New Folder' }))
@@ -150,7 +150,7 @@ describe('bulk page', () => {
     await user.click(within(folderDialog).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.folders).toHaveLength(1))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    await user.click(screen.getByRole('button', { name: 'Save 1 to gallery' }))
+    await user.click(screen.getByRole('button', { name: 'Save 1 to Gallery' }))
     await waitFor(() => expect(api.gallery.photos).toHaveLength(1))
     expect(api.gallery.photos[0]).toMatchObject({
       name: 'image-watermarked.png',
@@ -233,8 +233,8 @@ describe('bulk page', () => {
     ])
     await user.click(screen.getByRole('checkbox', { name: 'Studio signature' }))
     await user.click(screen.getByRole('button', { name: 'Start' }))
-    await screen.findByRole('button', { name: 'Save 1 to gallery' })
-    await user.click(screen.getByRole('button', { name: 'Save 1 to gallery' }))
+    await screen.findByRole('button', { name: 'Save 1 to Gallery' })
+    await user.click(screen.getByRole('button', { name: 'Save 1 to Gallery' }))
     expect(await screen.findByText(/1 could not be saved/)).toBeInTheDocument()
     expect(api.gallery.photos).toEqual([])
     await user.click(screen.getByRole('button', { name: 'Download report (CSV)' }))
@@ -249,7 +249,7 @@ describe('bulk page', () => {
     seedOwnerWorkspace(client())
     const library = installLibraryApi()
     const { queryClient } = renderApp('/app/bulk')
-    await screen.findByRole('link', { name: 'Create a watermark in Saved Watermarks' })
+    await screen.findByRole('link', { name: 'Create a watermark in Watermark Library' })
     expect(screen.queryByLabelText('Add a folder')).not.toBeInTheDocument()
     library.watermarks.push(makeWatermark())
     await act(() =>
@@ -399,7 +399,7 @@ describe('bulk page', () => {
     await user.click(screen.getByRole('button', { name: 'Start' }))
     await waitFor(() => expect(screen.getByText(/2 of 2 finished in/)).toBeInTheDocument())
 
-    await user.click(screen.getByRole('button', { name: 'Save 2 to gallery' }))
+    await user.click(screen.getByRole('button', { name: 'Save 2 to Gallery' }))
     expect(await screen.findByText(/All saved to the/)).toBeInTheDocument()
     expect(api.gallery.photos.map((stored) => stored.name)).toEqual([
       'a-watermarked.png',
@@ -410,7 +410,7 @@ describe('bulk page', () => {
     api.gallery.uploadFailsWith = 'quotaExceeded'
     await user.click(screen.getByRole('button', { name: 'Start' }))
     await waitFor(() => expect(screen.getByText(/2 of 2 finished in/)).toBeInTheDocument())
-    await user.click(screen.getByRole('button', { name: 'Save 2 to gallery' }))
+    await user.click(screen.getByRole('button', { name: 'Save 2 to Gallery' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('2 could not be saved')
   })
 
@@ -437,7 +437,7 @@ describe('bulk page', () => {
     installLibraryApi()
     const { unmount } = renderApp('/app/bulk')
     expect(
-      await screen.findByRole('link', { name: 'Create a watermark in Saved Watermarks' }),
+      await screen.findByRole('link', { name: 'Create a watermark in Watermark Library' }),
     ).toBeInTheDocument()
     unmount()
 

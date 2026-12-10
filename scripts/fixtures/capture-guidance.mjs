@@ -28,8 +28,8 @@ const TOUR_STOPS = [
   ['Documents', '/app/documents'],
   ['Videos', '/app/video'],
   ['Bulk', '/app/bulk'],
-  ['Saved Watermarks', '/app/library'],
-  ['Watermarked Images', '/app/gallery'],
+  ['Watermark Library', '/app/library'],
+  ['Gallery', '/app/gallery'],
   ['Account And Cloud', '/app/account'],
   ['Workspaces And Access', '/app/account'],
 ]

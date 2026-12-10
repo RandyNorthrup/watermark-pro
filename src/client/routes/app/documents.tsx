@@ -21,7 +21,7 @@ function DocumentsPage() {
     return <Alert tone="info">{t('documents.orgRequired')}</Alert>
   }
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-6">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">{t('documents.heading')}</h1>
         <p className="mt-1 text-sm text-ink-muted">{t('documents.description')}</p>

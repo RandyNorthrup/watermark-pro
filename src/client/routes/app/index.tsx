@@ -28,7 +28,7 @@ function DashboardPage() {
     organization?.invitations.filter((invitation) => invitation.status === 'pending').length ?? 0
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
         <p className="text-sm text-ink-muted">
           {t('dashboard.signedInAs', { email: session.user.email })}

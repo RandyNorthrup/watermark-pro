@@ -20,7 +20,7 @@ describe('public product explanation', () => {
       '551 Unique Font Families',
       '400 Colorful Vector Stickers',
       'Create And Save QR Watermarks',
-      '18 Presets And Your Own Saved Watermarks',
+      '18 Presets And Your Own Watermark Library',
       'Video Placement And Fade Effects',
       'Preview And Watermark PDF Pages',
       'Work Offline, Sync Later',

@@ -5,12 +5,12 @@
   "shell": {
     "loadingTools": "Hulpmiddelen worden geladen",
     "nav": {
-      "library": "Opgeslagen watermerken",
+      "library": "Watermerkbibliotheek",
       "editor": "Afbeeldingen",
       "bulk": "Batch",
       "video": "Video’s",
       "documents": "Documenten",
-      "gallery": "Afbeeldingen met watermerk",
+      "gallery": "Galerie",
       "members": "Leden",
       "audit": "Auditlogboek",
       "admin": "Beheer",
@@ -39,8 +39,8 @@
     "supportPrompt": "Helpt Lumafoil je? Overweeg dan een donatie.",
     "donate": "Doneren",
     "supportPayPal": "Doneren met PayPal (nieuw tabblad)",
-    "openNavigation": "Navigatie openen",
-    "closeNavigation": "Navigatie sluiten"
+    "collapseSidebar": "Zijbalk inklappen",
+    "expandSidebar": "Zijbalk uitklappen"
   },
   "auth": {
     "backToSignIn": "Terug naar aanmelden",
@@ -130,8 +130,8 @@
   },
   "library": {
     "orgRequired": "Maak een werkruimte aan of word er lid van om een watermerkbibliotheek op te bouwen.",
-    "heading": "Opgeslagen watermerken",
-    "description": "Opgeslagen watermerken in {{name}}. Pas ze toe op één bestand of een hele reeks.",
+    "heading": "Watermerkbibliotheek",
+    "description": "Watermerkbibliotheek in {{name}}. Pas ze toe op één bestand of een hele reeks.",
     "export": "Exporteren",
     "exportPreset": "{{name}} exporteren",
     "importPresets": "Presets importeren",
@@ -675,7 +675,7 @@
   },
   "gallery": {
     "orgRequired": "Maak een werkruimte aan of word er lid van om een galerie bij te houden.",
-    "heading": "Afbeeldingen met watermerk",
+    "heading": "Galerie",
     "description": "Foto’s met watermerk opgeslagen in {{name}}. Zoek, filter, download of verwijder.",
     "usage_one": "{{count}} foto · {{used}} van {{max}}",
     "usage_other": "{{count}} foto's · {{used}} van {{max}}",
@@ -729,7 +729,7 @@
     "link": "Link",
     "noExpiry": "Deze link verloopt niet.",
     "expires": "Verloopt {{when}}.",
-    "manageLinks": "Links beheren: Afbeeldingen met watermerk.",
+    "manageLinks": "Links beheren: Galerie.",
     "linkCopied": "Link gekopieerd naar het klembord.",
     "linkShared": "Link gedeeld.",
     "copyLink": "Link kopiëren",
@@ -1466,7 +1466,7 @@
         "rows": {
           "access": {
             "item": "Je gegevens bekijken en exporteren",
-            "detail": "Accountinstellingen, “Je gegevens downloaden”: één JSON-bestand met alles wat Lumafoil over je account bewaart. Foto’s, watermerken en logo’s download je via “Afbeeldingen met watermerk” en “Opgeslagen watermerken”."
+            "detail": "Accountinstellingen, “Je gegevens downloaden”: één JSON-bestand met alles wat Lumafoil over je account bewaart. Foto’s, watermerken en logo’s download je via “Galerie” en “Watermerkbibliotheek”."
           },
           "erase": {
             "item": "Je gegevens verwijderen",
@@ -1849,7 +1849,7 @@
     "dataExport": {
       "title": "Je gegevens",
       "description": "Download een kopie van alles wat Lumafoil over je account bewaart: profiel, aanmeldmethoden, apparaten, werkruimten waar je lid van bent, uitnodigingen, gekoppelde cloudopslag en je activiteitengeschiedenis. Wachtwoorden, sleutels en tokens worden nooit meegenomen.",
-      "content": "Foto’s, watermerken en logo’s blijven in je werkruimten: download ze via “Afbeeldingen met watermerk” en “Opgeslagen watermerken” (Exporteren).",
+      "content": "Foto’s, watermerken en logo’s blijven in je werkruimten: download ze via “Galerie” en “Watermerkbibliotheek” (Exporteren).",
       "download": "Je gegevens downloaden",
       "done": "Je gegevens zijn gedownload."
     }
@@ -1891,7 +1891,7 @@
     "preset": "Watermerk",
     "pending": "Activiteit wacht op synchronisatie",
     "saved": "Opgeslagen",
-    "gallery": "Galerij",
+    "gallery": "Galerie",
     "library": "Watermerkbibliotheek",
     "needsAttention": "Aandacht nodig",
     "workPending": "Werk wacht op synchronisatie",
@@ -1989,8 +1989,8 @@
   },
   "folders": {
     "heading": "Mappen",
-    "rootPhoto": "Galerij",
-    "rootPreset": "Opgeslagen watermerken",
+    "rootPhoto": "Galerie",
+    "rootPreset": "Watermerkbibliotheek",
     "path": "Mappad",
     "new": "Nieuwe map",
     "name": "Mapnaam",
@@ -2114,11 +2114,11 @@
       "body": "Verwerk afbeeldingen, PDF’s en video’s samen. Kies een watermerk, bekijk individuele resultaten en download voltooide bestanden als ZIP. Eén mislukt bestand verwijdert de andere resultaten niet."
     },
     "library": {
-      "title": "Opgeslagen watermerken",
+      "title": "Watermerkbibliotheek",
       "body": "Orden herbruikbare ontwerpen in mappen. Zoek, filter, wissel van weergave en vind recent werk. Ontwerpen horen bij de huidige werkruimte en synchroniseren zodra je weer verbinding hebt."
     },
     "gallery": {
-      "title": "Afbeeldingen met watermerk",
+      "title": "Galerie",
       "body": "Vind recente afbeeldingen, orden mappen en wissel van weergave. Maak en beheer deellinks voor geselecteerde afbeeldingen. Foto Controleren zoekt het onzichtbare Lumafoil-watermerk."
     },
     "account": {

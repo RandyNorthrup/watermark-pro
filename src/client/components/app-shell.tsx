@@ -9,9 +9,10 @@ import {
   Images,
   Layers,
   LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
   PencilRuler,
   ScrollText,
-  RefreshCw,
   ShieldCheck,
   Stamp,
   Users,
@@ -39,7 +40,6 @@ import { usePageTitles } from '../lib/page-title'
 import { isPlatformAdmin } from '../lib/platform-admin'
 import { useIsIdle } from '../lib/use-after-paint'
 import { BrandMark } from './brand-mark'
-import { GooeyNavigation } from './gooey-navigation'
 import { LanguageMenu } from './language-menu'
 import {
   AccountTrigger,
@@ -49,6 +49,8 @@ import {
 } from './shell-triggers'
 import { SupportPrompt } from './support-prompt'
 import { ThemeToggle } from './theme-toggle'
+import { Avatar } from './ui/avatar'
+import { Button } from './ui/button'
 import { useDeferredOverlay } from './ui/deferred-overlay'
 
 const OfflinePanel = lazy(async () => {
@@ -158,11 +160,22 @@ interface AppShellProps {
   children: ReactNode
 }
 
+const SIDEBAR_STORAGE_KEY = 'lumafoil.sidebar-collapsed'
+
+function isSidebarInitiallyCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 /**
- * Authenticated chrome. Wide screens: a floating gooey navigation button,
- * header workspace switcher and persistent sync controls. Phones: a bottom tab
- * bar with the four tools, and a "More" sheet for the rest. Both layouts
- * respect the device's safe areas.
+ * Authenticated chrome. Desktop (`lg+`): a full persistent sidebar expanded by
+ * default with a collapse toggle, brand mark, workspace switcher, every
+ * destination, and offline sync controls. Tablet & phone (`< lg`): a compact
+ * top bar with a themed slide-out navigation drawer (plus bottom tab bar on
+ * phones) to conserve canvas space.
  */
 export function AppShell({ session, organization, organizations, children }: AppShellProps) {
   usePageTitles()
@@ -170,15 +183,10 @@ export function AppShell({ session, organization, organizations, children }: App
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const search = useRouterState({ select: (state) => state.location.search })
   const locationHref = useRouterState({ select: (state) => state.location.href })
+  const [isSidebarCollapsed, setSidebarCollapsed] = useState(isSidebarInitiallyCollapsed)
   const isAdminArea = pathname.startsWith(ADMIN_NAV_ITEM.to) && isPlatformAdmin(session.user)
   const adminSection = currentAdminSection(search)
-  const syncStatus = useSyncExternalStore(subscribeOfflineStatus, offlineStatus)
-  const [isSyncOpened, setSyncOpened] = useState(false)
-  const syncMessage =
-    syncStatus.pending > 0
-      ? t('offline.pending', { count: syncStatus.pending })
-      : t('offline.upToDate')
-  const syncReadout = syncStatus.isOnline ? syncMessage : t('offline.disconnected')
+  const isSettingsAreaActive = isSettingsArea(pathname)
   const home = isPlatformAdmin(session.user) ? '/app' : '/app/editor'
   const navItems = navItemsFor(session, pathname)
   const currentItem = navItems.find((item) =>
@@ -188,6 +196,19 @@ export function AppShell({ session, organization, organizations, children }: App
     ? (ADMIN_SECTION_NAV_ITEMS.find((item) => item.section === adminSection)?.label ??
       'shell.nav.admin')
     : currentItem?.label
+
+  function toggleSidebar() {
+    setSidebarCollapsed((wasCollapsed) => {
+      const isCollapsed = !wasCollapsed
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(isCollapsed))
+      } catch {
+        // Storage may be unavailable in private windows; keep in-memory state.
+      }
+      return isCollapsed
+    })
+  }
+
   return (
     <div className="workspace-scene flex min-h-svh items-start">
       <a
@@ -196,48 +217,58 @@ export function AppShell({ session, organization, organizations, children }: App
       >
         {t('shell.skipToContent')}
       </a>
-      <GooeyNavigation
-        key={`${session.user.id}:${organization?.id ?? ''}:${locationHref}`}
-        label={t(isAdminArea ? 'admin.sectionsLabel' : 'shell.primaryNav')}
-        items={
-          isAdminArea
-            ? [
-                {
-                  id: 'account',
-                  isCurrent: false,
-                  label: t('accountAuth.heading'),
-                  icon: ArrowLeft,
-                  renderLink: (props) => <Link to="/app/account" {...props} />,
-                },
-                ...ADMIN_SECTION_NAV_ITEMS.map(({ section, label, icon }) => ({
-                  id: section,
-                  isCurrent: section === adminSection,
-                  label: t(label),
-                  icon,
-                  renderLink: (props: { className: string; children: ReactNode }) => (
-                    <Link
-                      to="/app/admin"
-                      search={{ section }}
-                      aria-current={section === adminSection ? 'page' : undefined}
-                      {...props}
-                    />
-                  ),
-                })),
-              ]
-            : navItems.map(({ to, label, icon, exact }) => ({
-                id: to,
-                isCurrent: exact ? pathname === to : pathname.startsWith(to),
-                label: t(label),
-                icon,
-                renderLink: (props: { className: string; children: ReactNode }) => (
-                  <Link to={to} activeOptions={{ exact }} {...props} />
-                ),
-              }))
-        }
-      />
+      <aside
+        data-workspace-navigation
+        data-collapsed={String(isSidebarCollapsed)}
+        className={cn(
+          'glass-chrome sticky top-4 my-4 ms-4 hidden h-[calc(100svh-2rem)] w-60 shrink-0 flex-col overflow-y-auto rounded-3xl border border-line px-4 py-6',
+          !isSidebarCollapsed && 'lg:flex',
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <BrandMark to={home} className="px-2 py-1" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t('shell.collapseSidebar')}
+            aria-expanded={!isSidebarCollapsed}
+            onClick={toggleSidebar}
+          >
+            <PanelLeftClose aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+        {isSettingsAreaActive ? (
+          <Link
+            to="/app/account"
+            className="glass-control mt-6 flex min-w-0 items-center gap-3 rounded-2xl border p-3"
+          >
+            <Avatar name={session.user.name} image={session.user.image} className="size-11" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold">{session.user.name}</span>
+              <span className="block truncate text-xs text-ink-muted">{session.user.email}</span>
+            </span>
+          </Link>
+        ) : null}
+        <div className={isSettingsAreaActive ? 'mt-4' : 'mt-6'}>
+          <OrganizationSwitcher
+            organization={organization}
+            organizations={organizations}
+            home={home}
+          />
+        </div>
+        {isAdminArea ? (
+          <AdminNavList currentSection={adminSection} className="mt-7" />
+        ) : (
+          <NavList items={navItems} label={t('shell.primaryNav')} className="mt-7" />
+        )}
+        <div className="mt-auto pt-6">
+          <DeferredWorkspaceSync userId={session.user.id} organizationId={organization?.id} />
+        </div>
+      </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="glass-chrome relative z-10 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:mx-4 md:mt-4 md:rounded-2xl md:border md:px-6 md:pt-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <div className="flex min-w-0 items-center gap-1 md:hidden">
+          <div className="flex min-w-0 items-center gap-1 lg:hidden">
             <MobileMenu
               key={locationHref}
               userId={session.user.id}
@@ -250,50 +281,32 @@ export function AppShell({ session, organization, organizations, children }: App
             />
             <BrandMark to={home} />
           </div>
-          <div className="hidden min-w-0 items-center gap-3 text-sm md:flex">
-            <BrandMark to={home} />
-            <div className="max-w-64 min-w-0">
-              <OrganizationSwitcher
-                organization={organization}
-                organizations={organizations}
-                home={home}
-              />
-            </div>
-            <span className="hidden truncate font-medium xl:block">
+          <div className="hidden min-w-0 items-center gap-3 text-sm lg:flex">
+            {isSidebarCollapsed ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('shell.expandSidebar')}
+                  aria-expanded={false}
+                  onClick={toggleSidebar}
+                >
+                  <PanelLeftOpen aria-hidden="true" className="size-4" />
+                </Button>
+                <BrandMark to={home} />
+              </>
+            ) : null}
+            <span className="truncate text-ink-muted">
+              {isSettingsAreaActive ? session.user.name : organization?.name}
+            </span>
+            <span aria-hidden="true" className="h-3.5 w-px rotate-[18deg] bg-control-line/65" />
+            <span className="font-medium">
               {currentLabel === undefined ? null : t(currentLabel)}
             </span>
           </div>
           <SupportPrompt />
           <div className="col-start-2 row-start-1 ms-auto flex items-center gap-2 lg:col-start-3">
-            <details
-              key={`sync:${session.user.id}:${organization?.id ?? ''}`}
-              className="workspace-sync hidden md:block"
-              onToggle={(event) => {
-                setSyncOpened(event.currentTarget.open)
-              }}
-            >
-              <summary
-                aria-label={t('offline.label')}
-                className="glass-control relative flex size-11 cursor-pointer items-center justify-center rounded-xl border"
-              >
-                <RefreshCw aria-hidden="true" className="size-4" />
-                {syncStatus.pending > 0 ? (
-                  <span className="absolute -end-1 -top-1 rounded-full bg-brand-700 px-1 text-xs font-semibold text-white">
-                    {syncStatus.pending}
-                  </span>
-                ) : null}
-                <span role="status" className="sr-only">
-                  {syncReadout}
-                </span>
-              </summary>
-              <div className="glass-popover absolute end-4 top-full mt-2 max-h-[70svh] w-72 overflow-y-auto rounded-xl border border-line p-3">
-                <DeferredWorkspaceSync
-                  userId={session.user.id}
-                  organizationId={organization?.id}
-                  isOpened={isSyncOpened}
-                />
-              </div>
-            </details>
             <LanguageMenu />
             <ThemeToggle />
             <UserMenu
@@ -325,16 +338,12 @@ export function AppShell({ session, organization, organizations, children }: App
 function DeferredWorkspaceSync({
   userId,
   organizationId,
-  isOpened,
 }: {
   userId: string
   organizationId: string | undefined
-  isOpened: boolean
 }) {
   const isIdle = useIsIdle()
-  return isOpened || isIdle ? (
-    <WorkspaceSync userId={userId} organizationId={organizationId} isVisible={isOpened} />
-  ) : null
+  return isIdle ? <WorkspaceSync userId={userId} organizationId={organizationId} /> : null
 }
 
 const GUIDANCE_IDLE_TIMEOUT_MS = 4000

@@ -572,7 +572,7 @@ function BulkSession({ organizationId, organizationName, canSave = false }: Bulk
   return (
     <PresetGate query={presets} emptyHint={t('bulk.emptyHint')}>
       {(list) => (
-        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <Card className="flex min-w-0 flex-col gap-4 p-4">
             <div
               onDragEnter={(event) => {

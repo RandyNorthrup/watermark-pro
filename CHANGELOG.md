@@ -7,6 +7,41 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Restore collapsible full desktop sidebar, unify theme styling, fix inner scrollbars, and rename navigation to Watermark Library & Gallery — 2026-12-09
+
+- **Full collapsible desktop sidebar & space-saving tablet/mobile drawer (`src/client/components/app-shell.tsx`, `src/client/components/shell-triggers.tsx`, `src/shared/constants.ts`, `src/client/styles/app.css`):**
+  Restores the full persistent glass desktop sidebar (`>= 1024px`), expanded by
+  default with an explicit `Collapse sidebar` / `Expand sidebar` toggle
+  persisted in `localStorage` (`lumafoil.sidebar-collapsed`), brand mark,
+  account identity card on settings/admin routes, workspace switcher, primary
+  navigation, and bottom offline sync panel. Tablet and phone viewports
+  (`< 1024px`) keep navigation collapsed behind the themed slide-out drawer
+  (plus the phone bottom tab bar) to conserve canvas space. Removes the
+  off-theme floating gooey menu, its CSS, and `docs/licenses/gooey-menu.txt`.
+- **Remove theme color overrides (`src/client/styles/app.css`):**
+  Removes `.video-studio`'s cool blue-grey palette overrides and hardcoded clip
+  colors so Video Studio inherits Lumafoil's warm-rose/charcoal glass theme
+  tokens cleanly in both light and dark modes (keeping `#000` only behind
+  active video frames).
+- **Eliminate unwanted inner scrollbars (`src/client/components/recent-work/recent-work.tsx`, `src/client/components/editor/editor.tsx`, `src/client/components/editor/media-tools.tsx`, `src/client/components/designer/shape-panel.tsx`, `src/client/components/video/video-timeline.tsx`, `src/client/components/video/project-media-pool.tsx`, `src/client/styles/app.css`):**
+  Removes fixed-height inner scrollboxes from Recent Work, Image/Documents
+  right-hand toolboxes, inline Shape picker, Video keyframe list, and stacked
+  mobile/tablet Video Studio panels so workspace sections expand naturally with
+  page scroll.
+- **Unify page widths, headers, and grid proportions across all `/app/*` routes (`src/client/routes/app/*.tsx`, `src/client/components/workspace-access.tsx`, `src/client/components/audit-page.tsx`, `src/client/components/bulk/bulk-tool.tsx`):**
+  Constrains management/settings/admin pages (`Overview`, `Account`, `Invitations`,
+  `Members`, `API & Agents`, `Audit`, `Admin`, `Verify`) to `max-w-5xl` and
+  media/workbench pages (`Images`, `Documents`, `Videos`, `Bulk`, `Watermark Library`,
+  `Gallery`, `Designer`) to `max-w-[96rem]` with uniform `gap-6` vertical
+  rhythm, matching `text-3xl font-semibold tracking-tight` page headers
+  (including `Videos`), balanced 2-column Account top cards (`items-start`),
+  `items-start` on the Bulk workbench so settings don't stretch vertically, and
+  3-column desktop preset cards (`xl:grid-cols-3`) in Watermark Library.
+- **Rename navigation destinations across all 12 locales (`src/client/locales/*/common.json`, tests, scripts):**
+  Renames `Saved Watermarks` -> `Watermark Library` and `Watermarked Images` ->
+  `Gallery` (`Save to Gallery`) consistently across all 12 locales, unit tests,
+  Playwright E2E tests, and screenshot scripts.
+
 ### Pro/Team Public REST API (`/api/v1/*`), Workspace API & Agents UI, and `@lumafoil/mcp` — 2026-12-09
 
 - **Scoped Workspace API tokens & `/api/v1/*` REST API (`migrations/0029_api_tokens.sql`, `src/worker/routes/api-tokens.ts`, `src/worker/routes/v1.ts`, `src/worker/routes/openapi.ts`):**

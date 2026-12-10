@@ -57,16 +57,11 @@ prevent a late export from replacing current output.
 
 ## Workspace navigation
 
-On wide screens, the sidebar collapses to a half-circle bullet flush against the leading edge
-of the workspace. Click it to expand labelled radial links, click a destination
-to navigate, or use Escape/outside-click to dismiss. Escape restores focus to the
-button. Closed destinations are absent from the tab order. Workspace selection
-and persistent offline controls are in the header; phone tabs and their menu
-sheet retain touch-sized navigation. Reduced motion removes the gooey animation.
-
-The circle effect adapts [Lucas Bebber's Gooey Menu](https://codepen.io/lbebber/pen/LELBEo).
-Its [MIT notice](licenses/gooey-menu.txt) is preserved. Filtered circle backgrounds
-are separate from sharp text/icons; no remote fonts, styles or scripts are loaded.
+On desktop (`>= 1024px`), the full glass sidebar is expanded by default with
+brand, workspace switcher, all workspace destinations, and offline sync
+controls, plus a collapse/expand toggle in the sidebar/header. On mobile and
+tablet (`< 1024px`), navigation stays collapsed behind the themed slide-out menu
+drawer (with a bottom tab bar on phones) to conserve canvas space.
 
 The phone toolbar uses compact panel icons with the same accessible names as the
 wide controls. Narrow timeline rulers retain three labelled seek points; zooming

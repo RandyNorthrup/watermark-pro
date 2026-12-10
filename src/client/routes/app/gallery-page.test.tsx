@@ -15,10 +15,10 @@ vi.mock('../../lib/auth-client', () => import('../../test-support/fake-auth-modu
 const client = fakeAuth
 
 function photoList() {
-  return within(screen.getByRole('region', { name: 'Watermarked Images' })).getByRole('list')
+  return within(screen.getByRole('region', { name: 'Gallery' })).getByRole('list')
 }
 async function readyPhotos() {
-  const region = await screen.findByRole('region', { name: 'Watermarked Images' })
+  const region = await screen.findByRole('region', { name: 'Gallery' })
   return await within(region).findByRole('list')
 }
 
@@ -88,7 +88,7 @@ describe('gallery page', () => {
       },
     })
     renderApp('/app/gallery')
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Watermarked Images')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Gallery')
     await waitFor(() =>
       expect(screen.getByTestId('usage-summary')).toHaveTextContent(
         `${String(PHOTO_PAGE_SIZE + 5)} photos · `,
@@ -179,7 +179,7 @@ describe('gallery page', () => {
     installLibraryApi({ failWith: 'forbidden' })
     renderApp('/app/gallery')
     expect(await screen.findByText("Couldn't load recent work")).toBeInTheDocument()
-    const gallery = within(screen.getByRole('region', { name: 'Watermarked Images' }))
+    const gallery = within(screen.getByRole('region', { name: 'Gallery' }))
     await waitFor(() => expect(gallery.getAllByRole('alert')).toHaveLength(2))
     for (const alert of gallery.getAllByRole('alert')) {
       expect(alert).toHaveTextContent('Your role does not allow this.')
