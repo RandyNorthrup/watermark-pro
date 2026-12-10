@@ -44,8 +44,16 @@ test('adds a passkey and signs in with it, without a password', async ({
         credential,
       })
     }
+    await second.session.send('WebAuthn.setAutomaticPresenceSimulation', {
+      authenticatorId: second.id,
+      enabled: false,
+    })
     await other.goto('/login')
     await other.getByRole('button', { name: 'Sign in with a passkey' }).click()
+    await second.session.send('WebAuthn.setAutomaticPresenceSimulation', {
+      authenticatorId: second.id,
+      enabled: true,
+    })
     await expect(other).toHaveURL(/\/app\/editor\/?$/)
     await expect(other.getByRole('heading', { level: 1 })).toHaveText('Images')
     const signedIn = await other.request.get('/api/auth/get-session')

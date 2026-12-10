@@ -4,26 +4,25 @@ import { expect } from './support'
 
 const OFFLINE_READY_TIMEOUT_MS = 120_000
 
-/** Opens the status region through the actual desktop or phone navigation. */
+/** Opens the status region through the actual desktop sidebar or mobile/tablet menu. */
 export async function openOfflinePanel(page: Page): Promise<{
   panel: Locator
   close: () => Promise<void>
 }> {
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   const isPhoneMenu = await menu.isVisible()
-  if (isPhoneMenu) await menu.click()
-  else await page.locator('header details.workspace-sync > summary').click()
+  if (isPhoneMenu) {
+    await menu.click()
+  } else {
+    const expand = page.getByRole('button', { name: 'Expand sidebar', exact: true })
+    if (await expand.isVisible()) await expand.click()
+  }
   const panel = page.getByRole('region', { name: 'Offline work', exact: true })
   await expect(panel).toBeVisible()
   return {
     panel,
     close: async () => {
-      if (!isPhoneMenu) {
-        const controls = page.locator('header details.workspace-sync')
-        if ((await controls.getAttribute('open')) !== null)
-          await controls.locator('summary').click()
-        return
-      }
+      if (!isPhoneMenu) return
       await page.getByRole('button', { name: 'Close menu' }).click()
       await expect(page.getByRole('dialog', { name: 'Menu' })).toHaveCount(0)
     },
