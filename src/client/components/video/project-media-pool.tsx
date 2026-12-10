@@ -34,7 +34,7 @@ export function ProjectMediaPool({
                 ) : (
                   <Music2 className="size-8" aria-hidden="true" />
                 )}
-                <span className="absolute end-1 bottom-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-xs">
+                <span className="absolute end-1 bottom-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-xs text-white">
                   {videoTimeLabel(asset.probe.durationSeconds)}
                 </span>
               </div>
