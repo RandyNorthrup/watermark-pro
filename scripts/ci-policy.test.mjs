@@ -128,15 +128,47 @@ test('a dispatch may narrow the audit matrix to one kind; a workflow call never 
       if (result.status !== 0) return null
       const written = await readFile(output, 'utf8')
       const { include } = JSON.parse(written.trim().replace(/^entries=/, ''))
-      return include.map((entry) => `${entry.kind}:${entry.label}`)
+      return include
     }
     const screenshots = ['desktop', 'phone', 'tablet', 'android'].map((p) => `screenshots:${p}`)
-    const lighthouse = ['desktop', 'mobile'].flatMap((factor) =>
-      AUDIT_SURFACES.map((surface) => `lighthouse:${factor}-${surface.id}`),
+    const expectedSurfaces = AUDIT_SURFACES.map((surface) => surface.id).toSorted((a, b) =>
+      a.localeCompare(b),
     )
-    assert.deepEqual(await kinds('all'), [...lighthouse, ...screenshots])
-    assert.deepEqual(await kinds('screenshots'), screenshots)
-    assert.deepEqual(await kinds('lighthouse'), lighthouse)
+    const verifyLighthouseCoverage = (entries) => {
+      const lighthouseEntries = entries.filter((entry) => entry.kind === 'lighthouse')
+      for (const factor of ['desktop', 'mobile']) {
+        const covered = lighthouseEntries
+          .filter((entry) => entry.factor === factor)
+          .flatMap((entry) => entry.surface.split(','))
+        assert.equal(covered.length, expectedSurfaces.length, `${factor} must not duplicate pages`)
+        assert.deepEqual(
+          covered.toSorted((a, b) => a.localeCompare(b)),
+          expectedSurfaces,
+          `${factor} must cover every declared audit surface`,
+        )
+      }
+      return lighthouseEntries.map((entry) => `lighthouse:${entry.label}`)
+    }
+    const allEntries = await kinds('all')
+    assert.ok(allEntries !== null)
+    const lighthouseLabels = verifyLighthouseCoverage(allEntries)
+    assert.deepEqual(
+      allEntries.map((entry) => `${entry.kind}:${entry.label}`),
+      [...lighthouseLabels, ...screenshots],
+    )
+    const screenshotEntries = await kinds('screenshots')
+    assert.ok(screenshotEntries !== null)
+    assert.deepEqual(
+      screenshotEntries.map((entry) => `${entry.kind}:${entry.label}`),
+      screenshots,
+    )
+    const lighthouseEntries = await kinds('lighthouse')
+    assert.ok(lighthouseEntries !== null)
+    assert.deepEqual(verifyLighthouseCoverage(lighthouseEntries), lighthouseLabels)
+    assert.equal(
+      lighthouseEntries.every((entry) => entry.kind === 'lighthouse'),
+      true,
+    )
     for (const value of ['', 'none', 'screenshots,lighthouse'])
       assert.equal(await kinds(value), null, `kinds=${value || 'absent'} must be refused`)
   } finally {
