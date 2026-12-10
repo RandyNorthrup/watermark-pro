@@ -7,6 +7,16 @@ what was planned; superseded entries stay.
 
 ## [Unreleased]
 
+### Reserve desktop row height on Recent Work to eliminate Gallery CLS without reintroducing inner scrollbars — 2026-12-10
+
+- **Zero-CLS non-scrolling Recent Work container (`src/client/components/recent-work/recent-work.tsx`):**
+  Reserves `min-h-40 sm:min-h-[22rem]` on `recent-results` (with no
+  `overflow-y-auto` inner scrollbox so multi-row lists still expand naturally
+  with the page), reducing `desktop-gallery` CLS from `0.0705` to `0.0002`
+  (100/100/100 across all 12 gallery, library, recent-view, editor, and
+  designer desktop Lighthouse surfaces, plus full `desktop` and `phone`
+  screenshot/axe/reflow audits).
+
 ### Restore collapsible full desktop sidebar, unify theme styling, fix inner scrollbars, and rename navigation to Watermark Library & Gallery — 2026-12-09
 
 - **Full collapsible desktop sidebar & space-saving tablet/mobile drawer (`src/client/components/app-shell.tsx`, `src/client/components/shell-triggers.tsx`, `src/shared/constants.ts`, `src/client/styles/app.css`):**
