@@ -1,16 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ExternalLink } from 'lucide-react'
-import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ApiAccessPanel } from '../../components/api-access/api-access-panel'
 import { Alert } from '../../components/ui/alert'
-import { Spinner } from '../../components/ui/spinner'
 import { useActiveOrganization } from '../../lib/active-organization'
-
-const ApiAccessPanel = lazy(async () => {
-  const module = await import('../../components/api-access/api-access-panel')
-  return { default: module.ApiAccessPanel }
-})
 
 export const Route = createFileRoute('/app/api-access')({
   component: ApiAccessPage,
@@ -39,15 +33,7 @@ function ApiAccessPage() {
           {t('apiAccess.openApiLink')}
         </a>
       </header>
-      <Suspense
-        fallback={
-          <div className="flex min-h-48 items-center justify-center">
-            <Spinner className="size-6" label={t('apiAccess.loading')} />
-          </div>
-        }
-      >
-        <ApiAccessPanel organization={organization} />
-      </Suspense>
+      <ApiAccessPanel organization={organization} />
     </div>
   )
 }

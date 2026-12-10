@@ -7,7 +7,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Copy, KeyRound, ShieldCheck, Terminal, Trash2 } from 'lucide-react'
-import { type SubmitEvent, useId, useState } from 'react'
+import { type SubmitEvent, useDeferredValue, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -175,7 +175,8 @@ export function ApiAccessPanel({ organization }: { organization: ShellOrganizati
     tokenCreateMutation.mutate(parsed.data)
   }
 
-  const data = list.data
+  const data = useDeferredValue(list.data)
+  const isInitialPending = list.isPending || (data === undefined && list.error === null)
   const activeCount = data?.tokens.filter((token) => token.status === 'active').length ?? 0
   const eligiblePlan = data?.isEnabled === true ? data.eligiblePlan : null
   const noticeKey = accessNoticeKey(data)
@@ -190,7 +191,7 @@ export function ApiAccessPanel({ organization }: { organization: ShellOrganizati
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {list.error === null ? null : <Alert tone="error">{describeError(list.error)}</Alert>}
-      {list.isPending ? (
+      {isInitialPending ? (
         <p role="status" className="text-sm text-ink-muted">
           {t('apiAccess.loading')}
         </p>
@@ -396,7 +397,7 @@ export function ApiAccessPanel({ organization }: { organization: ShellOrganizati
         </Card>
       )}
 
-      {list.isPending ? null : (
+      {isInitialPending ? null : (
         <Card className="flex flex-col gap-4">
           <div className="space-y-1">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
