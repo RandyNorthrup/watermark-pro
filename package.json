@@ -161,7 +161,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
     "@better-auth/core": "1.7.28",
-    "@cloudflare/vite-plugin": "1.54.4",
+    "@cloudflare/vite-plugin": "1.70.2",
     "@cloudflare/vitest-pool-workers": "0.22.0",
     "@eslint/js": "10.0.1",
     "@modelcontextprotocol/sdk": "1.32.2",
